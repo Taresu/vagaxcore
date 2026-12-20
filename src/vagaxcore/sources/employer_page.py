@@ -11,12 +11,13 @@ import html
 import ipaddress
 import json
 import re
+import socket
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import requests
 
@@ -48,6 +49,8 @@ BOARD_HOSTS = (
     "adzuna.com.br",
     "empregos.com.br",
     "talent.com",
+    "cadernonacional.com.br",
+    "guiasaoroque.com.br",
 )
 
 KNOWN_ATS_HOSTS = (
@@ -175,17 +178,12 @@ def _host_matches_company(host: str, company: str) -> bool:
     return False
 
 
-def _is_disallowed_host(host: str) -> bool:
-    """Block loopback, private, link-local, multicast, reserved, and local-only hosts (SSRF defense)."""
-    clean = host.strip().lower().rstrip(".")
-    if not clean:
-        return True
-    if clean == "localhost" or clean.endswith((".localhost", ".local", ".internal")):
-        return True
+def _is_disallowed_ip(raw_ip: str) -> bool:
+    """Return True when ``raw_ip`` is not a globally routable public IP address."""
     try:
-        ip = ipaddress.ip_address(clean.strip("[]"))
+        ip = ipaddress.ip_address(raw_ip.strip("[]"))
     except ValueError:
-        return False
+        return True
     return (
         ip.is_private
         or ip.is_loopback
@@ -194,6 +192,41 @@ def _is_disallowed_host(host: str) -> bool:
         or ip.is_reserved
         or ip.is_unspecified
     )
+
+
+def _is_disallowed_host(host: str) -> bool:
+    """Block loopback, private, link-local, multicast, reserved, and local-only hosts (SSRF defense)."""
+    clean = host.strip().lower().rstrip(".")
+    if not clean:
+        return True
+    if clean == "localhost" or clean.endswith((".localhost", ".local", ".internal")):
+        return True
+    try:
+        ipaddress.ip_address(clean.strip("[]"))
+    except ValueError:
+        return False
+    return _is_disallowed_ip(clean)
+
+
+def _resolves_to_public_ip(host: str, resolver=socket.getaddrinfo) -> bool:
+    """Fail-closed DNS check ensuring all resolved addresses for ``host`` are public IPs."""
+    clean = host.strip().lower().rstrip(".").strip("[]")
+    if not clean:
+        return False
+    try:
+        infos = resolver(clean, None)
+    except OSError:
+        return False
+    if not infos:
+        return False
+    for info in infos:
+        sockaddr = info[4] if len(info) > 4 else ()
+        if not sockaddr:
+            return False
+        raw_ip = str(sockaddr[0])
+        if _is_disallowed_ip(raw_ip):
+            return False
+    return True
 
 
 def is_employer_url(url: str) -> bool:
@@ -389,19 +422,43 @@ def read_page(page: str, url: str, title: str) -> str:
     return read_page_metadata(page, url, title)["modality"]
 
 
-def _fetch(url: str) -> str | None:
-    if not is_employer_url(url):
-        return None
-    with requests.get(url, headers=HEADERS, timeout=(5, 10), stream=True) as response:
-        if response.status_code != 200 or not is_employer_url(response.url):
+def _fetch(
+    url: str,
+    *,
+    resolver=socket.getaddrinfo,
+    http_get=requests.get,
+    max_redirects: int = 3,
+) -> str | None:
+    current_url = str(url or "").strip()
+    for _ in range(max_redirects + 1):
+        if not is_employer_url(current_url):
             return None
-        content = b""
-        for chunk in response.iter_content(65536):
-            content += chunk
-            if len(content) > MAX_BYTES:
-                break
-        encoding = response.encoding if response.encoding not in (None, "ISO-8859-1") else "utf-8"
-        return content.decode(encoding, "replace")
+        host = (urlsplit(current_url).hostname or "").lower()
+        if not _resolves_to_public_ip(host, resolver=resolver):
+            return None
+        with http_get(
+            current_url,
+            headers=HEADERS,
+            timeout=(5, 10),
+            stream=True,
+            allow_redirects=False,
+        ) as response:
+            if response.status_code in (301, 302, 303, 307, 308):
+                location = (response.headers.get("Location") or "").strip()
+                if not location:
+                    return None
+                current_url = urljoin(current_url, location)
+                continue
+            if response.status_code != 200:
+                return None
+            content = b""
+            for chunk in response.iter_content(65536):
+                content += chunk
+                if len(content) > MAX_BYTES:
+                    break
+            encoding = response.encoding if response.encoding not in (None, "ISO-8859-1") else "utf-8"
+            return content.decode(encoding, "replace")
+    return None
 
 
 def _has_trusted_evidence(job: dict[str, Any]) -> bool:

@@ -148,3 +148,30 @@ def test_safe_http_url_and_application_url_sanitization(tmp_path: Path) -> None:
     )
     assert resp.status_code == 200
     assert resp.get_json()["url"] == ""
+
+
+def test_local_desktop_blocks_cross_site_csrf(tmp_path: Path) -> None:
+    data_dir = _seed_data_dir(tmp_path)
+    app = create_app(data_dir)
+    client = app.test_client()
+
+    # Cross-site browser signals blocked even on local loopback.
+    assert (
+        client.post("/api/open-config", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    )
+    assert (
+        client.put(
+            "/api/applications/gupy_1",
+            json={"status": "saved"},
+            headers={"Origin": "https://evil.example"},
+        ).status_code
+        == 403
+    )
+
+    # Same-origin local requests keep working.
+    same_origin = client.put(
+        "/api/applications/gupy_1",
+        json={"status": "saved"},
+        headers={"Origin": "http://localhost", "Sec-Fetch-Site": "same-origin"},
+    )
+    assert same_origin.status_code == 200

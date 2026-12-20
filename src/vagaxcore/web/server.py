@@ -201,7 +201,7 @@ def create_app(data_dir: Path | str) -> Flask:
         if not _is_local_desktop() and request.path in _DESKTOP_ONLY_PATHS:
             return jsonify({"error": "Disponível apenas no computador local."}), 403
 
-        if not _is_local_desktop() and request.method in ("POST", "PUT", "DELETE", "PATCH"):
+        if request.method in ("POST", "PUT", "DELETE", "PATCH"):
             if (request.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
                 return jsonify({"error": "Origem não permitida."}), 403
             origin = (request.headers.get("Origin") or "").strip()
