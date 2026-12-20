@@ -89,6 +89,7 @@
             <span class="badge badge-accent">{{ job.track_label }}</span>
             <span class="badge">{{ job.modality_label }}</span>
             {% if job.contract_label %}<span class="badge">{{ job.contract_label }}</span>{% endif %}
+            {% if job.talent_pool %}<span class="badge badge-warn">Banco de talentos</span>{% endif %}
             {% if job.freshness_date %}<span class="badge badge-good">Publicada: {{ job.freshness_date }}</span>{% else %}<span class="badge">Data não verificada</span>{% endif %}
             {% if job.deadline %}<span class="badge badge-warn">Prazo: {{ job.deadline }}</span>{% endif %}
             {% for lbl in job.priority_labels %}<span class="badge badge-good">{{ lbl.label }}</span>{% endfor %}

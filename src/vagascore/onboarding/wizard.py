@@ -1,6 +1,7 @@
 """Hybrid CLI onboarding wizard generating validated data/config.yml and candidate_profile.yml."""
 from __future__ import annotations
 
+import importlib.util
 import re
 import unicodedata
 from pathlib import Path
@@ -214,6 +215,7 @@ def build_initial_files(
     if only_internships:
         gupy_cfg["type_sweeps"] = ["vacancy_type_internship"]
 
+    has_jobspy = importlib.util.find_spec("jobspy") is not None
     loc_string = f"{city.strip()}, {uf.upper()}" if city.strip() and uf else city.strip()
     search_cfg: dict[str, Any] = {
         "max_days": 30,
@@ -264,7 +266,7 @@ def build_initial_files(
             },
             "quickin": {"enabled": False, "max_age_days": 30},
             "indeed": {
-                "enabled": True,
+                "enabled": has_jobspy,
                 "query_tiers": ["internship"] if only_internships else ["core"],
                 "group_size": 3,
                 "locations": [loc_string, ""] if loc_string else [""],
@@ -272,7 +274,7 @@ def build_initial_files(
                 "results_wanted": 50,
             },
             "glassdoor": {
-                "enabled": not only_internships,
+                "enabled": has_jobspy and not only_internships,
                 "query_tiers": ["core"],
                 "group_size": 3,
                 "locations": [loc_string] if loc_string else [""],
@@ -380,13 +382,18 @@ def run_init(
     )
 
     resolved = Path(data_dir).resolve()
-    (resolved / "cache").mkdir(parents=True, exist_ok=True)
+    cache_dir = resolved / "cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
     (resolved / "output").mkdir(parents=True, exist_ok=True)
 
     config_path = resolved / "config.yml"
     profile_path = resolved / "candidate_profile.yml"
     atomic_write_text(config_path, yaml.safe_dump(config, allow_unicode=True, sort_keys=False))
     atomic_write_text(profile_path, yaml.safe_dump(profile, allow_unicode=True, sort_keys=False))
+
+    for cache_file in cache_dir.glob("*.json"):
+        if cache_file.name != "employer_modality.json":
+            cache_file.unlink(missing_ok=True)
 
     loaded = load_config(resolved, packs_dir=packs_dir)
     errors = validate_config(loaded)

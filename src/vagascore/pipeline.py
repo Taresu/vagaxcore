@@ -131,7 +131,14 @@ def _posting_keys(job: dict[str, Any]) -> list[str]:
 
 def _cross_source_key(job: dict[str, Any]) -> str:
     title = _norm(job.get("title") or "")
-    city = _norm(str(job.get("location") or "").split(",")[0])
+    raw_city = _norm(str(job.get("location") or "").split(",")[0])
+    mod = _norm(job.get("modality") or "")
+    remote_tokens = ("remoto", "remote", "home office", "home-office", "anywhere")
+    is_remote = mod in remote_tokens or raw_city in remote_tokens
+    if is_remote and raw_city in ("", *remote_tokens, "brasil", "brazil"):
+        city = "remoto"
+    else:
+        city = raw_city
     return f"{title}|{city}"
 
 
@@ -581,6 +588,7 @@ def score_all(
     return sorted(
         scored,
         key=lambda j: (
+            bool(j.get("talent_pool")),
             bool(j.get("reposter")),
             -int(j.get("score") or 0),
             j.get("days_ago") if j.get("days_ago") is not None else 9999,

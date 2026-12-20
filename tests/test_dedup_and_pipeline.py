@@ -4,7 +4,7 @@ from pathlib import Path
 
 from vagascore.core.config import load_config
 from vagascore.core.storage import write_json
-from vagascore.pipeline import deduplicate, filter_jobs, run_pipeline
+from vagascore.pipeline import deduplicate, filter_jobs, run_pipeline, score_all
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -94,3 +94,67 @@ def test_offline_rerender_pipeline_generates_all_outputs(tmp_path: Path) -> None
     # Ensure raw script tag from job description was stripped/escaped (no XSS).
     vagas_html = (out_dir / "vagas.html").read_text(encoding="utf-8")
     assert "<script>alert(1)</script>" not in vagas_html
+
+
+def test_deduplicate_merges_remote_jobs_when_one_source_has_empty_location() -> None:
+    jobs = [
+        {
+            "id": "meuhome_1",
+            "source": "MeuHome",
+            "title": "Analista de Qualidade (QA/Tester) Pleno - Home Office",
+            "company": "Ativa GR",
+            "location": "Remoto",
+            "modality": "remoto",
+            "description": "Curta.",
+        },
+        {
+            "id": "gupy_1",
+            "source": "Gupy",
+            "title": "Analista de Qualidade (QA/Tester) Pleno - Home Office",
+            "company": "Ativa GR",
+            "location": "",
+            "modality": "remote",
+            "description": "Descrição completa da vaga com Python, Pytest, Selenium e SQL.",
+            "posted_at": "2026-12-16",
+            "publication_evidence": {
+                "value": "2026-12-16",
+                "basis": "employer_publication",
+                "confidence": "medium",
+                "source": "Gupy API: publishedDate",
+                "url": "https://ativagr.gupy.io/job/1",
+            },
+        },
+    ]
+    merged = deduplicate(jobs)
+    assert len(merged) == 1
+    assert merged[0]["posted_at"] == "2026-12-16"
+    assert merged[0]["publication_evidence"]["confidence"] == "medium"
+    assert "Python" in merged[0]["description"]
+
+
+def test_score_all_demotes_talent_pool_below_open_roles() -> None:
+    cfg = load_config(REPO_ROOT / "examples" / "tech-junior", packs_dir=REPO_ROOT / "packs")
+    batch = [
+        {
+            "id": "pool_1",
+            "source": "MeuHome",
+            "title": "Banco de Talentos | Desenvolvedor Backend Python Júnior",
+            "company": "Empresa Exemplo",
+            "location": "São Paulo, SP",
+            "modality": "remoto",
+            "description": "Python, FastAPI, PostgreSQL, Docker, Git, Pytest, REST API.",
+        },
+        {
+            "id": "open_1",
+            "source": "Gupy",
+            "title": "Desenvolvedor Backend Júnior",
+            "company": "Outra Empresa",
+            "location": "São Paulo, SP",
+            "modality": "presencial",
+            "description": "Python e SQL.",
+        },
+    ]
+    scored = score_all(batch, cfg)
+    assert [j["id"] for j in scored] == ["open_1", "pool_1"]
+    assert scored[0]["talent_pool"] is False
+    assert scored[1]["talent_pool"] is True

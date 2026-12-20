@@ -104,3 +104,26 @@ def test_optional_prompt_and_track_aliases(monkeypatch) -> None:
     assert "[Enter para pular]" in prompts[0]
 
     assert wizard._normalize_tracks(["segurança", "appsec", "dados"]) == ["security", "data_ai"]
+
+
+def test_run_init_clears_stale_source_cache_but_preserves_user_files(tmp_path: Path) -> None:
+    data_dir = tmp_path / "data"
+    cache_dir = data_dir / "cache"
+    cache_dir.mkdir(parents=True)
+    (cache_dir / "solides.json").write_text('{"jobs": []}', encoding="utf-8")
+    (cache_dir / "employer_modality.json").write_text("{}", encoding="utf-8")
+    (data_dir / "applications.json").write_text('{"j1": {"status": "saved"}}', encoding="utf-8")
+
+    wizard.run_init(
+        data_dir,
+        pack_name="tech-br",
+        display_name="Perfil Teste",
+        level="junior",
+        city="São Paulo",
+        state_code="SP",
+        non_interactive=True,
+        packs_dir=REPO_ROOT / "packs",
+    )
+    assert not (cache_dir / "solides.json").exists()
+    assert (cache_dir / "employer_modality.json").exists()
+    assert (data_dir / "applications.json").exists()

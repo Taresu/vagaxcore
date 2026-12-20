@@ -9,6 +9,10 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from vagascore.core.cache import SourceCache
 
 
+class OptionalDependencyError(RuntimeError):
+    """Raised when an enabled source requires an uninstalled optional extra."""
+
+
 def canonical_url(url: str) -> str:
     """Normalize a URL by removing tracking parameters and trailing slashes."""
     parts = urlsplit(url or "")
@@ -61,6 +65,15 @@ def collect_sources(
                 rows = source.fetch(config)
                 if not isinstance(rows, list) or not all(isinstance(job, dict) for job in rows):
                     raise ValueError("Invalid source response")
+            except OptionalDependencyError as exc:
+                print(f"-> {name}: pulado ({exc})")
+                health.append({
+                    "source": name,
+                    "status": "skipped",
+                    "count": 0,
+                    "age": cache.cache_info(name),
+                })
+                continue
             except Exception as exc:
                 # Avoid echoing request headers or credentials.
                 print(f"  [{name}] falhou: {type(exc).__name__}")

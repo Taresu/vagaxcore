@@ -3,8 +3,11 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 from vagascore.core import freshness, funnel_calibration, source_health
+from vagascore.core.cache import SourceCache
+from vagascore.core.runtime import OptionalDependencyError, collect_sources
 
 
 def test_freshness_preserves_trusted_date_against_unverified_update(tmp_path: Path) -> None:
@@ -110,3 +113,17 @@ def test_funnel_calibration_summarizes_frozen_evidence(tmp_path: Path) -> None:
     assert summary["legacy_without_evidence"] == 1
     assert summary["by_age_bucket"]["0-3d"]["interviews"] == 1
     assert summary["by_age_bucket"]["8+d"]["rejected"] == 1
+
+
+def test_collect_sources_marks_missing_optional_dependency_as_skipped_without_alerts(tmp_path: Path) -> None:
+    def missing_fetch(_config):
+        raise OptionalDependencyError("Indeed BR requer python-jobspy (uv sync --extra boards)")
+
+    cfg = {"sources": {"indeed": {"enabled": True}}}
+    rows = collect_sources(cfg, {"indeed": SimpleNamespace(fetch=missing_fetch)}, SourceCache(tmp_path / "cache"))
+    assert rows == []
+    assert cfg["_source_health"][0]["status"] == "skipped"
+
+    report = source_health.build_source_health([], cfg["_source_health"])
+    assert report["sources"]["indeed"]["status"] == "skipped"
+    assert report["alerts"] == []

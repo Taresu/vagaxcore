@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Skip sources whose optional dependency is not installed (`python-jobspy`) with status `skipped` instead of throwing `RuntimeError` or raising false `unavailable` alerts, and auto-detect `jobspy` during `vcore init`.
+- Clear stale source cache files (`data/cache/*.json`, preserving `employer_modality.json` and user files) when re-running `vcore init`.
+- Normalize remote locations in cross-source deduplication so remote postings with `location="Remoto"` and `location=""` merge and retain verified `publication_evidence`.
+- Demote `Banco de talentos` (`talent_pool`) listings below open roles during sorting and display a `Banco de talentos` badge in `Hoje` and `Vagas`.
 - Display `[Enter para pular]` explicitly on optional `vcore init` prompts with an onboarding tip, and normalize PT/EN track aliases (e.g., `segurança`, `appsec`, `dados`, `devops`).
 - Split InfoSec synonym groups (`appsec`, `devsecops`, `pentest`, `soc`, `siem`, `owasp`, `iam`, `cloud security`, `grc`, `resposta a incidentes`, `gestão de vulnerabilidades`) and exclude non-IT workplace/physical safety titles (`segurança do trabalho`, `segurança patrimonial`, `tst`) in `packs/tech-br.yml`.
 - Sanitize job URLs to `http://` / `https://` only (`safe_http_url` in `pipeline.py`, `server.py`, and `candidaturas.html.j2`) and block loopback, private, link-local, multicast, reserved, and `.local`/`.internal` hosts in `sources/employer_page.py`.

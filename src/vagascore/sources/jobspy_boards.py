@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from vagascore.core.query_catalog import or_groups, queries_for_source
+from vagascore.core.runtime import OptionalDependencyError
 from vagascore.sources.modality import detect_modality
 
 SOURCE_LABELS = {"indeed": "Indeed BR", "glassdoor": "Glassdoor"}
@@ -136,8 +137,8 @@ def _fetch_site(
         try:
             from jobspy import scrape_jobs as scrape
         except ImportError as exc:
-            raise RuntimeError(
-                f"{SOURCE_LABELS[site]} requer python-jobspy. Instale com: uv sync --extra boards"
+            raise OptionalDependencyError(
+                f"{SOURCE_LABELS[site]} requer python-jobspy (uv sync --extra boards)"
             ) from exc
     logging.getLogger("jobspy").setLevel(logging.ERROR)
     source_config = config.get("sources", {}).get(site, {})
