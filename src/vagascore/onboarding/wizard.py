@@ -348,7 +348,7 @@ def run_init(
         extra_exclusions: list[str] = []
         affirmative_groups: list[str] = []
     else:
-        print("\n=== VagaScore — Configuração Inicial (100% local em data/) ===")
+        print("\n=== VagaScore: Configuração Inicial (100% local em data/) ===")
         print("Dica: pressione Enter para aceitar o valor entre [colchetes] ou pular campos opcionais.\n")
         final_name = display_name or _prompt("Seu nome ou apelido", "Candidato(a)")
         default_level = level or (cv_match or {}).get("detected_level") or "junior"

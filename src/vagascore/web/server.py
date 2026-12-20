@@ -45,7 +45,7 @@ _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
 
 _NO_KEY_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>VagaScore — Acesso restrito</title>
+<meta name="robots" content="noindex,nofollow"><title>VagaScore | Acesso restrito</title>
 <style>body{font-family:system-ui,sans-serif;background:#0f1419;color:#f8fafc;display:grid;
 place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}
 main{max-width:420px;background:#171e29;border:1px solid #2e3b4e;border-radius:14px;padding:24px}</style>

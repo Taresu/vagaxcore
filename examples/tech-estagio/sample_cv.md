@@ -27,4 +27,4 @@ Graduanda em Sistemas de Informação (5º semestre). Busca estágio em desenvol
 
 ## Formação
 
-- Graduanda em Sistemas de Informação — 5º semestre (previsão de conclusão: 2028)
+- Graduanda em Sistemas de Informação, 5º semestre (previsão de conclusão: 2028)

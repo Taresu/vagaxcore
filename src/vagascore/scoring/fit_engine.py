@@ -7,7 +7,7 @@ Four explainable dimensions summing to 100 (no inflation bonuses):
   - Seniority     (0-15): inverted automatically in internship mode vs junior/mid modes
 
 Important positioning: this score is transparent, local, ATS-aware triage to
-help candidates prioritize reading — NEVER a simulator of proprietary ATS engines.
+help candidates prioritize reading; NEVER a simulator of proprietary ATS engines.
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ SENIORITY_PROFILES: dict[str, dict[str, tuple[int, int | None, str]]] = {
     },
     "mid": {
         "mid": (15, None, "Pleno: nível alinhado com o seu objetivo."),
-        "misleading_junior": (11, None, "Título júnior com escopo mais exigente — pode aderir a pleno."),
+        "misleading_junior": (11, None, "Título júnior com escopo mais exigente; pode aderir a pleno."),
         "junior": (10, None, "Júnior: abaixo do nível pleno; avalie remuneração e escopo."),
         "senior": (10, None, "Sênior: um nível acima; revise os requisitos obrigatórios."),
         "unspecified": (9, None, "O título não especifica o nível; confira escopo e requisitos."),

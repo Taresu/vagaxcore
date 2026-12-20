@@ -34,7 +34,7 @@ def render_systemd_units(
     resolved_data = str(Path(data_dir).resolve())
     service = (
         "[Unit]\n"
-        "Description=VagaScore — Local-First Job Scout daily run\n"
+        "Description=VagaScore: Local-First Job Scout daily run\n"
         "After=network-online.target\n"
         "\n"
         "[Service]\n"
@@ -45,7 +45,7 @@ def render_systemd_units(
     )
     timer = (
         "[Unit]\n"
-        "Description=VagaScore — Daily job scout timer\n"
+        "Description=VagaScore: Daily job scout timer\n"
         "\n"
         "[Timer]\n"
         f"OnCalendar=*-*-* {hhmm}:00\n"
@@ -71,7 +71,7 @@ def render_windows_task_xml(
         '<?xml version="1.0" encoding="UTF-16"?>\n'
         '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">\n'
         "  <RegistrationInfo>\n"
-        "    <Description>VagaScore — Local-First Job Scout daily run</Description>\n"
+        "    <Description>VagaScore: Local-First Job Scout daily run</Description>\n"
         "  </RegistrationInfo>\n"
         "  <Triggers>\n"
         "    <CalendarTrigger>\n"

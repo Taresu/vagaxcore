@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>VagaScore — Candidaturas</title>
+  <title>VagaScore | Candidaturas</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
   <main class="container">
     <header class="page-header">
       <div>
-        <h1>Candidaturas — Kanban local</h1>
+        <h1>Candidaturas: Kanban local</h1>
         <p class="subtitle">Acompanhe status, prazos, notas e retornos sem sair da sua máquina.</p>
       </div>
     </header>
@@ -165,7 +165,7 @@
       const tbody = document.createElement('tbody');
       Object.entries(data.by_age_bucket || {}).forEach(([bucket, stats]) => {
         const tr = document.createElement('tr');
-        [bucket, stats.applied, stats.interviews, stats.rejected, stats.interview_rate === null ? '—' : `${Math.round(stats.interview_rate * 100)}%`]
+        [bucket, stats.applied, stats.interviews, stats.rejected, stats.interview_rate === null ? '-' : `${Math.round(stats.interview_rate * 100)}%`]
           .forEach((val) => {
             const td = document.createElement('td');
             td.textContent = String(val);

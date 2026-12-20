@@ -244,12 +244,12 @@ def _score_bridges(
 def score_recommendation(score: int) -> tuple[str, str]:
     """Return the visual band and next action for a job score."""
     if score >= 75:
-        return "high", "Forte compatibilidade na triagem — candidatura recomendada."
+        return "high", "Forte compatibilidade na triagem: candidatura recomendada."
     if score >= 60:
-        return "medium", "Boa compatibilidade na triagem — revisar requisitos e adaptar o CV."
+        return "medium", "Boa compatibilidade na triagem. Revise requisitos e adapte o CV."
     if score >= 45:
-        return "low", "Compatibilidade parcial — revisar gaps antes de decidir."
-    return "poor", "Baixa compatibilidade — confirmar antes de prosseguir."
+        return "low", "Compatibilidade parcial. Revise gaps antes de decidir."
+    return "poor", "Baixa compatibilidade. Confirme antes de prosseguir."
 
 
 def _detect_primary_category(title: str, config: dict[str, Any]) -> tuple[str | None, list[str]]:
@@ -334,7 +334,7 @@ def score_job(job: dict[str, Any], config: dict[str, Any]) -> ScoreResult:
     )
     semantic_detail = "\n".join(
         f"{match.concept}: '{match.matched_alias}' <-> {match.source} "
-        f"({round(match.confidence * 100)}% confiança) — {match.evidence}"
+        f"({round(match.confidence * 100)}% confiança): {match.evidence}"
         for match in semantic_matches
     ) or "Nenhuma evidência semântica específica encontrada."
 
@@ -407,19 +407,19 @@ def score_job(job: dict[str, Any], config: dict[str, Any]) -> ScoreResult:
         loc_detail = f"{labels[tier]} -> {loc_score}/20"
     elif is_remote:
         loc_score = 20
-        loc_reason = "Vaga remota — sem restrição geográfica."
+        loc_reason = "Vaga remota, sem restrição geográfica."
         loc_detail = "Remoto/Home office detectado -> 20/20"
     elif is_hybrid and is_local:
         loc_score = 15
-        loc_reason = "Híbrida na sua cidade/região — compatível."
+        loc_reason = "Híbrida na sua cidade/região (compatível)."
         loc_detail = "Híbrido na região configurada -> 15/20"
     elif is_hybrid:
         loc_score = 5
-        loc_reason = "Híbrida fora da sua cidade configurada — verificar local."
+        loc_reason = "Híbrida fora da sua cidade configurada. Verifique o local."
         loc_detail = "Híbrido fora da região configurada -> 5/20"
     else:
         loc_score = 0
-        loc_reason = "Presencial ou localização não identificada — verificar."
+        loc_reason = "Presencial ou localização não identificada. Verifique o anúncio."
         loc_detail = "Modalidade não identificada ou presencial -> 0/20"
 
     # Seniority match (0-15)

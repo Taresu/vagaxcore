@@ -86,7 +86,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
 def _cmd_doctor(args: argparse.Namespace) -> int:
     data_dir = resolve_data_dir(args.data_dir)
-    print(f"VagaScore v{__version__} — Diagnóstico do ambiente")
+    print(f"VagaScore v{__version__} - Diagnóstico do ambiente")
     print(f"  Python: {sys.version.split()[0]} ({sys.platform})")
     print(f"  Dados locais: {data_dir}")
     print(f"  Packs disponíveis: {', '.join(list_packs()) or 'nenhum encontrado'}")
@@ -131,7 +131,7 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
             run_time=args.time,
             dry_run=bool(args.dry_run),
         )
-        print(f"Agendamento ({result['platform']}) — horário {result['run_time']}:")
+        print(f"Agendamento ({result['platform']}), horário {result['run_time']}:")
         if args.dry_run:
             if result["platform"] == "windows":
                 print(result["xml"])
@@ -159,7 +159,7 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="vcore",
-        description="VagaScore — Local-First, ATS-Aware Job Scout",
+        description="VagaScore: Local-First, ATS-Aware Job Scout",
     )
     parser.add_argument("--version", action="version", version=f"vagascore {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)

@@ -1,4 +1,4 @@
-# VagaScore Domain Pack: Technology — Brazil (PT/EN)
+# VagaScore Domain Pack: Technology - Brazil (PT/EN)
 # Covers: Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, Security
 name: tech-br
 label: Tecnologia (Brasil)
@@ -315,19 +315,19 @@ sources:
       - "Tecnologia"
 
 search_shortcuts:
-  - label: "Gupy — Desenvolvedor Júnior"
+  - label: "Gupy - Desenvolvedor Júnior"
     url: "https://portal.gupy.io/job-search/term=desenvolvedor%20junior"
     platform: gupy
     level: junior
-  - label: "Gupy — Estágio em Tecnologia"
+  - label: "Gupy - Estágio em Tecnologia"
     url: "https://portal.gupy.io/job-search/term=estagio%20tecnologia"
     platform: gupy
     level: internship
-  - label: "LinkedIn — Software Engineer Júnior (BR)"
+  - label: "LinkedIn - Software Engineer Júnior (BR)"
     url: "https://www.linkedin.com/jobs/search/?keywords=desenvolvedor%20junior&geoId=106057199&f_TPR=r604800"
     platform: linkedin
     level: junior
-  - label: "LinkedIn — Estágio Tech (BR)"
+  - label: "LinkedIn - Estágio Tech (BR)"
     url: "https://www.linkedin.com/jobs/search/?keywords=estagio%20desenvolvimento%20OR%20estagio%20dados&geoId=106057199&f_TPR=r604800"
     platform: linkedin
     level: internship
@@ -343,12 +343,12 @@ study_courses:
     url: "https://fullstackopen.com/"
     track: "fullstack"
     free: true
-  - title: "Roadmap.sh — Trilhas Guiadas (Backend, Frontend, DevOps, QA, Data, Sec)"
+  - title: "Roadmap.sh: Trilhas Guiadas (Backend, Frontend, DevOps, QA, Data, Sec)"
     provider: "roadmap.sh"
     url: "https://roadmap.sh/"
     track: "all"
     free: true
-  - title: "SQLBolt — Exercícios Interativos de SQL"
+  - title: "SQLBolt: Exercícios Interativos de SQL"
     provider: "SQLBolt"
     url: "https://sqlbolt.com/"
     track: "data_ai"

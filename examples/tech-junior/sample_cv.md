@@ -16,13 +16,13 @@ Desenvolvedor de software júnior com foco em Backend e Fullstack. Graduado em C
 
 ## Experiência e projetos
 
-### Desenvolvedor Backend Júnior — Projeto Exemplo (2025–2026)
+### Desenvolvedor Backend Júnior - Projeto Exemplo (2025–2026)
 
 - Desenvolveu e manteve APIs REST em Python com FastAPI e Django integradas ao PostgreSQL.
 - Padronizou ambientes locais e pipelines de entrega utilizando Docker, Git e Linux.
 - Escreveu suítes de testes unitários e de integração com Pytest, reduzindo regressões em produção.
 
-### Projeto Fullstack — Catálogo Web (2024–2025)
+### Projeto Fullstack - Catálogo Web (2024–2025)
 
 - Construiu interface web responsiva com React e TypeScript consumindo REST API própria em Python.
 - Modelou esquema relacional em PostgreSQL e consultas SQL otimizadas para filtros e paginação.

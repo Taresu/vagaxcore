@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>VagaScore — Vagas</title>
+  <title>VagaScore | Vagas</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -18,7 +18,7 @@
     </header>
 
     <div class="disclaimer">
-      Clique em <strong>? Diagnóstico</strong> em qualquer cartão para ver exatamente como cada ponto (Requisitos /45, Área /20, Local /20, Nível /15) avalia a aderência da vaga ao seu perfil — triagem local ATS-aware, sem algoritmo fechado.
+      Clique em <strong>? Diagnóstico</strong> em qualquer cartão para ver exatamente como cada ponto (Requisitos /45, Área /20, Local /20, Nível /15) avalia a aderência da vaga ao seu perfil. Triagem local ATS-aware, sem algoritmo fechado.
     </div>
 
     <section class="filters-bar" aria-label="Filtros de vagas">
@@ -141,7 +141,7 @@
     <h2 id="diag-title">Diagnóstico de Fit</h2>
     <div id="diag-body"></div>
     <div class="disclaimer" style="margin-top:12px">
-      Este Fit é uma triagem local transparente que avalia a vaga para o candidato — não é simulador oficial de algoritmos fechados de ATS nem score de candidato.
+      Este Fit é uma triagem local transparente que avalia a vaga para o candidato. Não é simulador oficial de algoritmos fechados de ATS nem score de candidato.
     </div>
     <form method="dialog" style="text-align:right;margin-top:10px">
       <button class="btn btn-primary" value="close">Fechar</button>
@@ -176,7 +176,7 @@
 
     function openDiagnostic(btn) {
       const d = JSON.parse(btn.dataset.diag);
-      document.getElementById('diag-title').textContent = `${d.title} — Fit ${d.score}/100`;
+      document.getElementById('diag-title').textContent = `${d.title} (Fit ${d.score}/100)`;
       const body = document.getElementById('diag-body');
       body.textContent = '';
       const dims = [
@@ -227,7 +227,7 @@
         if (!res.ok) throw new Error('erro');
         showToast('Candidatura atualizada: ' + status);
       } catch (err) {
-        showToast('Erro ao atualizar — verifique se o servidor local está ativo.');
+        showToast('Erro ao atualizar. Verifique se o servidor local está ativo.');
       }
     }
   </script>

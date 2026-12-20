@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>VagaScore — Hoje</title>
+  <title>VagaScore | Hoje</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
   <main class="container">
     <header class="page-header">
       <div>
-        <h1>Hoje — Prioridades de triagem</h1>
+        <h1>Hoje: prioridades de triagem</h1>
         <p class="subtitle">
           Perfil: <strong>{{ profile.display_name or 'Candidato(a)' }}</strong> ·
           Modo: <strong>{% if seniority_mode == 'internship' %}Estágio{% elif seniority_mode == 'mid' %}Pleno{% else %}Formado / Júnior{% endif %}</strong> ·
@@ -25,7 +25,7 @@
     </header>
 
     <div class="disclaimer">
-      <strong>Triagem transparente ATS-aware:</strong> o Fit (0–100) avalia a compatibilidade da <em>vaga para o seu perfil</em> com base em evidências locais — ele <em>não</em> simula algoritmos proprietários de ATS nem funciona como score punitivo de candidatos. Sem auto-apply, sem spam.
+      <strong>Triagem transparente ATS-aware:</strong> o Fit (0–100) avalia a compatibilidade da <em>vaga para o seu perfil</em> com base em evidências locais. Ele <em>não</em> simula algoritmos proprietários de ATS nem funciona como score punitivo de candidatos. Sem auto-apply, sem spam.
     </div>
 
     {% if health and health.alerts %}

@@ -1,4 +1,4 @@
-# AGENTS.md — VagaScore Engineering & Local Assistant Guide
+# AGENTS.md: VagaScore Engineering & Local Assistant Guide
 
 ## Overview
 
@@ -6,7 +6,7 @@
 
 - **Code, docstrings, comments, tests, commits, and this file:** English.
 - **Web UI and primary `README.md`:** Brazilian Portuguese (`pt-BR`), with English mirror `README.en.md`.
-- **Positioning rule:** VagaScore's Fit score (0–100) is *transparent local ATS-aware triage* evaluating the **job for the candidate** — **never** describe it as an official ATS simulator, guarantee of passing proprietary ATS algorithms, or punitive candidate score.
+- **Positioning rule:** VagaScore's Fit score (0–100) is *transparent local ATS-aware triage* evaluating the **job for the candidate**. **Never** describe it as an official ATS simulator, guarantee of passing proprietary ATS algorithms, or punitive candidate score.
 - **Ethical rule:** Never implement mass auto-apply, dishonest keyword stuffing, or logged-in cookie scrapers (`li_at`).
 
 ## Architecture

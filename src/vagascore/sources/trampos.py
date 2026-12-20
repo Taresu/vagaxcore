@@ -62,7 +62,7 @@ def _fetch_noscript(config: dict[str, Any]) -> list[dict[str, Any]]:
                     "company": company,
                     "location": location,
                     "modality": "remoto" if "remoto" in (location + title).lower() else "",
-                    "description": f"{title} — {location}",
+                    "description": f"{title} ({location})",
                     "url": url,
                     "posted_at": "",
                 })

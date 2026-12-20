@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>VagaScore — Mercado</title>
+  <title>VagaScore | Mercado</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -144,7 +144,7 @@
         {% for course in market.courses %}
         <li>
           <a href="{{ course.url }}" target="_blank" rel="noopener noreferrer">{{ course.title }}</a>
-          <span class="muted"> — {{ course.provider }}</span>
+          <span class="muted"> ({{ course.provider }})</span>
         </li>
         {% endfor %}
       </ul>
