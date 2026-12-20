@@ -16,7 +16,11 @@ X-Ray · Vaga Score · Vagas Core · Local-First
 
 **Local-first, transparent, evidence-based job aggregator and X-ray triage engine** (`Vaga Score · Vagas Core`).
 
-[Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/downloads/)
+
+[Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Searching for a job or internship already takes enough time, planning, effort, and energy. **VagaXcore** gathers opportunities from multiple public platforms into a local interface (`http://127.0.0.1:7433`), highlights the requirements backed by your resume, surfaces work model and publication evidence, and keeps your application pipeline organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
 

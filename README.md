@@ -16,7 +16,11 @@ Raio-X · Vaga Score · Vagas Core · Local-First
 
 **Agregador e raio-X local de vagas, transparente e orientado a evidências** (`Vaga Score · Vagas Core`).
 
-[English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/downloads/)
+
+[English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md)
 
 Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. O **VagaXcore** reúne oportunidades de múltiplas plataformas públicas em uma interface local (`http://127.0.0.1:7433`), destaca os requisitos que realmente aparecem no seu currículo, sinaliza modalidade e data de publicação e mantém o histórico de candidaturas organizado **sem enviar seus dados para servidores de terceiros**, sem exigir login e sem bots de envio em massa.
 

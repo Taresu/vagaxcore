@@ -44,6 +44,12 @@ playwright = ["playwright>=1.45"]
 all = ["python-jobspy>=1.1", "playwright>=1.45"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
+[project.urls]
+Homepage = "https://github.com/Taresu/vagaxcore"
+Repository = "https://github.com/Taresu/vagaxcore"
+Issues = "https://github.com/Taresu/vagaxcore/issues"
+Changelog = "https://github.com/Taresu/vagaxcore/blob/main/CHANGELOG.md"
+
 [project.scripts]
 vagaxcore = "vagaxcore.cli:main"
 vcore = "vagaxcore.cli:main"
