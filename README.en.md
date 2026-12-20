@@ -1,33 +1,49 @@
-# VagaScore: Local-First, ATS-Aware Job Scout
+# VagaScore
 
-**Leia em Português:** [README.md](README.md)
+**Local-first, transparent, evidence-based job aggregator and triage engine** (`Vaga Score · Vagas Core`).
 
-**VagaScore** (*Vaga Score · Vagas Core*) is a **100% local-first** job aggregator and triage engine built primarily for the Brazilian market. The name carries a clear double reading: **Vaga Score** (transparent, evidence-based scoring of how well each *job fits the candidate*) and **Vagas Core** (the open-source core engine for job collection and triage). It runs entirely on your own machine, IP address, and optional API keys, without uploading your resume to third-party servers.
+[Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md)
 
-- **100% local-first**: profile, applications, notes, feedback, and caches live strictly inside `data/` (gitignored).
-- **No login and no auto-apply**: no logged-in LinkedIn `li_at` cookie scraper, no mass-apply bots, and no spam.
-- **Transparent, ATS-aware triage**: explainable Fit (0–100) evaluating the **job for the candidate** (never a proprietary ATS simulator or punitive candidate score).
-- **4 web screens at `http://127.0.0.1:7433`**: **Hoje**, **Vagas**, **Candidaturas** (Kanban), and **Mercado**.
+Searching for a job or internship already demands sustained focus. **VagaScore** gathers opportunities from multiple public platforms into a local interface (`http://127.0.0.1:7433`), highlights the requirements backed by your resume, surfaces work model and publication evidence, and keeps your application pipeline organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
 
-> **Compatibility:** continuously tested on **Ubuntu 24.04** and **Windows 11** (no Docker required). Other Linux distributions (Debian, Fedora, Arch, Kali, Mint, etc.) and macOS are expected to work as well; they simply are not tested in CI yet (feedback is welcome).
+### Overview of the 4 local screens
+
+| Screen | What it provides |
+| --- | --- |
+| **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
+| **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, plus the **? Diagnóstico** modal on each card. |
+| **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
+| **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
+
+> [!NOTE]
+> **Compatibility:** continuously tested on **Ubuntu 24.04** and **Windows 11**, with no Docker required. Other Linux distributions (Debian, Fedora, Arch, Kali, Mint, and others) and macOS are expected to work as well, though they are not yet covered in CI. Reports from other environments are welcome.
 
 ---
 
-## Get started (step-by-step guide)
+## Getting started
 
-**Prerequisites:** **`git`** (or the repository `.zip`) + **[`uv`](https://docs.astral.sh/uv/)** (recommended, downloads Python 3.12+ automatically if missing) **or** Python 3.12+ with `venv` and `pip`.
+You only need two tools on your machine to run VagaScore:
+
+- **[`git`](https://git-scm.com/doc):** version control tool used to clone the repository (alternatively, download the `.zip` archive from GitHub).
+- **[`uv`](https://docs.astral.sh/uv/) (recommended):** Python package and environment manager maintained by Astral. It creates an isolated environment for this project and automatically downloads Python 3.12+ if it is not installed yet. See the [official `uv` installation docs](https://docs.astral.sh/uv/getting-started/installation/).
+- **Alternative without `uv`:** **[Python 3.12+](https://www.python.org/downloads/)** with the built-in [`venv`](https://docs.python.org/3/library/venv.html) module and [`pip`](https://pip.pypa.io/en/stable/).
 
 <details>
 <summary><strong>Step 1: Install <code>uv</code> (if not already installed)</strong></summary>
+
+See all official methods in the [`uv` installation documentation](https://docs.astral.sh/uv/getting-started/installation/).
 
 **Linux / macOS (Bash/Zsh):**
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
-# Alternatives: brew install uv (macOS/Linuxbrew) | pacman -S uv (Arch) | pipx install uv
+# Package-manager alternatives:
+# brew install uv   (macOS or Linuxbrew)
+# pacman -S uv      (Arch Linux)
+# pipx install uv   (if you already use pipx)
 ```
 
-> Open a new terminal or run `source ~/.local/bin/env` so `uv` is available on your `PATH`.
+Then open a new terminal or run `source ~/.local/bin/env` so `uv` is available on your `PATH`.
 
 **Windows 11 (PowerShell):**
 
@@ -37,12 +53,12 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 # winget install --id=astral-sh.uv -e
 ```
 
-> Reopen PowerShell after installing so your `PATH` refreshes.
+Reopen PowerShell after installing so your `PATH` refreshes.
 
 </details>
 
 <details>
-<summary><strong>Step 2: Clone and run on Linux / macOS (Bash/Zsh)</strong></summary>
+<summary><strong>Step 2: Clone and run on Linux or macOS (Bash/Zsh)</strong></summary>
 
 *(Continuously tested on Ubuntu 24.04; other Linux distributions and macOS are not yet covered in CI.)*
 
@@ -51,16 +67,16 @@ git clone https://github.com/Taresu/vagascore.git
 cd vagascore
 uv sync
 
-# Try onboarding with the bundled fictional CV (or pass your own .pdf, .txt, or .md resume):
+# Initial test with the bundled fictional CV (or pass your own .pdf, .txt, or .md resume):
 uv run vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
 uv run vcore doctor
 uv run vcore run
 uv run vcore serve
 ```
 
-Open **`http://127.0.0.1:7433`** in your browser.
+Then open **`http://127.0.0.1:7433`** in your browser.
 
-> During interactive setup (`vcore init`), press **Enter** to accept `[bracketed]` defaults or skip optional prompts.
+During interactive setup (`vcore init`), press **Enter** to accept `[bracketed]` defaults or skip prompts labeled `[Enter para pular]`.
 
 </details>
 
@@ -72,27 +88,29 @@ git clone https://github.com/Taresu/vagascore.git
 cd vagascore
 uv sync
 
-# Try onboarding with the bundled fictional CV (or pass your own .pdf, .txt, or .md resume):
+# Initial test with the bundled fictional CV (or pass your own .pdf, .txt, or .md resume):
 uv run vcore init --pack tech-br --cv examples\tech-junior\sample_cv.md
 uv run vcore doctor
 uv run vcore run
 uv run vcore serve
 ```
 
-Open **`http://127.0.0.1:7433`** in your browser.
+Then open **`http://127.0.0.1:7433`** in your browser.
 
-> During interactive setup (`vcore init`), press **Enter** to accept `[bracketed]` defaults or skip optional prompts.
+During interactive setup (`vcore init`), press **Enter** to accept `[bracketed]` defaults or skip prompts labeled `[Enter para pular]`.
 
 </details>
 
 <details>
-<summary><strong>Alternative without <code>uv</code> (Python 3.12+ with <code>venv</code> + <code>pip</code>)</strong></summary>
+<summary><strong>Alternative without <code>uv</code> (Python 3.12+ with <code>venv</code> and <code>pip</code>)</strong></summary>
+
+If you prefer standard Python tooling ([`venv`](https://docs.python.org/3/library/venv.html) and [`pip`](https://pip.pypa.io/en/stable/)):
 
 ```bash
 git clone https://github.com/Taresu/vagascore.git
 cd vagascore
 python3 -m venv .venv
-source .venv/bin/activate   # on Windows PowerShell: .\.venv\Scripts\Activate.ps1
+source .venv/bin/activate   # On Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -e .
 vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
 vcore doctor && vcore run && vcore serve
@@ -107,89 +125,90 @@ vcore doctor && vcore run && vcore serve
   ```bash
   uv run vcore init --pack tech-br --cv examples/tech-estagio/sample_cv.md
   ```
-- **Quick test collection** (no extras required):
+- **Run a quick test collection** (no optional extras required):
   ```bash
   uv run vcore run --sources gupy,solides,programathor,meuhome --no-open
   ```
-- **Optional extras** (`python-jobspy` for Indeed/Glassdoor and `playwright` for JS rendering):
+- **Install optional extras** ([`python-jobspy`](https://github.com/speedyapply/JobSpy) for Indeed/Glassdoor and [Playwright](https://playwright.dev/python/docs/intro) for JS-rendered pages):
   ```bash
   uv sync --extra all
   uv run playwright install chromium
   ```
-- **For contributors** (run `pytest` and `ruff`):
+- **Contributor environment** (to run `ruff` and `pytest`):
   ```bash
   uv sync --extra dev
   uv run ruff check src tests && uv run pytest -v
   ```
-- **Native daily scheduling** (`systemd --user` on Linux distros with systemd / Windows Task Scheduler on Windows 11):
+- **Native daily scheduling** via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) (Linux with systemd) or [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page) (Windows 11):
   ```bash
   uv run vcore schedule install --time 08:30
   uv run vcore schedule status
   ```
-- **CLI aliases**: both `vagascore` and `vcore` work (`vcore init`, `vcore run`, `vcore serve`, `vcore doctor`, `vcore schedule`).
+- **CLI aliases:** both `vagascore` and `vcore` invoke the same CLI (`init`, `doctor`, `run`, `serve`, `schedule`).
 
 </details>
 
 ---
 
-## Learn more
+## How it works
 
 <details>
-<summary><strong>Why VagaScore exists (ATS, ethical positioning, and Fit scope)</strong></summary>
+<summary><strong>Why VagaScore exists (ATS, ethical applications, and Fit breakdown)</strong></summary>
 
-Modern hiring relies heavily on **ATS** (*Applicant Tracking Systems*) such as Gupy, Sólides, Quickin, Workday, and Greenhouse. Companies use **mass automated screening** and AI-assisted filtering to process thousands of applications per role.
+Large-scale hiring relies on **ATS** (*Applicant Tracking Systems*) such as Gupy, Sólides, Quickin, Workday, and Greenhouse, which apply automated screening to handle thousands of applications per role.
 
-Fighting automation with spam (mass auto-apply bots and dishonest keyword stuffing) hurts everyone and puts candidate accounts at risk.
+Answering automation with mass auto-apply bots or dishonest keyword stuffing degrades hiring processes and puts candidate accounts at risk. **VagaScore** takes a disciplined alternative:
 
-**VagaScore** takes the ethical, strategic path:
+- **Human decisions only:** no auto-apply and no spam. You choose every single job you apply to.
+- **No mandatory logins:** logged-in LinkedIn cookie scraping (`li_at`) is intentionally excluded to protect your account.
+- **Transparent, evidence-based triage:** the **Fit score (0 to 100)** evaluates the **job for the candidate**. It is **not** a simulator of proprietary ATS algorithms and **not** a punitive candidate score.
 
-- **No auto-apply and no spam**: you decide every single role you apply to.
-- **No mandatory login or cookies**: the logged-in LinkedIn `li_at` cookie scraper is intentionally excluded to avoid account restriction risks.
-- **Transparent, ATS-aware triage**: the **Fit score (0–100)** explains exactly which requirements have evidence in your local profile, which gaps remain, what the work model is, and how verifiable the posting date is.
-- **Honest scope**: VagaScore's Fit is **transparent local ATS-aware triage** evaluating the **job for the candidate**. It is **not** a simulator or guarantee of passing any proprietary ATS algorithm, and **not** a credit score or punitive ranking of candidates.
-- **100% local-first**: all private files (`config.yml`, profile, applications, notes, feedback, caches) live strictly inside `data/` (gitignored).
+| Dimension | Weight | What it evaluates |
+| --- | --- | --- |
+| **Requirements** | 0 to 45 | Share of recognized technical terms in the posting backed by evidence in your local profile (smoothed for short postings). |
+| **Area / Track** | 0 to 20 | Match between the posting title or scope and your target roles (normalizing Portuguese gender inflections). |
+| **Location** | 0 to 20 | Geographic priority parameterized by city/metro area, state, remote work, or out-of-region roles. |
+| **Level / Seniority** | 0 to 15 | Alignment with your selected mode (`internship`, `junior/trainee`, or `mid`), applying caps when a role falls outside your target level. |
 
 </details>
 
 <details>
-<summary><strong>Full feature breakdown (sources, Junior/Internship modes, Tech BR pack, and 4 web screens)</strong></summary>
+<summary><strong>Sources, seniority modes, and Tech BR pack</strong></summary>
 
-- **Public no-login sources**: Gupy portal API, Sólides official candidate MCP, Quickin sitemap + JSON-LD, LinkedIn public guest search, Catho, Indeed BR and Glassdoor (via optional `python-jobspy`), ProgramaThor, Trampos.co, and MeuHome.
-- **Optional BYOK (`.env`)**: public LinkedIn hiring-post discovery (`linkedin_posts`) using your own Tavily, Serper, or Brave API key.
-- **Parameterized seniority modes**:
+- **Public no-login sources:** Gupy portal API, [Sólides official public candidate MCP](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (incremental sitemap and JSON-LD), LinkedIn public guest search, Catho, Indeed BR and Glassdoor (via optional [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co, and MeuHome. Technical notes and verified pitfalls are documented in [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
+- **Optional BYOK discovery (`.env`):** public LinkedIn hiring posts (`linkedin_posts`) using your own Tavily, Serper, or Brave API key.
+- **Ready-to-use seniority modes:**
   - **Graduated / Junior** (`examples/tech-junior/`): junior/trainee = 15/15, mid = 10/15, senior/specialist capped at 60, internships excluded.
-  - **Internship** (`examples/tech-estagio/`): `only_internships: true`, inverted seniority curve (internship = 15/15, mid/senior capped), and Gupy `type_sweeps: [vacancy_type_internship]`.
-- **Tech BR pack (`packs/tech-br.yml`)**: PT/EN synonyms across Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, and Security, non-tech exclusions (including physical/workplace safety roles), and Gupy/LinkedIn search shortcuts.
-- **4 autonomous web screens** (PT-BR UI at `http://127.0.0.1:7433`): **Hoje**, **Vagas**, **Candidaturas** (Kanban + notes + deadlines + feedback + funnel calibration), and **Mercado**.
-- **Native daily scheduling (`vcore schedule install`)**: `systemd --user` (`Persistent=true`) on Linux distributions with systemd and Windows Task Scheduler (`StartWhenAvailable=true`) on Windows 11.
+  - **Internship** (`examples/tech-estagio/`): `only_internships: true`, inverted curve (internship = 15/15, mid/senior capped), and Gupy `vacancy_type_internship` sweep.
+- **Tech BR pack (`packs/tech-br.yml`):** PT/EN synonyms across Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, and Information Security (including AppSec, DevSecOps, SOC, Pentest, SIEM, OWASP, IAM, and GRC), non-tech noise exclusions (including workplace and physical safety roles), and quick search shortcuts.
 
 </details>
 
 <details>
-<summary><strong>Optional AI-agent workflow (Claude Code, Codex, Antigravity)</strong></summary>
+<summary><strong>Optional AI-agent workflow</strong></summary>
 
-You can use `vagascore` completely standalone from the terminal and browser, **or** open your local clone with AI agents such as Claude Code, Codex, or Antigravity. [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) guide agents to refine truthful evidence inside `data/candidate_profile.yml` without ever committing `data/` or `.env`.
+VagaScore runs completely standalone from the terminal and browser. If you choose to open your local clone with coding agents such as Claude Code, Codex, or Antigravity, [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) instruct the agent to refine truthful evidence inside `data/candidate_profile.yml` without fabricating skills and without exposing `data/` or `.env`.
 
 </details>
 
 <details>
-<summary><strong>Security & privacy (local hardening, XSS/SSRF guards, and optional Tailscale access)</strong></summary>
+<summary><strong>Security & privacy</strong></summary>
 
-- Binds to **`127.0.0.1:7433`** by default (zero network exposure).
-- Hardened response headers (`X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `CSP: frame-ancestors 'self'`, `Cache-Control: no-store` on `/api/`).
-- External job URLs are sanitized to `http://` and `https://` only (`safe_http_url`), blocking `javascript:` / `data:` links.
-- SSRF protection on optional employer-page lookups (`--resolve-employer`) blocks `localhost`, `.local`, `.internal`, loopback, and private/link-local/reserved IP ranges.
-- For optional private-network / Tailscale exposure (`100.64.0.0/10`), the server provides HMAC-signed cookies (`vcore serve --new-key`), rate limiting, and CSRF checks (`Origin` / `Sec-Fetch-Site`).
-- Atomic UTF-8 file writes with short Windows retry and cross-platform `filelock` locking.
+- **Local-only by default:** binds strictly to `127.0.0.1:7433` (zero network exposure).
+- **Hardened headers:** `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `CSP: frame-ancestors 'self'`, and `Cache-Control: no-store` on `/api/` routes.
+- **XSS protection on external links:** job URLs are validated to allow only `http://` and `https://` (`safe_http_url`), blocking schemes like `javascript:` and `data:`. Posting descriptions are HTML-escaped before highlighting terms.
+- **SSRF protection:** optional employer-page lookups (`--resolve-employer`) block `localhost`, `.local`, `.internal`, loopback, and private, link-local, or reserved IP ranges.
+- **Optional private remote access:** when exposing strictly to your own devices via [Tailscale Serve](https://tailscale.com/kb/1312/serve) (`100.64.0.0/10`), the server provides HMAC-signed cookies (`vcore serve --new-key`), rate limiting, and CSRF origin checks (`Origin` / `Sec-Fetch-Site`).
+- **Reliable persistence:** atomic UTF-8 writes with short Windows retry and cross-platform locking via [`filelock`](https://py-filelock.readthedocs.io/en/latest/).
 
 </details>
 
 ---
 
-## Documentation & Credits
+## Reference documentation & credits
 
 - [CHANGELOG.md](CHANGELOG.md): release history and public roadmap (SemVer).
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): direct dependencies, official APIs/MCPs, and conceptual inspirations.
-- [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on APIs, MCPs, and verified pitfalls.
-- [AGENTS.md](AGENTS.md): engineering guidelines and optional AI-agent workflow.
+- [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
+- [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.
 - License: [MIT](LICENSE).
