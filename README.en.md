@@ -3,29 +3,37 @@
 <div align="center">
 
 <pre>
-██╗   ██╗ █████╗  ██████╗  █████╗ ██╗  ██╗ ██████╗ ██████╗ ██████╗ ███████╗
-██║   ██║██╔══██╗██╔════╝ ██╔══██╗╚██╗██╔╝██╔════╝██╔═══██╗██╔══██╗██╔════╝
-██║   ██║███████║██║  ███╗███████║ ╚███╔╝ ██║     ██║   ██║██████╔╝█████╗  
-╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║ ██╔██╗ ██║     ██║   ██║██╔══██╗██╔══╝  
- ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║██╔╝ ██╗╚██████╗╚██████╔╝██║  ██║███████╗
-  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
-X-Ray · Vaga Score · Vagas Core · Local-First
+                                   ██╗     ██╗                                  
+██╗   ██╗ █████╗  ██████╗  █████╗  ╚██╗   ██╔╝  ██████╗ ██████╗ ██████╗ ███████╗
+██║   ██║██╔══██╗██╔════╝ ██╔══██╗  ╚██╗ ██╔╝  ██╔════╝██╔═══██╗██╔══██╗██╔════╝
+██║   ██║███████║██║  ███╗███████║   ╚████╔╝   ██║     ██║   ██║██████╔╝█████╗  
+╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║   ██╔═██╗   ██║     ██║   ██║██╔══██╗██╔══╝  
+ ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗
+  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
+                                   ╚═╝     ╚═╝                                  
+X-Ray · Vaga Score + Vagas Core · Local-First
 </pre>
 
 </div>
 
-**Local-first, transparent, evidence-based job aggregator and X-ray triage engine** (`Vaga Score · Vagas Core`).
+**VagaXcore** (**Vaga Score** + **Vagas Core**, with local **X-Ray** job triage): transparent, evidence-based job aggregator and fit engine.
 
-[Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/downloads/)
 
-Searching for a job or internship already takes enough time, planning, effort, and energy. **VagaXcore** gathers opportunities from multiple public platforms into a local interface (`http://127.0.0.1:7433`), highlights the requirements backed by your resume, surfaces work model and publication evidence, and keeps your application pipeline organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
+[Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+Searching for a job or internship already takes enough time, planning, effort, and energy. In the era of AI agents, that friction has escalated sharply: hiring pipelines combine automated ATS filters and opaque screening, while job boards are flooded with mass-generated applications.
+
+**VagaXcore** exists to help you **separate signal from noise** without adding to the spam. It gathers public openings into a local interface (`http://127.0.0.1:7433`), runs a **transparent X-ray** of real requirements against your resume, surfaces work model and publication evidence, and keeps your applications organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
 
 ### Overview of the 4 local screens
 
 | Screen | What it provides |
 | --- | --- |
 | **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
-| **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, plus the **? Diagnóstico** modal on each card. |
+| **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, plus the **Raio-X do Fit** modal on each card. |
 | **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
 | **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
 
@@ -36,9 +44,9 @@ Local interface captured with **100% fictional demo data** (`Alex Silva`, illust
 ![VagaXcore Hoje screen in light theme showing indicators, search shortcuts, and daily priorities](docs/screenshots/hoje.png)
 
 <details>
-<summary><strong>View more screens (Fit Diagnostic, Applications Kanban, and Market)</strong></summary>
+<summary><strong>View more screens (Raio-X do Fit, Applications Kanban, and Market)</strong></summary>
 
-**Vagas with ? Diagnóstico modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
+**Vagas with Raio-X do Fit modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
 
 ![Fit diagnostic modal open on top of the Vagas listing](docs/screenshots/vagas-diagnostico.png)
 
@@ -196,7 +204,7 @@ vcore doctor && vcore run && vcore serve
 
 Large-scale hiring relies on **ATS** (*Applicant Tracking Systems*) such as Gupy, Sólides, Quickin, Workday, and Greenhouse, which apply automated screening to handle thousands of applications per role.
 
-Answering automation with mass auto-apply bots or dishonest keyword stuffing degrades hiring processes and puts candidate accounts at risk. **VagaXcore** takes a disciplined alternative:
+Recruiters, hiring platforms, and candidates already use automation and AI at scale. Answering a saturated market with more mass auto-apply bots or dishonest keyword stuffing degrades the signal for everyone and puts candidate accounts at risk. **VagaXcore** takes the opposite stance: use automation **for clarity, not spam**, focusing your human energy strictly on roles with genuine fit:
 
 - **Human decisions only:** no auto-apply and no spam. You choose every single job you apply to.
 - **No mandatory logins:** logged-in LinkedIn cookie scraping (`li_at`) is intentionally excluded to protect your account.
@@ -247,6 +255,7 @@ VagaXcore runs completely standalone from the terminal and browser. If you choos
 ## Reference documentation & credits
 
 - [CHANGELOG.md](CHANGELOG.md): release history and public roadmap (SemVer).
+- [docs/DESIGN.md](docs/DESIGN.md): conceptual identity, brand mark, color system, and visual guidelines.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): direct dependencies, official APIs/MCPs, and conceptual inspirations.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
 - [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.

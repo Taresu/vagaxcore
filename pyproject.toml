@@ -5,12 +5,16 @@ build-backend = "hatchling.build"
 [project]
 name = "vagaxcore"
 version = "0.1.0"
-description = "VagaXcore: Local-First, ATS-Aware Job Scout"
+description = "VagaXcore (Vaga Score + Vagas Core): Local-First, ATS-Aware Job Scout & X-Ray Triage Engine"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
 authors = [{ name = "VagaXcore Contributors" }]
 keywords = [
+    "vagaxcore",
+    "vagascore",
+    "vaga-score",
+    "vagas-core",
     "vagas",
     "emprego",
     "estagio",
@@ -43,6 +47,12 @@ boards = ["python-jobspy>=1.1"]
 playwright = ["playwright>=1.45"]
 all = ["python-jobspy>=1.1", "playwright>=1.45"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/Taresu/vagaxcore"
+Repository = "https://github.com/Taresu/vagaxcore"
+Issues = "https://github.com/Taresu/vagaxcore/issues"
+Changelog = "https://github.com/Taresu/vagaxcore/blob/main/CHANGELOG.md"
 
 [project.scripts]
 vagaxcore = "vagaxcore.cli:main"

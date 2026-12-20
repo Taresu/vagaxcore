@@ -8,13 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Unicode block ASCII art banner for `VagaScore` printed by `vcore doctor` and featured in `README.md` / `README.en.md`.
+- Conceptual and visual identity guide in `docs/DESIGN.md` covering the VagaXcore brand mark, color system, iconography, and tone guidelines.
+- Unicode block ASCII art banner for `VagaXcore` printed by `vcore doctor` and featured in `README.md` / `README.en.md`.
 - Four sanitized `1280x820` Web UI screenshots (`docs/screenshots/`) generated from 100% fictional demo data across light and dark themes.
 - Original MIT geometric Core + Score + Scout SVG brand mark, standalone `favicon.svg`, inline stroke SVG navigation icons (replacing emojis), and persistent light/dark theme toggle (`theme.js`).
 - Fictional Markdown sample CVs (`examples/tech-junior/sample_cv.md` and `examples/tech-estagio/sample_cv.md`) for testing `vcore init --cv` out of the box.
 
 ### Changed
 
+- Enabled safe Jinja template auto-reload (`TEMPLATES_AUTO_RELOAD`) and full package `.py` reload watching in `vcore serve` (respecting `--no-reload` while keeping Flask `debug=False`).
+- Adopted the geometric Chromosome + Core SVG emblem (`_brand.html.j2` and `favicon.svg`) and renamed the Fit breakdown modal/trigger copy to **Raio-X do Fit**.
 - Rebranded project, Python package, CLI entrypoint, and GitHub repository from VagaScore (`vagascore`) to VagaXcore (`vagaxcore`), keeping the short `vcore` CLI alias.
 - Replaced the placeholder yellow accent palette in `styles.css` with a calm deep-slate and deep-teal palette (`#0e151b` / `#14b8a6` dark, `#f6f8f9` / `#0f766e` light) reserving green strictly for high Fit / covered skills.
 

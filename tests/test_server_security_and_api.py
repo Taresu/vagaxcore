@@ -175,3 +175,14 @@ def test_local_desktop_blocks_cross_site_csrf(tmp_path: Path) -> None:
         headers={"Origin": "http://localhost", "Sec-Fetch-Site": "same-origin"},
     )
     assert same_origin.status_code == 200
+
+
+def test_template_auto_reload_respects_flag(tmp_path: Path) -> None:
+    data_dir = _seed_data_dir(tmp_path)
+    app_default = create_app(data_dir)
+    assert app_default.config["TEMPLATES_AUTO_RELOAD"] is True
+    assert app_default.jinja_env.auto_reload is True
+
+    app_disabled = create_app(data_dir, auto_reload_templates=False)
+    assert app_disabled.config["TEMPLATES_AUTO_RELOAD"] is False
+    assert app_disabled.jinja_env.auto_reload is False

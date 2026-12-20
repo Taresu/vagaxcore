@@ -77,7 +77,7 @@ def _access_token(expires: int, key: str) -> str:
     return f"{expires}.{sig}"
 
 
-def create_app(data_dir: Path | str) -> Flask:
+def create_app(data_dir: Path | str, *, auto_reload_templates: bool = True) -> Flask:
     """Create and configure a Flask application bound to ``data_dir``."""
     resolved_dir = Path(data_dir).resolve()
     output_dir = resolved_dir / "output"
@@ -91,6 +91,8 @@ def create_app(data_dir: Path | str) -> Flask:
         static_url_path="/static",
     )
     app.jinja_env.autoescape = True
+    app.config["TEMPLATES_AUTO_RELOAD"] = bool(auto_reload_templates)
+    app.jinja_env.auto_reload = bool(auto_reload_templates)
 
     app_store = ApplicationStore(resolved_dir / "applications.json")
     notes_path = resolved_dir / "job_notes.json"
@@ -541,20 +543,30 @@ def create_app(data_dir: Path | str) -> Flask:
     return app
 
 
+def _py_mtimes(package_root: Path) -> dict[Path, float]:
+    mtimes: dict[Path, float] = {}
+    for py_file in sorted(package_root.rglob("*.py")):
+        try:
+            mtimes[py_file] = py_file.stat().st_mtime
+        except OSError:
+            continue
+    return mtimes
+
+
 def _watch_for_changes(data_dir: Path, server_args: list[str], interval: float = 2.0) -> None:
     """Pure-Python cross-platform watcher that reloads the server or rerenders outputs."""
-    server_file = Path(__file__).resolve()
+    package_root = Path(__file__).resolve().parents[1]
     config_files = [data_dir / "config.yml", data_dir / "candidate_profile.yml"]
 
     def _mtimes(paths: list[Path]) -> dict[Path, float]:
         return {p: p.stat().st_mtime for p in paths if p.exists()}
 
-    server_mtime = _mtimes([server_file])
+    code_mtime = _py_mtimes(package_root)
     config_mtime = _mtimes(config_files)
 
     while True:
         time.sleep(interval)
-        if _mtimes([server_file]) != server_mtime:
+        if _py_mtimes(package_root) != code_mtime:
             if os.environ.get("VAGAXCORE_SUPERVISED"):
                 os._exit(0)
             respawn_self(server_args, delay=1.0)
@@ -608,6 +620,6 @@ def run_server(
             daemon=True,
         ).start()
 
-    app = create_app(resolved)
+    app = create_app(resolved, auto_reload_templates=reload_watch)
     print(f"VagaXcore server -> http://{bind_host}:{bind_port}")
     app.run(host=bind_host, port=bind_port, debug=False)

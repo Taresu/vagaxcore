@@ -3,29 +3,37 @@
 <div align="center">
 
 <pre>
-██╗   ██╗ █████╗  ██████╗  █████╗ ██╗  ██╗ ██████╗ ██████╗ ██████╗ ███████╗
-██║   ██║██╔══██╗██╔════╝ ██╔══██╗╚██╗██╔╝██╔════╝██╔═══██╗██╔══██╗██╔════╝
-██║   ██║███████║██║  ███╗███████║ ╚███╔╝ ██║     ██║   ██║██████╔╝█████╗  
-╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║ ██╔██╗ ██║     ██║   ██║██╔══██╗██╔══╝  
- ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║██╔╝ ██╗╚██████╗╚██████╔╝██║  ██║███████╗
-  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
-Raio-X · Vaga Score · Vagas Core · Local-First
+                                   ██╗     ██╗                                  
+██╗   ██╗ █████╗  ██████╗  █████╗  ╚██╗   ██╔╝  ██████╗ ██████╗ ██████╗ ███████╗
+██║   ██║██╔══██╗██╔════╝ ██╔══██╗  ╚██╗ ██╔╝  ██╔════╝██╔═══██╗██╔══██╗██╔════╝
+██║   ██║███████║██║  ███╗███████║   ╚████╔╝   ██║     ██║   ██║██████╔╝█████╗  
+╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║   ██╔═██╗   ██║     ██║   ██║██╔══██╗██╔══╝  
+ ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗
+  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
+                                   ╚═╝     ╚═╝                                  
+Raio-X · Vaga Score + Vagas Core · Local-First
 </pre>
 
 </div>
 
-**Agregador e raio-X local de vagas, transparente e orientado a evidências** (`Vaga Score · Vagas Core`).
+**VagaXcore** (junção de **Vaga Score** + **Vagas Core**, com **Raio-X** local de cada vaga): agregador e triador transparente, orientado a evidências.
 
-[English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/downloads/)
 
-Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. O **VagaXcore** reúne oportunidades de múltiplas plataformas públicas em uma interface local (`http://127.0.0.1:7433`), destaca os requisitos que realmente aparecem no seu currículo, sinaliza modalidade e data de publicação e mantém o histórico de candidaturas organizado **sem enviar seus dados para servidores de terceiros**, sem exigir login e sem bots de envio em massa.
+[English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md)
+
+Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. Na era dos agentes de IA, esse desgaste escalou rapidamente: processos seletivos combinam filtros ATS automatizados e triagens pouco transparentes, enquanto plataformas ficam saturadas por candidaturas em massa geradas automaticamente.
+
+O **VagaXcore** existe para ajudar você a **separar o joio do trigo** sem alimentar esse ruído. Ele reúne vagas públicas em uma interface local (`http://127.0.0.1:7433`), faz um **raio-X transparente** dos requisitos reais frente ao seu currículo, sinaliza modalidade e data de publicação e organiza suas candidaturas **sem enviar seus dados para servidores de terceiros**, sem login obrigatório e sem bots de envio em massa.
 
 ### Visão geral das 4 telas locais
 
 | Tela | O que resolve na prática |
 | --- | --- |
 | **Hoje** | Prioridades diárias de leitura, alertas de saúde das fontes e atalhos diretos para busca manual. |
-| **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, além do painel **? Diagnóstico** em cada cartão. |
+| **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, além do painel **Raio-X do Fit** em cada cartão. |
 | **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
 | **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
 
@@ -36,9 +44,9 @@ Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e
 ![Tela Hoje do VagaXcore em tema claro, com indicadores, atalhos de busca e prioridades do dia](docs/screenshots/hoje.png)
 
 <details>
-<summary><strong>Ver mais telas (Diagnóstico de Fit, Candidaturas Kanban e Mercado)</strong></summary>
+<summary><strong>Ver mais telas (Raio-X do Fit, Candidaturas Kanban e Mercado)</strong></summary>
 
-**Vagas com modal ? Diagnóstico (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
+**Vagas com modal Raio-X do Fit (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
 
 ![Modal de diagnóstico de Fit aberto sobre a tela de Vagas](docs/screenshots/vagas-diagnostico.png)
 
@@ -196,7 +204,7 @@ vcore doctor && vcore run && vcore serve
 
 Processos seletivos em grande escala dependem de sistemas **ATS** (*Applicant Tracking Systems*), como Gupy, Sólides, Quickin, Workday e Greenhouse, que aplicam triagem automatizada para lidar com milhares de inscrições por vaga.
 
-Responder à automação com envio em massa (*auto-apply*) ou preenchimento artificial de palavras-chave (*keyword stuffing*) desgasta processos seletivos e expõe a conta do candidato a restrições. O **VagaXcore** adota uma postura diferente:
+Recrutadores, plataformas e candidatos já utilizam automação e IA em escala. Responder a um mercado saturado com mais envio em massa (*auto-apply*) ou preenchimento artificial de palavras-chave (*keyword stuffing*) piora o sinal para todos e coloca sua conta em risco. O **VagaXcore** parte do princípio oposto: usar automação **a favor da clareza, não do spam**, concentrando sua energia humana apenas nas vagas com aderência real:
 
 - **Decisão sempre humana:** sem auto-apply e sem spam. Você escolhe cada vaga em que decide se inscrever.
 - **Sem login obrigatório:** não inclui coleta autenticada do LinkedIn (`li_at`), evitando risco à sua conta.
@@ -247,6 +255,7 @@ O VagaXcore funciona de forma independente pelo terminal e pelo navegador. Caso 
 ## Documentação de referência e créditos
 
 - [CHANGELOG.md](CHANGELOG.md): histórico de versões e roadmap público (SemVer).
+- [docs/DESIGN.md](docs/DESIGN.md): identidade conceitual, marca, paleta de cores e diretrizes visuais.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): dependências diretas, APIs/MCPs oficiais e inspirações conceituais.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.
