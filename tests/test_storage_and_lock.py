@@ -51,8 +51,8 @@ def test_locked_creates_lock_and_allows_nested_io(tmp_path: Path) -> None:
     data_file = tmp_path / "state.json"
     with locked(data_file):
         write_json(data_file, {"ok": True})
+        assert (tmp_path / "state.json.lock").exists()
     assert read_json(data_file) == {"ok": True}
-    assert (tmp_path / "state.json.lock").exists()
 
 
 def test_application_store_lifecycle_and_validation(tmp_path: Path) -> None:
