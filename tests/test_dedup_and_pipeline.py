@@ -4,7 +4,15 @@ from pathlib import Path
 
 from vagaxcore.core.config import load_config
 from vagaxcore.core.storage import write_json
-from vagaxcore.pipeline import deduplicate, filter_jobs, run_pipeline, score_all
+from vagaxcore.pipeline import (
+    _classify_track,
+    _format_description,
+    _truncate_summary,
+    deduplicate,
+    filter_jobs,
+    run_pipeline,
+    score_all,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -158,3 +166,47 @@ def test_score_all_demotes_talent_pool_below_open_roles() -> None:
     assert [j["id"] for j in scored] == ["open_1", "pool_1"]
     assert scored[0]["talent_pool"] is False
     assert scored[1]["talent_pool"] is True
+
+
+def test_classify_track_uses_word_boundaries_and_prioritizes_fullstack() -> None:
+    cfg = load_config(REPO_ROOT / "examples" / "tech-junior", packs_dir=REPO_ROOT / "packs")
+    backend_job = {
+        "title": "Desenvolvedor Python Trainee",
+        "description": "Ambiente colaborativo com Python, Flask, SQL, PostgreSQL e Git.",
+    }
+    assert _classify_track(backend_job, cfg) == "backend"
+
+    fullstack_job = {
+        "title": "Pessoa Desenvolvedora Fullstack Júnior (Python + React)",
+        "description": "Atuação em APIs REST e interfaces web.",
+    }
+    assert _classify_track(fullstack_job, cfg) == "fullstack"
+
+
+def test_format_description_single_pass_never_corrupts_mark_tags() -> None:
+    raw = "Stack: Python, Docker Compose, Docker e <script>alert(1)</script>."
+    html = _format_description(
+        raw,
+        covered=["Python", "Docker Compose"],
+        gaps=["mark", "class", "hit", "Docker"],
+    )
+    assert "<script>" not in html
+    assert "&lt;script&gt;" not in html
+    assert '<mark class="hl-hit">Python</mark>' in html
+    assert '<mark class="hl-hit">Docker Compose</mark>' in html
+    assert '<mark class="hl-gap">Docker</mark>' in html
+    assert '<mark class="hl-gap">mark</mark>' not in html
+    assert '<mark class="hl-gap">class</mark>' not in html
+    assert '<mark class="hl-gap">hit</mark>' not in html
+    assert html.count("<mark ") == html.count("</mark>") == 3
+
+
+def test_truncate_summary_respects_word_boundary_with_ellipsis() -> None:
+    short = "Resumo curto com Python e Flask."
+    assert _truncate_summary(short, limit=240) == short
+
+    text = "Programa trainee para início de carreira com foco em código bem documentado e revisões técnicas."
+    truncated = _truncate_summary(text, limit=72)
+    assert truncated.endswith("…")
+    assert "documentad…" not in truncated
+    assert len(truncated) <= 73
