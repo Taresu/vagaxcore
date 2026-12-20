@@ -66,18 +66,18 @@ synonyms:
   - ["scrum", "kanban", "metodologias ageis", "agile"]
 
 tracks:
-  - key: backend
-    label: Backend
-    color: "#38bdf8"
-    signals: ["backend", "back-end", "back end", "api", "microservi", "java", "spring", "node", "django", "fastapi", "dotnet", ".net", "golang", "php", "laravel", "ruby"]
-  - key: frontend
-    label: Frontend
-    color: "#a78bfa"
-    signals: ["frontend", "front-end", "front end", "react", "angular", "vue", "next.js", "nextjs", "tailwind", "ui developer", "css"]
   - key: fullstack
     label: Fullstack
     color: "#34d399"
     signals: ["fullstack", "full-stack", "full stack"]
+  - key: backend
+    label: Backend
+    color: "#38bdf8"
+    signals: ["backend", "back-end", "back end", "api", "microservico", "microservicos", "microservice", "microservices", "python", "flask", "java", "spring", "node", "django", "fastapi", "dotnet", ".net", "golang", "php", "laravel", "ruby"]
+  - key: frontend
+    label: Frontend
+    color: "#a78bfa"
+    signals: ["frontend", "front-end", "front end", "react", "angular", "vue", "next.js", "nextjs", "tailwind", "ui developer", "css"]
   - key: mobile
     label: Mobile
     color: "#fb923c"
@@ -89,7 +89,7 @@ tracks:
   - key: data_ai
     label: Dados & IA
     color: "#f472b6"
-    signals: ["dados", "data", "analytics", "bi ", "business intelligence", "machine learning", "inteligencia artificial", "ai ", "llm", "etl", "cientista de dados", "power bi"]
+    signals: ["dados", "data", "analytics", "bi", "business intelligence", "machine learning", "inteligencia artificial", "ai", "llm", "etl", "cientista de dados", "power bi"]
   - key: qa
     label: QA & Testes
     color: "#2dd4bf"

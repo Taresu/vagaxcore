@@ -414,8 +414,16 @@ def _gap_terms(
     return fit_engine.unique_gaps(gaps, canon)[:8]
 
 
+def _contains_signal(text: str, signal: str) -> bool:
+    """Return True when normalized ``signal`` appears in ``text`` on word boundaries."""
+    s_norm = _norm(signal)
+    if not s_norm or s_norm not in text:
+        return False
+    return re.search(rf"(?<![a-z0-9]){re.escape(s_norm)}(?![a-z0-9])", text) is not None
+
+
 def _classify_track(job: dict[str, Any], config: dict[str, Any]) -> str:
-    """Assign a pack-driven track key (e.g. backend, frontend, data_ai) or 'other'."""
+    """Assign a pack-driven track key (e.g. fullstack, backend, data_ai) or 'other'."""
     tracks = config.get("tracks") or []
     title_norm = _norm(job.get("title") or "")
     body_norm = _norm(job.get("description") or "")
@@ -426,12 +434,11 @@ def _classify_track(job: dict[str, Any], config: dict[str, Any]) -> str:
         signals = track.get("signals") or []
         score = 0
         for sig in signals:
-            s_norm = _norm(sig)
-            if not s_norm:
+            if not _norm(sig):
                 continue
-            if s_norm in title_norm:
+            if _contains_signal(title_norm, sig):
                 score += 3
-            elif s_norm in body_norm:
+            elif _contains_signal(body_norm, sig):
                 score += 1
         if score > best_score:
             best_score = score
@@ -440,25 +447,56 @@ def _classify_track(job: dict[str, Any], config: dict[str, Any]) -> str:
 
 
 def _format_description(raw_text: str, covered: list[str], gaps: list[str]) -> str:
-    """Escape raw job text first (XSS-safe), then highlight covered terms and gaps."""
+    """Escape raw job text first (XSS-safe), then highlight covered terms and gaps in one pass."""
     plain = re.sub(r"<br\s*/?>|</(?:p|div|li|h[1-6])>", "\n", str(raw_text or ""), flags=re.I)
     plain = re.sub(r"<[^>]+>", " ", plain)
     plain = html_lib.unescape(plain)
     escaped = html_lib.escape(plain.strip())
 
-    def _wrap(text: str, terms: list[str], css_class: str) -> str:
-        for term in sorted(set(terms), key=len, reverse=True):
-            clean = str(term).strip()
-            if len(clean) < 2:
-                continue
-            escaped_term = re.escape(html_lib.escape(clean))
-            pattern = re.compile(rf"(?<![A-Za-z0-9])({escaped_term})(?![A-Za-z0-9])", re.I)
-            text = pattern.sub(rf'<mark class="{css_class}">\1</mark>', text)
-        return text
+    term_classes: dict[str, str] = {}
+    display_terms: dict[str, str] = {}
+    for term in covered:
+        clean = str(term).strip()
+        key = clean.casefold()
+        if len(clean) >= 2 and key not in term_classes:
+            term_classes[key] = "hl-hit"
+            display_terms[key] = clean
+    for term in gaps:
+        clean = str(term).strip()
+        key = clean.casefold()
+        if len(clean) >= 2 and key not in term_classes:
+            term_classes[key] = "hl-gap"
+            display_terms[key] = clean
 
-    highlighted = _wrap(escaped, covered, "hl-hit")
-    highlighted = _wrap(highlighted, gaps, "hl-gap")
+    if not term_classes:
+        return escaped.replace("\n", "<br>\n")
+
+    ordered = sorted(display_terms.values(), key=len, reverse=True)
+    escaped_map = {html_lib.escape(t).casefold(): term_classes[t.casefold()] for t in ordered}
+    pattern = re.compile(
+        rf"(?<![A-Za-z0-9])({'|'.join(re.escape(html_lib.escape(t)) for t in ordered)})(?![A-Za-z0-9])",
+        re.I,
+    )
+
+    def _replace(match: re.Match[str]) -> str:
+        token = match.group(1)
+        css_class = escaped_map.get(token.casefold(), "hl-gap")
+        return f'<mark class="{css_class}">{token}</mark>'
+
+    highlighted = pattern.sub(_replace, escaped)
     return highlighted.replace("\n", "<br>\n")
+
+
+def _truncate_summary(description: str, limit: int = 240) -> str:
+    """Strip HTML tags and truncate on a word boundary with an ellipsis when needed."""
+    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(description or ""))).strip()
+    if len(plain) <= limit:
+        return plain
+    cut = plain[:limit]
+    last_space = cut.rfind(" ")
+    if last_space >= int(limit * 0.6):
+        cut = cut[:last_space]
+    return cut.rstrip(" ,;:-.") + "…"
 
 
 def _modality_label(job: dict[str, Any]) -> str:
@@ -581,7 +619,7 @@ def score_all(
             "days_ago": days_ago,
             "deadline_days": dl_days,
             "is_recommended": total >= fit_engine.RECOMMENDED_MIN,
-            "summary": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", description)).strip()[:240],
+            "summary": _truncate_summary(description),
             "role_html": _format_description(description, parts["covered_terms"], gaps),
         })
 
