@@ -1,5 +1,15 @@
 # VagaScore
 
+```text
+██╗   ██╗ █████╗  ██████╗  █████╗ ███████╗ ██████╗ ██████╗ ██████╗ ███████╗
+██║   ██║██╔══██╗██╔════╝ ██╔══██╗██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝
+██║   ██║███████║██║  ███╗███████║███████╗██║     ██║   ██║██████╔╝█████╗  
+╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║╚════██║██║     ██║   ██║██╔══██╗██╔══╝  
+ ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║███████║╚██████╗╚██████╔╝██║  ██║███████╗
+  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
+                   Vaga Score · Vagas Core · Local-First
+```
+
 **Local-first, transparent, evidence-based job aggregator and triage engine** (`Vaga Score · Vagas Core`).
 
 [Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md)
@@ -14,6 +24,29 @@ Searching for a job or internship already demands sustained focus. **VagaScore**
 | **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, plus the **? Diagnóstico** modal on each card. |
 | **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
 | **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
+
+## Screenshots
+
+Local interface captured with **100% fictional demo data** (`Alex Silva`, illustrative companies and URLs) across light and dark themes.
+
+![VagaScore Hoje screen in light theme showing indicators, search shortcuts, and daily priorities](docs/screenshots/hoje.png)
+
+<details>
+<summary><strong>View more screens (Fit Diagnostic, Applications Kanban, and Market)</strong></summary>
+
+**Vagas with ? Diagnóstico modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
+
+![Fit diagnostic modal open on top of the Vagas listing](docs/screenshots/vagas-diagnostico.png)
+
+**Candidaturas: local Kanban (dark theme):** track status, deadlines, notes, and feedback locally.
+
+![Local Applications Kanban board in dark theme](docs/screenshots/candidaturas.png)
+
+**Mercado e Lacunas (dark theme):** most requested missing skills, track distribution, work model, and Fit bands.
+
+![Market and skill gaps dashboard in dark theme](docs/screenshots/mercado.png)
+
+</details>
 
 > [!NOTE]
 > **Compatibility:** continuously tested in real-world use on **Linux Mint 22.3**, with no Docker required. **Ubuntu 24.04** and **Windows** are currently covered only by automated CI checks (not yet manually verified on a physical machine). Other Linux distributions (Debian, Fedora, Arch, Kali, and others) and macOS are expected to work as well; reports from other environments are welcome.

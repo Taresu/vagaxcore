@@ -13,6 +13,16 @@ from vagascore.onboarding.wizard import run_init
 from vagascore.pipeline import run_pipeline
 from vagascore.web.server import run_server
 
+BANNER = (
+    "██╗   ██╗ █████╗  ██████╗  █████╗ ███████╗ ██████╗ ██████╗ ██████╗ ███████╗\n"
+    "██║   ██║██╔══██╗██╔════╝ ██╔══██╗██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝\n"
+    "██║   ██║███████║██║  ███╗███████║███████╗██║     ██║   ██║██████╔╝█████╗  \n"
+    "╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║╚════██║██║     ██║   ██║██╔══██╗██╔══╝  \n"
+    " ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║███████║╚██████╗╚██████╔╝██║  ██║███████╗\n"
+    "  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝\n"
+    "                   Vaga Score · Vagas Core · Local-First"
+)
+
 
 def _configure_stdio() -> None:
     for stream in (sys.stdout, sys.stderr):
@@ -86,7 +96,8 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
 def _cmd_doctor(args: argparse.Namespace) -> int:
     data_dir = resolve_data_dir(args.data_dir)
-    print(f"VagaScore v{__version__} - Diagnóstico do ambiente")
+    print(BANNER)
+    print(f"\nVagaScore v{__version__} - Diagnóstico do ambiente")
     print(f"  Python: {sys.version.split()[0]} ({sys.platform})")
     print(f"  Dados locais: {data_dir}")
     print(f"  Packs disponíveis: {', '.join(list_packs()) or 'nenhum encontrado'}")

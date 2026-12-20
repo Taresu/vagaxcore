@@ -1,5 +1,15 @@
 # VagaScore
 
+```text
+██╗   ██╗ █████╗  ██████╗  █████╗ ███████╗ ██████╗ ██████╗ ██████╗ ███████╗
+██║   ██║██╔══██╗██╔════╝ ██╔══██╗██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝
+██║   ██║███████║██║  ███╗███████║███████╗██║     ██║   ██║██████╔╝█████╗  
+╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║╚════██║██║     ██║   ██║██╔══██╗██╔══╝  
+ ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║███████║╚██████╗╚██████╔╝██║  ██║███████╗
+  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
+                   Vaga Score · Vagas Core · Local-First
+```
+
 **Agregador e triador local de vagas, transparente e orientado a evidências** (`Vaga Score · Vagas Core`).
 
 [English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md)
@@ -14,6 +24,29 @@ Buscar emprego ou estágio já exige atenção demais. O **VagaScore** reúne op
 | **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, além do painel **? Diagnóstico** em cada cartão. |
 | **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
 | **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
+
+## Capturas de tela
+
+Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e URLs ilustrativas) nos temas claro e escuro.
+
+![Tela Hoje do VagaScore em tema claro, com indicadores, atalhos de busca e prioridades do dia](docs/screenshots/hoje.png)
+
+<details>
+<summary><strong>Ver mais telas (Diagnóstico de Fit, Candidaturas Kanban e Mercado)</strong></summary>
+
+**Vagas com modal ? Diagnóstico (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
+
+![Modal de diagnóstico de Fit aberto sobre a tela de Vagas](docs/screenshots/vagas-diagnostico.png)
+
+**Candidaturas: Kanban local (tema escuro):** acompanhamento de status, prazos, notas e retornos sem sair da máquina.
+
+![Quadro Kanban de Candidaturas em tema escuro](docs/screenshots/candidaturas.png)
+
+**Mercado e Lacunas (tema escuro):** skills mais pedidas fora do perfil, distribuição por trilha, modalidade e faixas de Fit.
+
+![Painel de Mercado e Lacunas em tema escuro](docs/screenshots/mercado.png)
+
+</details>
 
 > [!NOTE]
 > **Compatibilidade:** o VagaScore é testado continuamente em uso real no **Linux Mint 22.3** (sem exigir Docker). No **Ubuntu 24.04** e no **Windows**, apenas os testes automatizados rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux (Debian, Fedora, Arch, Kali, entre outras) e macOS também tendem a funcionar normalmente; relatos de uso em outros ambientes são bem-vindos.

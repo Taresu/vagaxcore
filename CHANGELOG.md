@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Unicode block ASCII art banner for `VagaScore` printed by `vcore doctor` and featured in `README.md` / `README.en.md`.
+- Four sanitized `1280x820` Web UI screenshots (`docs/screenshots/`) generated from 100% fictional demo data across light and dark themes.
 - Original MIT geometric Core + Score + Scout SVG brand mark, standalone `favicon.svg`, inline stroke SVG navigation icons (replacing emojis), and persistent light/dark theme toggle (`theme.js`).
 - Fictional Markdown sample CVs (`examples/tech-junior/sample_cv.md` and `examples/tech-estagio/sample_cv.md`) for testing `vcore init --cv` out of the box.
 
