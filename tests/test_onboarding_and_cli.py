@@ -2,6 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject, NumberObject
+
 from vagaxcore import cli
 from vagaxcore.core import scheduler
 from vagaxcore.core.config import load_pack
@@ -9,6 +13,62 @@ from vagaxcore.onboarding import wizard
 from vagaxcore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("case", ["scanned", "empty", "unmatched", "encrypted", "corrupt", "image"])
+def test_invalid_cv_import_preserves_existing_profile_and_cache(tmp_path: Path, case: str, capsys) -> None:
+    data_dir = tmp_path / "data"
+    cache_dir = data_dir / "cache"
+    cache_dir.mkdir(parents=True)
+    preserved = {
+        data_dir / "config.yml": "existing configuration",
+        data_dir / "candidate_profile.yml": "existing truthful profile",
+        cache_dir / "gupy.json": "existing cached jobs",
+    }
+    for path, content in preserved.items():
+        path.write_text(content, encoding="utf-8")
+
+    suffix = {"empty": ".txt", "unmatched": ".txt", "image": ".png"}.get(case, ".pdf")
+    cv_file = tmp_path / (case + suffix)
+    if case == "empty":
+        cv_file.write_text(" \n\t", encoding="utf-8")
+    elif case == "unmatched":
+        cv_file.write_text("Experiência em jardinagem e artesanato.", encoding="utf-8")
+    elif case in ("scanned", "encrypted"):
+        writer = PdfWriter()
+        page = writer.add_blank_page(width=100, height=100)
+        image = DecodedStreamObject()
+        image.set_data(b"\xff\xff\xff")
+        image.update({
+            NameObject("/Type"): NameObject("/XObject"),
+            NameObject("/Subtype"): NameObject("/Image"),
+            NameObject("/Width"): NumberObject(1),
+            NameObject("/Height"): NumberObject(1),
+            NameObject("/ColorSpace"): NameObject("/DeviceRGB"),
+            NameObject("/BitsPerComponent"): NumberObject(8),
+        })
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/XObject"): DictionaryObject({NameObject("/Im0"): writer._add_object(image)}),
+        })
+        content = DecodedStreamObject()
+        content.set_data(b"q 100 0 0 100 0 0 cm /Im0 Do Q")
+        page[NameObject("/Contents")] = writer._add_object(content)
+        if case == "encrypted":
+            writer.encrypt("test-password")
+        with cv_file.open("wb") as stream:
+            writer.write(stream)
+    else:
+        cv_file.write_bytes(b"invalid file fixture")
+
+    assert cli.main(["init", "--non-interactive", "--cv", str(cv_file), "--data-dir", str(data_dir)]) == 1
+    error = capsys.readouterr().err
+    assert "Erro:" in error
+    if case == "scanned":
+        assert "OCR" in error
+    if case == "unmatched":
+        assert "competências" in error
+    for path, content in preserved.items():
+        assert path.read_text(encoding="utf-8") == content
 
 
 def test_cv_parser_matches_tech_br_pack() -> None:
