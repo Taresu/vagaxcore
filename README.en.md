@@ -14,7 +14,7 @@
 
 [Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md)
 
-Searching for a job or internship already demands sustained focus. **VagaScore** gathers opportunities from multiple public platforms into a local interface (`http://127.0.0.1:7433`), highlights the requirements backed by your resume, surfaces work model and publication evidence, and keeps your application pipeline organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
+Searching for a job or internship already takes enough time, planning, effort, and energy. **VagaScore** gathers opportunities from multiple public platforms into a local interface (`http://127.0.0.1:7433`), highlights the requirements backed by your resume, surfaces work model and publication evidence, and keeps your application pipeline organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
 
 ### Overview of the 4 local screens
 

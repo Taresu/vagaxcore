@@ -14,7 +14,7 @@
 
 [English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md)
 
-Buscar emprego ou estágio já exige atenção demais. O **VagaScore** reúne oportunidades de múltiplas plataformas públicas em uma interface local (`http://127.0.0.1:7433`), destaca os requisitos que realmente aparecem no seu currículo, sinaliza modalidade e data de publicação e mantém o histórico de candidaturas organizado **sem enviar seus dados para servidores de terceiros**, sem exigir login e sem bots de envio em massa.
+Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. O **VagaScore** reúne oportunidades de múltiplas plataformas públicas em uma interface local (`http://127.0.0.1:7433`), destaca os requisitos que realmente aparecem no seu currículo, sinaliza modalidade e data de publicação e mantém o histórico de candidaturas organizado **sem enviar seus dados para servidores de terceiros**, sem exigir login e sem bots de envio em massa.
 
 ### Visão geral das 4 telas locais
 
