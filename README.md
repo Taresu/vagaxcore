@@ -20,7 +20,9 @@ Raio-X · Vaga Score + Vagas Core · Local-First
 
 [English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md)
 
-Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. O **VagaXcore** reúne oportunidades de múltiplas plataformas públicas em uma interface local (`http://127.0.0.1:7433`), destaca os requisitos que realmente aparecem no seu currículo, sinaliza modalidade e data de publicação e mantém o histórico de candidaturas organizado **sem enviar seus dados para servidores de terceiros**, sem exigir login e sem bots de envio em massa.
+Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. Na era dos agentes de IA, esse desgaste escalou rapidamente: processos seletivos combinam filtros ATS automatizados e triagens pouco transparentes, enquanto plataformas ficam saturadas por candidaturas em massa geradas automaticamente.
+
+O **VagaXcore** existe para ajudar você a **separar o joio do trigo** sem alimentar esse ruído. Ele reúne vagas públicas em uma interface local (`http://127.0.0.1:7433`), faz um **raio-X transparente** dos requisitos reais frente ao seu currículo, sinaliza modalidade e data de publicação e organiza suas candidaturas **sem enviar seus dados para servidores de terceiros**, sem login obrigatório e sem bots de envio em massa.
 
 ### Visão geral das 4 telas locais
 
@@ -198,7 +200,7 @@ vcore doctor && vcore run && vcore serve
 
 Processos seletivos em grande escala dependem de sistemas **ATS** (*Applicant Tracking Systems*), como Gupy, Sólides, Quickin, Workday e Greenhouse, que aplicam triagem automatizada para lidar com milhares de inscrições por vaga.
 
-Responder à automação com envio em massa (*auto-apply*) ou preenchimento artificial de palavras-chave (*keyword stuffing*) desgasta processos seletivos e expõe a conta do candidato a restrições. O **VagaXcore** adota uma postura diferente:
+Recrutadores, plataformas e candidatos já utilizam automação e IA em escala. Responder a um mercado saturado com mais envio em massa (*auto-apply*) ou preenchimento artificial de palavras-chave (*keyword stuffing*) piora o sinal para todos e coloca sua conta em risco. O **VagaXcore** parte do princípio oposto: usar automação **a favor da clareza, não do spam**, concentrando sua energia humana apenas nas vagas com aderência real:
 
 - **Decisão sempre humana:** sem auto-apply e sem spam. Você escolhe cada vaga em que decide se inscrever.
 - **Sem login obrigatório:** não inclui coleta autenticada do LinkedIn (`li_at`), evitando risco à sua conta.

@@ -20,7 +20,9 @@ X-Ray · Vaga Score + Vagas Core · Local-First
 
 [Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md)
 
-Searching for a job or internship already takes enough time, planning, effort, and energy. **VagaXcore** gathers opportunities from multiple public platforms into a local interface (`http://127.0.0.1:7433`), highlights the requirements backed by your resume, surfaces work model and publication evidence, and keeps your application pipeline organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
+Searching for a job or internship already takes enough time, planning, effort, and energy. In the era of AI agents, that friction has escalated sharply: hiring pipelines combine automated ATS filters and opaque screening, while job boards are flooded with mass-generated applications.
+
+**VagaXcore** exists to help you **separate signal from noise** without adding to the spam. It gathers public openings into a local interface (`http://127.0.0.1:7433`), runs a **transparent X-ray** of real requirements against your resume, surfaces work model and publication evidence, and keeps your applications organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
 
 ### Overview of the 4 local screens
 
@@ -198,7 +200,7 @@ vcore doctor && vcore run && vcore serve
 
 Large-scale hiring relies on **ATS** (*Applicant Tracking Systems*) such as Gupy, Sólides, Quickin, Workday, and Greenhouse, which apply automated screening to handle thousands of applications per role.
 
-Answering automation with mass auto-apply bots or dishonest keyword stuffing degrades hiring processes and puts candidate accounts at risk. **VagaXcore** takes a disciplined alternative:
+Recruiters, hiring platforms, and candidates already use automation and AI at scale. Answering a saturated market with more mass auto-apply bots or dishonest keyword stuffing degrades the signal for everyone and puts candidate accounts at risk. **VagaXcore** takes the opposite stance: use automation **for clarity, not spam**, focusing your human energy strictly on roles with genuine fit:
 
 - **Human decisions only:** no auto-apply and no spam. You choose every single job you apply to.
 - **No mandatory logins:** logged-in LinkedIn cookie scraping (`li_at`) is intentionally excluded to protect your account.
