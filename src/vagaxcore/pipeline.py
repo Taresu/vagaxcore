@@ -489,7 +489,8 @@ def _format_description(raw_text: str, covered: list[str], gaps: list[str]) -> s
 
 def _truncate_summary(description: str, limit: int = 240) -> str:
     """Strip HTML tags and truncate on a word boundary with an ellipsis when needed."""
-    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(description or ""))).strip()
+    plain = html_lib.unescape(re.sub(r"<[^>]+>", " ", str(description or "")))
+    plain = re.sub(r"\s+", " ", plain).strip()
     if len(plain) <= limit:
         return plain
     cut = plain[:limit]

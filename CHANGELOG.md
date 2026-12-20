@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Decode HTML entities before shortening job summaries so non-breaking spaces from real listings do not appear literally or cause horizontal overflow on mobile.
 - Reject unreadable, empty, or unrecognized CV imports before replacing existing candidate data; scanned PDFs now explain the lack of built-in OCR instead of receiving default skills.
 
 ### Planned for 0.3.0
