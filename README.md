@@ -74,11 +74,13 @@ Antes de começar, você precisa apenas de duas ferramentas no computador:
 - **Alternativa sem `uv`:** **[Python 3.12+](https://www.python.org/downloads/)** com os recursos nativos [`venv`](https://docs.python.org/3/library/venv.html) e [`pip`](https://pip.pypa.io/en/stable/).
 
 <details>
-<summary><strong>Passo 1: Instalar o <code>uv</code> (caso ainda não esteja instalado)</strong></summary>
+<summary><strong>Linux ou macOS (Bash/Zsh): guia completo</strong></summary>
+
+*(Testado continuamente em uso real no Linux Mint 22.3; Ubuntu 24.04 coberto apenas no CI automatizado, e demais distribuições Linux/macOS ainda não testados.)*
+
+#### 1. Instalar o `uv` (caso ainda não esteja instalado)
 
 Consulte também os métodos oficiais na [documentação do `uv`](https://docs.astral.sh/uv/getting-started/installation/).
-
-**Linux / macOS (Bash/Zsh):**
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -90,22 +92,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 Depois, abra um novo terminal ou execute `source ~/.local/bin/env` para que o comando `uv` fique disponível no `PATH`.
 
-**Windows 11 (PowerShell):**
-
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-# Alternativa via winget:
-# winget install --id=astral-sh.uv -e
-```
-
-Reabra o PowerShell após a instalação para atualizar o `PATH`.
-
-</details>
-
-<details>
-<summary><strong>Passo 2: Clonar e executar no Linux ou macOS (Bash/Zsh)</strong></summary>
-
-*(Testado continuamente em uso real no Linux Mint 22.3; Ubuntu 24.04 coberto apenas no CI automatizado, e demais distribuições Linux/macOS ainda não testados.)*
+#### 2. Clonar, configurar e executar
 
 ```bash
 git clone https://github.com/Taresu/vagaxcore.git
@@ -123,12 +110,49 @@ Em seguida, abra **`http://127.0.0.1:7433`** no navegador.
 
 Durante a configuração interativa (`vcore init`), pressione **Enter** para aceitar o valor padrão entre `[colchetes]` ou para pular campos marcados com `[Enter para pular]`.
 
+#### Alternativa sem `uv` (`venv` e `pip`)
+
+Se preferir usar apenas a biblioteca padrão do Python 3.12+ ([`venv`](https://docs.python.org/3/library/venv.html) e [`pip`](https://pip.pypa.io/en/stable/)):
+
+```bash
+git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+vcore doctor && vcore run && vcore serve
+```
+
+#### Agendamento diário no Linux (`systemd --user`)
+
+Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html):
+
+```bash
+uv run vcore schedule install --time 08:30
+uv run vcore schedule status
+```
+
 </details>
 
 <details>
-<summary><strong>Passo 2: Clonar e executar no Windows 11 (PowerShell)</strong></summary>
+<summary><strong>Windows 11 (PowerShell): guia completo</strong></summary>
 
 *(Coberto por testes automatizados no CI em Windows, ainda sem validação manual em máquina física.)*
+
+#### 1. Instalar o `uv` (caso ainda não esteja instalado)
+
+Consulte também os métodos oficiais na [documentação do `uv`](https://docs.astral.sh/uv/getting-started/installation/).
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+# Alternativa via winget:
+# winget install --id=astral-sh.uv -e
+```
+
+Reabra o PowerShell após a instalação para atualizar o `PATH`.
+
+#### 2. Clonar, configurar e executar
 
 ```powershell
 git clone https://github.com/Taresu/vagaxcore.git
@@ -146,27 +170,35 @@ Em seguida, abra **`http://127.0.0.1:7433`** no navegador.
 
 Durante a configuração interativa (`vcore init`), pressione **Enter** para aceitar o valor padrão entre `[colchetes]` ou para pular campos marcados com `[Enter para pular]`.
 
-</details>
+#### Alternativa sem `uv` (`venv` e `pip`)
 
-<details>
-<summary><strong>Alternativa sem <code>uv</code> (Python 3.12+ com <code>venv</code> e <code>pip</code>)</strong></summary>
+Se preferir usar apenas a biblioteca padrão do Python 3.12+ ([`venv`](https://docs.python.org/3/library/venv.html) e [`pip`](https://pip.pypa.io/en/stable/)):
 
-Se preferir usar apenas a biblioteca padrão do Python ([`venv`](https://docs.python.org/3/library/venv.html) e [`pip`](https://pip.pypa.io/en/stable/)):
-
-```bash
+```powershell
 git clone https://github.com/Taresu/vagaxcore.git
 cd vagaxcore
-python3 -m venv .venv
-source .venv/bin/activate   # No Windows PowerShell: .\.venv\Scripts\Activate.ps1
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -e .
-vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
-vcore doctor && vcore run && vcore serve
+vcore init --pack tech-br --cv examples\tech-junior\sample_cv.md
+vcore doctor
+vcore run
+vcore serve
+```
+
+#### Agendamento diário no Windows (Task Scheduler)
+
+Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page):
+
+```powershell
+uv run vcore schedule install --time 08:30
+uv run vcore schedule status
 ```
 
 </details>
 
 <details>
-<summary><strong>Passo 3: Modo estágio, coleta rápida, extras opcionais e agendamento diário</strong></summary>
+<summary><strong>Próximos passos (Linux e Windows): estágio, coleta rápida, extras e desenvolvimento</strong></summary>
 
 - **Testar o modo estágio** com o currículo fictício incluído:
   ```bash
@@ -185,11 +217,6 @@ vcore doctor && vcore run && vcore serve
   ```bash
   uv sync --extra dev
   uv run ruff check src tests && uv run pytest -v
-  ```
-- **Agendamento diário nativo** via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) (Linux com systemd) ou [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page) (Windows 11):
-  ```bash
-  uv run vcore schedule install --time 08:30
-  uv run vcore schedule status
   ```
 - **Atalhos de linha de comando:** tanto `vagaxcore` quanto `vcore` executam o mesmo CLI (`init`, `doctor`, `run`, `serve`, `schedule`).
 
