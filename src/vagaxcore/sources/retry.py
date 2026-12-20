@@ -4,9 +4,7 @@ from __future__ import annotations
 import hashlib
 import time
 from collections.abc import Callable
-from typing import TypeVar
 
-T = TypeVar("T")
 MAX_ATTEMPTS = 3
 
 
@@ -15,7 +13,7 @@ def stable_hash(value: str) -> str:
     return hashlib.sha256(str(value).encode("utf-8")).hexdigest()[:16]
 
 
-def retry_call(action: Callable[[], T], label: str, attempts: int = MAX_ATTEMPTS) -> T:
+def retry_call[T](action: Callable[[], T], label: str, attempts: int = MAX_ATTEMPTS) -> T:
     """Retry a transient external HTTP/page fetch with linear backoff."""
     for attempt in range(1, attempts + 1):
         try:

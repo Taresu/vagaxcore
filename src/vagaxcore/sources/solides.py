@@ -9,6 +9,7 @@ from typing import Any
 
 import requests
 
+from vagaxcore import __version__
 from vagaxcore.core.query_catalog import queries_for_source
 from vagaxcore.sources.retry import retry_call
 
@@ -44,7 +45,7 @@ class Client:
             {
                 "protocolVersion": PROTOCOL,
                 "capabilities": {},
-                "clientInfo": {"name": "vagaxcore", "version": "0.1.0"},
+                "clientInfo": {"name": "vagaxcore", "version": __version__},
             },
         )
         self._headers["MCP-Protocol-Version"] = PROTOCOL

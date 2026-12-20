@@ -6,23 +6,40 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Planned for 0.3.0
+
+- Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`).
+- Pipeline extension hooks for custom filters, enrichment passes, and post-scoring annotations without forking `pipeline.py`.
+- Web UI extension hooks for mounting extra Flask Blueprints and navigation tabs via `create_app()`.
+- Versioned public schemas for `jobs.json` and `config.yml`.
+- Automatic cached `fetch_detail()` enrichment pass for Gupy, Sólides, and Catho.
+- Prompt-injection / hidden-text sanitization (`posting_guard`), multi-city posting grouping, and client-side action-priority sorting toggle.
+
+## [0.2.0] - 2026-12-20
+
 ### Added
 
+- Open-source community health files (`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`), `[project.urls]` metadata, and README CI/MIT/Python badges (PR #6).
 - Conceptual and visual identity guide in `docs/DESIGN.md` covering the VagaXcore brand mark, color system, iconography, and tone guidelines.
-- Unicode block ASCII art banner for `VagaXcore` printed by `vcore doctor` and featured in `README.md` / `README.en.md`.
+- Unicode block ASCII art banner for `VagaXcore` (8-row, 80-column centered banner with taller `X`) printed by `vcore doctor` and featured in `README.md` / `README.en.md`.
 - Four sanitized `1280x820` Web UI screenshots (`docs/screenshots/`) generated from 100% fictional demo data across light and dark themes.
-- Original MIT geometric Core + Score + Scout SVG brand mark, standalone `favicon.svg`, inline stroke SVG navigation icons (replacing emojis), and persistent light/dark theme toggle (`theme.js`).
+- Original MIT geometric Chromosome + Core SVG brand mark, standalone `favicon.svg`, inline stroke SVG navigation icons (replacing emojis), and persistent light/dark theme toggle (`theme.js`).
 - Fictional Markdown sample CVs (`examples/tech-junior/sample_cv.md` and `examples/tech-estagio/sample_cv.md`) for testing `vcore init --cv` out of the box.
 
 ### Changed
 
+- Aligned `requires-python = ">=3.12"` and Ruff `target-version = "py312"`, removing vulnerable transitive `soupsieve 2.10` from `uv.lock` so only patched `soupsieve 4.1.6` is locked (resolving Dependabot alerts #1, #2, and #3).
+- Synced Sólides MCP `clientInfo.version` automatically from `vagaxcore.__version__`.
 - Enabled safe Jinja template auto-reload (`TEMPLATES_AUTO_RELOAD`) and full package `.py` reload watching in `vcore serve` (respecting `--no-reload` while keeping Flask `debug=False`).
 - Adopted the geometric Chromosome + Core SVG emblem (`_brand.html.j2` and `favicon.svg`) and renamed the Fit breakdown modal/trigger copy to **Raio-X do Fit**.
 - Rebranded project, Python package, CLI entrypoint, and GitHub repository from VagaScore (`vagascore`) to VagaXcore (`vagaxcore`), keeping the short `vcore` CLI alias.
+- Sharpened README positioning around separating signal from noise in the AI-agent era and documented `uv` / `venv` setup with official links.
 - Replaced the placeholder yellow accent palette in `styles.css` with a calm deep-slate and deep-teal palette (`#0e151b` / `#14b8a6` dark, `#f6f8f9` / `#0f766e` light) reserving green strictly for high Fit / covered skills.
 
 ### Fixed
 
+- Enforced `Sec-Fetch-Site: cross-site` and mismatched `Origin` CSRF checks on all local mutations, added fail-closed DNS public-IP resolution checks and manual redirect validation (max 3 hops) in `sources/employer_page.py`, and expanded `BOARD_HOSTS` (PR #4).
+- Used word-boundary matching in `_classify_track`, prioritized `fullstack`, refined `backend`/`data_ai` signals in `packs/tech-br.yml`, rewrote `_format_description` as a single regex pass over escaped text, and truncated card summaries cleanly on word boundaries with ellipsis (PR #2).
 - Skip sources whose optional dependency is not installed (`python-jobspy`) with status `skipped` instead of throwing `RuntimeError` or raising false `unavailable` alerts, and auto-detect `jobspy` during `vcore init`.
 - Clear stale source cache files (`data/cache/*.json`, preserving `employer_modality.json` and user files) when re-running `vcore init`.
 - Normalize remote locations in cross-source deduplication so remote postings with `location="Remoto"` and `location=""` merge and retain verified `publication_evidence`.
@@ -34,15 +51,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Populate track-specific internship `target_roles` for all 8 Tech tracks (including `security`, `cloud_devops`, and `data_ai`) in `onboarding/wizard.py`.
 - Prefix `vcore init` next-step hints and `vcore doctor` missing-config guidance with `uv run`.
 - Check `.lock` file existence while the `filelock` context is held in `tests/test_storage_and_lock.py` so the test passes on `windows-latest` (`WindowsFileLock` unlinks the file on release).
-
-### Planned for 0.2.0
-
-- Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`).
-- Pipeline extension hooks for custom filters, enrichment passes, and post-scoring annotations without forking `pipeline.py`.
-- Web UI extension hooks for mounting extra Flask Blueprints and navigation tabs via `create_app()`.
-- Versioned public schemas for `jobs.json` and `config.yml`.
-- Automatic cached `fetch_detail()` enrichment pass for Gupy, Sólides, and Catho.
-- Prompt-injection / hidden-text sanitization (`posting_guard`), multi-city posting grouping, and client-side action-priority sorting toggle.
 
 ## [0.1.0] - 2026-12-20
 

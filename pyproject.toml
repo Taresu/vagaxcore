@@ -4,11 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vagaxcore"
-version = "0.1.0"
+version = "0.2.0"
 description = "VagaXcore (Vaga Score + Vagas Core): Local-First, ATS-Aware Job Scout & X-Ray Triage Engine"
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 authors = [{ name = "VagaXcore Contributors" }]
 keywords = [
     "vagaxcore",
@@ -67,7 +67,7 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 110
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
