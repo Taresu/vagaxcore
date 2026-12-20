@@ -355,14 +355,14 @@ def run_init(
         final_level = _prompt("Nível alvo (estagio / junior / pleno)", default_level)
         final_city = city or _prompt("Sua cidade principal", "São Paulo")
         final_state = state_code or _prompt("Sigla do estado (UF)", "SP")
-        metro_raw = _prompt("Cidades vizinhas/região metropolitana (separadas por vírgula)", optional=True)
+        metro_raw = _prompt("Outras cidades onde você aceitaria trabalhar presencial/híbrido (separadas por vírgula)", optional=True)
         metro_cities = [c.strip() for c in metro_raw.split(",") if c.strip()]
         default_tracks = ",".join(tracks or (cv_match or {}).get("detected_tracks") or ["backend", "fullstack"])
         tracks_raw = _prompt("Trilhas Tech (ex: backend,frontend,fullstack,data_ai,qa,cloud_devops,mobile,security)", default_tracks)
         final_tracks = _normalize_tracks([t.strip() for t in tracks_raw.split(",") if t.strip()])
-        excl_raw = _prompt("Exclusões extras de título (separadas por vírgula)", optional=True)
+        excl_raw = _prompt("Palavras para ignorar no título da vaga (ex: suporte, comercial, vendas; separadas por vírgula)", optional=True)
         extra_exclusions = [e.strip() for e in excl_raw.split(",") if e.strip()]
-        aff_raw = _prompt("Priorizar vagas afirmativas? Grupos (ex: mulheres,pcd,negros)", optional=True)
+        aff_raw = _prompt("Destacar vagas afirmativas de algum grupo? (ex: mulheres, pcd, negros, lgbtqia+, 50+)", optional=True)
         affirmative_groups = [a.strip() for a in aff_raw.split(",") if a.strip()]
 
     config, profile = build_initial_files(
