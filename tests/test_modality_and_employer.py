@@ -55,7 +55,60 @@ def test_employer_url_blocks_ssrf_targets() -> None:
         "http://10.0.0.1/internal",
         "http://[::1]/",
         "javascript:alert(1)",
+        "https://cadernonacional.com.br/vaga/123",
+        "https://guiasaoroque.com.br/empregos/123",
     )
     for url in blocked:
         assert employer_page.is_employer_url(url) is False, f"expected blocked URL: {url}"
     assert employer_page.is_employer_url("https://empresa.gupy.io/job/123") is True
+
+
+class _FakeResponse:
+    def __init__(self, status_code: int, body: bytes = b"", headers: dict[str, str] | None = None) -> None:
+        self.status_code = status_code
+        self._body = body
+        self.headers = headers or {}
+        self.encoding = "utf-8"
+
+    def __enter__(self) -> _FakeResponse:
+        return self
+
+    def __exit__(self, *args) -> None:
+        return None
+
+    def iter_content(self, _chunk_size: int):
+        yield self._body
+
+
+def test_fetch_blocks_non_public_dns_and_ssrf_redirects() -> None:
+    calls: list[str] = []
+
+    def fake_get(url: str, **kwargs):
+        assert kwargs.get("allow_redirects") is False
+        calls.append(url)
+        if url == "https://redirect.example/job":
+            return _FakeResponse(302, headers={"Location": "http://127.0.0.1/secret"})
+        if url == "https://valid-redirect.example/start":
+            return _FakeResponse(302, headers={"Location": "https://empresa.gupy.io/job/999"})
+        if url == "https://empresa.gupy.io/job/999":
+            return _FakeResponse(200, body=b"<html>ok</html>")
+        raise AssertionError(f"unexpected URL requested: {url}")
+
+    def private_dns(host: str, _port):
+        if host == "rebind.example":
+            return [(2, 1, 6, "", ("127.0.0.1", 0))]
+        if host == "meta.example":
+            return [(2, 1, 6, "", ("169.254.169.254", 0))]
+        return [(2, 1, 6, "", ("93.184.216.34", 0))]
+
+    assert employer_page._fetch("https://rebind.example/job", resolver=private_dns, http_get=fake_get) is None
+    assert employer_page._fetch("https://meta.example/job", resolver=private_dns, http_get=fake_get) is None
+    assert calls == []
+
+    assert employer_page._fetch("https://redirect.example/job", resolver=private_dns, http_get=fake_get) is None
+    assert calls == ["https://redirect.example/job"]
+
+    calls.clear()
+    body = employer_page._fetch("https://valid-redirect.example/start", resolver=private_dns, http_get=fake_get)
+    assert body == "<html>ok</html>"
+    assert calls == ["https://valid-redirect.example/start", "https://empresa.gupy.io/job/999"]
