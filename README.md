@@ -24,7 +24,7 @@ O **VagaScore** existe para o caminho ético e estratégico:
 
 ## Recursos principais
 
-- **Cross-platform nativo**: **Ubuntu 24.04** e **Windows 11** via [`uv`](https://docs.astral.sh/uv/) (sem exigir Docker).
+- **Cross-platform nativo**: testado continuamente no **Ubuntu 24.04** e **Windows 11** (sem exigir Docker). Outras distribuições Linux (Debian, Fedora, Arch, Kali, Mint, etc.) e macOS também tendem a funcionar normalmente — apenas ainda não foram testadas no CI (relatos são bem-vindos).
 - **Fontes públicas integradas** (sem login): API Gupy, MCP oficial da Sólides, Quickin (sitemap + JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (extra opcional `python-jobspy`), ProgramaThor, Trampos.co e MeuHome.
 - **BYOK opcional** (`.env`): descoberta de posts públicos de contratação no LinkedIn (`linkedin_posts`) usando **sua própria chave** Tavily, Serper ou Brave.
 - **Dois modos de senioridade prontos** (parametrizáveis):
@@ -36,46 +36,94 @@ O **VagaScore** existe para o caminho ético e estratégico:
   2. **Vagas**: filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, com modal **? Diagnóstico**.
   3. **Candidaturas**: Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`), notas, prazos, feedback e calibração empírica do funil.
   4. **Mercado**: "O que estudar" (gaps mais pedidos), trilhas Tech, modalidade, faixas de Fit, saúde/cobertura das fontes e descartes.
-- **Agendamento nativo (`vcore schedule install`)**: `systemd --user` (`Persistent=true`) no Ubuntu 24.04 e Windows Task Scheduler (`StartWhenAvailable=true`) no Windows 11.
+- **Agendamento nativo (`vcore schedule install`)**: `systemd --user` (`Persistent=true`) em distribuições Linux com systemd e Windows Task Scheduler (`StartWhenAvailable=true`) no Windows 11.
 
 ---
 
 ## Instalação rápida
 
-### Ubuntu 24.04 (Bash)
+### Pré-requisitos
+
+- **`git`** para clonar o repositório (ou baixe o `.zip` direto pelo GitHub).
+- **[`uv`](https://docs.astral.sh/uv/)** (recomendado — baixa o Python 3.12+ automaticamente se você não tiver) **ou** Python 3.12+ com `venv` e `pip`.
+
+### Passo 1 — Instalar o `uv` (se ainda não tiver)
+
+**Linux / macOS (Bash/Zsh):**
 
 ```bash
-uv sync --extra dev
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# Alternativas: brew install uv (macOS/Linuxbrew) | pacman -S uv (Arch) | pipx install uv
+```
+
+> Depois abra um novo terminal ou execute `source ~/.local/bin/env` para o comando `uv` ficar disponível no `PATH`.
+
+**Windows 11 (PowerShell):**
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+# Alternativa via winget:
+# winget install --id=astral-sh.uv -e
+```
+
+> Reabra o PowerShell após a instalação para atualizar o `PATH`.
+
+### Passo 2 — Clonar e rodar
+
+#### Linux / macOS (Bash/Zsh)
+
+*(Testado continuamente no Ubuntu 24.04; outras distros Linux e macOS ainda não foram validadas no CI.)*
+
+```bash
+git clone https://github.com/Taresu/vagascore.git
+cd vagascore
+uv sync
+# Para quem for rodar testes/lint (contribuidores): uv sync --extra dev
 # Opcional: Indeed/Glassdoor via JobSpy e render JS via Playwright
 # uv sync --extra all
 # uv run playwright install chromium
 
-uv run vcore init --pack tech-br --cv /caminho/para/seu_cv.pdf
+uv run vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+# (ou passe o caminho do seu próprio CV em .pdf, .txt ou .md)
 uv run vcore doctor
 uv run vcore run
 uv run vcore serve
 ```
 
-### Windows 11 (PowerShell)
+#### Windows 11 (PowerShell)
 
 ```powershell
-uv sync --extra dev
+git clone https://github.com/Taresu/vagascore.git
+cd vagascore
+uv sync
+# Para quem for rodar testes/lint (contribuidores): uv sync --extra dev
 # Opcional: Indeed/Glassdoor via JobSpy e render JS via Playwright
 # uv sync --extra all
 # uv run playwright install chromium
 
-uv run vcore init --pack tech-br --cv C:\caminho\para\seu_cv.pdf
+uv run vcore init --pack tech-br --cv examples\tech-junior\sample_cv.md
+# (ou passe o caminho do seu próprio CV em .pdf, .txt ou .md)
 uv run vcore doctor
 uv run vcore run
 uv run vcore serve
+```
+
+### Alternativa sem `uv` (Python 3.12+ com `venv` + `pip`)
+
+```bash
+git clone https://github.com/Taresu/vagascore.git
+cd vagascore
+python3 -m venv .venv
+source .venv/bin/activate   # no Windows PowerShell: .\.venv\Scripts\Activate.ps1
+pip install -e .
+vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+vcore doctor && vcore run && vcore serve
 ```
 
 > Atalho CLI: tanto `vagascore` quanto `vcore` funcionam (`vcore init`, `vcore run`, `vcore serve`, `vcore doctor`, `vcore schedule install`).
 >
-> Quer testar antes de usar o seu próprio currículo? Use um dos CVs fictícios incluídos no repositório:
+> Quer testar no modo estágio antes de usar o seu próprio currículo?
 > ```bash
-> uv run vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
-> # ou para estágio:
 > uv run vcore init --pack tech-br --cv examples/tech-estagio/sample_cv.md
 > ```
 
