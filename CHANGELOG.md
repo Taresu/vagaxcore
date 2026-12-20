@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Enabled safe Jinja template auto-reload (`TEMPLATES_AUTO_RELOAD`) and full package `.py` reload watching in `vcore serve` (respecting `--no-reload` while keeping Flask `debug=False`).
 - Adopted the geometric Chromosome + Core SVG emblem (`_brand.html.j2` and `favicon.svg`) and renamed the Fit breakdown modal/trigger copy to **Raio-X do Fit**.
 - Rebranded project, Python package, CLI entrypoint, and GitHub repository from VagaScore (`vagascore`) to VagaXcore (`vagaxcore`), keeping the short `vcore` CLI alias.
 - Replaced the placeholder yellow accent palette in `styles.css` with a calm deep-slate and deep-teal palette (`#0e151b` / `#14b8a6` dark, `#f6f8f9` / `#0f766e` light) reserving green strictly for high Fit / covered skills.
