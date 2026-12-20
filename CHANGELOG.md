@@ -8,7 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Original MIT geometric Core + Score + Scout SVG brand mark, standalone `favicon.svg`, inline stroke SVG navigation icons (replacing emojis), and persistent light/dark theme toggle (`theme.js`).
 - Fictional Markdown sample CVs (`examples/tech-junior/sample_cv.md` and `examples/tech-estagio/sample_cv.md`) for testing `vcore init --cv` out of the box.
+
+### Changed
+
+- Replaced the placeholder yellow accent palette in `styles.css` with a calm deep-slate and deep-teal palette (`#0e151b` / `#14b8a6` dark, `#f6f8f9` / `#0f766e` light) reserving green strictly for high Fit / covered skills.
 
 ### Fixed
 

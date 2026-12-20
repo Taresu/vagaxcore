@@ -71,6 +71,13 @@ def test_pages_apis_and_security_headers(tmp_path: Path) -> None:
         assert resp.headers["X-Frame-Options"] == "SAMEORIGIN"
         assert resp.headers["Content-Security-Policy"] == "frame-ancestors 'self'"
 
+    hoje_html = client.get("/").get_data(as_text=True)
+    assert "favicon.svg" in hoje_html
+    assert 'class="nav-icon"' in hoje_html
+    assert "#facc15" not in hoje_html
+    assert client.get("/static/favicon.svg").status_code == 200
+    assert client.get("/static/theme.js").status_code == 200
+
     # API CRUD cycle
     put_resp = client.put(
         "/api/applications/gupy_1",

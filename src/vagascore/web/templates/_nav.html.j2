@@ -1,17 +1,45 @@
 {% from '_brand.html.j2' import vagascore_mark %}
 <nav class="tabbar" aria-label="Navegação principal do VagaScore">
-  <a href="/" class="tab-brand" aria-label="VagaScore, início">{{ vagascore_mark('tab-brand-mark') }}<span>VagaScore</span></a>
+  <a href="/" class="tab-brand" aria-label="VagaScore, início">
+    {{ vagascore_mark('tab-brand-mark') }}
+    <span>Vaga<span class="brand-sc">SC</span>ore</span>
+  </a>
   <a href="/" class="tab{% if active_tab == 'hoje' %} active{% endif %}"{% if active_tab == 'hoje' %} aria-current="page"{% endif %}>
-    <span aria-hidden="true">☀️</span><span>Hoje</span>
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+    </svg>
+    <span>Hoje</span>
   </a>
   <a href="/vagas" class="tab{% if active_tab == 'vagas' %} active{% endif %}"{% if active_tab == 'vagas' %} aria-current="page"{% endif %}>
-    <span aria-hidden="true">📋</span><span>Vagas</span>
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="7" width="18" height="13" rx="2"/>
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      <path d="M3 13h18"/>
+    </svg>
+    <span>Vagas</span>
   </a>
   <a href="/candidaturas" class="tab{% if active_tab == 'candidaturas' %} active{% endif %}"{% if active_tab == 'candidaturas' %} aria-current="page"{% endif %}>
-    <span aria-hidden="true">🗂️</span><span>Candidaturas</span>
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="5" height="16" rx="1"/>
+      <rect x="10" y="4" width="5" height="11" rx="1"/>
+      <rect x="17" y="4" width="4" height="14" rx="1"/>
+    </svg>
+    <span>Candidaturas</span>
   </a>
   <a href="/mercado" class="tab{% if active_tab == 'mercado' %} active{% endif %}"{% if active_tab == 'mercado' %} aria-current="page"{% endif %}>
-    <span aria-hidden="true">🧭</span><span>Mercado</span>
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 19V5"/>
+      <path d="M4 19h16"/>
+      <rect x="8" y="12" width="3" height="5" rx="0.5"/>
+      <rect x="13" y="8" width="3" height="9" rx="0.5"/>
+      <rect x="18" y="10" width="2" height="7" rx="0.5"/>
+    </svg>
+    <span>Mercado</span>
   </a>
-  <span class="tab-meta">Local-first · {{ generated_at or 'aguardando coleta' }}</span>
+  <span class="tab-meta">
+    <span>Local-first · {{ generated_at or 'aguardando coleta' }}</span>
+    <button type="button" id="theme-toggle" class="theme-toggle" onclick="toggleVagaScoreTheme()">Tema claro</button>
+  </span>
 </nav>
