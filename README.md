@@ -18,7 +18,11 @@ Raio-X · Vaga Score + Vagas Core · Local-First
 
 **VagaXcore** (junção de **Vaga Score** + **Vagas Core**, com **Raio-X** local de cada vaga): agregador e triador transparente, orientado a evidências.
 
-[English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/downloads/)
+
+[English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md)
 
 Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. Na era dos agentes de IA, esse desgaste escalou rapidamente: processos seletivos combinam filtros ATS automatizados e triagens pouco transparentes, enquanto plataformas ficam saturadas por candidaturas em massa geradas automaticamente.
 
