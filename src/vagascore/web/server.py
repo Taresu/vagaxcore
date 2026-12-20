@@ -23,7 +23,7 @@ from vagascore.core.applications import STATUSES, ApplicationStore
 from vagascore.core.config import load_config
 from vagascore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagascore.core.storage import locked, read_json, write_json
-from vagascore.pipeline import build_market_context, run_pipeline
+from vagascore.pipeline import build_market_context, run_pipeline, safe_http_url
 from vagascore.scoring import fit_engine
 
 ACCESS_COOKIE = "vagascore_access"
@@ -405,6 +405,8 @@ def create_app(data_dir: Path | str) -> Flask:
         payload = request.get_json(silent=True) or {}
         if payload.get("status") not in STATUSES:
             return jsonify({"error": "Status inválido"}), 400
+        if "url" in payload:
+            payload["url"] = safe_http_url(payload.get("url"))
         if payload.get("status") == "applied":
             evidence = _priority_evidence_for(job_id)
             if evidence:

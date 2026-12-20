@@ -89,3 +89,18 @@ def test_internship_wizard_adds_security_and_cloud_roles() -> None:
     assert "estágio segurança da informação" in roles
     assert "cybersecurity intern" in roles
     assert "estágio devops" in roles
+
+
+def test_optional_prompt_and_track_aliases(monkeypatch) -> None:
+    prompts: list[str] = []
+
+    def fake_input(prompt: str) -> str:
+        prompts.append(prompt)
+        return ""
+
+    monkeypatch.setattr("builtins.input", fake_input)
+    result = wizard._prompt("Exclusões extras de título", optional=True)
+    assert result == ""
+    assert "[Enter para pular]" in prompts[0]
+
+    assert wizard._normalize_tracks(["segurança", "appsec", "dados"]) == ["security", "data_ai"]

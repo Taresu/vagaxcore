@@ -83,7 +83,7 @@
           const card = document.createElement('div');
           card.className = 'kanban-card';
           const h3 = document.createElement('h3');
-          if (item.url) {
+          if (item.url && /^https?:\/\//i.test(item.url)) {
             const a = document.createElement('a');
             a.href = item.url;
             a.target = '_blank';

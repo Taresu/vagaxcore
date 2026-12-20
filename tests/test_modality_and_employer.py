@@ -45,3 +45,17 @@ def test_employer_page_fail_closed_date_promotion(tmp_path: Path) -> None:
     meta_untrusted = employer_page.read_page_metadata(html, "https://reposter.example/job/1", "Dev Python", company="Acme")
     assert meta_untrusted["date_confidence"] == "low"
     assert meta_untrusted["date_basis"] == "third_party_jsonld"
+
+
+def test_employer_url_blocks_ssrf_targets() -> None:
+    blocked = (
+        "http://127.0.0.1/admin",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://localhost:7433/",
+        "http://10.0.0.1/internal",
+        "http://[::1]/",
+        "javascript:alert(1)",
+    )
+    for url in blocked:
+        assert employer_page.is_employer_url(url) is False, f"expected blocked URL: {url}"
+    assert employer_page.is_employer_url("https://empresa.gupy.io/job/123") is True

@@ -50,8 +50,18 @@ synonyms:
   - ["power bi", "powerbi", "tableau", "looker", "metabase", "bi", "business intelligence"]
   - ["qa", "quality assurance", "qualidade de software", "testes automatizados", "test automation", "tester"]
   - ["playwright", "cypress", "selenium", "pytest", "jest", "vitest", "junit"]
-  - ["segurança da informação", "seguranca da informacao", "cybersecurity", "ciberseguranca", "infosec", "appsec", "soc", "siem"]
-  - ["owasp", "pentest", "devsecops", "iam", "cloud security"]
+  - ["segurança da informação", "seguranca da informacao", "cybersecurity", "ciberseguranca", "cibersegurança", "infosec"]
+  - ["appsec", "application security", "segurança de aplicações", "seguranca de aplicacoes"]
+  - ["devsecops", "segurança em devops"]
+  - ["pentest", "penetration testing", "red team", "ethical hacking", "teste de intrusão", "teste de invasao", "segurança ofensiva"]
+  - ["soc", "blue team", "security operations", "operações de segurança"]
+  - ["siem", "splunk", "microsoft sentinel", "qradar", "wazuh", "elastic security"]
+  - ["owasp", "owasp top 10", "burp suite", "sast", "dast"]
+  - ["iam", "identity and access management", "gestão de identidades", "gestao de identidades"]
+  - ["cloud security", "segurança em nuvem", "seguranca em nuvem", "cspm"]
+  - ["grc", "iso 27001", "lgpd", "nist", "governança de segurança"]
+  - ["resposta a incidentes", "incident response", "csirt", "dfir", "threat hunting", "mitre att&ck"]
+  - ["gestão de vulnerabilidades", "gestao de vulnerabilidades", "vulnerability management", "nessus", "qualys"]
   - ["devops", "sre", "platform engineer", "site reliability", "observabilidade", "observability", "prometheus", "grafana"]
   - ["scrum", "kanban", "metodologias ageis", "agile"]
 
@@ -87,7 +97,7 @@ tracks:
   - key: security
     label: Segurança & AppSec
     color: "#f87171"
-    signals: ["seguranca", "security", "cyber", "ciberseguranca", "infosec", "appsec", "devsecops", "soc ", "pentest", "siem"]
+    signals: ["seguranca da informacao", "seguranca de aplicacoes", "seguranca ofensiva", "seguranca em nuvem", "ciberseguranca", "cyber", "security", "infosec", "appsec", "devsecops", "soc", "pentest", "siem", "red team", "blue team", "grc", "owasp"]
 
 category_labels:
   backend: Backend
@@ -107,7 +117,7 @@ category_signals:
   cloud_devops: ["devops", "sre", "cloud", "infraestrutura", "platform", "kubernetes", "terraform"]
   data_ai: ["dados", "data", "machine learning", "ia", "ai", "analytics", "bi", "etl"]
   qa: ["qa", "qualidade", "test", "tester", "sdet", "quality assurance"]
-  security: ["seguranca", "segurança", "security", "cyber", "appsec", "infosec", "soc", "pentest", "devsecops"]
+  security: ["seguranca da informacao", "seguranca de aplicacoes", "seguranca ofensiva", "seguranca em nuvem", "ciberseguranca", "cyber", "security", "infosec", "appsec", "devsecops", "soc", "pentest", "siem", "red team", "blue team", "grc", "owasp"]
 
 keywords:
   backend: ["python", "java", "node.js", "go", "c#", ".net", "php", "sql", "postgresql", "mysql", "redis", "rest api", "graphql", "docker", "git", "linux", "pytest", "spring boot", "fastapi", "django"]
@@ -117,7 +127,7 @@ keywords:
   cloud_devops: ["linux", "docker", "kubernetes", "terraform", "aws", "gcp", "azure", "ci/cd", "github actions", "python", "bash", "prometheus", "grafana", "git"]
   data_ai: ["python", "sql", "pandas", "numpy", "power bi", "tableau", "etl", "airflow", "dbt", "spark", "machine learning", "scikit-learn", "postgresql", "git"]
   qa: ["qa", "testes automatizados", "playwright", "cypress", "selenium", "pytest", "jest", "sql", "api", "git", "ci/cd", "postman"]
-  security: ["segurança da informação", "appsec", "owasp", "linux", "python", "siem", "soc", "iam", "cloud", "docker", "devsecops", "pentest", "git"]
+  security: ["segurança da informação", "appsec", "owasp", "pentest", "soc", "siem", "devsecops", "cloud security", "iam", "grc", "resposta a incidentes", "gestão de vulnerabilidades", "linux", "python", "docker", "git"]
 
 search:
   exclude_title_terms:
@@ -166,6 +176,18 @@ search:
     - "jardineiro"
     - "manicure"
     - "cabeleireiro"
+    - "seguranca do trabalho"
+    - "segurança do trabalho"
+    - "tecnico de seguranca do trabalho"
+    - "técnico de segurança do trabalho"
+    - "engenheiro de seguranca do trabalho"
+    - "engenheiro de segurança do trabalho"
+    - "seguranca patrimonial"
+    - "segurança patrimonial"
+    - "agente de seguranca"
+    - "agente de segurança"
+    - "bombeiro civil"
+    - "tst"
   generic_body_terms:
     - "tecnologia"
     - "inovação"
@@ -236,6 +258,12 @@ search:
         en: "data scientist"
       - pt: "appsec"
         en: "application security"
+      - pt: "analista soc"
+        en: "soc analyst"
+      - pt: "pentest"
+        en: "penetration tester"
+      - pt: "devsecops"
+        en: "devsecops engineer"
     internship:
       - pt: "estágio tecnologia"
         en: "software engineering intern"
@@ -253,6 +281,10 @@ search:
         en: "devops intern"
       - pt: "estágio segurança da informação"
         en: "cybersecurity intern"
+      - pt: "estágio cibersegurança"
+        en: "infosec intern"
+      - pt: "estágio appsec"
+        en: "appsec intern"
     ecosystem:
       - pt: "kubernetes"
         en: "kubernetes"

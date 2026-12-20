@@ -98,6 +98,17 @@ def _url_key(url: str) -> str:
     return f"{parts.netloc.lower()}{parts.path.rstrip('/')}" + (f"?{qstr}" if qstr else "")
 
 
+def safe_http_url(url: object) -> str:
+    """Allow only absolute ``http://`` or ``https://`` URLs to prevent javascript:/data: XSS."""
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    parts = urlsplit(raw)
+    if parts.scheme.lower() in ("http", "https") and parts.netloc:
+        return raw
+    return ""
+
+
 def _posting_keys(job: dict[str, Any]) -> list[str]:
     keys: list[str] = []
     req_id = str(job.get("requisition_id") or "").strip()
@@ -534,6 +545,8 @@ def score_all(
 
         scored.append({
             **raw,
+            "url": safe_http_url(raw.get("url")),
+            "apply_url": safe_http_url(raw.get("apply_url")),
             "score": total,
             "technical": parts["technical"],
             "role": parts["role"],

@@ -8,6 +8,7 @@ employer name can elevate publication evidence to medium/high confidence.
 from __future__ import annotations
 
 import html
+import ipaddress
 import json
 import re
 import unicodedata
@@ -174,11 +175,34 @@ def _host_matches_company(host: str, company: str) -> bool:
     return False
 
 
+def _is_disallowed_host(host: str) -> bool:
+    """Block loopback, private, link-local, multicast, reserved, and local-only hosts (SSRF defense)."""
+    clean = host.strip().lower().rstrip(".")
+    if not clean:
+        return True
+    if clean == "localhost" or clean.endswith((".localhost", ".local", ".internal")):
+        return True
+    try:
+        ip = ipaddress.ip_address(clean.strip("[]"))
+    except ValueError:
+        return False
+    return (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_reserved
+        or ip.is_unspecified
+    )
+
+
 def is_employer_url(url: str) -> bool:
-    """Return True for valid http(s) URLs that are not known aggregator boards."""
+    """Return True for valid public http(s) URLs that are not known aggregator boards."""
     parts = urlsplit(str(url or ""))
     host = (parts.hostname or "").lower()
-    return parts.scheme in ("http", "https") and "." in host and not any(_on(host, b) for b in BOARD_HOSTS)
+    if parts.scheme not in ("http", "https") or _is_disallowed_host(host):
+        return False
+    return "." in host and not any(_on(host, b) for b in BOARD_HOSTS)
 
 
 def is_trusted_date_host(host: str, company: str = "") -> bool:

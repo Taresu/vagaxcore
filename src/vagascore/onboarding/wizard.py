@@ -34,7 +34,19 @@ DEFAULT_ROLES_BY_TRACK: dict[str, list[str]] = {
     "cloud_devops": ["devops", "sre", "cloud engineer", "engenheiro de plataforma"],
     "data_ai": ["analista de dados", "engenheiro de dados", "data analyst", "cientista de dados"],
     "qa": ["analista de qa", "qa engineer", "tester", "testes automatizados"],
-    "security": ["segurança da informação", "appsec", "analista de segurança", "cybersecurity"],
+    "security": [
+        "analista de segurança da informação",
+        "segurança da informação",
+        "cibersegurança",
+        "cybersecurity",
+        "appsec",
+        "devsecops",
+        "analista soc",
+        "pentester",
+        "security engineer",
+        "engenheiro de segurança da informação",
+        "infosec",
+    ],
 }
 
 INTERNSHIP_ROLES = [
@@ -55,13 +67,50 @@ def _slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", folded.lower()).strip("-") or "local-profile"
 
 
-def _prompt(label: str, default: str = "") -> str:
-    suffix = f" [{default}]" if default else ""
+def _prompt(label: str, default: str = "", *, optional: bool = False) -> str:
+    if default:
+        suffix = f" [{default}]"
+    elif optional:
+        suffix = " [Enter para pular]"
+    else:
+        suffix = ""
     try:
         answer = input(f"{label}{suffix}: ").strip()
     except EOFError:
         return default
     return answer or default
+
+
+TRACK_ALIASES: dict[str, str] = {
+    "seguranca": "security",
+    "segurança": "security",
+    "infosec": "security",
+    "appsec": "security",
+    "cyber": "security",
+    "cybersecurity": "security",
+    "sec": "security",
+    "dados": "data_ai",
+    "data": "data_ai",
+    "ia": "data_ai",
+    "ai": "data_ai",
+    "devops": "cloud_devops",
+    "cloud": "cloud_devops",
+    "sre": "cloud_devops",
+    "testes": "qa",
+    "qualidade": "qa",
+}
+
+
+def _normalize_tracks(raw_tracks: list[str]) -> list[str]:
+    normalized: list[str] = []
+    for item in raw_tracks:
+        cleaned = item.strip().lower()
+        if not cleaned:
+            continue
+        mapped = TRACK_ALIASES.get(cleaned, cleaned)
+        if mapped not in normalized:
+            normalized.append(mapped)
+    return normalized
 
 
 INTERNSHIP_ROLES_BY_TRACK: dict[str, list[str]] = {
@@ -88,11 +137,16 @@ INTERNSHIP_ROLES_BY_TRACK: dict[str, list[str]] = {
     "security": [
         "estágio segurança da informação",
         "estagio seguranca da informacao",
-        "estágio em segurança",
-        "estagio em seguranca",
+        "estágio em segurança da informação",
+        "estagio em seguranca da informacao",
         "estágio cibersegurança",
+        "estagio ciberseguranca",
         "estágio appsec",
+        "estágio soc",
+        "estágio devsecops",
+        "estágio infosec",
         "cybersecurity intern",
+        "security intern",
     ],
 }
 
@@ -295,19 +349,20 @@ def run_init(
         affirmative_groups: list[str] = []
     else:
         print("\n=== VagaScore — Configuração Inicial (100% local em data/) ===")
+        print("Dica: pressione Enter para aceitar o valor entre [colchetes] ou pular campos opcionais.\n")
         final_name = display_name or _prompt("Seu nome ou apelido", "Candidato(a)")
         default_level = level or (cv_match or {}).get("detected_level") or "junior"
         final_level = _prompt("Nível alvo (estagio / junior / pleno)", default_level)
         final_city = city or _prompt("Sua cidade principal", "São Paulo")
         final_state = state_code or _prompt("Sigla do estado (UF)", "SP")
-        metro_raw = _prompt("Cidades vizinhas/região metropolitana (separadas por vírgula)", "")
+        metro_raw = _prompt("Cidades vizinhas/região metropolitana (separadas por vírgula)", optional=True)
         metro_cities = [c.strip() for c in metro_raw.split(",") if c.strip()]
         default_tracks = ",".join(tracks or (cv_match or {}).get("detected_tracks") or ["backend", "fullstack"])
         tracks_raw = _prompt("Trilhas Tech (ex: backend,frontend,fullstack,data_ai,qa,cloud_devops,mobile,security)", default_tracks)
-        final_tracks = [t.strip() for t in tracks_raw.split(",") if t.strip()]
-        excl_raw = _prompt("Exclusões extras de título (opcional, separadas por vírgula)", "")
+        final_tracks = _normalize_tracks([t.strip() for t in tracks_raw.split(",") if t.strip()])
+        excl_raw = _prompt("Exclusões extras de título (separadas por vírgula)", optional=True)
         extra_exclusions = [e.strip() for e in excl_raw.split(",") if e.strip()]
-        aff_raw = _prompt("Priorizar vagas afirmativas? Grupos opcionais (ex: mulheres,pcd,negros)", "")
+        aff_raw = _prompt("Priorizar vagas afirmativas? Grupos (ex: mulheres,pcd,negros)", optional=True)
         affirmative_groups = [a.strip() for a in aff_raw.split(",") if a.strip()]
 
     config, profile = build_initial_files(

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from vagascore import pipeline
 from vagascore.core.platform_utils import build_respawn_command
 from vagascore.core.storage import write_json
 from vagascore.web.server import _new_access_key, create_app
@@ -123,3 +124,20 @@ def test_pure_python_respawn_command_has_no_shell() -> None:
     assert "sh" not in cmd_linux[0].lower()
     assert "-c" not in cmd_linux
     assert kwargs_linux.get("start_new_session") is True
+
+
+def test_safe_http_url_and_application_url_sanitization(tmp_path: Path) -> None:
+    assert pipeline.safe_http_url("https://empresa.gupy.io/job/123") == "https://empresa.gupy.io/job/123"
+    assert pipeline.safe_http_url("http://example.com/vaga") == "http://example.com/vaga"
+    assert pipeline.safe_http_url("javascript:alert(1)") == ""
+    assert pipeline.safe_http_url("data:text/html,<script>alert(1)</script>") == ""
+
+    data_dir = _seed_data_dir(tmp_path)
+    app = create_app(data_dir)
+    client = app.test_client()
+    resp = client.put(
+        "/api/applications/gupy_1",
+        json={"status": "saved", "title": "Teste", "url": "javascript:alert(1)"},
+    )
+    assert resp.status_code == 200
+    assert resp.get_json()["url"] == ""

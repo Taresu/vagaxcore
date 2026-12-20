@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Display `[Enter para pular]` explicitly on optional `vcore init` prompts with an onboarding tip, and normalize PT/EN track aliases (e.g., `segurança`, `appsec`, `dados`, `devops`).
+- Split InfoSec synonym groups (`appsec`, `devsecops`, `pentest`, `soc`, `siem`, `owasp`, `iam`, `cloud security`, `grc`, `resposta a incidentes`, `gestão de vulnerabilidades`) and exclude non-IT workplace/physical safety titles (`segurança do trabalho`, `segurança patrimonial`, `tst`) in `packs/tech-br.yml`.
+- Sanitize job URLs to `http://` / `https://` only (`safe_http_url` in `pipeline.py`, `server.py`, and `candidaturas.html.j2`) and block loopback, private, link-local, multicast, reserved, and `.local`/`.internal` hosts in `sources/employer_page.py`.
 - Normalize parenthetical and feminine PT-BR role titles (`Desenvolvedora`, `Desenvolvedor(a)`, `Engenheira`, `Programadora`) in `scoring/scorer.py`, `scoring/fit_engine.py`, and `packs/tech-br.yml` so gendered titles score full area points for all candidates.
 - Populate track-specific internship `target_roles` for all 8 Tech tracks (including `security`, `cloud_devops`, and `data_ai`) in `onboarding/wizard.py`.
 - Prefix `vcore init` next-step hints and `vcore doctor` missing-config guidance with `uv run`.
