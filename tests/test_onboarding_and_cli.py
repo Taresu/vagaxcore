@@ -5,7 +5,7 @@ from pathlib import Path
 from vagascore import cli
 from vagascore.core import scheduler
 from vagascore.core.config import load_pack
-from vagascore.onboarding.cv_parser import match_cv_against_pack
+from vagascore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,3 +53,21 @@ def test_cli_init_doctor_and_schedule_dry_run(tmp_path: Path) -> None:
     win = scheduler.install_schedule(data_dir, run_time="08:30", dry_run=True, platform_override="win32")
     assert "<StartWhenAvailable>true</StartWhenAvailable>" in win["xml"]
     assert "vagascore.cli run --no-open" in win["xml"]
+
+
+def test_sample_cvs_parse_with_expected_levels_and_skills() -> None:
+    pack = load_pack("tech-br", packs_dir=REPO_ROOT / "packs")
+
+    junior_text = extract_cv_text(REPO_ROOT / "examples" / "tech-junior" / "sample_cv.md")
+    junior = match_cv_against_pack(junior_text, pack)
+    assert junior["detected_level"] == "junior"
+    for skill in ("python", "sql", "docker", "git"):
+        assert skill in junior["skills"]
+    assert junior["detected_tracks"]
+
+    intern_text = extract_cv_text(REPO_ROOT / "examples" / "tech-estagio" / "sample_cv.md")
+    intern = match_cv_against_pack(intern_text, pack)
+    assert intern["detected_level"] == "internship"
+    for skill in ("python", "sql", "pandas", "git"):
+        assert skill in intern["skills"]
+    assert intern["detected_tracks"]

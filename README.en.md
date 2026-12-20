@@ -68,6 +68,14 @@ uv run vcore serve
 
 Both `vagascore` and `vcore` CLI entrypoints are installed.
 
+Want to try onboarding before supplying your own resume? Use either bundled fictional CV:
+
+```bash
+uv run vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+# or for internship mode:
+uv run vcore init --pack tech-br --cv examples/tech-estagio/sample_cv.md
+```
+
 ---
 
 ## Documentation & Credits

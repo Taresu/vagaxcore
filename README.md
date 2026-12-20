@@ -71,6 +71,13 @@ uv run vcore serve
 ```
 
 > Atalho CLI: tanto `vagascore` quanto `vcore` funcionam (`vcore init`, `vcore run`, `vcore serve`, `vcore doctor`, `vcore schedule install`).
+>
+> Quer testar antes de usar o seu próprio currículo? Use um dos CVs fictícios incluídos no repositório:
+> ```bash
+> uv run vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+> # ou para estágio:
+> uv run vcore init --pack tech-br --cv examples/tech-estagio/sample_cv.md
+> ```
 
 ---
 

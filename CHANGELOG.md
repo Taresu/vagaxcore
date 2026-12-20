@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Fictional Markdown sample CVs (`examples/tech-junior/sample_cv.md` and `examples/tech-estagio/sample_cv.md`) for testing `vcore init --cv` out of the box.
+
+### Fixed
+
+- Check `.lock` file existence while the `filelock` context is held in `tests/test_storage_and_lock.py` so the test passes on `windows-latest` (`WindowsFileLock` unlinks the file on release).
+
 ### Planned for 0.2.0
 
 - Plugin discovery via Python `importlib.metadata.entry_points` (`vagascore.sources`, `vagascore.packs`).
