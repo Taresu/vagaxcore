@@ -20,7 +20,7 @@
     </header>
 
     <div class="disclaimer">
-      Clique em <strong>? Diagnóstico</strong> em qualquer cartão para ver exatamente como cada ponto (Requisitos /45, Área /20, Local /20, Nível /15) avalia a aderência da vaga ao seu perfil. Triagem local ATS-aware, sem algoritmo fechado.
+      Clique em <strong>Raio-X do Fit</strong> em qualquer cartão para ver exatamente como cada ponto (Requisitos /45, Área /20, Local /20, Nível /15) avalia a aderência da vaga ao seu perfil. Triagem local ATS-aware, sem algoritmo fechado.
     </div>
 
     <section class="filters-bar" aria-label="Filtros de vagas">
@@ -117,7 +117,7 @@
             class="btn btn-sm"
             data-diag='{{ {"title": job.title or "", "score": job.score or 0, "technical": job.technical or 0, "technical_detail": job.technical_detail or "", "role": job.role or 0, "role_detail": job.role_detail or "", "location_score": job.location_score or 0, "location_detail": job.location_detail or "", "seniority": job.seniority or 0, "seniority_detail": job.seniority_detail or ""} | tojson | forceescape }}'
             onclick="openDiagnostic(this)"
-          >? Diagnóstico</button>
+          >Raio-X do Fit</button>
           <button type="button" class="btn btn-sm" onclick="toggleDesc({{ loop.index }})">Descrição</button>
           <select aria-label="Alterar status da vaga {{ job.title or '' }}" data-job-id="{{ job.id or '' }}" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onchange="changeStatusFromSelect(this)">
             <option value="">Status…</option>
@@ -141,7 +141,7 @@
   </main>
 
   <dialog class="fit-dialog" id="fit-dialog" aria-labelledby="diag-title">
-    <h2 id="diag-title">Diagnóstico de Fit</h2>
+    <h2 id="diag-title">Raio-X do Fit</h2>
     <div id="diag-body"></div>
     <div class="disclaimer" style="margin-top:12px">
       Este Fit é uma triagem local transparente que avalia a vaga para o candidato. Não é simulador oficial de algoritmos fechados de ATS nem score de candidato.
@@ -179,7 +179,7 @@
 
     function openDiagnostic(btn) {
       const d = JSON.parse(btn.dataset.diag);
-      document.getElementById('diag-title').textContent = `${d.title} (Fit ${d.score}/100)`;
+      document.getElementById('diag-title').textContent = `Raio-X do Fit: ${d.title} (${d.score}/100)`;
       const body = document.getElementById('diag-body');
       body.textContent = '';
       const dims = [

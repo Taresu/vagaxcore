@@ -29,7 +29,7 @@ Searching for a job or internship already takes enough time, planning, effort, a
 | Screen | What it provides |
 | --- | --- |
 | **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
-| **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, plus the **? Diagnóstico** modal on each card. |
+| **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, plus the **Raio-X do Fit** modal on each card. |
 | **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
 | **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
 
@@ -40,9 +40,9 @@ Local interface captured with **100% fictional demo data** (`Alex Silva`, illust
 ![VagaXcore Hoje screen in light theme showing indicators, search shortcuts, and daily priorities](docs/screenshots/hoje.png)
 
 <details>
-<summary><strong>View more screens (Fit Diagnostic, Applications Kanban, and Market)</strong></summary>
+<summary><strong>View more screens (Raio-X do Fit, Applications Kanban, and Market)</strong></summary>
 
-**Vagas with ? Diagnóstico modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
+**Vagas with Raio-X do Fit modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
 
 ![Fit diagnostic modal open on top of the Vagas listing](docs/screenshots/vagas-diagnostico.png)
 
@@ -251,6 +251,7 @@ VagaXcore runs completely standalone from the terminal and browser. If you choos
 ## Reference documentation & credits
 
 - [CHANGELOG.md](CHANGELOG.md): release history and public roadmap (SemVer).
+- [docs/DESIGN.md](docs/DESIGN.md): conceptual identity, brand mark, color system, and visual guidelines.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): direct dependencies, official APIs/MCPs, and conceptual inspirations.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
 - [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.

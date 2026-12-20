@@ -29,7 +29,7 @@ O **VagaXcore** existe para ajudar você a **separar o joio do trigo** sem alime
 | Tela | O que resolve na prática |
 | --- | --- |
 | **Hoje** | Prioridades diárias de leitura, alertas de saúde das fontes e atalhos diretos para busca manual. |
-| **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, além do painel **? Diagnóstico** em cada cartão. |
+| **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, além do painel **Raio-X do Fit** em cada cartão. |
 | **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
 | **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
 
@@ -40,9 +40,9 @@ Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e
 ![Tela Hoje do VagaXcore em tema claro, com indicadores, atalhos de busca e prioridades do dia](docs/screenshots/hoje.png)
 
 <details>
-<summary><strong>Ver mais telas (Diagnóstico de Fit, Candidaturas Kanban e Mercado)</strong></summary>
+<summary><strong>Ver mais telas (Raio-X do Fit, Candidaturas Kanban e Mercado)</strong></summary>
 
-**Vagas com modal ? Diagnóstico (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
+**Vagas com modal Raio-X do Fit (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
 
 ![Modal de diagnóstico de Fit aberto sobre a tela de Vagas](docs/screenshots/vagas-diagnostico.png)
 
@@ -251,6 +251,7 @@ O VagaXcore funciona de forma independente pelo terminal e pelo navegador. Caso 
 ## Documentação de referência e créditos
 
 - [CHANGELOG.md](CHANGELOG.md): histórico de versões e roadmap público (SemVer).
+- [docs/DESIGN.md](docs/DESIGN.md): identidade conceitual, marca, paleta de cores e diretrizes visuais.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): dependências diretas, APIs/MCPs oficiais e inspirações conceituais.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.
