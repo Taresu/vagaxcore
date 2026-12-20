@@ -14,13 +14,15 @@ from vagaxcore.pipeline import run_pipeline
 from vagaxcore.web.server import run_server
 
 BANNER = (
-    "██╗   ██╗ █████╗  ██████╗  █████╗ ██╗  ██╗ ██████╗ ██████╗ ██████╗ ███████╗\n"
-    "██║   ██║██╔══██╗██╔════╝ ██╔══██╗╚██╗██╔╝██╔════╝██╔═══██╗██╔══██╗██╔════╝\n"
-    "██║   ██║███████║██║  ███╗███████║ ╚███╔╝ ██║     ██║   ██║██████╔╝█████╗  \n"
-    "╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║ ██╔██╗ ██║     ██║   ██║██╔══██╗██╔══╝  \n"
-    " ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║██╔╝ ██╗╚██████╗╚██████╔╝██║  ██║███████╗\n"
-    "  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝\n"
-    "              Raio-X · Vaga Score · Vagas Core · Local-First"
+    "                                   ██╗     ██╗                                  \n"
+    "██╗   ██╗ █████╗  ██████╗  █████╗  ╚██╗   ██╔╝  ██████╗ ██████╗ ██████╗ ███████╗\n"
+    "██║   ██║██╔══██╗██╔════╝ ██╔══██╗  ╚██╗ ██╔╝  ██╔════╝██╔═══██╗██╔══██╗██╔════╝\n"
+    "██║   ██║███████║██║  ███╗███████║   ╚████╔╝   ██║     ██║   ██║██████╔╝█████╗  \n"
+    "╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║   ██╔═██╗   ██║     ██║   ██║██╔══██╗██╔══╝  \n"
+    " ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗\n"
+    "  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝\n"
+    "                                   ╚═╝     ╚═╝                                  \n"
+    "                 Raio-X · Vaga Score + Vagas Core · Local-First"
 )
 
 
@@ -170,7 +172,7 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="vcore",
-        description="VagaXcore: Local-First, ATS-Aware Job Scout",
+        description="VagaXcore (Vaga Score + Vagas Core): Local-First, ATS-Aware Job Scout",
     )
     parser.add_argument("--version", action="version", version=f"vagaxcore {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
