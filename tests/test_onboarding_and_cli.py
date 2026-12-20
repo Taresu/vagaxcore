@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from vagascore import cli
+from vagascore.core import scheduler
+from vagascore.core.config import load_pack
+from vagascore.onboarding.cv_parser import match_cv_against_pack
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_cv_parser_matches_tech_br_pack() -> None:
+    pack = load_pack("tech-br", packs_dir=REPO_ROOT / "packs")
+    cv_text = """
+    Estudante de Ciência da Computação (graduando, 5º semestre).
+    Projetos com Python, SQL, PostgreSQL, Docker, Git e React.
+    Interesse em estágio em desenvolvimento backend ou dados.
+    """
+    match = match_cv_against_pack(cv_text, pack)
+    assert "python" in match["skills"]
+    assert "sql" in match["skills"]
+    assert "docker" in match["skills"]
+    assert match["detected_level"] == "internship"
+    assert match["detected_tracks"]
+
+
+def test_cli_init_doctor_and_schedule_dry_run(tmp_path: Path) -> None:
+    cv_file = tmp_path / "cv.txt"
+    cv_file.write_text("Graduando em BSI. Python, SQL, Git, FastAPI, Docker.", encoding="utf-8")
+    data_dir = tmp_path / "data"
+
+    rc = cli.main([
+        "init",
+        "--non-interactive",
+        "--pack", "tech-br",
+        "--cv", str(cv_file),
+        "--level", "estagio",
+        "--city", "Belo Horizonte",
+        "--state", "MG",
+        "--data-dir", str(data_dir),
+    ])
+    assert rc == 0
+    assert (data_dir / "config.yml").exists()
+    assert (data_dir / "candidate_profile.yml").exists()
+
+    assert cli.main(["doctor", "--data-dir", str(data_dir)]) == 0
+
+    linux = scheduler.install_schedule(data_dir, run_time="08:30", dry_run=True, platform_override="linux")
+    assert "Persistent=true" in linux["timer"]
+    assert "vagascore.cli run --no-open" in linux["service"]
+
+    win = scheduler.install_schedule(data_dir, run_time="08:30", dry_run=True, platform_override="win32")
+    assert "<StartWhenAvailable>true</StartWhenAvailable>" in win["xml"]
+    assert "vagascore.cli run --no-open" in win["xml"]

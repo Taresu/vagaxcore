@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to **VagaScore** are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Planned for 0.2.0
+
+- Plugin discovery via Python `importlib.metadata.entry_points` (`vagascore.sources`, `vagascore.packs`).
+- Pipeline extension hooks for custom filters, enrichment passes, and post-scoring annotations without forking `pipeline.py`.
+- Web UI extension hooks for mounting extra Flask Blueprints and navigation tabs via `create_app()`.
+- Versioned public schemas for `jobs.json` and `config.yml`.
+- Automatic cached `fetch_detail()` enrichment pass for Gupy, Sólides, and Catho.
+- Prompt-injection / hidden-text sanitization (`posting_guard`), multi-city posting grouping, and client-side action-priority sorting toggle.
+
+## [0.1.0] - 2026-12-20
+
+### Added
+
+- Cross-platform core (`Ubuntu 24.04` and `Windows 11`) powered by `uv`, `filelock`, atomic UTF-8 persistence with short Windows retry, pure-Python server respawn, and native daily scheduling (`systemd --user` / Windows Task Scheduler).
+- Eleven no-login / BYOK source adapters (`gupy`, `solides`, `quickin`, `indeed`, `glassdoor`, `catho`, `linkedin_public`, `programathor`, `trampos`, `meuhome`, and optional `.env`-backed `linkedin_posts`) plus manual `register_source()` plugin hook.
+- Evidence-based work-model resolution (`sources/modality.py`), fail-closed employer-page verification (`sources/employer_page.py`), conservative publication freshness tracking (`core/freshness.py`), and per-source coverage/health reporting (`core/source_health.py`).
+- Transparent, deterministic, level-parameterized Fit engine (`scoring/fit_engine.py`) with `junior`, `internship` (inverted curve), and `mid` modes, 4 explainable dimensions summing to 100 (Requirements /45, Area /20, Location /20, Seniority /15), and opt-in affirmative badges without inflating Fit scores.
+- Curated PT/EN `packs/tech-br.yml` domain pack and fictional reference examples (`examples/tech-junior/` and `examples/tech-estagio/`).
+- Hybrid CLI onboarding (`vcore init`), environment diagnostics (`vcore doctor`), pipeline runner (`vcore run`), and local-first server (`vcore serve`).
+- Hardened Flask server (`127.0.0.1:7433` default, optional HMAC cookie, rate limiting, CSRF checks, security headers, gzip, Tailscale/internal-only support) and 4 autonomous PT-BR screens (`Hoje`, `Vagas`, `Candidaturas` Kanban + empirical funnel calibration, `Mercado`).
+- GitHub Actions CI matrix (`ubuntu-24.04` and `windows-latest`) with linting, Bandit security rules, unit tests, CLI smoke checks, anti-leak hygiene checks, Gitleaks secret scanning, and `pip-audit`.
+
+### Fixed
+
+- Removed overly broad bare internship terms (`"estágio"`, `"intern"`) from `examples/tech-estagio/config.yml` and `onboarding/wizard.py` `INTERNSHIP_ROLES` so non-Tech commercial internships are not matched as Tech roles; added regression coverage.

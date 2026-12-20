@@ -1,0 +1,328 @@
+# VagaScore Domain Pack: Technology — Brazil (PT/EN)
+# Covers: Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, Security
+name: tech-br
+label: Tecnologia (Brasil)
+language: pt-BR
+
+synonyms:
+  - ["backend", "back-end", "back end", "desenvolvedor backend", "backend developer", "engenharia de software backend"]
+  - ["frontend", "front-end", "front end", "desenvolvedor frontend", "frontend developer"]
+  - ["fullstack", "full-stack", "full stack", "desenvolvedor fullstack", "fullstack developer"]
+  - ["desenvolvedor", "developer", "programador", "software engineer", "engenheiro de software", "dev"]
+  - ["estágio", "estagio", "estagiário", "estagiario", "estagiária", "intern", "internship"]
+  - ["júnior", "junior", "jr", "trainee", "entry level", "entry-level"]
+  - ["python", "python3", "py"]
+  - ["javascript", "js", "ecmascript", "es6"]
+  - ["typescript", "ts"]
+  - ["node.js", "nodejs", "node"]
+  - ["react", "reactjs", "react.js"]
+  - ["next.js", "nextjs"]
+  - ["vue", "vue.js", "vuejs"]
+  - ["angular", "angularjs"]
+  - ["html", "html5"]
+  - ["css", "css3", "tailwind", "tailwindcss"]
+  - ["java", "spring", "spring boot", "springboot"]
+  - ["c#", "csharp", ".net", "dotnet", "asp.net"]
+  - ["go", "golang"]
+  - ["php", "laravel", "symfony"]
+  - ["ruby", "rails", "ruby on rails"]
+  - ["rest api", "api rest", "restful", "apis rest", "api"]
+  - ["graphql", "apollo"]
+  - ["sql", "postgres", "postgresql", "mysql", "mariadb", "sqlite", "oracle", "sql server"]
+  - ["nosql", "mongodb", "redis", "dynamodb", "cassandra"]
+  - ["docker", "container", "containers", "conteiner", "conteineres"]
+  - ["kubernetes", "k8s", "helm"]
+  - ["aws", "amazon web services"]
+  - ["gcp", "google cloud", "google cloud platform"]
+  - ["azure", "microsoft azure"]
+  - ["terraform", "iac", "infraestrutura como codigo", "infrastructure as code"]
+  - ["ci/cd", "cicd", "github actions", "gitlab ci", "jenkins", "integracao continua"]
+  - ["linux", "ubuntu", "shell script", "bash"]
+  - ["git", "github", "gitlab", "bitbucket", "controle de versao"]
+  - ["flutter", "dart"]
+  - ["react native", "expo"]
+  - ["kotlin", "android"]
+  - ["swift", "ios", "swiftui"]
+  - ["dados", "data", "analytics", "analise de dados", "data analytics"]
+  - ["engenharia de dados", "data engineering", "data engineer", "etl", "elt", "airflow", "dbt", "spark"]
+  - ["ciencia de dados", "data science", "data scientist", "machine learning", "ml", "ia", "inteligencia artificial", "ai"]
+  - ["pandas", "numpy", "scikit-learn", "pytorch", "tensorflow"]
+  - ["power bi", "powerbi", "tableau", "looker", "metabase", "bi", "business intelligence"]
+  - ["qa", "quality assurance", "qualidade de software", "testes automatizados", "test automation", "tester"]
+  - ["playwright", "cypress", "selenium", "pytest", "jest", "vitest", "junit"]
+  - ["segurança da informação", "seguranca da informacao", "cybersecurity", "ciberseguranca", "infosec", "appsec", "soc", "siem"]
+  - ["owasp", "pentest", "devsecops", "iam", "cloud security"]
+  - ["devops", "sre", "platform engineer", "site reliability", "observabilidade", "observability", "prometheus", "grafana"]
+  - ["scrum", "kanban", "metodologias ageis", "agile"]
+
+tracks:
+  - key: backend
+    label: Backend
+    color: "#38bdf8"
+    signals: ["backend", "back-end", "back end", "api", "microservi", "java", "spring", "node", "django", "fastapi", "dotnet", ".net", "golang", "php", "laravel", "ruby"]
+  - key: frontend
+    label: Frontend
+    color: "#a78bfa"
+    signals: ["frontend", "front-end", "front end", "react", "angular", "vue", "next.js", "nextjs", "tailwind", "ui developer", "css"]
+  - key: fullstack
+    label: Fullstack
+    color: "#34d399"
+    signals: ["fullstack", "full-stack", "full stack"]
+  - key: mobile
+    label: Mobile
+    color: "#fb923c"
+    signals: ["mobile", "android", "ios", "flutter", "react native", "kotlin", "swift"]
+  - key: cloud_devops
+    label: Cloud & DevOps
+    color: "#facc15"
+    signals: ["devops", "sre", "cloud", "infraestrutura", "kubernetes", "terraform", "platform engineer", "aws", "azure", "gcp", "observabilidade"]
+  - key: data_ai
+    label: Dados & IA
+    color: "#f472b6"
+    signals: ["dados", "data", "analytics", "bi ", "business intelligence", "machine learning", "inteligencia artificial", "ai ", "llm", "etl", "cientista de dados", "power bi"]
+  - key: qa
+    label: QA & Testes
+    color: "#2dd4bf"
+    signals: ["qa", "qualidade", "quality assurance", "testes", "tester", "automation", "cypress", "playwright", "selenium", "sdet"]
+  - key: security
+    label: Segurança & AppSec
+    color: "#f87171"
+    signals: ["seguranca", "security", "cyber", "ciberseguranca", "infosec", "appsec", "devsecops", "soc ", "pentest", "siem"]
+
+category_labels:
+  backend: Backend
+  frontend: Frontend
+  fullstack: Fullstack
+  mobile: Mobile
+  cloud_devops: Cloud / DevOps / SRE
+  data_ai: Dados & IA
+  qa: QA & Testes
+  security: Segurança da Informação
+
+category_signals:
+  backend: ["backend", "back-end", "back end", "api", "java", "node", "python", "golang", "dotnet", ".net", "php", "ruby"]
+  frontend: ["frontend", "front-end", "front end", "react", "angular", "vue", "ui"]
+  fullstack: ["fullstack", "full-stack", "full stack"]
+  mobile: ["mobile", "android", "ios", "flutter", "react native", "kotlin", "swift"]
+  cloud_devops: ["devops", "sre", "cloud", "infraestrutura", "platform", "kubernetes", "terraform"]
+  data_ai: ["dados", "data", "machine learning", "ia", "ai", "analytics", "bi", "etl"]
+  qa: ["qa", "qualidade", "test", "tester", "sdet", "quality assurance"]
+  security: ["seguranca", "segurança", "security", "cyber", "appsec", "infosec", "soc", "pentest", "devsecops"]
+
+keywords:
+  backend: ["python", "java", "node.js", "go", "c#", ".net", "php", "sql", "postgresql", "mysql", "redis", "rest api", "graphql", "docker", "git", "linux", "pytest", "spring boot", "fastapi", "django"]
+  frontend: ["javascript", "typescript", "react", "next.js", "vue", "angular", "html", "css", "tailwind", "git", "rest api", "jest", "vitest", "cypress"]
+  fullstack: ["javascript", "typescript", "react", "node.js", "python", "sql", "postgresql", "docker", "git", "rest api", "html", "css", "ci/cd"]
+  mobile: ["flutter", "dart", "react native", "kotlin", "android", "swift", "ios", "git", "rest api", "firebase"]
+  cloud_devops: ["linux", "docker", "kubernetes", "terraform", "aws", "gcp", "azure", "ci/cd", "github actions", "python", "bash", "prometheus", "grafana", "git"]
+  data_ai: ["python", "sql", "pandas", "numpy", "power bi", "tableau", "etl", "airflow", "dbt", "spark", "machine learning", "scikit-learn", "postgresql", "git"]
+  qa: ["qa", "testes automatizados", "playwright", "cypress", "selenium", "pytest", "jest", "sql", "api", "git", "ci/cd", "postman"]
+  security: ["segurança da informação", "appsec", "owasp", "linux", "python", "siem", "soc", "iam", "cloud", "docker", "devsecops", "pentest", "git"]
+
+search:
+  exclude_title_terms:
+    - "vendedor"
+    - "vendedora"
+    - "executivo de vendas"
+    - "executiva de vendas"
+    - "representante comercial"
+    - "consultor de vendas"
+    - "corretor"
+    - "corretora"
+    - "motorista"
+    - "entregador"
+    - "motoboy"
+    - "telemarketing"
+    - "operador de telemarketing"
+    - "operador de caixa"
+    - "operadora de caixa"
+    - "recepcionista"
+    - "atendente de loja"
+    - "auxiliar de limpeza"
+    - "servicos gerais"
+    - "porteiro"
+    - "vigilante"
+    - "cozinheiro"
+    - "cozinheira"
+    - "garcom"
+    - "enfermeiro"
+    - "enfermeira"
+    - "tecnico de enfermagem"
+    - "fisioterapeuta"
+    - "nutricionista"
+    - "advogado"
+    - "advogada"
+    - "contador"
+    - "contadora"
+    - "auxiliar contabil"
+    - "auxiliar de dp"
+    - "departamento pessoal"
+    - "almoxarife"
+    - "repositor"
+    - "mecanico"
+    - "eletricista predial"
+    - "pedreiro"
+    - "soldador"
+    - "jardineiro"
+    - "manicure"
+    - "cabeleireiro"
+  generic_body_terms:
+    - "tecnologia"
+    - "inovação"
+    - "digital"
+    - "excel"
+    - "pacote office"
+    - "comunicação"
+    - "trabalho em equipe"
+    - "agile"
+    - "scrum"
+    - "kanban"
+    - "inglês"
+  generic_highlight_terms:
+    - "excel"
+    - "pacote office"
+    - "word"
+    - "powerpoint"
+    - "comunicação"
+    - "trabalho em equipe"
+    - "inglês"
+    - "scrum"
+    - "kanban"
+    - "metodologias ágeis"
+    - "jira"
+    - "trello"
+    - "notion"
+  reposters:
+    - "jobbol"
+    - "bne"
+    - "trabalha brasil"
+    - "jooble"
+    - "empregos.com.br"
+    - "talent.com"
+  query_pairs:
+    core:
+      - pt: "desenvolvedor junior"
+        en: "junior software engineer"
+      - pt: "desenvolvedor backend"
+        en: "backend developer"
+      - pt: "desenvolvedor frontend"
+        en: "frontend developer"
+      - pt: "desenvolvedor fullstack"
+        en: "fullstack developer"
+      - pt: "engenheiro de software"
+        en: "software engineer"
+      - pt: "analista de dados"
+        en: "data analyst"
+      - pt: "analista de qa"
+        en: "qa analyst"
+      - pt: "devops junior"
+        en: "junior devops"
+      - pt: "segurança da informação"
+        en: "cybersecurity analyst"
+    tracks:
+      - pt: "desenvolvedor python"
+        en: "python developer"
+      - pt: "desenvolvedor react"
+        en: "react developer"
+      - pt: "desenvolvedor node"
+        en: "node.js developer"
+      - pt: "desenvolvedor java"
+        en: "java developer"
+      - pt: "desenvolvedor mobile"
+        en: "mobile developer"
+      - pt: "engenheiro de dados"
+        en: "data engineer"
+      - pt: "cientista de dados"
+        en: "data scientist"
+      - pt: "appsec"
+        en: "application security"
+    internship:
+      - pt: "estágio tecnologia"
+        en: "software engineering intern"
+      - pt: "estágio desenvolvimento"
+        en: "developer intern"
+      - pt: "estágio programação"
+        en: "programming intern"
+      - pt: "estágio dados"
+        en: "data intern"
+      - pt: "estágio ti"
+        en: "it intern"
+      - pt: "estágio qa"
+        en: "qa intern"
+      - pt: "estágio devops"
+        en: "devops intern"
+      - pt: "estágio segurança da informação"
+        en: "cybersecurity intern"
+    ecosystem:
+      - pt: "kubernetes"
+        en: "kubernetes"
+      - pt: "terraform"
+        en: "terraform"
+      - pt: "aws"
+        en: "aws"
+      - pt: "docker"
+        en: "docker"
+      - pt: "postgresql"
+        en: "postgresql"
+      - pt: "typescript"
+        en: "typescript"
+      - pt: "fastapi"
+        en: "fastapi"
+      - pt: "spring boot"
+        en: "spring boot"
+      - pt: "playwright"
+        en: "playwright"
+      - pt: "airflow"
+        en: "airflow"
+      - pt: "owasp"
+        en: "owasp"
+
+sources:
+  meuhome:
+    areas:
+      - "Tecnologia"
+
+search_shortcuts:
+  - label: "Gupy — Desenvolvedor Júnior"
+    url: "https://portal.gupy.io/job-search/term=desenvolvedor%20junior"
+    platform: gupy
+    level: junior
+  - label: "Gupy — Estágio em Tecnologia"
+    url: "https://portal.gupy.io/job-search/term=estagio%20tecnologia"
+    platform: gupy
+    level: internship
+  - label: "LinkedIn — Software Engineer Júnior (BR)"
+    url: "https://www.linkedin.com/jobs/search/?keywords=desenvolvedor%20junior&geoId=106057199&f_TPR=r604800"
+    platform: linkedin
+    level: junior
+  - label: "LinkedIn — Estágio Tech (BR)"
+    url: "https://www.linkedin.com/jobs/search/?keywords=estagio%20desenvolvimento%20OR%20estagio%20dados&geoId=106057199&f_TPR=r604800"
+    platform: linkedin
+    level: internship
+
+study_courses:
+  - title: "CS50's Introduction to Programming with Python (Harvard)"
+    provider: "Harvard Online"
+    url: "https://cs50.harvard.edu/python/"
+    track: "backend"
+    free: true
+  - title: "Full Stack Open (React, TypeScript, Node, GraphQL, CI/CD)"
+    provider: "University of Helsinki"
+    url: "https://fullstackopen.com/"
+    track: "fullstack"
+    free: true
+  - title: "Roadmap.sh — Trilhas Guiadas (Backend, Frontend, DevOps, QA, Data, Sec)"
+    provider: "roadmap.sh"
+    url: "https://roadmap.sh/"
+    track: "all"
+    free: true
+  - title: "SQLBolt — Exercícios Interativos de SQL"
+    provider: "SQLBolt"
+    url: "https://sqlbolt.com/"
+    track: "data_ai"
+    free: true
+  - title: "PortSwigger Web Security Academy"
+    provider: "PortSwigger"
+    url: "https://portswigger.net/web-security"
+    track: "security"
+    free: true

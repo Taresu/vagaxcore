@@ -1,0 +1,8 @@
+{# Geometric SVG emblem representing VagaScore (precision shield + score bars). #}
+{% macro vagascore_mark(cls='tab-brand-mark') -%}
+<svg class="{{ cls }}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <rect width="64" height="64" rx="14" fill="#171e29" stroke="#facc15" stroke-width="3"/>
+  <path d="M32 12 L48 18 V32 C48 42.5 40.8 49.5 32 52 C23.2 49.5 16 42.5 16 32 V18 Z" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 34 L29.5 39.5 L41 26" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+{%- endmacro %}

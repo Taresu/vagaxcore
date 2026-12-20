@@ -1,0 +1,611 @@
+"""Autonomous local-first Flask server for VagaScore with hardened security defaults."""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import hmac
+import ipaddress
+import json
+import os
+import secrets
+import sys
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from flask import Flask, Response, jsonify, redirect, render_template, request
+
+from vagascore.core import funnel_calibration, source_health
+from vagascore.core.applications import STATUSES, ApplicationStore
+from vagascore.core.config import load_config
+from vagascore.core.platform_utils import atomic_write_text, open_path, respawn_self
+from vagascore.core.storage import locked, read_json, write_json
+from vagascore.pipeline import build_market_context, run_pipeline
+from vagascore.scoring import fit_engine
+
+ACCESS_COOKIE = "vagascore_access"
+ACCESS_DAYS = 90
+KEY_RATE_LIMIT_MAX = 10
+KEY_RATE_LIMIT_WINDOW = 600
+_INTERNAL_NETS = (
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("::1/128"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("100.64.0.0/10"),  # Tailscale CGNAT
+    ipaddress.ip_network("fc00::/7"),
+)
+_PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
+_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config"})
+_ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
+
+_NO_KEY_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>VagaScore — Acesso restrito</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f1419;color:#f8fafc;display:grid;
+place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}
+main{max-width:420px;background:#171e29;border:1px solid #2e3b4e;border-radius:14px;padding:24px}</style>
+</head><body><main><h1>VagaScore</h1>
+<p>Este endereço exige o link completo com chave de acesso local.</p></main></body></html>"""
+
+
+def _append_jsonl(path: Path, entry: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(entry, ensure_ascii=False) + "\n"
+    with locked(path):
+        existing = path.read_text(encoding="utf-8") if path.exists() else ""
+        atomic_write_text(path, existing + line)
+
+
+def _new_access_key(key_path: Path) -> str:
+    key = secrets.token_urlsafe(24)
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write_text(key_path, key + "\n")
+    try:
+        key_path.chmod(0o600)
+    except OSError:
+        pass
+    return key
+
+
+def _access_token(expires: int, key: str) -> str:
+    sig = hmac.new(key.encode("utf-8"), str(expires).encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{expires}.{sig}"
+
+
+def create_app(data_dir: Path | str) -> Flask:
+    """Create and configure a Flask application bound to ``data_dir``."""
+    resolved_dir = Path(data_dir).resolve()
+    output_dir = resolved_dir / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    web_root = Path(__file__).resolve().parent
+    app = Flask(
+        __name__,
+        template_folder=str(web_root / "templates"),
+        static_folder=str(web_root / "static"),
+        static_url_path="/static",
+    )
+    app.jinja_env.autoescape = True
+
+    app_store = ApplicationStore(resolved_dir / "applications.json")
+    notes_path = resolved_dir / "job_notes.json"
+    dates_path = resolved_dir / "job_dates.json"
+    modalities_path = resolved_dir / "job_modalities.json"
+    feedback_path = resolved_dir / "rejection_feedback.json"
+    activity_path = resolved_dir / "activity_log.jsonl"
+    key_path = resolved_dir / ".access_key"
+    jobs_path = output_dir / "jobs.json"
+    details_path = output_dir / "job_details.json"
+    dropped_path = output_dir / "dropped.json"
+    health_path = output_dir / "source_health.json"
+    status_path = output_dir / "search_status.json"
+    history_path = resolved_dir / "history.jsonl"
+
+    key_failures: dict[str, list[float]] = {}
+
+    def _cfg() -> dict[str, Any]:
+        return load_config(resolved_dir)
+
+    def _server_cfg() -> dict[str, Any]:
+        try:
+            return dict(_cfg().get("server") or {})
+        except Exception:
+            return {}
+
+    def _is_loopback_peer() -> bool:
+        return (request.remote_addr or "") in ("127.0.0.1", "::1")
+
+    def _is_local_desktop() -> bool:
+        return _is_loopback_peer() and not any(request.headers.get(h) for h in _PROXY_HEADERS)
+
+    def _client_ip() -> str:
+        if _is_loopback_peer():
+            cf = (request.headers.get("Cf-Connecting-Ip") or "").strip()
+            if cf:
+                return cf
+            xff = (request.headers.get("X-Forwarded-For") or "").strip()
+            if xff:
+                return xff.split(",")[-1].strip()
+            xri = (request.headers.get("X-Real-IP") or "").strip()
+            if xri:
+                return xri
+        return (request.remote_addr or "").strip()
+
+    def _is_internal_ip(raw_ip: str) -> bool:
+        try:
+            ip = ipaddress.ip_address(raw_ip)
+        except ValueError:
+            return False
+        return any(ip.version == net.version and ip in net for net in _INTERNAL_NETS)
+
+    def _is_https_request() -> bool:
+        if request.is_secure or request.headers.get("Cf-Connecting-Ip"):
+            return True
+        return _is_loopback_peer() and (request.headers.get("X-Forwarded-Proto") or "").lower() == "https"
+
+    def _is_public_request() -> bool:
+        if request.headers.get("Cf-Connecting-Ip"):
+            return True
+        return not _is_internal_ip(_client_ip())
+
+    def _access_key() -> str:
+        try:
+            return key_path.read_text(encoding="utf-8").strip()
+        except OSError:
+            return ""
+
+    def _has_valid_access(key: str) -> bool:
+        cookie = request.cookies.get(ACCESS_COOKIE) or ""
+        expires, _, _ = cookie.partition(".")
+        if not expires.isdigit() or int(expires) < time.time():
+            return False
+        return hmac.compare_digest(cookie, _access_token(int(expires), key))
+
+    def _prune_failures(ip: str, now: float) -> list[float]:
+        cutoff = now - KEY_RATE_LIMIT_WINDOW
+        recent = [ts for ts in key_failures.get(ip, ()) if ts > cutoff]
+        if recent:
+            key_failures[ip] = recent
+        else:
+            key_failures.pop(ip, None)
+        return recent
+
+    @app.before_request
+    def _security_guard():
+        scfg = _server_cfg()
+        allowed_hosts = {str(h).lower() for h in (scfg.get("allowed_hosts") or []) if str(h).strip()}
+        if allowed_hosts:
+            try:
+                host = (urlparse(f"//{request.host}").hostname or "").lower()
+            except ValueError:
+                host = ""
+            local_ok = _is_local_desktop() and host in ("localhost", "127.0.0.1", "::1")
+            if host not in allowed_hosts and not local_ok:
+                if request.path.startswith("/api/"):
+                    return jsonify({"error": "Host não permitido."}), 403
+                return "Acesso negado.", 403
+
+        if scfg.get("internal_only") and (request.headers.get("Cf-Connecting-Ip") or not _is_internal_ip(_client_ip())):
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Acesso restrito à rede interna."}), 403
+            return "Acesso restrito à rede interna.", 403
+
+        if request.path in ("/robots.txt", "/health") or request.path.startswith("/static/"):
+            return None
+
+        if not _is_local_desktop() and request.path in _DESKTOP_ONLY_PATHS:
+            return jsonify({"error": "Disponível apenas no computador local."}), 403
+
+        if not _is_local_desktop() and request.method in ("POST", "PUT", "DELETE", "PATCH"):
+            if (request.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
+                return jsonify({"error": "Origem não permitida."}), 403
+            origin = (request.headers.get("Origin") or "").strip()
+            if origin:
+                try:
+                    origin_netloc = urlparse(origin).netloc.lower()
+                except ValueError:
+                    origin_netloc = ""
+                if origin_netloc != (request.host or "").lower():
+                    return jsonify({"error": "Origem não permitida."}), 403
+
+        require_key = bool(scfg.get("require_key_on_lan", False))
+        needs_key = not _is_local_desktop() and (_is_public_request() or require_key)
+        if not needs_key:
+            return None
+
+        key = _access_key()
+        if not key:
+            return "Acesso externo desativado: chave não configurada.", 503
+        if _has_valid_access(key):
+            return None
+
+        given = request.args.get("k", "")
+        ip = _client_ip()
+        now = time.time()
+        if given:
+            if len(_prune_failures(ip, now)) >= KEY_RATE_LIMIT_MAX:
+                if request.path.startswith("/api/"):
+                    return jsonify({"error": "Muitas tentativas. Aguarde alguns minutos."}), 429
+                return "Muitas tentativas. Aguarde alguns minutos.", 429
+            if request.path == "/" and hmac.compare_digest(given, key):
+                key_failures.pop(ip, None)
+                expires = int(now) + ACCESS_DAYS * 86400
+                resp = redirect("/")
+                resp.set_cookie(
+                    ACCESS_COOKIE,
+                    _access_token(expires, key),
+                    max_age=ACCESS_DAYS * 86400,
+                    httponly=True,
+                    secure=_is_https_request(),
+                    samesite="Lax",
+                )
+                resp.headers["Cache-Control"] = "no-store"
+                return resp
+            recent = _prune_failures(ip, now)
+            recent.append(now)
+            key_failures[ip] = recent
+
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Abra o link completo com chave de acesso."}), 401
+        return _NO_KEY_PAGE, 403
+
+    @app.after_request
+    def _security_headers(response: Response) -> Response:
+        response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'self'")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if request.path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "no-store")
+        if _is_https_request():
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return response
+
+    @app.after_request
+    def _gzip_response(response: Response) -> Response:
+        kind = response.mimetype or ""
+        if (
+            response.status_code != 200
+            or "gzip" not in request.headers.get("Accept-Encoding", "")
+            or "Content-Encoding" in response.headers
+            or kind not in ("text/html", "application/json")
+        ):
+            return response
+        response.direct_passthrough = False
+        data = response.get_data()
+        if len(data) < 2048:
+            return response
+        response.set_data(gzip.compress(data, compresslevel=5))
+        response.headers["Content-Encoding"] = "gzip"
+        response.headers["Vary"] = "Accept-Encoding"
+        return response
+
+    def _load_jobs() -> list[dict[str, Any]]:
+        data = read_json(jobs_path, [])
+        return data if isinstance(data, list) else []
+
+    def _load_status() -> dict[str, Any]:
+        data = read_json(status_path, {})
+        return data if isinstance(data, dict) else {}
+
+    def _load_history() -> list[dict[str, Any]]:
+        if not history_path.exists():
+            return []
+        rows = []
+        for line in history_path.read_text(encoding="utf-8").splitlines():
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                continue
+        return rows[-30:]
+
+    def _common_ctx(active_tab: str) -> dict[str, Any]:
+        cfg = _cfg()
+        jobs = _load_jobs()
+        status = _load_status()
+        health = source_health.load_source_health(health_path)
+        return {
+            "active_tab": active_tab,
+            "profile": cfg.get("profile", {}),
+            "shortcuts": cfg.get("search_shortcuts", []),
+            "generated_at": status.get("generated_at", ""),
+            "health": health,
+            "seniority_mode": fit_engine.resolve_seniority_mode(cfg),
+            "jobs_count": len(jobs),
+        }
+
+    def _log_activity(entry: dict[str, Any]) -> None:
+        now = datetime.now().astimezone().isoformat(timespec="seconds")
+        _append_jsonl(activity_path, {**entry, "at": now})
+
+    def _priority_evidence_for(job_id: str) -> dict[str, Any] | None:
+        for job in _load_jobs():
+            if str(job.get("id") or "") == job_id:
+                return {
+                    "score": job.get("score"),
+                    "freshness_date": job.get("freshness_date"),
+                    "publication_confidence": job.get("publication_confidence", "unverified"),
+                    "source": job.get("source"),
+                    "modality": job.get("modality"),
+                }
+        return None
+
+    # ── HTML Pages ───────────────────────────────────────────────────────────
+
+    @app.route("/robots.txt")
+    def robots_txt():
+        return "User-agent: *\nDisallow: /\n", 200, {"Content-Type": "text/plain"}
+
+    @app.route("/health")
+    def health_route():
+        return jsonify({"status": "ok", "app": "vagascore"})
+
+    @app.route("/")
+    def hoje_page():
+        jobs = _load_jobs()
+        return render_template("hoje.html.j2", **_common_ctx("hoje"), top_jobs=jobs[:25], jobs_json=jobs[:200])
+
+    @app.route("/vagas")
+    def vagas_page():
+        cfg = _cfg()
+        jobs = _load_jobs()
+        return render_template(
+            "vagas.html.j2",
+            **_common_ctx("vagas"),
+            jobs=jobs,
+            tracks=cfg.get("tracks") or [],
+            sources=sorted({str(j.get("source") or "") for j in jobs if j.get("source")}),
+        )
+
+    @app.route("/candidaturas")
+    def candidaturas_page():
+        return render_template("candidaturas.html.j2", **_common_ctx("candidaturas"))
+
+    @app.route("/mercado")
+    def mercado_page():
+        cfg = _cfg()
+        jobs = _load_jobs()
+        dropped = read_json(dropped_path, [])
+        if not isinstance(dropped, list):
+            dropped = []
+        market = build_market_context(jobs, dropped, cfg, history=_load_history())
+        return render_template("mercado.html.j2", **_common_ctx("mercado"), market=market)
+
+    # ── APIs ─────────────────────────────────────────────────────────────────
+
+    @app.route("/api/jobs")
+    def api_jobs():
+        return jsonify(_load_jobs())
+
+    @app.route("/api/job-details/<job_id>")
+    def api_job_details(job_id: str):
+        details = read_json(details_path, {})
+        if not isinstance(details, dict) or job_id not in details:
+            return jsonify({"error": "Vaga não encontrada"}), 404
+        return jsonify({"id": job_id, "role_html": details[job_id]})
+
+    @app.route("/api/dropped")
+    def api_dropped():
+        data = read_json(dropped_path, [])
+        return jsonify(data if isinstance(data, list) else [])
+
+    @app.route("/api/applications", methods=["GET"])
+    def api_get_applications():
+        return jsonify(app_store.all())
+
+    @app.route("/api/applications/<job_id>", methods=["PUT"])
+    def api_update_application(job_id: str):
+        payload = request.get_json(silent=True) or {}
+        if payload.get("status") not in STATUSES:
+            return jsonify({"error": "Status inválido"}), 400
+        if payload.get("status") == "applied":
+            evidence = _priority_evidence_for(job_id)
+            if evidence:
+                payload["priority_evidence"] = evidence
+        try:
+            record = app_store.update(job_id, payload)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        _log_activity({
+            "action": "status",
+            "job_id": job_id,
+            "status": record["status"],
+            "priority_evidence": record.get("priority_evidence"),
+        })
+        return jsonify(record)
+
+    @app.route("/api/notes", methods=["GET"])
+    def api_get_notes():
+        return jsonify(read_json(notes_path, {}))
+
+    @app.route("/api/notes/<job_id>", methods=["PUT"])
+    def api_put_note(job_id: str):
+        payload = request.get_json(silent=True) or {}
+        note = str(payload.get("note") or "")[:10000]
+        with locked(notes_path):
+            data = read_json(notes_path, {})
+            if not isinstance(data, dict):
+                data = {}
+            data[job_id] = note
+            write_json(notes_path, data)
+        return jsonify({"job_id": job_id, "note": note})
+
+    @app.route("/api/dates", methods=["GET"])
+    def api_get_dates():
+        return jsonify(read_json(dates_path, {}))
+
+    @app.route("/api/dates/<job_id>", methods=["PUT"])
+    def api_put_date(job_id: str):
+        payload = request.get_json(silent=True) or {}
+        date_val = str(payload.get("date") or "")[:32]
+        with locked(dates_path):
+            data = read_json(dates_path, {})
+            if not isinstance(data, dict):
+                data = {}
+            data[job_id] = date_val
+            write_json(dates_path, data)
+        return jsonify({"job_id": job_id, "date": date_val})
+
+    @app.route("/api/modalities", methods=["GET"])
+    def api_get_modalities():
+        return jsonify(read_json(modalities_path, {}))
+
+    @app.route("/api/modalities/<job_id>", methods=["PUT"])
+    def api_put_modality(job_id: str):
+        payload = request.get_json(silent=True) or {}
+        mod = str(payload.get("modality") or "").strip().lower()
+        if mod not in _ALLOWED_MODALITIES:
+            return jsonify({"error": "Modalidade inválida"}), 400
+        with locked(modalities_path):
+            data = read_json(modalities_path, {})
+            if not isinstance(data, dict):
+                data = {}
+            data[job_id] = mod
+            write_json(modalities_path, data)
+        return jsonify({"job_id": job_id, "modality": mod})
+
+    @app.route("/api/modalities/<job_id>", methods=["DELETE"])
+    def api_delete_modality(job_id: str):
+        with locked(modalities_path):
+            data = read_json(modalities_path, {})
+            if isinstance(data, dict):
+                data.pop(job_id, None)
+                write_json(modalities_path, data)
+        return jsonify({"deleted": job_id})
+
+    @app.route("/api/feedback", methods=["GET"])
+    def api_get_feedback():
+        data = read_json(feedback_path, [])
+        return jsonify(data if isinstance(data, list) else [])
+
+    @app.route("/api/feedback", methods=["POST"])
+    def api_post_feedback():
+        payload = request.get_json(silent=True) or {}
+        job_id = str(payload.get("job_id") or "").strip()
+        text = str(payload.get("feedback") or "").strip()[:5000]
+        outcome = str(payload.get("outcome") or "rejected").strip()[:40]
+        if not job_id or not text:
+            return jsonify({"error": "job_id e feedback são obrigatórios"}), 400
+        entry = {
+            "job_id": job_id,
+            "outcome": outcome,
+            "feedback": text,
+            "at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        }
+        with locked(feedback_path):
+            items = read_json(feedback_path, [])
+            if not isinstance(items, list):
+                items = []
+            items.append(entry)
+            write_json(feedback_path, items)
+        return jsonify(entry), 201
+
+    @app.route("/api/search-status")
+    def api_search_status():
+        return jsonify(_load_status())
+
+    @app.route("/api/source-health")
+    def api_source_health():
+        return jsonify(source_health.load_source_health(health_path))
+
+    @app.route("/api/funnel-calibration")
+    def api_funnel_calibration():
+        return jsonify(funnel_calibration.summarize(activity_path, resolved_dir / "applications.json"))
+
+    @app.route("/api/activity")
+    def api_activity():
+        if not activity_path.exists():
+            return jsonify([])
+        rows = []
+        for line in activity_path.read_text(encoding="utf-8").splitlines()[-100:]:
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                continue
+        return jsonify(rows)
+
+    @app.route("/api/open-config", methods=["POST"])
+    def api_open_config():
+        opened = open_path(resolved_dir / "config.yml")
+        return jsonify({"opened": opened})
+
+    return app
+
+
+def _watch_for_changes(data_dir: Path, server_args: list[str], interval: float = 2.0) -> None:
+    """Pure-Python cross-platform watcher that reloads the server or rerenders outputs."""
+    server_file = Path(__file__).resolve()
+    config_files = [data_dir / "config.yml", data_dir / "candidate_profile.yml"]
+
+    def _mtimes(paths: list[Path]) -> dict[Path, float]:
+        return {p: p.stat().st_mtime for p in paths if p.exists()}
+
+    server_mtime = _mtimes([server_file])
+    config_mtime = _mtimes(config_files)
+
+    while True:
+        time.sleep(interval)
+        if _mtimes([server_file]) != server_mtime:
+            if os.environ.get("VAGASCORE_SUPERVISED"):
+                os._exit(0)
+            respawn_self(server_args, delay=1.0)
+        current_cfg = _mtimes(config_files)
+        if current_cfg != config_mtime:
+            time.sleep(interval)
+            config_mtime = _mtimes(config_files)
+            try:
+                run_pipeline(data_dir, rerender=True, open_browser=False)
+            except Exception as exc:
+                print(f"[VagaScore] erro ao atualizar relatório: {type(exc).__name__}", flush=True)
+
+
+def run_server(
+    data_dir: Path,
+    *,
+    host: str | None = None,
+    port: int | None = None,
+    reload_watch: bool = True,
+    new_key: bool = False,
+) -> None:
+    """Launch the local VagaScore Flask server."""
+    resolved = Path(data_dir).resolve()
+    if new_key:
+        key = _new_access_key(resolved / ".access_key")
+        print(f"Chave nova gravada em {resolved / '.access_key'}")
+        print(f"Use o parâmetro: ?k={key}")
+        return
+
+    cfg = load_config(resolved)
+    scfg = cfg.get("server") or {}
+    bind_host = host or str(scfg.get("host") or "127.0.0.1")
+    bind_port = int(port or scfg.get("port") or 7433)
+
+    if reload_watch:
+        restart_args = [
+            sys.executable,
+            "-m",
+            "vagascore.cli",
+            "serve",
+            "--data-dir",
+            str(resolved),
+            "--host",
+            bind_host,
+            "--port",
+            str(bind_port),
+        ]
+        threading.Thread(
+            target=_watch_for_changes,
+            args=(resolved, restart_args),
+            daemon=True,
+        ).start()
+
+    app = create_app(resolved)
+    print(f"VagaScore server -> http://{bind_host}:{bind_port}")
+    app.run(host=bind_host, port=bind_port, debug=False)

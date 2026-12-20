@@ -1,0 +1,146 @@
+"""Resolve bilingual PT/EN search catalogs and domain evidence for any pack."""
+from __future__ import annotations
+
+import functools
+import re
+import unicodedata
+from typing import Any
+
+
+def _append_unique(values: list[str], seen: set[str], value: object) -> None:
+    term = " ".join(str(value or "").split())
+    key = term.casefold()
+    if term and key not in seen:
+        seen.add(key)
+        values.append(term)
+
+
+def queries_for_source(config: dict[str, Any], source: str) -> list[str]:
+    """Return source-enabled PT/EN query terms, falling back to flat queries."""
+    search = config.get("search", {})
+    catalog = search.get("query_pairs")
+    if not catalog:
+        values: list[str] = []
+        seen: set[str] = set()
+        for term in search.get("queries", []):
+            _append_unique(values, seen, term)
+        return values
+
+    source_config = config.get("sources", {}).get(source, {})
+    tiers = source_config.get("query_tiers")
+    if not tiers:
+        if search.get("only_internships") and "internship" in catalog:
+            tiers = ["internship", "core"]
+        else:
+            tiers = list(catalog)
+    languages = source_config.get("languages", ["pt", "en"])
+    values = []
+    seen = set()
+    for tier in tiers:
+        for pair in catalog.get(tier, []):
+            if isinstance(pair, dict):
+                for language in ("pt", "en"):
+                    if language in languages:
+                        _append_unique(values, seen, pair.get(language))
+            else:
+                _append_unique(values, seen, pair)
+    return values
+
+
+def or_groups(terms: list[str], size: int) -> list[str]:
+    """Join terms into boolean OR searches of at most ``size`` terms each."""
+    if size <= 1:
+        return list(terms)
+    quoted = [f'"{term}"' if " " in term else term for term in terms]
+    return [" OR ".join(quoted[i : i + size]) for i in range(0, len(quoted), size)]
+
+
+def all_domain_terms(config: dict[str, Any]) -> list[str]:
+    """Return all catalog aliases across every tier."""
+    catalog = config.get("search", {}).get("query_pairs")
+    if not catalog:
+        return queries_for_source(config, "")
+    values: list[str] = []
+    seen: set[str] = set()
+    for pairs in catalog.values():
+        for pair in pairs:
+            if isinstance(pair, dict):
+                _append_unique(values, seen, pair.get("pt"))
+                _append_unique(values, seen, pair.get("en"))
+            else:
+                _append_unique(values, seen, pair)
+    return values
+
+
+def _normalize(value: object) -> str:
+    normalized = unicodedata.normalize("NFKD", str(value or ""))
+    normalized = normalized.encode("ascii", "ignore").decode("ascii")
+    return " ".join(normalized.casefold().split())
+
+
+@functools.lru_cache(maxsize=4096)
+def _term_pattern(term: str) -> tuple[str, re.Pattern[str] | None]:
+    normalized_term = _normalize(term)
+    if not normalized_term:
+        return "", None
+    return normalized_term, re.compile(rf"(?<![a-z0-9]){re.escape(normalized_term)}(?![a-z0-9])")
+
+
+def _contains(text: str, term: object) -> bool:
+    normalized_term, pattern = _term_pattern(str(term or ""))
+    if pattern is None or normalized_term not in text:
+        return False
+    return bool(pattern.search(text))
+
+
+def _synonyms(config: dict[str, Any]) -> dict[str, set[str]]:
+    index: dict[str, set[str]] = {}
+    for group in config.get("synonyms") or []:
+        terms = {_normalize(term) for term in group if str(term).strip()}
+        for term in terms:
+            index.setdefault(term, set()).update(terms)
+    return index
+
+
+def domain_evidence(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, str]]:
+    """Return catalog aliases evidenced in a job's title or description."""
+    catalog = config.get("search", {}).get("query_pairs") or {}
+    text = _normalize(f"{job.get('title', '')} {job.get('description', '')}")
+    synonyms = _synonyms(config)
+    evidence: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for tier, pairs in catalog.items():
+        for pair in pairs:
+            aliases = pair.values() if isinstance(pair, dict) else [pair]
+            for alias in aliases:
+                normalized_alias = _normalize(alias)
+                if "trainee" in normalized_alias:
+                    continue
+                key = (str(tier), normalized_alias)
+                variants = synonyms.get(normalized_alias, {normalized_alias})
+                if key in seen or not any(_contains(text, variant) for variant in variants):
+                    continue
+                seen.add(key)
+                evidence.append({"tier": str(tier), "term": str(alias)})
+    return evidence
+
+
+def ecosystem_gaps(evidence: list[dict[str, str]], config: dict[str, Any]) -> list[str]:
+    """List matched ecosystem terms not supported by confirmed candidate skills."""
+    confirmed = [_normalize(skill) for skill in config.get("candidate", {}).get("skills", [])]
+    gaps: list[str] = []
+    seen: set[str] = set()
+    for match in evidence:
+        if match.get("tier") != "ecosystem":
+            continue
+        term = str(match.get("term", ""))
+        normalized_term = _normalize(term)
+        is_confirmed = any(
+            normalized_term == skill or normalized_term in skill or skill in normalized_term
+            for skill in confirmed
+            if skill
+        )
+        if normalized_term and not is_confirmed and normalized_term not in seen:
+            seen.add(normalized_term)
+            gaps.append(term)
+    return gaps

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>VagaScore — Vagas</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  {% include '_nav.html.j2' %}
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <h1>Vagas triadas ({{ jobs | length }})</h1>
+        <p class="subtitle">Filtre por trilha, modalidade, fonte, frescor e faixa de Fit.</p>
+      </div>
+    </header>
+
+    <div class="disclaimer">
+      Clique em <strong>? Diagnóstico</strong> em qualquer cartão para ver exatamente como cada ponto (Requisitos /45, Área /20, Local /20, Nível /15) avalia a aderência da vaga ao seu perfil — triagem local ATS-aware, sem algoritmo fechado.
+    </div>
+
+    <section class="filters-bar" aria-label="Filtros de vagas">
+      <label>
+        Buscar texto
+        <input type="search" id="f-q" placeholder="Cargo, empresa ou stack">
+      </label>
+      <label>
+        Fonte
+        <select id="f-source">
+          <option value="">Todas</option>
+          {% for src in sources %}<option value="{{ src }}">{{ src }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>
+        Trilha
+        <select id="f-track">
+          <option value="">Todas</option>
+          {% for tr in tracks %}<option value="{{ tr.key }}">{{ tr.label }}</option>{% endfor %}
+          <option value="other">Outros</option>
+        </select>
+      </label>
+      <label>
+        Modalidade
+        <select id="f-modality">
+          <option value="">Todas</option>
+          <option value="Remota">Remota</option>
+          <option value="Híbrida">Híbrida</option>
+          <option value="Presencial">Presencial</option>
+          <option value="Não identificada">Não identificada</option>
+        </select>
+      </label>
+      <label>
+        Fit mínimo
+        <select id="f-min">
+          <option value="0">Qualquer</option>
+          <option value="45">≥ 45 (Médio+)</option>
+          <option value="60">≥ 60 (Bom+)</option>
+          <option value="75">≥ 75 (Alto)</option>
+        </select>
+      </label>
+      <label>
+        Nível
+        <select id="f-level">
+          <option value="">Todos</option>
+          <option value="internship">Somente estágio</option>
+          <option value="non-internship">Excluir estágio</option>
+        </select>
+      </label>
+    </section>
+
+    <p class="subtitle" id="result-count">Mostrando {{ jobs | length }} vaga(s).</p>
+
+    <section id="jobs-list">
+      {% for job in jobs %}
+      <article
+        class="card job-item"
+        id="job-{{ job.id }}"
+        data-id="{{ job.id }}"
+        data-source="{{ job.source }}"
+        data-track="{{ job.track }}"
+        data-modality="{{ job.modality_label }}"
+        data-score="{{ job.score }}"
+        data-internship="{{ '1' if job.is_internship else '0' }}"
+        data-search="{{ (job.title ~ ' ' ~ job.company ~ ' ' ~ job.location ~ ' ' ~ (job.covered_terms | join(' ')) ~ ' ' ~ (job.gaps | join(' '))) | lower }}"
+      >
+        <div class="job-card-head">
+          <div>
+            <h2 class="job-title">
+              {% if job.url %}<a href="{{ job.url }}" target="_blank" rel="noopener noreferrer">{{ job.title }}</a>{% else %}{{ job.title }}{% endif %}
+            </h2>
+            <p class="job-company">{{ job.company or 'Empresa não informada' }} · {{ job.location or 'Local não informado' }}</p>
+          </div>
+          <span class="score-pill {% if job.score >= 75 %}s-high{% elif job.score >= 60 %}s-medium{% elif job.score >= 45 %}s-low{% else %}s-poor{% endif %}">
+            Fit {{ job.score }}
+          </span>
+        </div>
+
+        <div class="job-meta">
+          <span class="badge">{{ job.source }}</span>
+          <span class="badge badge-accent">{{ job.track_label }}</span>
+          <span class="badge">{{ job.modality_label }}</span>
+          {% if job.contract_label %}<span class="badge">{{ job.contract_label }}</span>{% endif %}
+          {% if job.freshness_date %}<span class="badge badge-good">Publicada: {{ job.freshness_date }}</span>{% else %}<span class="badge">Data não verificada</span>{% endif %}
+          {% if job.deadline %}<span class="badge badge-warn">Prazo: {{ job.deadline }}</span>{% endif %}
+          {% if job.covered_terms %}<span class="badge badge-good">Cobre: {{ job.covered_terms[:4] | join(', ') }}</span>{% endif %}
+          {% if job.gaps %}<span class="badge badge-warn">Gaps: {{ job.gaps[:4] | join(', ') }}</span>{% endif %}
+        </div>
+
+        <div class="job-actions">
+          <button
+            type="button"
+            class="btn btn-sm"
+            data-diag='{{ {"title": job.title or "", "score": job.score or 0, "technical": job.technical or 0, "technical_detail": job.technical_detail or "", "role": job.role or 0, "role_detail": job.role_detail or "", "location_score": job.location_score or 0, "location_detail": job.location_detail or "", "seniority": job.seniority or 0, "seniority_detail": job.seniority_detail or ""} | tojson | forceescape }}'
+            onclick="openDiagnostic(this)"
+          >? Diagnóstico</button>
+          <button type="button" class="btn btn-sm" onclick="toggleDesc({{ loop.index }})">Descrição</button>
+          <select aria-label="Alterar status da vaga {{ job.title or '' }}" data-job-id="{{ job.id or '' }}" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onchange="changeStatusFromSelect(this)">
+            <option value="">Status…</option>
+            <option value="saved">Salva</option>
+            <option value="shortlisted">Prioridade</option>
+            <option value="applied">Candidatada</option>
+            <option value="interview">Entrevista</option>
+            <option value="rejected">Recusada</option>
+            <option value="archived">Arquivada</option>
+          </select>
+        </div>
+
+        <div class="job-desc-box" id="desc-{{ loop.index }}" hidden>
+          {{ job.role_html | safe }}
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-state">Nenhuma vaga disponível. Execute <code>vcore run</code> para iniciar a coleta.</div>
+      {% endfor %}
+    </section>
+  </main>
+
+  <dialog class="fit-dialog" id="fit-dialog" aria-labelledby="diag-title">
+    <h2 id="diag-title">Diagnóstico de Fit</h2>
+    <div id="diag-body"></div>
+    <div class="disclaimer" style="margin-top:12px">
+      Este Fit é uma triagem local transparente que avalia a vaga para o candidato — não é simulador oficial de algoritmos fechados de ATS nem score de candidato.
+    </div>
+    <form method="dialog" style="text-align:right;margin-top:10px">
+      <button class="btn btn-primary" value="close">Fechar</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    const inputs = ['f-q', 'f-source', 'f-track', 'f-modality', 'f-min', 'f-level'].map((id) => document.getElementById(id));
+    function applyFilters() {
+      const [q, source, track, modality, minScore, level] = inputs.map((el) => el.value.trim().toLowerCase());
+      let visible = 0;
+      document.querySelectorAll('.job-item').forEach((card) => {
+        const ok =
+          (!q || card.dataset.search.includes(q)) &&
+          (!source || card.dataset.source.toLowerCase() === source) &&
+          (!track || card.dataset.track.toLowerCase() === track) &&
+          (!modality || card.dataset.modality.toLowerCase() === modality) &&
+          (Number(card.dataset.score) >= Number(minScore || 0)) &&
+          (!level || (level === 'internship' ? card.dataset.internship === '1' : card.dataset.internship === '0'));
+        card.hidden = !ok;
+        if (ok) visible++;
+      });
+      document.getElementById('result-count').textContent = `Mostrando ${visible} vaga(s).`;
+    }
+    inputs.forEach((el) => el.addEventListener('input', applyFilters));
+
+    function toggleDesc(idx) {
+      const box = document.getElementById('desc-' + idx);
+      if (box) box.hidden = !box.hidden;
+    }
+
+    function openDiagnostic(btn) {
+      const d = JSON.parse(btn.dataset.diag);
+      document.getElementById('diag-title').textContent = `${d.title} — Fit ${d.score}/100`;
+      const body = document.getElementById('diag-body');
+      body.textContent = '';
+      const dims = [
+        ['Requisitos', `${d.technical}/45`, d.technical_detail],
+        ['Área / Trilha', `${d.role}/20`, d.role_detail],
+        ['Localização', `${d.location_score}/20`, d.location_detail],
+        ['Nível / Senioridade', `${d.seniority}/15`, d.seniority_detail],
+      ];
+      dims.forEach(([label, score, detail]) => {
+        const box = document.createElement('div');
+        box.className = 'dim-box';
+        const head = document.createElement('div');
+        head.className = 'dim-head';
+        const lSpan = document.createElement('span');
+        lSpan.textContent = label;
+        const sSpan = document.createElement('span');
+        sSpan.textContent = score;
+        head.append(lSpan, sSpan);
+        const p = document.createElement('p');
+        p.style.margin = '4px 0 0';
+        p.style.whiteSpace = 'pre-line';
+        p.textContent = detail || '';
+        box.append(head, p);
+        body.append(box);
+      });
+      document.getElementById('fit-dialog').showModal();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function changeStatusFromSelect(sel) {
+      changeStatus(sel.dataset.jobId, sel.value, sel.dataset.title, sel.dataset.company, sel.dataset.url);
+    }
+
+    async function changeStatus(jobId, status, title, company, url) {
+      if (!status) return;
+      try {
+        const res = await fetch('/api/applications/' + encodeURIComponent(jobId), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, title, company, url }),
+        });
+        if (!res.ok) throw new Error('erro');
+        showToast('Candidatura atualizada: ' + status);
+      } catch (err) {
+        showToast('Erro ao atualizar — verifique se o servidor local está ativo.');
+      }
+    }
+  </script>
+</body>
+</html>

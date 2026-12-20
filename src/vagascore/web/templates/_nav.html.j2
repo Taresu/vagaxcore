@@ -1,0 +1,17 @@
+{% from '_brand.html.j2' import vagascore_mark %}
+<nav class="tabbar" aria-label="Navegação principal do VagaScore">
+  <a href="/" class="tab-brand" aria-label="VagaScore, início">{{ vagascore_mark('tab-brand-mark') }}<span>VagaScore</span></a>
+  <a href="/" class="tab{% if active_tab == 'hoje' %} active{% endif %}"{% if active_tab == 'hoje' %} aria-current="page"{% endif %}>
+    <span aria-hidden="true">☀️</span><span>Hoje</span>
+  </a>
+  <a href="/vagas" class="tab{% if active_tab == 'vagas' %} active{% endif %}"{% if active_tab == 'vagas' %} aria-current="page"{% endif %}>
+    <span aria-hidden="true">📋</span><span>Vagas</span>
+  </a>
+  <a href="/candidaturas" class="tab{% if active_tab == 'candidaturas' %} active{% endif %}"{% if active_tab == 'candidaturas' %} aria-current="page"{% endif %}>
+    <span aria-hidden="true">🗂️</span><span>Candidaturas</span>
+  </a>
+  <a href="/mercado" class="tab{% if active_tab == 'mercado' %} active{% endif %}"{% if active_tab == 'mercado' %} aria-current="page"{% endif %}>
+    <span aria-hidden="true">🧭</span><span>Mercado</span>
+  </a>
+  <span class="tab-meta">Local-first · {{ generated_at or 'aguardando coleta' }}</span>
+</nav>

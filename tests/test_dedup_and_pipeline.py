@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from vagascore.core.config import load_config
+from vagascore.core.storage import write_json
+from vagascore.pipeline import deduplicate, filter_jobs, run_pipeline
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_deduplicate_merges_same_gupy_posting_across_sources() -> None:
+    jobs = [
+        {
+            "id": "gupy_555",
+            "source": "Gupy",
+            "title": "Desenvolvedor Backend Jr",
+            "company": "Acme",
+            "location": "São Paulo, SP",
+            "modality": "remoto",
+            "requisition_id": "555",
+            "requisition_source": "Gupy",
+            "url": "https://acme.gupy.io/job/555",
+            "description": "Descrição completa com Python e FastAPI.",
+        },
+        {
+            "id": "indeed_xyz",
+            "source": "Indeed BR",
+            "title": "Dev Backend Python",
+            "company": "Acme",
+            "location": "São Paulo",
+            "modality": "",
+            "apply_url": "https://acme.gupy.io/job/555",
+            "description": "Curta.",
+        },
+    ]
+    merged = deduplicate(jobs)
+    assert len(merged) == 1
+    assert merged[0]["modality"] == "remoto"
+    assert "indeed_xyz" in merged[0]["also_ids"]
+
+
+def test_filter_jobs_only_internships_and_exclude_internships() -> None:
+    intern_cfg = load_config(REPO_ROOT / "examples" / "tech-estagio", packs_dir=REPO_ROOT / "packs")
+    jr_cfg = load_config(REPO_ROOT / "examples" / "tech-junior", packs_dir=REPO_ROOT / "packs")
+
+    batch = [
+        {"id": "1", "title": "Estágio em Python", "description": "Bolsa-auxílio", "source": "Gupy"},
+        {"id": "2", "title": "Desenvolvedor Python Júnior", "description": "CLT", "source": "Gupy"},
+        {"id": "3", "title": "Motorista de Entrega", "description": "CNH B", "source": "Catho"},
+    ]
+    kept_intern = filter_jobs(batch, intern_cfg)
+    assert [j["id"] for j in kept_intern] == ["1"]
+
+    kept_jr = filter_jobs(batch, jr_cfg)
+    assert [j["id"] for j in kept_jr] == ["2"]
+
+
+def test_offline_rerender_pipeline_generates_all_outputs(tmp_path: Path) -> None:
+    data_dir = tmp_path / "data"
+    out_dir = data_dir / "output"
+    out_dir.mkdir(parents=True)
+    # Copy fictional junior config.
+    (data_dir / "config.yml").write_text(
+        (REPO_ROOT / "examples" / "tech-junior" / "config.yml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (data_dir / "candidate_profile.yml").write_text(
+        (REPO_ROOT / "examples" / "tech-junior" / "candidate_profile.yml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    write_json(
+        out_dir / "jobs.json",
+        [
+            {
+                "id": "gupy_101",
+                "source": "Gupy",
+                "title": "Desenvolvedor Backend Python Júnior",
+                "company": "Acme",
+                "location": "São Paulo, SP",
+                "modality": "remoto",
+                "url": "https://acme.gupy.io/job/101",
+                "description": "Python, FastAPI, PostgreSQL, Docker, Git <script>alert(1)</script>",
+                "posted_at": "2026-12-19",
+            }
+        ],
+    )
+    status = run_pipeline(data_dir, rerender=True, open_browser=False)
+    assert status["kept"] == 1
+    assert (out_dir / "hoje.html").exists()
+    assert (out_dir / "vagas.html").exists()
+    assert (out_dir / "mercado.html").exists()
+    assert (out_dir / "source_health.json").exists()
+    # Ensure raw script tag from job description was stripped/escaped (no XSS).
+    vagas_html = (out_dir / "vagas.html").read_text(encoding="utf-8")
+    assert "<script>alert(1)</script>" not in vagas_html
