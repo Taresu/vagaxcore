@@ -16,7 +16,7 @@ Buscar emprego ou estágio já exige atenção demais. O **VagaScore** reúne op
 | **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
 
 > [!NOTE]
-> **Compatibilidade:** o VagaScore é testado continuamente no **Ubuntu 24.04** e no **Windows 11**, sem exigir Docker. Outras distribuições Linux (Debian, Fedora, Arch, Kali, Mint, entre outras) e macOS tendem a funcionar normalmente, mas ainda não são testadas no CI. Relatos de uso em outros ambientes são bem-vindos.
+> **Compatibilidade:** o VagaScore é testado continuamente em uso real no **Linux Mint 22.3** (sem exigir Docker). No **Ubuntu 24.04** e no **Windows**, apenas os testes automatizados rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux (Debian, Fedora, Arch, Kali, entre outras) e macOS também tendem a funcionar normalmente; relatos de uso em outros ambientes são bem-vindos.
 
 ---
 
@@ -60,7 +60,7 @@ Reabra o PowerShell após a instalação para atualizar o `PATH`.
 <details>
 <summary><strong>Passo 2: Clonar e executar no Linux ou macOS (Bash/Zsh)</strong></summary>
 
-*(Testado continuamente no Ubuntu 24.04; outras distribuições Linux e macOS ainda não passam pelo CI.)*
+*(Testado continuamente em uso real no Linux Mint 22.3; Ubuntu 24.04 coberto apenas no CI automatizado, e demais distribuições Linux/macOS ainda não testados.)*
 
 ```bash
 git clone https://github.com/Taresu/vagascore.git
@@ -82,6 +82,8 @@ Durante a configuração interativa (`vcore init`), pressione **Enter** para ace
 
 <details>
 <summary><strong>Passo 2: Clonar e executar no Windows 11 (PowerShell)</strong></summary>
+
+*(Coberto por testes automatizados no CI em Windows, ainda sem validação manual em máquina física.)*
 
 ```powershell
 git clone https://github.com/Taresu/vagascore.git

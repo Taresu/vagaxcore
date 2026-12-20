@@ -16,7 +16,7 @@ Searching for a job or internship already demands sustained focus. **VagaScore**
 | **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
 
 > [!NOTE]
-> **Compatibility:** continuously tested on **Ubuntu 24.04** and **Windows 11**, with no Docker required. Other Linux distributions (Debian, Fedora, Arch, Kali, Mint, and others) and macOS are expected to work as well, though they are not yet covered in CI. Reports from other environments are welcome.
+> **Compatibility:** continuously tested in real-world use on **Linux Mint 22.3**, with no Docker required. **Ubuntu 24.04** and **Windows** are currently covered only by automated CI checks (not yet manually verified on a physical machine). Other Linux distributions (Debian, Fedora, Arch, Kali, and others) and macOS are expected to work as well; reports from other environments are welcome.
 
 ---
 
@@ -60,7 +60,7 @@ Reopen PowerShell after installing so your `PATH` refreshes.
 <details>
 <summary><strong>Step 2: Clone and run on Linux or macOS (Bash/Zsh)</strong></summary>
 
-*(Continuously tested on Ubuntu 24.04; other Linux distributions and macOS are not yet covered in CI.)*
+*(Continuously tested in real-world use on Linux Mint 22.3; Ubuntu 24.04 covered only in automated CI, and other Linux distributions/macOS not yet tested.)*
 
 ```bash
 git clone https://github.com/Taresu/vagascore.git
@@ -82,6 +82,8 @@ During interactive setup (`vcore init`), press **Enter** to accept `[bracketed]`
 
 <details>
 <summary><strong>Step 2: Clone and run on Windows 11 (PowerShell)</strong></summary>
+
+*(Covered by automated CI checks on Windows; not yet manually verified on a physical machine.)*
 
 ```powershell
 git clone https://github.com/Taresu/vagascore.git
