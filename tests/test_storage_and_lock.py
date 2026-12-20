@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 import pytest
 
-from vagascore.core.applications import STATUSES, ApplicationStore
-from vagascore.core.platform_utils import atomic_replace, atomic_write_text
-from vagascore.core.storage import locked, read_json, write_json
+from vagaxcore.core.applications import STATUSES, ApplicationStore
+from vagaxcore.core.platform_utils import atomic_replace, atomic_write_text
+from vagaxcore.core.storage import locked, read_json, write_json
 
 
 def test_atomic_write_and_read_json_utf8(tmp_path: Path) -> None:
@@ -32,7 +32,7 @@ def test_atomic_replace_retries_permission_error(tmp_path: Path) -> None:
             raise PermissionError("simulated Windows lock")
         return real_replace(a, b)
 
-    with patch("vagascore.core.platform_utils.os.replace", side_effect=flaky_replace):
+    with patch("vagaxcore.core.platform_utils.os.replace", side_effect=flaky_replace):
         atomic_replace(src, dst, retries=5, base_delay=0.001)
 
     assert calls["count"] == 3
@@ -41,7 +41,7 @@ def test_atomic_replace_retries_permission_error(tmp_path: Path) -> None:
 
 def test_atomic_write_text_cleans_up_on_error(tmp_path: Path) -> None:
     target = tmp_path / "fail.txt"
-    with patch("vagascore.core.platform_utils.atomic_replace", side_effect=PermissionError("locked")):
+    with patch("vagaxcore.core.platform_utils.atomic_replace", side_effect=PermissionError("locked")):
         with pytest.raises(PermissionError):
             atomic_write_text(target, "hello")
     assert list(tmp_path.glob("*.tmp")) == []

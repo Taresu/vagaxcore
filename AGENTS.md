@@ -1,22 +1,22 @@
-# AGENTS.md: VagaScore Engineering & Local Assistant Guide
+# AGENTS.md: VagaXcore Engineering & Local Assistant Guide
 
 ## Overview
 
-**VagaScore** (*Vaga Score · Vagas Core*) is a local-first, ATS-aware job scout targeting **Ubuntu 24.04** and **Windows 11** via `uv`.
+**VagaXcore** (*Vaga Score · Vagas Core*) is a local-first, ATS-aware job scout targeting **Ubuntu 24.04** and **Windows 11** via `uv`.
 
 - **Code, docstrings, comments, tests, commits, and this file:** English.
 - **Web UI and primary `README.md`:** Brazilian Portuguese (`pt-BR`), with English mirror `README.en.md`.
-- **Positioning rule:** VagaScore's Fit score (0–100) is *transparent local ATS-aware triage* evaluating the **job for the candidate**. **Never** describe it as an official ATS simulator, guarantee of passing proprietary ATS algorithms, or punitive candidate score.
+- **Positioning rule:** VagaXcore's Fit score (0–100) is *transparent local ATS-aware triage* evaluating the **job for the candidate**. **Never** describe it as an official ATS simulator, guarantee of passing proprietary ATS algorithms, or punitive candidate score.
 - **Ethical rule:** Never implement mass auto-apply, dishonest keyword stuffing, or logged-in cookie scrapers (`li_at`).
 
 ## Architecture
 
-- `src/vagascore/core/`: cross-platform primitives (`platform_utils.py`, `_respawn.py`, `storage.py` with `filelock`, `config.py`, `cache.py`, `applications.py`, `location_tiers.py`, `runtime.py`, `freshness.py`, `source_health.py`, `funnel_calibration.py`, `query_catalog.py`, `scheduler.py`).
-- `src/vagascore/scoring/`: `semantic.py`, `scorer.py`, and level-parameterized `fit_engine.py` (`junior`, `internship`, `mid`).
-- `src/vagascore/sources/`: no-login public collectors (`gupy`, `solides`, `quickin`, `indeed`, `glassdoor`, `catho`, `linkedin_public`, `programathor`, `trampos`, `meuhome`, optional BYOK `linkedin_posts`), plus `modality.py` and `employer_page.py`.
-- `src/vagascore/onboarding/`: deterministic CV text/PDF parser and hybrid CLI wizard (`vcore init`).
-- `src/vagascore/pipeline.py`: decoupled collect -> deduplicate -> modality -> filter -> freshness -> score -> health -> render pipeline.
-- `src/vagascore/web/`: hardened Flask server (`server.py`), static JS/CSS, and 4 autonomous PT-BR Jinja2 templates (`hoje`, `vagas`, `candidaturas`, `mercado`).
+- `src/vagaxcore/core/`: cross-platform primitives (`platform_utils.py`, `_respawn.py`, `storage.py` with `filelock`, `config.py`, `cache.py`, `applications.py`, `location_tiers.py`, `runtime.py`, `freshness.py`, `source_health.py`, `funnel_calibration.py`, `query_catalog.py`, `scheduler.py`).
+- `src/vagaxcore/scoring/`: `semantic.py`, `scorer.py`, and level-parameterized `fit_engine.py` (`junior`, `internship`, `mid`).
+- `src/vagaxcore/sources/`: no-login public collectors (`gupy`, `solides`, `quickin`, `indeed`, `glassdoor`, `catho`, `linkedin_public`, `programathor`, `trampos`, `meuhome`, optional BYOK `linkedin_posts`), plus `modality.py` and `employer_page.py`.
+- `src/vagaxcore/onboarding/`: deterministic CV text/PDF parser and hybrid CLI wizard (`vcore init`).
+- `src/vagaxcore/pipeline.py`: decoupled collect -> deduplicate -> modality -> filter -> freshness -> score -> health -> render pipeline.
+- `src/vagaxcore/web/`: hardened Flask server (`server.py`), static JS/CSS, and 4 autonomous PT-BR Jinja2 templates (`hoje`, `vagas`, `candidaturas`, `mercado`).
 - `packs/tech-br.yml`: curated PT/EN Tech pack (Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, Security).
 - `examples/tech-junior/` & `examples/tech-estagio/`: fictional reference configurations and test fixtures.
 
@@ -26,17 +26,17 @@
 uv sync --extra dev
 uv run ruff check src tests
 uv run pytest -v
-uv run vcore init --pack tech-br --non-interactive --data-dir /tmp/vagascore-check
-uv run vcore doctor --data-dir /tmp/vagascore-check
-uv run vcore run --rerender --no-open --data-dir /tmp/vagascore-check
-uv run vcore schedule install --dry-run --data-dir /tmp/vagascore-check
+uv run vcore init --pack tech-br --non-interactive --data-dir /tmp/vagaxcore-check
+uv run vcore doctor --data-dir /tmp/vagaxcore-check
+uv run vcore run --rerender --no-open --data-dir /tmp/vagaxcore-check
+uv run vcore schedule install --dry-run --data-dir /tmp/vagaxcore-check
 ```
 
 ## Cross-Platform & Security Conventions
 
 - Always specify `encoding="utf-8"` on file reads/writes.
-- Always use `vagascore.core.platform_utils.atomic_write_text` / `atomic_replace` for persistence.
-- Always use `vagascore.core.storage.locked` (`filelock`) instead of `fcntl.flock`.
+- Always use `vagaxcore.core.platform_utils.atomic_write_text` / `atomic_replace` for persistence.
+- Always use `vagaxcore.core.storage.locked` (`filelock`) instead of `fcntl.flock`.
 - Never use `shell=True`, `sh -c`, `hashlib.md5`, or `hashlib.sha1`.
 - Never commit `data/`, `.env`, or any personal/candidate data.
 - Keep Jinja2 `autoescape=True` and escape raw job HTML before highlighting terms.

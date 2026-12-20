@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vagascore import cli
-from vagascore.core import scheduler
-from vagascore.core.config import load_pack
-from vagascore.onboarding import wizard
-from vagascore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
+from vagaxcore import cli
+from vagaxcore.core import scheduler
+from vagaxcore.core.config import load_pack
+from vagaxcore.onboarding import wizard
+from vagaxcore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,11 +49,11 @@ def test_cli_init_doctor_and_schedule_dry_run(tmp_path: Path) -> None:
 
     linux = scheduler.install_schedule(data_dir, run_time="08:30", dry_run=True, platform_override="linux")
     assert "Persistent=true" in linux["timer"]
-    assert "vagascore.cli run --no-open" in linux["service"]
+    assert "vagaxcore.cli run --no-open" in linux["service"]
 
     win = scheduler.install_schedule(data_dir, run_time="08:30", dry_run=True, platform_override="win32")
     assert "<StartWhenAvailable>true</StartWhenAvailable>" in win["xml"]
-    assert "vagascore.cli run --no-open" in win["xml"]
+    assert "vagaxcore.cli run --no-open" in win["xml"]
 
 
 def test_sample_cvs_parse_with_expected_levels_and_skills() -> None:

@@ -1,24 +1,24 @@
-# VagaScore
+# VagaXcore
 
 <div align="center">
 
 <pre>
-██╗   ██╗ █████╗  ██████╗  █████╗ ███████╗ ██████╗ ██████╗ ██████╗ ███████╗
-██║   ██║██╔══██╗██╔════╝ ██╔══██╗██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝
-██║   ██║███████║██║  ███╗███████║███████╗██║     ██║   ██║██████╔╝█████╗  
-╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║╚════██║██║     ██║   ██║██╔══██╗██╔══╝  
- ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║███████║╚██████╗╚██████╔╝██║  ██║███████╗
-  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
-Vaga Score · Vagas Core · Local-First
+██╗   ██╗ █████╗  ██████╗  █████╗ ██╗  ██╗ ██████╗ ██████╗ ██████╗ ███████╗
+██║   ██║██╔══██╗██╔════╝ ██╔══██╗╚██╗██╔╝██╔════╝██╔═══██╗██╔══██╗██╔════╝
+██║   ██║███████║██║  ███╗███████║ ╚███╔╝ ██║     ██║   ██║██████╔╝█████╗  
+╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║ ██╔██╗ ██║     ██║   ██║██╔══██╗██╔══╝  
+ ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║██╔╝ ██╗╚██████╗╚██████╔╝██║  ██║███████╗
+  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
+Raio-X · Vaga Score · Vagas Core · Local-First
 </pre>
 
 </div>
 
-**Agregador e triador local de vagas, transparente e orientado a evidências** (`Vaga Score · Vagas Core`).
+**Agregador e raio-X local de vagas, transparente e orientado a evidências** (`Vaga Score · Vagas Core`).
 
 [English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md)
 
-Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. O **VagaScore** reúne oportunidades de múltiplas plataformas públicas em uma interface local (`http://127.0.0.1:7433`), destaca os requisitos que realmente aparecem no seu currículo, sinaliza modalidade e data de publicação e mantém o histórico de candidaturas organizado **sem enviar seus dados para servidores de terceiros**, sem exigir login e sem bots de envio em massa.
+Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. O **VagaXcore** reúne oportunidades de múltiplas plataformas públicas em uma interface local (`http://127.0.0.1:7433`), destaca os requisitos que realmente aparecem no seu currículo, sinaliza modalidade e data de publicação e mantém o histórico de candidaturas organizado **sem enviar seus dados para servidores de terceiros**, sem exigir login e sem bots de envio em massa.
 
 ### Visão geral das 4 telas locais
 
@@ -33,7 +33,7 @@ Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia dem
 
 Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e URLs ilustrativas) nos temas claro e escuro.
 
-![Tela Hoje do VagaScore em tema claro, com indicadores, atalhos de busca e prioridades do dia](docs/screenshots/hoje.png)
+![Tela Hoje do VagaXcore em tema claro, com indicadores, atalhos de busca e prioridades do dia](docs/screenshots/hoje.png)
 
 <details>
 <summary><strong>Ver mais telas (Diagnóstico de Fit, Candidaturas Kanban e Mercado)</strong></summary>
@@ -53,7 +53,7 @@ Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e
 </details>
 
 > [!NOTE]
-> **Compatibilidade:** o VagaScore é testado continuamente em uso real no **Linux Mint 22.3** (sem exigir Docker). No **Ubuntu 24.04** e no **Windows**, apenas os testes automatizados rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux (Debian, Fedora, Arch, Kali, entre outras) e macOS também tendem a funcionar normalmente; relatos de uso em outros ambientes são bem-vindos.
+> **Compatibilidade:** o VagaXcore é testado continuamente em uso real no **Linux Mint 22.3** (sem exigir Docker). No **Ubuntu 24.04** e no **Windows**, apenas os testes automatizados rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux (Debian, Fedora, Arch, Kali, entre outras) e macOS também tendem a funcionar normalmente; relatos de uso em outros ambientes são bem-vindos.
 
 ---
 
@@ -100,8 +100,8 @@ Reabra o PowerShell após a instalação para atualizar o `PATH`.
 *(Testado continuamente em uso real no Linux Mint 22.3; Ubuntu 24.04 coberto apenas no CI automatizado, e demais distribuições Linux/macOS ainda não testados.)*
 
 ```bash
-git clone https://github.com/Taresu/vagascore.git
-cd vagascore
+git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
 uv sync
 
 # Teste inicial com o currículo fictício incluído (ou informe o caminho do seu .pdf, .txt ou .md):
@@ -123,8 +123,8 @@ Durante a configuração interativa (`vcore init`), pressione **Enter** para ace
 *(Coberto por testes automatizados no CI em Windows, ainda sem validação manual em máquina física.)*
 
 ```powershell
-git clone https://github.com/Taresu/vagascore.git
-cd vagascore
+git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
 uv sync
 
 # Teste inicial com o currículo fictício incluído (ou informe o caminho do seu .pdf, .txt ou .md):
@@ -146,8 +146,8 @@ Durante a configuração interativa (`vcore init`), pressione **Enter** para ace
 Se preferir usar apenas a biblioteca padrão do Python ([`venv`](https://docs.python.org/3/library/venv.html) e [`pip`](https://pip.pypa.io/en/stable/)):
 
 ```bash
-git clone https://github.com/Taresu/vagascore.git
-cd vagascore
+git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
 python3 -m venv .venv
 source .venv/bin/activate   # No Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -e .
@@ -183,7 +183,7 @@ vcore doctor && vcore run && vcore serve
   uv run vcore schedule install --time 08:30
   uv run vcore schedule status
   ```
-- **Atalhos de linha de comando:** tanto `vagascore` quanto `vcore` executam o mesmo CLI (`init`, `doctor`, `run`, `serve`, `schedule`).
+- **Atalhos de linha de comando:** tanto `vagaxcore` quanto `vcore` executam o mesmo CLI (`init`, `doctor`, `run`, `serve`, `schedule`).
 
 </details>
 
@@ -192,11 +192,11 @@ vcore doctor && vcore run && vcore serve
 ## Como o sistema funciona
 
 <details>
-<summary><strong>Por que o VagaScore existe (ATS, ética na candidatura e composição do Fit)</strong></summary>
+<summary><strong>Por que o VagaXcore existe (ATS, ética na candidatura e composição do Fit)</strong></summary>
 
 Processos seletivos em grande escala dependem de sistemas **ATS** (*Applicant Tracking Systems*), como Gupy, Sólides, Quickin, Workday e Greenhouse, que aplicam triagem automatizada para lidar com milhares de inscrições por vaga.
 
-Responder à automação com envio em massa (*auto-apply*) ou preenchimento artificial de palavras-chave (*keyword stuffing*) desgasta processos seletivos e expõe a conta do candidato a restrições. O **VagaScore** adota uma postura diferente:
+Responder à automação com envio em massa (*auto-apply*) ou preenchimento artificial de palavras-chave (*keyword stuffing*) desgasta processos seletivos e expõe a conta do candidato a restrições. O **VagaXcore** adota uma postura diferente:
 
 - **Decisão sempre humana:** sem auto-apply e sem spam. Você escolhe cada vaga em que decide se inscrever.
 - **Sem login obrigatório:** não inclui coleta autenticada do LinkedIn (`li_at`), evitando risco à sua conta.
@@ -226,7 +226,7 @@ Responder à automação com envio em massa (*auto-apply*) ou preenchimento arti
 <details>
 <summary><strong>Uso opcional com agentes de IA</strong></summary>
 
-O VagaScore funciona de forma independente pelo terminal e pelo navegador. Caso deseje utilizar assistentes de código como Claude Code, Codex ou Antigravity no seu clone local, os arquivos [AGENTS.md](AGENTS.md) e [CLAUDE.md](CLAUDE.md) definem diretrizes para refinar evidências reais em `data/candidate_profile.yml` sem inventar competências e sem expor `data/` ou `.env`.
+O VagaXcore funciona de forma independente pelo terminal e pelo navegador. Caso deseje utilizar assistentes de código como Claude Code, Codex ou Antigravity no seu clone local, os arquivos [AGENTS.md](AGENTS.md) e [CLAUDE.md](CLAUDE.md) definem diretrizes para refinar evidências reais em `data/candidate_profile.yml` sem inventar competências e sem expor `data/` ou `.env`.
 
 </details>
 

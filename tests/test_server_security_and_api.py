@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vagascore import pipeline
-from vagascore.core.platform_utils import build_respawn_command
-from vagascore.core.storage import write_json
-from vagascore.web.server import _new_access_key, create_app
+from vagaxcore import pipeline
+from vagaxcore.core.platform_utils import build_respawn_command
+from vagaxcore.core.storage import write_json
+from vagaxcore.web.server import _new_access_key, create_app
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -109,7 +109,7 @@ def test_public_proxy_requires_hmac_key_and_blocks_csrf(tmp_path: Path) -> None:
     # Desktop-only endpoint blocked over proxy even with valid session.
     exchange = client.get(f"/?k={key}", headers=proxy_headers)
     assert exchange.status_code == 302
-    assert "vagascore_access=" in exchange.headers["Set-Cookie"]
+    assert "vagaxcore_access=" in exchange.headers["Set-Cookie"]
     assert client.post("/api/open-config", headers=proxy_headers).status_code == 403
 
     # Cross-site mutation blocked.
@@ -122,12 +122,12 @@ def test_public_proxy_requires_hmac_key_and_blocks_csrf(tmp_path: Path) -> None:
 
 
 def test_pure_python_respawn_command_has_no_shell() -> None:
-    cmd_win, kwargs_win = build_respawn_command(["python.exe", "-m", "vagascore.cli", "serve"], platform_override="win32")
+    cmd_win, kwargs_win = build_respawn_command(["python.exe", "-m", "vagaxcore.cli", "serve"], platform_override="win32")
     assert "sh" not in cmd_win[0].lower()
     assert "-c" not in cmd_win
     assert "creationflags" in kwargs_win
 
-    cmd_linux, kwargs_linux = build_respawn_command(["python3", "-m", "vagascore.cli", "serve"], platform_override="linux")
+    cmd_linux, kwargs_linux = build_respawn_command(["python3", "-m", "vagaxcore.cli", "serve"], platform_override="linux")
     assert "sh" not in cmd_linux[0].lower()
     assert "-c" not in cmd_linux
     assert kwargs_linux.get("start_new_session") is True

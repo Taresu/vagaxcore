@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from vagascore.sources import (
+from vagaxcore.sources import (
     catho,
     gupy,
     jobspy_boards,

@@ -5,9 +5,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
-from vagascore.core import freshness, funnel_calibration, source_health
-from vagascore.core.cache import SourceCache
-from vagascore.core.runtime import OptionalDependencyError, collect_sources
+from vagaxcore.core import freshness, funnel_calibration, source_health
+from vagaxcore.core.cache import SourceCache
+from vagaxcore.core.runtime import OptionalDependencyError, collect_sources
 
 
 def test_freshness_preserves_trusted_date_against_unverified_update(tmp_path: Path) -> None:

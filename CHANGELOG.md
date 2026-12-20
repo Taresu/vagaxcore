@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **VagaScore** are documented in this file.
+All notable changes to **VagaXcore** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Rebranded project, Python package, CLI entrypoint, and GitHub repository from VagaScore (`vagascore`) to VagaXcore (`vagaxcore`), keeping the short `vcore` CLI alias.
 - Replaced the placeholder yellow accent palette in `styles.css` with a calm deep-slate and deep-teal palette (`#0e151b` / `#14b8a6` dark, `#f6f8f9` / `#0f766e` light) reserving green strictly for high Fit / covered skills.
 
 ### Fixed
@@ -33,7 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Planned for 0.2.0
 
-- Plugin discovery via Python `importlib.metadata.entry_points` (`vagascore.sources`, `vagascore.packs`).
+- Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`).
 - Pipeline extension hooks for custom filters, enrichment passes, and post-scoring annotations without forking `pipeline.py`.
 - Web UI extension hooks for mounting extra Flask Blueprints and navigation tabs via `create_app()`.
 - Versioned public schemas for `jobs.json` and `config.yml`.

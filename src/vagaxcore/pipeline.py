@@ -1,0 +1,830 @@
+"""Decoupled VagaXcore pipeline: collect, deduplicate, filter, enrich, score, and render."""
+from __future__ import annotations
+
+import html as html_lib
+import json
+import re
+import unicodedata
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qsl, urlsplit
+
+from jinja2 import Environment, FileSystemLoader
+
+from vagaxcore.core import freshness, location_tiers, source_health
+from vagaxcore.core.applications import ApplicationStore
+from vagaxcore.core.cache import SourceCache
+from vagaxcore.core.config import load_config
+from vagaxcore.core.platform_utils import atomic_write_text, open_path
+from vagaxcore.core.query_catalog import domain_evidence, ecosystem_gaps
+from vagaxcore.core.runtime import collect_sources
+from vagaxcore.core.storage import read_json, write_json
+from vagaxcore.scoring import fit_engine, scorer
+from vagaxcore.sources import employer_page, get_sources, jobspy_boards, modality
+
+INTERNSHIP_JOB_TYPES = frozenset({"vacancy_type_internship", "internship"})
+DROP_OFF_TARGET = "Título fora da área configurada"
+DROP_NO_EVIDENCE = "Sem evidência suficiente do perfil ou pack"
+DROP_SENIOR = "Cargo sênior excluído pela configuração"
+DROP_MANAGEMENT = "Cargo de gestão excluído pela configuração"
+DROP_INTERNSHIP = "Estágio excluído (perfil formado/júnior)"
+DROP_NOT_INTERNSHIP = "Não é estágio (modo apenas estágio)"
+DROP_EXPIRED_DATE = "Fora da janela de dias configurada"
+
+CONTRACT_LABELS = {
+    "vacancy_type_effective": "CLT",
+    "vacancy_legal_entity": "PJ",
+    "vacancy_type_temporary": "Temporário",
+    "vacancy_type_internship": "Estágio",
+    "vacancy_type_apprentice": "Aprendiz",
+    "vacancy_type_freelancer": "Freelancer",
+    "vacancy_type_trainee": "Trainee",
+    "vacancy_type_talent_pool": "Banco de talentos",
+    "full_time": "Tempo integral",
+    "part_time": "Meio período",
+    "contract": "Contrato",
+    "temporary": "Temporário",
+    "internship": "Estágio",
+}
+
+AFFIRMATIVE_PATTERNS: dict[str, tuple[str, str]] = {
+    "mulheres": ("Afirmativa para mulheres", r"\b(?:exclusiv[ao]|afirmativ[ao])\s+(?:para\s+)?mulheres\b"),
+    "pcd": ("Afirmativa para PcD", r"\b(?:exclusiv[ao]|afirmativ[ao])\s+(?:para\s+)?pcd\b"),
+    "negros": (
+        "Afirmativa para pessoas negras",
+        r"\b(?:exclusiv[ao]|afirmativ[ao])\s+(?:para\s+)?(?:pessoas\s+)?(?:negr[ao]s?|pret[ao]s?|pard[ao]s?)\b",
+    ),
+    "lgbtqia+": ("Afirmativa LGBTQIA+", r"\b(?:exclusiv[ao]|afirmativ[ao])\s+(?:para\s+)?lgbtqia\+?\b"),
+    "50+": ("Afirmativa 50+", r"\b(?:exclusiv[ao]|afirmativ[ao])\s+(?:para\s+)?50\+\b"),
+}
+
+SCORE_BANDS = (
+    ("Alto (75 a 100)", 75, "s-high"),
+    ("Bom (60 a 74)", 60, "s-medium"),
+    ("Médio (45 a 59)", 45, "s-low"),
+    ("Baixo (até 44)", 0, "s-poor"),
+)
+
+
+def _norm(value: object) -> str:
+    folded = unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode("ascii")
+    return " ".join(folded.lower().split())
+
+
+def _evidence_rank(evidence: dict[str, Any] | None) -> int:
+    if not isinstance(evidence, dict):
+        return 0
+    basis = str(evidence.get("basis") or "")
+    confidence = str(evidence.get("confidence") or "")
+    if basis == "first_publication" and confidence == "high":
+        return 4
+    if basis == "employer_publication" and confidence == "high":
+        return 3
+    if basis in ("employer_publication", "first_publication") and confidence == "medium":
+        return 2
+    if evidence.get("value") and evidence.get("source"):
+        return 1
+    return 0
+
+
+def _url_key(url: str) -> str:
+    parts = urlsplit(str(url or ""))
+    if not parts.netloc:
+        return ""
+    query = [(k, v) for k, v in parse_qsl(parts.query) if not k.startswith("utm_")]
+    qstr = "&".join(f"{k}={v}" for k, v in sorted(query))
+    return f"{parts.netloc.lower()}{parts.path.rstrip('/')}" + (f"?{qstr}" if qstr else "")
+
+
+def safe_http_url(url: object) -> str:
+    """Allow only absolute ``http://`` or ``https://`` URLs to prevent javascript:/data: XSS."""
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    parts = urlsplit(raw)
+    if parts.scheme.lower() in ("http", "https") and parts.netloc:
+        return raw
+    return ""
+
+
+def _posting_keys(job: dict[str, Any]) -> list[str]:
+    keys: list[str] = []
+    req_id = str(job.get("requisition_id") or "").strip()
+    req_src = _norm(job.get("requisition_source") or "")
+    if req_id and req_src:
+        keys.append(f"{req_src}:{req_id}")
+    for candidate_url in (job.get("apply_url"), job.get("url")):
+        url = str(candidate_url or "")
+        match = re.search(r"gupy\.io/job/(\d+)", url, re.I)
+        if match:
+            keys.append(f"gupy:{match.group(1)}")
+        match = re.search(r"jobs\.quickin\.io/[^/]+/jobs/([0-9a-f]{24})", url, re.I)
+        if match:
+            keys.append(f"quickin:{match.group(1)}")
+        match = re.search(r"solides\.com\.br/vaga/(\d+)", url, re.I)
+        if match:
+            keys.append(f"solides:{match.group(1)}")
+    return list(dict.fromkeys(keys))
+
+
+def _cross_source_key(job: dict[str, Any]) -> str:
+    title = _norm(job.get("title") or "")
+    raw_city = _norm(str(job.get("location") or "").split(",")[0])
+    mod = _norm(job.get("modality") or "")
+    remote_tokens = ("remoto", "remote", "home office", "home-office", "anywhere")
+    is_remote = mod in remote_tokens or raw_city in remote_tokens
+    if is_remote and raw_city in ("", *remote_tokens, "brasil", "brazil"):
+        city = "remoto"
+    else:
+        city = raw_city
+    return f"{title}|{city}"
+
+
+def _different_companies(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    a, b = _norm(left.get("company") or ""), _norm(right.get("company") or "")
+    hidden = {"", "confidencial", "empresa confidencial", "nao informada", "sigilosa"}
+    return bool(a not in hidden and b not in hidden and a != b)
+
+
+def _merge_modality(target: dict[str, Any], incoming: dict[str, Any]) -> None:
+    if not target.get("modality") and incoming.get("modality"):
+        target["modality"] = incoming["modality"]
+    if not target.get("modality_employer") and incoming.get("modality_employer"):
+        target["modality_employer"] = incoming["modality_employer"]
+        target["modality"] = incoming["modality_employer"]
+
+
+def deduplicate(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Merge duplicate listings across boards when posting identity evidence matches."""
+    seen_ids: set[tuple[str, str]] = set()
+    unique: list[dict[str, Any]] = []
+    by_posting: dict[str, list[dict[str, Any]]] = {}
+    by_url: dict[str, dict[str, Any]] = {}
+    by_key: dict[str, list[dict[str, Any]]] = {}
+
+    for raw in jobs:
+        source = str(raw.get("source") or "")
+        ident = str(raw.get("id") or "")
+        if ident and (source, ident) in seen_ids:
+            continue
+
+        posting_keys = _posting_keys(raw)
+        url_k = _url_key(str(raw.get("url") or ""))
+        cross_k = _cross_source_key(raw)
+        match: dict[str, Any] | None = None
+
+        for pk in posting_keys:
+            match = next((p for p in by_posting.get(pk, []) if str(p.get("source")) != source), None)
+            if match is not None:
+                break
+
+        if match is None and url_k and url_k in by_url and str(by_url[url_k].get("source")) != source:
+            match = by_url[url_k]
+
+        if match is None and cross_k != "|":
+            left_req = freshness.requisition_key(raw)
+            for previous in by_key.get(cross_k, []):
+                if str(previous.get("source")) == source:
+                    continue
+                right_req = freshness.requisition_key(previous)
+                if left_req and right_req and left_req != right_req:
+                    continue
+                if _different_companies(raw, previous):
+                    continue
+                match = previous
+                break
+
+        if ident:
+            seen_ids.add((source, ident))
+
+        if match is None:
+            added = dict(raw)
+            unique.append(added)
+            by_key.setdefault(cross_k, []).append(added)
+            if url_k:
+                by_url[url_k] = added
+            for pk in posting_keys:
+                by_posting.setdefault(pk, []).append(added)
+        else:
+            if ident:
+                match.setdefault("also_ids", []).append(ident)
+            if not match.get("company") and raw.get("company"):
+                match["company"] = raw["company"]
+            _merge_modality(match, raw)
+            if _evidence_rank(raw.get("publication_evidence")) > _evidence_rank(match.get("publication_evidence")):
+                match["publication_evidence"] = raw["publication_evidence"]
+                if raw.get("posted_at"):
+                    match["posted_at"] = raw["posted_at"]
+            for field in ("requisition_id", "requisition_source", "deadline", "updated_at", "apply_url"):
+                if raw.get(field) and not match.get(field):
+                    match[field] = raw[field]
+            if len(str(raw.get("description") or "")) > len(str(match.get("description") or "")):
+                match["description"] = raw["description"]
+            for pk in posting_keys:
+                bucket = by_posting.setdefault(pk, [])
+                if match not in bucket:
+                    bucket.append(match)
+    return unique
+
+
+def is_internship(job: dict[str, Any]) -> bool:
+    """Return True if the job explicitly indicates an internship."""
+    job_type = str(job.get("job_type") or job.get("employment_type") or "").lower()
+    if job_type in INTERNSHIP_JOB_TYPES:
+        return True
+    title_norm = _norm(job.get("title") or "")
+    desc_norm = _norm(job.get("description") or "")
+    if re.search(r"\b(?:estagio|estagiario|estagiaria|intern|internship)\b", title_norm):
+        return True
+    return bool(re.search(r"\b(?:vaga de estagio|programa de estagio|bolsa[- ]auxilio|termo de compromisso)\b", desc_norm))
+
+
+def _is_senior_title(title: str) -> bool:
+    normalized = re.sub(r"\bS\.?R\.?\b", "senior", title, flags=re.I)
+    return bool(re.search(r"\bsenior\b", _norm(normalized)))
+
+
+def _is_management_title(title: str) -> bool:
+    return bool(re.search(r"\b(?:gerentes?|gerencias?|coordenador[a]?|head of|diretor[a]?)\b", _norm(title)))
+
+
+def _is_off_target_title(title: str, config: dict[str, Any]) -> bool:
+    terms = (config.get("search") or {}).get("exclude_title_terms") or []
+    folded = _norm(title)
+    return any(
+        re.search(rf"(?<![a-z0-9]){re.escape(_norm(term))}(?![a-z0-9])", folded)
+        for term in terms
+        if str(term).strip()
+    )
+
+
+def _is_talent_pool(job: dict[str, Any], config: dict[str, Any]) -> bool:
+    if job.get("job_type") == "vacancy_type_talent_pool":
+        return True
+    terms = (config.get("action_priority") or {}).get(
+        "continuous_recruitment_terms",
+        ["banco de talentos", "banco de curriculos", "talent pool", "future opportunities"],
+    )
+    title = _norm(job.get("title") or "")
+    return any(re.search(rf"\b{re.escape(_norm(term))}\b", title) for term in terms)
+
+
+def _parse_date_days(value: object, today: datetime) -> int | None:
+    raw = str(value or "")[:10]
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", raw):
+        return None
+    try:
+        dt = datetime.strptime(raw, "%Y-%m-%d").replace(tzinfo=UTC)
+    except ValueError:
+        return None
+    return (today.date() - dt.date()).days
+
+
+def _deadline_days(job: dict[str, Any], today: datetime) -> int | None:
+    raw = str(job.get("deadline") or "")[:10]
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", raw):
+        return None
+    try:
+        dt = datetime.strptime(raw, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+    return (dt - today.date()).days
+
+
+def filter_jobs(
+    jobs: list[dict[str, Any]],
+    config: dict[str, Any],
+    *,
+    protected_ids: set[str] | None = None,
+    dropped: list[dict[str, Any]] | None = None,
+    now: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Apply pack exclusions, seniority mode filters, and date window."""
+    search = config.get("search") or {}
+    protected = protected_ids or set()
+    max_days = int(search.get("max_days") or 0)
+    exclude_senior = bool(search.get("exclude_senior", False))
+    exclude_mgmt = bool(search.get("exclude_management", False))
+    exclude_internships = bool(search.get("exclude_internships", False))
+    only_internships = bool(search.get("only_internships", False))
+    today = now or datetime.now(UTC)
+
+    kept: list[dict[str, Any]] = []
+    for job in jobs:
+        job_id = str(job.get("id") or "")
+        if job_id in protected:
+            kept.append(job)
+            continue
+        title = str(job.get("title") or "")
+        reason: str | None = None
+        if _is_off_target_title(title, config):
+            reason = DROP_OFF_TARGET
+        elif only_internships and not is_internship(job):
+            reason = DROP_NOT_INTERNSHIP
+        elif exclude_internships and is_internship(job):
+            reason = DROP_INTERNSHIP
+        elif exclude_senior and _is_senior_title(title):
+            reason = DROP_SENIOR
+        elif exclude_mgmt and _is_management_title(title):
+            reason = DROP_MANAGEMENT
+        elif max_days > 0:
+            days = _parse_date_days(job.get("posted_at") or job.get("freshness_date"), today)
+            if days is not None and days > max_days:
+                reason = DROP_EXPIRED_DATE
+
+        if reason:
+            if dropped is not None:
+                dropped.append({
+                    "id": job_id,
+                    "title": title,
+                    "company": str(job.get("company") or ""),
+                    "source": str(job.get("source") or ""),
+                    "reason": reason,
+                })
+            continue
+        kept.append(job)
+    return kept
+
+
+def _priority_labels(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, str]]:
+    """Opt-in affirmative/inclusive badges (never inflate the displayed Fit score)."""
+    configured = {_norm(g) for g in (config.get("profile") or {}).get("affirmative_groups") or []}
+    if not configured:
+        return []
+    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    labels: list[dict[str, str]] = []
+    for group_key, (label, pattern) in AFFIRMATIVE_PATTERNS.items():
+        if _norm(group_key) not in configured:
+            continue
+        if group_key == "pcd" and job.get("pwd") and re.search(pattern, text):
+            labels.append({"kind": "affirmative", "label": label})
+        elif re.search(pattern, text):
+            labels.append({"kind": "affirmative", "label": label})
+    return labels
+
+
+def _is_reposter(job: dict[str, Any], config: dict[str, Any]) -> bool:
+    company = _norm(job.get("company") or "")
+    reposters = (config.get("search") or {}).get("reposters") or []
+    return any(re.search(rf"\b{re.escape(_norm(name))}\b", company) for name in reposters)
+
+
+def _synonym_canon(config: dict[str, Any]) -> dict[str, str]:
+    canon: dict[str, str] = {}
+    for group in config.get("synonyms") or []:
+        if not group:
+            continue
+        head = str(group[0])
+        for term in group:
+            canon.setdefault(_norm(term), head)
+    for tier_pairs in ((config.get("search") or {}).get("query_pairs") or {}).values():
+        for pair in tier_pairs or []:
+            if isinstance(pair, dict) and pair.get("pt") and pair.get("en"):
+                canon.setdefault(_norm(pair["en"]), str(pair["pt"]))
+                canon.setdefault(_norm(pair["pt"]), str(pair["pt"]))
+    return canon
+
+
+def _highlight_terms(config: dict[str, Any]) -> list[str]:
+    terms = [str(s).strip() for s in (config.get("candidate") or {}).get("skills") or [] if str(s).strip()]
+    return list(dict.fromkeys(terms))
+
+
+def _gap_terms(
+    job: dict[str, Any],
+    config: dict[str, Any],
+    highlights: list[str],
+    eco_gaps: list[str],
+) -> list[str]:
+    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    confirmed = {_norm(h) for h in highlights}
+    canon = _synonym_canon(config)
+    confirmed_groups = {_norm(canon.get(h, h)) for h in confirmed}
+    gaps: list[str] = list(eco_gaps)
+    for kw_list in (config.get("keywords") or {}).values():
+        for kw in kw_list or []:
+            norm_kw = _norm(kw)
+            group = _norm(canon.get(norm_kw, norm_kw))
+            if group in confirmed_groups:
+                continue
+            if re.search(rf"(?<![a-z0-9]){re.escape(norm_kw)}(?![a-z0-9])", text):
+                gaps.append(str(kw))
+    return fit_engine.unique_gaps(gaps, canon)[:8]
+
+
+def _classify_track(job: dict[str, Any], config: dict[str, Any]) -> str:
+    """Assign a pack-driven track key (e.g. backend, frontend, data_ai) or 'other'."""
+    tracks = config.get("tracks") or []
+    title_norm = _norm(job.get("title") or "")
+    body_norm = _norm(job.get("description") or "")
+    best_key = "other"
+    best_score = 0
+    for track in tracks:
+        key = str(track.get("key") or "")
+        signals = track.get("signals") or []
+        score = 0
+        for sig in signals:
+            s_norm = _norm(sig)
+            if not s_norm:
+                continue
+            if s_norm in title_norm:
+                score += 3
+            elif s_norm in body_norm:
+                score += 1
+        if score > best_score:
+            best_score = score
+            best_key = key
+    return best_key
+
+
+def _format_description(raw_text: str, covered: list[str], gaps: list[str]) -> str:
+    """Escape raw job text first (XSS-safe), then highlight covered terms and gaps."""
+    plain = re.sub(r"<br\s*/?>|</(?:p|div|li|h[1-6])>", "\n", str(raw_text or ""), flags=re.I)
+    plain = re.sub(r"<[^>]+>", " ", plain)
+    plain = html_lib.unescape(plain)
+    escaped = html_lib.escape(plain.strip())
+
+    def _wrap(text: str, terms: list[str], css_class: str) -> str:
+        for term in sorted(set(terms), key=len, reverse=True):
+            clean = str(term).strip()
+            if len(clean) < 2:
+                continue
+            escaped_term = re.escape(html_lib.escape(clean))
+            pattern = re.compile(rf"(?<![A-Za-z0-9])({escaped_term})(?![A-Za-z0-9])", re.I)
+            text = pattern.sub(rf'<mark class="{css_class}">\1</mark>', text)
+        return text
+
+    highlighted = _wrap(escaped, covered, "hl-hit")
+    highlighted = _wrap(highlighted, gaps, "hl-gap")
+    return highlighted.replace("\n", "<br>\n")
+
+
+def _modality_label(job: dict[str, Any]) -> str:
+    mod = _norm(job.get("modality") or "")
+    if "hibrid" in mod or "hybrid" in mod:
+        return "Híbrida"
+    if any(t in mod for t in ("remot", "home office", "home-office", "anywhere")):
+        return "Remota"
+    if any(t in mod for t in ("presencial", "on-site", "onsite", "on site")):
+        return "Presencial"
+    return "Não identificada"
+
+
+def _bars(counter: Counter[str], order: list[str] | None = None) -> list[dict[str, Any]]:
+    keys = order or [key for key, _ in counter.most_common()]
+    top = max(counter.values(), default=0) or 1
+    return [
+        {"label": key, "count": counter[key], "pct": round(100 * counter[key] / top)}
+        for key in keys
+        if counter[key]
+    ]
+
+
+def score_all(
+    jobs: list[dict[str, Any]],
+    config: dict[str, Any],
+    *,
+    dropped: list[dict[str, Any]] | None = None,
+    protected_ids: set[str] | None = None,
+    now: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Score filtered jobs using transparent ATS-aware Fit breakdown."""
+    highlights = _highlight_terms(config)
+    canon = _synonym_canon(config)
+    protected = protected_ids or set()
+    today = now or datetime.now(UTC)
+    has_catalog = bool((config.get("search") or {}).get("query_pairs"))
+    min_score = int((config.get("search") or {}).get("min_score", 30))
+    loc_priority = (config.get("search") or {}).get("location_priority") or {}
+    tracks_by_key = {str(t.get("key")): t for t in (config.get("tracks") or [])}
+
+    scored: list[dict[str, Any]] = []
+    for raw in jobs:
+        job_id = str(raw.get("id") or "")
+        is_protected = job_id in protected
+        result = scorer.score_job(raw, config)
+        evidence = domain_evidence(raw, config)
+        if not is_protected and has_catalog and not evidence and result.role == 0 and result.technical == 0:
+            if dropped is not None:
+                dropped.append({
+                    "id": job_id,
+                    "title": str(raw.get("title") or ""),
+                    "company": str(raw.get("company") or ""),
+                    "source": str(raw.get("source") or ""),
+                    "reason": DROP_NO_EVIDENCE,
+                })
+            continue
+
+        eco_gaps = ecosystem_gaps(evidence, config)
+        gaps = _gap_terms(raw, config, highlights, eco_gaps)
+        parts = fit_engine.fit(
+            raw,
+            config,
+            highlights=highlights,
+            canon=canon,
+            gaps=gaps,
+            evidence_terms=[m["term"] for m in evidence],
+            seniority_level=result.seniority_level,
+            mismatch_evidence=result.seniority_mismatch_evidence,
+        )
+        total = int(parts["score"])
+        if not is_protected and not evidence and total < min_score:
+            if dropped is not None:
+                dropped.append({
+                    "id": job_id,
+                    "title": str(raw.get("title") or ""),
+                    "company": str(raw.get("company") or ""),
+                    "source": str(raw.get("source") or ""),
+                    "reason": DROP_NO_EVIDENCE,
+                })
+            continue
+
+        labels = _priority_labels(raw, config)
+        track_key = _classify_track(raw, config)
+        track_info = tracks_by_key.get(track_key) or {"key": "other", "label": "Outros", "color": "#94a3b8"}
+        loc_tier, _ = location_tiers.classify(raw, loc_priority)
+        days_ago = _parse_date_days(raw.get("freshness_date") or raw.get("posted_at"), today)
+        dl_days = _deadline_days(raw, today)
+        contract = CONTRACT_LABELS.get(str(raw.get("job_type") or raw.get("employment_type") or ""), "")
+        description = str(raw.get("description") or "")
+
+        scored.append({
+            **raw,
+            "url": safe_http_url(raw.get("url")),
+            "apply_url": safe_http_url(raw.get("apply_url")),
+            "score": total,
+            "technical": parts["technical"],
+            "role": parts["role"],
+            "location_score": parts["location_score"],
+            "seniority": parts["seniority"],
+            "seniority_level": result.seniority_level,
+            "seniority_mode": parts["seniority_mode"],
+            "technical_detail": parts["technical_detail"],
+            "role_detail": parts["role_detail"],
+            "location_detail": parts["location_detail"],
+            "seniority_detail": parts["seniority_detail"],
+            "covered_terms": parts["covered_terms"],
+            "gaps": gaps,
+            "track": track_key,
+            "track_label": track_info["label"],
+            "track_color": track_info["color"],
+            "location_tier": loc_tier,
+            "modality_label": _modality_label(raw),
+            "contract_label": contract,
+            "is_internship": is_internship(raw),
+            "talent_pool": _is_talent_pool(raw, config),
+            "reposter": _is_reposter(raw, config),
+            "priority_labels": labels,
+            "affirmative": any(lbl["kind"] == "affirmative" for lbl in labels),
+            "days_ago": days_ago,
+            "deadline_days": dl_days,
+            "is_recommended": total >= fit_engine.RECOMMENDED_MIN,
+            "summary": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", description)).strip()[:240],
+            "role_html": _format_description(description, parts["covered_terms"], gaps),
+        })
+
+    return sorted(
+        scored,
+        key=lambda j: (
+            bool(j.get("talent_pool")),
+            bool(j.get("reposter")),
+            -int(j.get("score") or 0),
+            j.get("days_ago") if j.get("days_ago") is not None else 9999,
+            str(j.get("id") or ""),
+        ),
+    )
+
+
+def build_market_context(
+    jobs: list[dict[str, Any]],
+    dropped: list[dict[str, Any]],
+    config: dict[str, Any],
+    history: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Compute aggregated analytics for the Mercado screen."""
+    recommended = [j for j in jobs if j.get("is_recommended")]
+    canon = _synonym_canon(config)
+
+    gap_jobs: dict[str, list[dict[str, Any]]] = {}
+    for job in sorted(recommended or jobs, key=lambda j: -int(j.get("score") or 0)):
+        terms = (canon.get(_norm(term), term) for term in (job.get("gaps") or []))
+        for term in dict.fromkeys(terms):
+            gap_jobs.setdefault(term, []).append({
+                "id": str(job.get("id") or ""),
+                "title": str(job.get("title") or ""),
+                "company": str(job.get("company") or ""),
+                "score": int(job.get("score") or 0),
+            })
+    top_gaps = sorted(gap_jobs.items(), key=lambda item: (-len(item[1]), item[0].casefold()))[:12]
+    gap_top = len(top_gaps[0][1]) if top_gaps else 1
+
+    track_counts = Counter(str(j.get("track") or "other") for j in jobs)
+    track_defs = {str(t.get("key")): t for t in (config.get("tracks") or [])}
+    track_total = max(len(jobs), 1)
+    track_rows = []
+    for key, count in track_counts.most_common():
+        info = track_defs.get(key) or {"label": "Outros", "color": "#94a3b8"}
+        track_rows.append({
+            "key": key,
+            "label": info["label"],
+            "color": info["color"],
+            "count": count,
+            "share": round(100 * count / track_total),
+            "pct": round(100 * count / (max(track_counts.values(), default=0) or 1)),
+        })
+
+    bands: Counter[str] = Counter()
+    for job in jobs:
+        score = int(job.get("score") or 0)
+        label = next(lbl for lbl, floor, _ in SCORE_BANDS if score >= floor)
+        bands[label] += 1
+    band_top = max(bands.values(), default=0) or 1
+
+    drop_counts = Counter(str(d.get("reason") or "Outros") for d in dropped)
+
+    return {
+        "total": len(jobs),
+        "recommended": len(recommended),
+        "gaps": [
+            {"term": term, "count": len(items), "pct": round(100 * len(items) / gap_top), "jobs": items[:5]}
+            for term, items in top_gaps
+        ],
+        "tracks": track_rows,
+        "modality": _bars(
+            Counter(str(j.get("modality_label") or _modality_label(j)) for j in jobs),
+            ["Remota", "Híbrida", "Presencial", "Não identificada"],
+        ),
+        "bands": [
+            {"label": lbl, "count": bands[lbl], "cls": cls, "pct": round(100 * bands[lbl] / band_top)}
+            for lbl, _, cls in SCORE_BANDS
+        ],
+        "sources": _bars(Counter(str(j.get("source") or "Outra") for j in jobs)),
+        "drops": _bars(drop_counts),
+        "dropped_count": len(dropped),
+        "history": (history or [])[-30:],
+        "courses": [
+            c for c in (config.get("study_courses") or []) if isinstance(c, dict) and c.get("title") and c.get("url")
+        ],
+    }
+
+
+def _templates_dir() -> Path:
+    return Path(__file__).resolve().parent / "web" / "templates"
+
+
+def _load_history(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return sorted(rows, key=lambda r: str(r.get("date") or ""))[-30:]
+
+
+def _append_history(path: Path, jobs: list[dict[str, Any]], dropped: list[dict[str, Any]]) -> None:
+    today_iso = datetime.now().astimezone().date().isoformat()
+    existing = [r for r in _load_history(path) if r.get("date") != today_iso]
+    existing.append({
+        "date": today_iso,
+        "total": len(jobs),
+        "recommended": sum(1 for j in jobs if j.get("is_recommended")),
+        "dropped": len(dropped),
+    })
+    payload = "\n".join(json.dumps(row, ensure_ascii=False) for row in existing[-60:]) + "\n"
+    atomic_write_text(path, payload)
+
+
+def render_static_pages(
+    output_dir: Path,
+    jobs: list[dict[str, Any]],
+    market: dict[str, Any],
+    health: dict[str, Any],
+    config: dict[str, Any],
+    generated_at: str,
+) -> None:
+    """Render static HTML snapshots into ``data/output/``."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    env = Environment(loader=FileSystemLoader(str(_templates_dir())), autoescape=True)
+    common = {
+        "profile": config.get("profile", {}),
+        "shortcuts": config.get("search_shortcuts", []),
+        "generated_at": generated_at,
+        "health": health,
+        "seniority_mode": fit_engine.resolve_seniority_mode(config),
+        "jobs_count": len(jobs),
+    }
+    hoje_html = env.get_template("hoje.html.j2").render(
+        **common,
+        active_tab="hoje",
+        top_jobs=jobs[:25],
+        jobs_json=jobs[:200],
+    )
+    vagas_html = env.get_template("vagas.html.j2").render(
+        **common,
+        active_tab="vagas",
+        jobs=jobs,
+        tracks=config.get("tracks") or [],
+        sources=sorted({str(j.get("source") or "") for j in jobs if j.get("source")}),
+    )
+    mercado_html = env.get_template("mercado.html.j2").render(
+        **common,
+        active_tab="mercado",
+        market=market,
+    )
+    atomic_write_text(output_dir / "hoje.html", hoje_html)
+    atomic_write_text(output_dir / "vagas.html", vagas_html)
+    atomic_write_text(output_dir / "mercado.html", mercado_html)
+
+
+def run_pipeline(
+    data_dir: Path,
+    *,
+    refresh: bool = False,
+    rerender: bool = False,
+    selected_sources: list[str] | None = None,
+    playwright: bool = False,
+    open_browser: bool = False,
+    resolve_employer: bool = False,
+) -> dict[str, Any]:
+    """Execute the full VagaXcore local pipeline (or offline ``--rerender``)."""
+    resolved = Path(data_dir).resolve()
+    cache_dir = resolved / "cache"
+    output_dir = resolved / "output"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    config = load_config(resolved)
+    config["_playwright_enabled"] = bool(playwright)
+    cache = SourceCache(cache_dir)
+    app_store = ApplicationStore(resolved / "applications.json")
+    protected_ids = set(app_store.all().keys())
+    jobs_path = output_dir / "jobs.json"
+
+    raw_jobs: list[dict[str, Any]]
+    raw_health: list[dict[str, Any]]
+    if rerender:
+        prior = read_json(jobs_path, [])
+        raw_jobs = prior if isinstance(prior, list) else []
+        raw_health = []
+    else:
+        sources = get_sources(selected_sources)
+        raw_jobs = collect_sources(config, sources, cache, refresh=refresh, decorate=False)
+        raw_health = list(config.get("_source_health") or [])
+
+    deduped = deduplicate(raw_jobs)
+    deduped = [modality.fill_modality(job) for job in deduped]
+    if resolve_employer and deduped:
+        deduped, _ = employer_page.fill_from_employer(
+            deduped,
+            lambda j: j.get("apply_url") or j.get("url"),
+            cache_path=cache_dir / "employer_modality.json",
+        )
+        deduped = [modality.fill_modality(job) for job in deduped]
+
+    dropped: list[dict[str, Any]] = []
+    filtered = filter_jobs(deduped, config, protected_ids=protected_ids, dropped=dropped)
+    freshness.annotate(filtered, resolved / "first_seen.observations.json")
+    scored = score_all(filtered, config, dropped=dropped, protected_ids=protected_ids)
+
+    prev_health = source_health.load_source_health(output_dir / "source_health.json")
+    health_report = source_health.build_source_health(
+        scored,
+        raw_health,
+        site_stats=dict(jobspy_boards.LAST_STATS_BY_SITE),
+        previous=prev_health,
+    )
+    source_health.save_source_health(health_report, output_dir / "source_health.json")
+
+    details_map = {str(j["id"]): j.get("role_html", "") for j in scored if j.get("id")}
+    write_json(jobs_path, scored)
+    write_json(output_dir / "job_details.json", details_map)
+    write_json(output_dir / "dropped.json", dropped)
+
+    history_path = resolved / "history.jsonl"
+    if not rerender:
+        _append_history(history_path, scored, dropped)
+    history = _load_history(history_path)
+    market = build_market_context(scored, dropped, config, history=history)
+    generated_at = datetime.now().astimezone().strftime("%d/%m/%Y %H:%M")
+
+    status_payload = {
+        "generated_at": generated_at,
+        "mode": "rerender" if rerender else "collect",
+        "collected": len(raw_jobs),
+        "deduped": len(deduped),
+        "kept": len(scored),
+        "recommended": sum(1 for j in scored if j.get("is_recommended")),
+        "dropped": len(dropped),
+        "source_health_alerts": health_report.get("alerts", []),
+    }
+    write_json(output_dir / "search_status.json", status_payload)
+    render_static_pages(output_dir, scored, market, health_report, config, generated_at)
+
+    if open_browser:
+        open_path(output_dir / "hoje.html")
+    return status_payload

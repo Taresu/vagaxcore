@@ -1,6 +1,6 @@
 # Acknowledgments & Attribution
 
-VagaScore follows strict open-source license hygiene. **Zero code has been copied from unlicensed repositories.**
+VagaXcore follows strict open-source license hygiene. **Zero code has been copied from unlicensed repositories.**
 
 ## 1. Direct Dependencies & Official APIs / MCPs
 

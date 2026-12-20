@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vagascore import pipeline
-from vagascore.core.config import load_config
-from vagascore.onboarding import wizard
-from vagascore.scoring import fit_engine, scorer
+from vagaxcore import pipeline
+from vagaxcore.core.config import load_config
+from vagaxcore.onboarding import wizard
+from vagaxcore.scoring import fit_engine, scorer
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vagascore.core.config import load_config
-from vagascore.core.storage import write_json
-from vagascore.pipeline import deduplicate, filter_jobs, run_pipeline, score_all
+from vagaxcore.core.config import load_config
+from vagaxcore.core.storage import write_json
+from vagaxcore.pipeline import deduplicate, filter_jobs, run_pipeline, score_all
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

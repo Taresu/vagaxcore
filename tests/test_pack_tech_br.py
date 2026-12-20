@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vagascore import pipeline
-from vagascore.core.config import load_config, load_pack, validate_config
+from vagaxcore import pipeline
+from vagaxcore.core.config import load_config, load_pack, validate_config
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

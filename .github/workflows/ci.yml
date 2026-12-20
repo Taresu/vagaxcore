@@ -44,16 +44,16 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          uv run vcore init --non-interactive --pack tech-br --level estagio --city "Belo Horizonte" --state MG --data-dir "${{ runner.temp }}/vagascore-smoke"
-          uv run vcore doctor --data-dir "${{ runner.temp }}/vagascore-smoke"
-          uv run vcore run --rerender --no-open --data-dir "${{ runner.temp }}/vagascore-smoke"
-          uv run vcore schedule install --dry-run --data-dir "${{ runner.temp }}/vagascore-smoke"
+          uv run vcore init --non-interactive --pack tech-br --level estagio --city "Belo Horizonte" --state MG --data-dir "${{ runner.temp }}/vagaxcore-smoke"
+          uv run vcore doctor --data-dir "${{ runner.temp }}/vagaxcore-smoke"
+          uv run vcore run --rerender --no-open --data-dir "${{ runner.temp }}/vagaxcore-smoke"
+          uv run vcore schedule install --dry-run --data-dir "${{ runner.temp }}/vagaxcore-smoke"
 
       - name: Smoke test CLI (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $smoke = Join-Path $env:RUNNER_TEMP "vagascore-smoke"
+          $smoke = Join-Path $env:RUNNER_TEMP "vagaxcore-smoke"
           uv run vcore init --non-interactive --pack tech-br --level estagio --city "Belo Horizonte" --state MG --data-dir $smoke
           uv run vcore doctor --data-dir $smoke
           uv run vcore run --rerender --no-open --data-dir $smoke

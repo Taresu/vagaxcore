@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vagascore.sources import employer_page, modality
+from vagaxcore.sources import employer_page, modality
 
 
 def test_modality_detection_and_negation() -> None:

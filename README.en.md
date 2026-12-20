@@ -1,24 +1,24 @@
-# VagaScore
+# VagaXcore
 
 <div align="center">
 
 <pre>
-██╗   ██╗ █████╗  ██████╗  █████╗ ███████╗ ██████╗ ██████╗ ██████╗ ███████╗
-██║   ██║██╔══██╗██╔════╝ ██╔══██╗██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝
-██║   ██║███████║██║  ███╗███████║███████╗██║     ██║   ██║██████╔╝█████╗  
-╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║╚════██║██║     ██║   ██║██╔══██╗██╔══╝  
- ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║███████║╚██████╗╚██████╔╝██║  ██║███████╗
-  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
-Vaga Score · Vagas Core · Local-First
+██╗   ██╗ █████╗  ██████╗  █████╗ ██╗  ██╗ ██████╗ ██████╗ ██████╗ ███████╗
+██║   ██║██╔══██╗██╔════╝ ██╔══██╗╚██╗██╔╝██╔════╝██╔═══██╗██╔══██╗██╔════╝
+██║   ██║███████║██║  ███╗███████║ ╚███╔╝ ██║     ██║   ██║██████╔╝█████╗  
+╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║ ██╔██╗ ██║     ██║   ██║██╔══██╗██╔══╝  
+ ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║██╔╝ ██╗╚██████╗╚██████╔╝██║  ██║███████╗
+  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
+X-Ray · Vaga Score · Vagas Core · Local-First
 </pre>
 
 </div>
 
-**Local-first, transparent, evidence-based job aggregator and triage engine** (`Vaga Score · Vagas Core`).
+**Local-first, transparent, evidence-based job aggregator and X-ray triage engine** (`Vaga Score · Vagas Core`).
 
 [Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md)
 
-Searching for a job or internship already takes enough time, planning, effort, and energy. **VagaScore** gathers opportunities from multiple public platforms into a local interface (`http://127.0.0.1:7433`), highlights the requirements backed by your resume, surfaces work model and publication evidence, and keeps your application pipeline organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
+Searching for a job or internship already takes enough time, planning, effort, and energy. **VagaXcore** gathers opportunities from multiple public platforms into a local interface (`http://127.0.0.1:7433`), highlights the requirements backed by your resume, surfaces work model and publication evidence, and keeps your application pipeline organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
 
 ### Overview of the 4 local screens
 
@@ -33,7 +33,7 @@ Searching for a job or internship already takes enough time, planning, effort, a
 
 Local interface captured with **100% fictional demo data** (`Alex Silva`, illustrative companies and URLs) across light and dark themes.
 
-![VagaScore Hoje screen in light theme showing indicators, search shortcuts, and daily priorities](docs/screenshots/hoje.png)
+![VagaXcore Hoje screen in light theme showing indicators, search shortcuts, and daily priorities](docs/screenshots/hoje.png)
 
 <details>
 <summary><strong>View more screens (Fit Diagnostic, Applications Kanban, and Market)</strong></summary>
@@ -59,7 +59,7 @@ Local interface captured with **100% fictional demo data** (`Alex Silva`, illust
 
 ## Getting started
 
-You only need two tools on your machine to run VagaScore:
+You only need two tools on your machine to run VagaXcore:
 
 - **[`git`](https://git-scm.com/doc):** version control tool used to clone the repository (alternatively, download the `.zip` archive from GitHub).
 - **[`uv`](https://docs.astral.sh/uv/) (recommended):** Python package and environment manager maintained by Astral. It creates an isolated environment for this project and automatically downloads Python 3.12+ if it is not installed yet. See the [official `uv` installation docs](https://docs.astral.sh/uv/getting-started/installation/).
@@ -100,8 +100,8 @@ Reopen PowerShell after installing so your `PATH` refreshes.
 *(Continuously tested in real-world use on Linux Mint 22.3; Ubuntu 24.04 covered only in automated CI, and other Linux distributions/macOS not yet tested.)*
 
 ```bash
-git clone https://github.com/Taresu/vagascore.git
-cd vagascore
+git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
 uv sync
 
 # Initial test with the bundled fictional CV (or pass your own .pdf, .txt, or .md resume):
@@ -123,8 +123,8 @@ During interactive setup (`vcore init`), press **Enter** to accept `[bracketed]`
 *(Covered by automated CI checks on Windows; not yet manually verified on a physical machine.)*
 
 ```powershell
-git clone https://github.com/Taresu/vagascore.git
-cd vagascore
+git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
 uv sync
 
 # Initial test with the bundled fictional CV (or pass your own .pdf, .txt, or .md resume):
@@ -146,8 +146,8 @@ During interactive setup (`vcore init`), press **Enter** to accept `[bracketed]`
 If you prefer standard Python tooling ([`venv`](https://docs.python.org/3/library/venv.html) and [`pip`](https://pip.pypa.io/en/stable/)):
 
 ```bash
-git clone https://github.com/Taresu/vagascore.git
-cd vagascore
+git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
 python3 -m venv .venv
 source .venv/bin/activate   # On Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -e .
@@ -183,7 +183,7 @@ vcore doctor && vcore run && vcore serve
   uv run vcore schedule install --time 08:30
   uv run vcore schedule status
   ```
-- **CLI aliases:** both `vagascore` and `vcore` invoke the same CLI (`init`, `doctor`, `run`, `serve`, `schedule`).
+- **CLI aliases:** both `vagaxcore` and `vcore` invoke the same CLI (`init`, `doctor`, `run`, `serve`, `schedule`).
 
 </details>
 
@@ -192,11 +192,11 @@ vcore doctor && vcore run && vcore serve
 ## How it works
 
 <details>
-<summary><strong>Why VagaScore exists (ATS, ethical applications, and Fit breakdown)</strong></summary>
+<summary><strong>Why VagaXcore exists (ATS, ethical applications, and Fit breakdown)</strong></summary>
 
 Large-scale hiring relies on **ATS** (*Applicant Tracking Systems*) such as Gupy, Sólides, Quickin, Workday, and Greenhouse, which apply automated screening to handle thousands of applications per role.
 
-Answering automation with mass auto-apply bots or dishonest keyword stuffing degrades hiring processes and puts candidate accounts at risk. **VagaScore** takes a disciplined alternative:
+Answering automation with mass auto-apply bots or dishonest keyword stuffing degrades hiring processes and puts candidate accounts at risk. **VagaXcore** takes a disciplined alternative:
 
 - **Human decisions only:** no auto-apply and no spam. You choose every single job you apply to.
 - **No mandatory logins:** logged-in LinkedIn cookie scraping (`li_at`) is intentionally excluded to protect your account.
@@ -226,7 +226,7 @@ Answering automation with mass auto-apply bots or dishonest keyword stuffing deg
 <details>
 <summary><strong>Optional AI-agent workflow</strong></summary>
 
-VagaScore runs completely standalone from the terminal and browser. If you choose to open your local clone with coding agents such as Claude Code, Codex, or Antigravity, [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) instruct the agent to refine truthful evidence inside `data/candidate_profile.yml` without fabricating skills and without exposing `data/` or `.env`.
+VagaXcore runs completely standalone from the terminal and browser. If you choose to open your local clone with coding agents such as Claude Code, Codex, or Antigravity, [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) instruct the agent to refine truthful evidence inside `data/candidate_profile.yml` without fabricating skills and without exposing `data/` or `.env`.
 
 </details>
 

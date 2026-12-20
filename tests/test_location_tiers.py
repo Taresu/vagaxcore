@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from vagascore.core import location_tiers
+from vagaxcore.core import location_tiers
 
 
 def test_location_tiers_sao_paulo() -> None:
