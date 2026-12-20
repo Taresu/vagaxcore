@@ -64,12 +64,44 @@ def _prompt(label: str, default: str = "") -> str:
     return answer or default
 
 
+INTERNSHIP_ROLES_BY_TRACK: dict[str, list[str]] = {
+    "backend": ["estágio backend", "estagio backend", "backend intern"],
+    "frontend": ["estágio frontend", "estagio frontend", "frontend intern"],
+    "fullstack": ["estágio fullstack", "estagio fullstack", "fullstack intern"],
+    "mobile": ["estágio mobile", "estagio mobile", "mobile intern"],
+    "cloud_devops": [
+        "estágio devops",
+        "estagio devops",
+        "estágio cloud",
+        "estagio cloud",
+        "estágio infraestrutura",
+        "devops intern",
+    ],
+    "data_ai": [
+        "estágio em dados",
+        "estagio em dados",
+        "estágio ciência de dados",
+        "estágio engenharia de dados",
+        "data intern",
+    ],
+    "qa": ["estágio qa", "estagio qa", "estágio qualidade de software", "qa intern"],
+    "security": [
+        "estágio segurança da informação",
+        "estagio seguranca da informacao",
+        "estágio em segurança",
+        "estagio em seguranca",
+        "estágio cibersegurança",
+        "estágio appsec",
+        "cybersecurity intern",
+    ],
+}
+
+
 def _build_target_roles(tracks: list[str], only_internships: bool) -> list[str]:
     if only_internships:
         roles = list(INTERNSHIP_ROLES)
-        for track in tracks[:2]:
-            if track in ("backend", "frontend", "fullstack", "mobile", "qa"):
-                roles.append(f"estágio {track}")
+        for track in tracks:
+            roles.extend(INTERNSHIP_ROLES_BY_TRACK.get(track, []))
         return list(dict.fromkeys(roles))
     roles: list[str] = []
     for track in tracks:

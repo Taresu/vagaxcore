@@ -5,10 +5,10 @@ label: Tecnologia (Brasil)
 language: pt-BR
 
 synonyms:
-  - ["backend", "back-end", "back end", "desenvolvedor backend", "backend developer", "engenharia de software backend"]
-  - ["frontend", "front-end", "front end", "desenvolvedor frontend", "frontend developer"]
-  - ["fullstack", "full-stack", "full stack", "desenvolvedor fullstack", "fullstack developer"]
-  - ["desenvolvedor", "developer", "programador", "software engineer", "engenheiro de software", "dev"]
+  - ["backend", "back-end", "back end", "desenvolvedor backend", "desenvolvedora backend", "backend developer", "engenharia de software backend"]
+  - ["frontend", "front-end", "front end", "desenvolvedor frontend", "desenvolvedora frontend", "frontend developer"]
+  - ["fullstack", "full-stack", "full stack", "desenvolvedor fullstack", "desenvolvedora fullstack", "fullstack developer"]
+  - ["desenvolvedor", "desenvolvedora", "developer", "programador", "programadora", "software engineer", "engenheiro de software", "engenheira de software", "dev"]
   - ["estágio", "estagio", "estagiário", "estagiario", "estagiária", "intern", "internship"]
   - ["júnior", "junior", "jr", "trainee", "entry level", "entry-level"]
   - ["python", "python3", "py"]

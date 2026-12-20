@@ -82,6 +82,33 @@ def _contains(
     return any(_has_variant(text, variant) for variant in variants)
 
 
+_GENDER_SUFFIX_RE = re.compile(r"(?<=[a-z0-9])\((?:a|o|s|as|os|a/o|o/a)\)")
+_FEMININE_ROLE_MAP = {
+    "desenvolvedora": "desenvolvedor",
+    "programadora": "programador",
+    "engenheira": "engenheiro",
+    "estagiaria": "estagiario",
+    "arquiteta": "arquiteto",
+    "consultora": "consultor",
+    "coordenadora": "coordenador",
+    "diretora": "diretor",
+    "administradora": "administrador",
+    "pesquisadora": "pesquisador",
+    "operadora": "operador",
+    "tecnica": "tecnico",
+}
+_FEMININE_ROLE_RE = re.compile(
+    r"\b(" + "|".join(re.escape(term) for term in _FEMININE_ROLE_MAP) + r")\b"
+)
+
+
+def normalize_gendered_roles(text: str) -> str:
+    """Fold parenthetical and feminine PT-BR role titles to canonical stems."""
+    folded = _GENDER_SUFFIX_RE.sub("", _fold(text))
+    folded = _FEMININE_ROLE_RE.sub(lambda m: _FEMININE_ROLE_MAP[m.group(1)], folded)
+    return " ".join(folded.split())
+
+
 def _norm_seniority_title(title: str) -> str:
     text = re.sub(r"\bP\.?L\.?\b", "pleno", title, flags=re.IGNORECASE)
     text = re.sub(r"\bS\.?R\.?\b", "senior", text, flags=re.IGNORECASE)
@@ -89,7 +116,7 @@ def _norm_seniority_title(title: str) -> str:
     text = re.sub(r"\bIII\b", "senior", text, flags=re.IGNORECASE)
     text = re.sub(r"\bII\b", "pleno", text, flags=re.IGNORECASE)
     text = re.sub(r"(?<=\s)I(?=\s|$)", "junior", text)
-    return _fold(text)
+    return " ".join(_GENDER_SUFFIX_RE.sub("", _fold(text)).split())
 
 
 def detect_seniority(title: str, description: str = "") -> tuple[str, list[str]]:
@@ -349,7 +376,12 @@ def score_job(job: dict[str, Any], config: dict[str, Any]) -> ScoreResult:
 
     # Role match (0-25)
     target_roles = [str(r).lower() for r in config.get("target_roles", [])]
-    role_hits_list = [r for r in target_roles if has(title, r)]
+    normalized_title = normalize_gendered_roles(title)
+    role_hits_list = [
+        r
+        for r in target_roles
+        if has(normalized_title, normalize_gendered_roles(r)) or has(title, r)
+    ]
     role_score = min(25, len(role_hits_list) * 10)
     semantic_role_concepts = set(
         config.get("candidate", {}).get("semantic_role_concepts", [])

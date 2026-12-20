@@ -16,7 +16,7 @@ import unicodedata
 from typing import Any
 
 from vagascore.core import location_tiers
-from vagascore.scoring.scorer import detect_seniority
+from vagascore.scoring.scorer import detect_seniority, normalize_gendered_roles
 
 REQUIREMENTS_MAX = 45
 AREA_MAX = 20
@@ -173,8 +173,12 @@ def requirements_part(covered: list[str], gaps: list[str]) -> tuple[int, str]:
 
 def area_part(job: dict[str, Any], config: dict[str, Any], evidence_terms: list[str]) -> tuple[int, str]:
     """Compute the 0-20 area/track score."""
-    title = _norm(role_title(job, config))
-    hits = [role for role in config.get("target_roles", []) if _in_text(role, title)]
+    title = normalize_gendered_roles(role_title(job, config))
+    hits = [
+        role
+        for role in config.get("target_roles", [])
+        if _in_text(normalize_gendered_roles(role), title)
+    ]
     if hits:
         return AREA_MAX, f'O título corresponde a um cargo-alvo (contém "{hits[0]}").'
     if evidence_terms:

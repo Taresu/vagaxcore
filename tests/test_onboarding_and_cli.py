@@ -5,6 +5,7 @@ from pathlib import Path
 from vagascore import cli
 from vagascore.core import scheduler
 from vagascore.core.config import load_pack
+from vagascore.onboarding import wizard
 from vagascore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -71,3 +72,20 @@ def test_sample_cvs_parse_with_expected_levels_and_skills() -> None:
     for skill in ("python", "sql", "pandas", "git"):
         assert skill in intern["skills"]
     assert intern["detected_tracks"]
+
+
+def test_internship_wizard_adds_security_and_cloud_roles() -> None:
+    pack = load_pack("tech-br", packs_dir=REPO_ROOT / "packs")
+    config, _ = wizard.build_initial_files(
+        pack_name="tech-br",
+        pack=pack,
+        display_name="Perfil Teste",
+        level="estagio",
+        city="Curitiba",
+        state_code="PR",
+        tracks=["security", "cloud_devops"],
+    )
+    roles = config["target_roles"]
+    assert "estágio segurança da informação" in roles
+    assert "cybersecurity intern" in roles
+    assert "estágio devops" in roles

@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Normalize parenthetical and feminine PT-BR role titles (`Desenvolvedora`, `Desenvolvedor(a)`, `Engenheira`, `Programadora`) in `scoring/scorer.py`, `scoring/fit_engine.py`, and `packs/tech-br.yml` so gendered titles score full area points for all candidates.
+- Populate track-specific internship `target_roles` for all 8 Tech tracks (including `security`, `cloud_devops`, and `data_ai`) in `onboarding/wizard.py`.
+- Prefix `vcore init` next-step hints and `vcore doctor` missing-config guidance with `uv run`.
 - Check `.lock` file existence while the `filelock` context is held in `tests/test_storage_and_lock.py` so the test passes on `windows-latest` (`WindowsFileLock` unlinks the file on release).
 
 ### Planned for 0.2.0

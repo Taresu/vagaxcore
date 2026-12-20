@@ -204,3 +204,30 @@ def test_internship_mode_rejects_non_tech_commercial_internship() -> None:
     assert len(dropped) == 1
     assert dropped[0]["id"] == "gupy_commercial_01"
     assert dropped[0]["reason"] == pipeline.DROP_NO_EVIDENCE
+
+
+def test_gendered_portuguese_role_titles_match_area_and_scorer() -> None:
+    cfg = load_config(REPO_ROOT / "examples" / "tech-junior", packs_dir=REPO_ROOT / "packs")
+    titles = (
+        "Desenvolvedora Backend Python Júnior",
+        "Desenvolvedor(a) Backend",
+        "Engenheira de Software Júnior",
+    )
+    for title in titles:
+        job = {
+            "title": title,
+            "description": "Python, FastAPI, PostgreSQL e Docker.",
+            "location": "São Paulo, SP",
+            "modality": "remoto",
+        }
+        fit_result = fit_engine.fit(
+            job,
+            cfg,
+            highlights=cfg["candidate"]["skills"],
+            canon={},
+            gaps=[],
+            evidence_terms=[],
+        )
+        score_result = scorer.score_job(job, cfg)
+        assert fit_result["role"] == 20, f"expected full area score for {title!r}"
+        assert score_result.role > 0, f"expected scorer role match for {title!r}"

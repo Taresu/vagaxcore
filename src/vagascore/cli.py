@@ -47,9 +47,9 @@ def _cmd_init(args: argparse.Namespace) -> int:
     )
     print(f"  - Competências carregadas: {summary['skills_count']}")
     print("\nPróximos passos:")
-    print("  vcore doctor")
-    print("  vcore run")
-    print("  vcore serve")
+    print("  uv run vcore doctor")
+    print("  uv run vcore run")
+    print("  uv run vcore serve")
     return 0
 
 
@@ -102,7 +102,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
 
     config_path = data_dir / "config.yml"
     if not config_path.exists():
-        print("  Configuração: AUSENTE (execute `vcore init` para criar data/config.yml)")
+        print("  Configuração: AUSENTE (execute `uv run vcore init` para criar data/config.yml)")
         return 1
 
     try:
