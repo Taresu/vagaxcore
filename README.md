@@ -61,7 +61,7 @@ Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e
 </details>
 
 > [!NOTE]
-> **Compatibilidade:** o VagaXcore é testado continuamente em uso real no **Linux Mint 22.3** (sem exigir Docker). No **Ubuntu 24.04** e no **Windows**, apenas os testes automatizados rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux (Debian, Fedora, Arch, Kali, entre outras) e macOS também tendem a funcionar normalmente; relatos de uso em outros ambientes são bem-vindos.
+> **Compatibilidade:** o VagaXcore é testado continuamente em uso real no **Linux Mint 22.3** (sem exigir Docker; suporte opcional com Docker Compose disponível abaixo). No **Ubuntu 24.04** e no **Windows**, apenas os testes automatizados rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux (Debian, Fedora, Arch, Kali, entre outras) e macOS também tendem a funcionar normalmente; relatos de uso em outros ambientes são bem-vindos.
 
 ---
 
@@ -193,6 +193,40 @@ Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/tas
 ```powershell
 uv run vcore schedule install --time 08:30
 uv run vcore schedule status
+```
+
+</details>
+
+<details>
+<summary><strong>Docker (opcional, isolado e sem instalar Python/uv)</strong></summary>
+
+Se você já utiliza Docker, pode rodar o VagaXcore isolado (usuário *non-root*, filesystem `read_only`, `cap_drop: ALL`, `no-new-privileges` e bind restrito a `127.0.0.1:7433`).
+
+No Linux, execute primeiro `export VAGAXCORE_UID=$(id -u) VAGAXCORE_GID=$(id -g)` no mesmo terminal para que os arquivos de `data/` pertençam ao seu usuário. No Windows com Docker Desktop e containers Linux, os valores padrão são suficientes; use `New-Item -ItemType Directory -Force data` no PowerShell no lugar de `mkdir -p data`.
+
+```bash
+mkdir -p data
+docker compose build
+
+# Configuração inicial com o currículo fictício incluído
+# (para usar seu currículo real, copie para data/meu_cv.pdf e passe --cv /app/data/meu_cv.pdf):
+docker compose run --rm vagaxcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+docker compose run --rm vagaxcore doctor
+docker compose run --rm vagaxcore run --no-open
+
+# Subir a interface web local em segundo plano:
+docker compose up -d
+```
+
+Em seguida, abra **`http://127.0.0.1:7433`** no navegador. Seus dados locais ficam persistidos apenas em `./data`.
+
+Edite os arquivos de configuração diretamente em `./data`: a opção de abrir o editor do computador pela interface fica indisponível dentro do container. Para agendar coletas, configure o agendador do sistema hospedeiro para executar `docker compose run --rm vagaxcore run --no-open` na pasta do projeto. A imagem básica não inclui os extras opcionais `boards`/`playwright`; as fontes que dependem deles exigem uma imagem personalizada.
+
+Para parar ou atualizar o container:
+
+```bash
+docker compose down
+docker compose build --no-cache && docker compose up -d
 ```
 
 </details>

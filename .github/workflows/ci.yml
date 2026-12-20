@@ -59,6 +59,36 @@ jobs:
           uv run vcore run --rerender --no-open --data-dir $smoke
           uv run vcore schedule install --dry-run --data-dir $smoke
 
+  docker:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose and build image
+        run: |
+          docker compose config --quiet
+          docker build -t vagaxcore:ci .
+
+      - name: Smoke test CLI and web server with container restrictions
+        shell: bash
+        run: |
+          data_dir="${{ runner.temp }}/vagaxcore-docker-data"
+          mkdir -p "$data_dir"
+          options=(--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true --user "$(id -u):$(id -g)" -v "$data_dir:/app/data")
+          docker run --rm "${options[@]}" vagaxcore:ci init --non-interactive --pack tech-br --level junior --city "São Paulo" --state SP
+          docker run --rm "${options[@]}" vagaxcore:ci doctor
+          docker run --rm "${options[@]}" vagaxcore:ci run --rerender --no-open
+          test -s "$data_dir/config.yml"
+          container_id=$(docker run -d "${options[@]}" -p 127.0.0.1:17440:7433 vagaxcore:ci)
+          trap 'docker logs "$container_id"; docker rm -f "$container_id"' EXIT
+          curl --fail --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:17440/health
+          curl --fail --silent http://127.0.0.1:17440/ > "${{ runner.temp }}/vagaxcore-docker-home.html"
+          grep -q VagaXcore "${{ runner.temp }}/vagaxcore-docker-home.html"
+          docker exec "$container_id" python -c "import os; assert os.geteuid() != 0"
+          docker exec "$container_id" python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7433/health', timeout=3)"
+
   security:
     runs-on: ubuntu-24.04
 

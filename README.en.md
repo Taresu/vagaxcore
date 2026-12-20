@@ -61,7 +61,7 @@ Local interface captured with **100% fictional demo data** (`Alex Silva`, illust
 </details>
 
 > [!NOTE]
-> **Compatibility:** continuously tested in real-world use on **Linux Mint 22.3**, with no Docker required. **Ubuntu 24.04** and **Windows** are currently covered only by automated CI checks (not yet manually verified on a physical machine). Other Linux distributions (Debian, Fedora, Arch, Kali, and others) and macOS are expected to work as well; reports from other environments are welcome.
+> **Compatibility:** continuously tested in real-world use on **Linux Mint 22.3**, with no Docker required (optional Docker Compose support included below). **Ubuntu 24.04** and **Windows** are currently covered only by automated CI checks (not yet manually verified on a physical machine). Other Linux distributions (Debian, Fedora, Arch, Kali, and others) and macOS are expected to work as well; reports from other environments are welcome.
 
 ---
 
@@ -193,6 +193,40 @@ Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/tas
 ```powershell
 uv run vcore schedule install --time 08:30
 uv run vcore schedule status
+```
+
+</details>
+
+<details>
+<summary><strong>Docker (optional, isolated, no local Python/uv needed)</strong></summary>
+
+If you already use Docker, you can run VagaXcore isolated (non-root user, `read_only` filesystem, `cap_drop: ALL`, `no-new-privileges`, and host binding restricted to `127.0.0.1:7433`).
+
+On Linux, first run `export VAGAXCORE_UID=$(id -u) VAGAXCORE_GID=$(id -g)` in the same terminal so files in `data/` belong to your user. On Windows with Docker Desktop and Linux containers, the defaults are sufficient; use `New-Item -ItemType Directory -Force data` in PowerShell instead of `mkdir -p data`.
+
+```bash
+mkdir -p data
+docker compose build
+
+# Initial setup with the bundled fictional CV
+# (to use your own resume, copy it to data/my_cv.pdf and pass --cv /app/data/my_cv.pdf):
+docker compose run --rm vagaxcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+docker compose run --rm vagaxcore doctor
+docker compose run --rm vagaxcore run --no-open
+
+# Start the local web UI in the background:
+docker compose up -d
+```
+
+Then open **`http://127.0.0.1:7433`** in your browser. Your local data stays strictly inside `./data`.
+
+Edit configuration files directly in `./data`: opening the host computer's editor from the UI is unavailable inside the container. To schedule collections, configure the host system scheduler to run `docker compose run --rm vagaxcore run --no-open` from the project directory. The base image excludes the optional `boards`/`playwright` extras; sources that need them require a customized image.
+
+To stop or rebuild the container:
+
+```bash
+docker compose down
+docker compose build --no-cache && docker compose up -d
 ```
 
 </details>
