@@ -98,6 +98,8 @@ def _merge_pack_defaults(config: dict[str, Any], pack: dict[str, Any]) -> None:
     """Fill absent keys from ``pack`` without overwriting explicit user overrides."""
     for top_key in (
         "synonyms",
+        "skill_families",
+        "related_terms",
         "category_signals",
         "category_labels",
         "keywords",

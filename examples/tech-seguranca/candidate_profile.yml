@@ -21,6 +21,15 @@ candidate:
     - "AWS"
     - "Git"
     - "SQL"
+    - "Wazuh"
+    - "Burp Suite"
+    - "Nmap"
+    - "Nessus"
+    - "SAST"
+    - "DAST"
+    - "MITRE ATT&CK"
+    - "ISO 27001"
+    - "LGPD"
   skill_bridges:
     SIEM:
       - target: "Splunk"

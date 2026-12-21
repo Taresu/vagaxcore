@@ -9,7 +9,7 @@ from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, quote, urlsplit
 
 from jinja2 import Environment, FileSystemLoader
 
@@ -18,7 +18,12 @@ from vagaxcore.core.applications import ApplicationStore
 from vagaxcore.core.cache import SourceCache
 from vagaxcore.core.config import load_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path
-from vagaxcore.core.query_catalog import domain_evidence, ecosystem_gaps
+from vagaxcore.core.query_catalog import (
+    domain_evidence,
+    ecosystem_gaps,
+    skill_vocabulary,
+    with_umbrella_skills,
+)
 from vagaxcore.core.runtime import collect_sources
 from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.scoring import fit_engine, scorer
@@ -455,7 +460,7 @@ def _synonym_canon(config: dict[str, Any]) -> dict[str, str]:
 
 def _highlight_terms(config: dict[str, Any]) -> list[str]:
     terms = [str(s).strip() for s in (config.get("candidate") or {}).get("skills") or [] if str(s).strip()]
-    return list(dict.fromkeys(terms))
+    return with_umbrella_skills(list(dict.fromkeys(terms)), config)
 
 
 def _gap_terms(
@@ -468,15 +473,25 @@ def _gap_terms(
     confirmed = {_norm(h) for h in highlights}
     canon = _synonym_canon(config)
     confirmed_groups = {_norm(canon.get(h, h)) for h in confirmed}
-    gaps: list[str] = list(eco_gaps)
-    for kw_list in (config.get("keywords") or {}).values():
-        for kw in kw_list or []:
-            norm_kw = _norm(kw)
-            group = _norm(canon.get(norm_kw, norm_kw))
-            if group in confirmed_groups:
-                continue
-            if re.search(rf"(?<![a-z0-9]){re.escape(norm_kw)}(?![a-z0-9])", text):
-                gaps.append(str(kw))
+    # Catalog evidence also matches related terms; a gap must be named by the job itself.
+    aliases: dict[str, set[str]] = {}
+    for alias, head in canon.items():
+        aliases.setdefault(_norm(head), {_norm(head)}).add(alias)
+    gaps: list[str] = [
+        gap
+        for gap in eco_gaps
+        if any(
+            re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", text)
+            for name in aliases.get(_norm(canon.get(_norm(gap), gap)), {_norm(gap)})
+        )
+    ]
+    for kw in skill_vocabulary(config):
+        norm_kw = _norm(kw)
+        group = _norm(canon.get(norm_kw, norm_kw))
+        if group in confirmed_groups:
+            continue
+        if re.search(rf"(?<![a-z0-9]){re.escape(norm_kw)}(?![a-z0-9])", text):
+            gaps.append(kw)
     return fit_engine.unique_gaps(gaps, canon)[:8]
 
 
@@ -999,6 +1014,39 @@ def enrich_details(
     return enriched, fetched_count
 
 
+_STATIC_PAGES = {"/": "hoje.html", "/vagas": "vagas.html", "/mercado": "mercado.html"}
+
+
+def _standalone_html(html: str, server_url: str) -> str:
+    """Make a rendered page work from disk: embed assets and rewrite root-relative links."""
+    static_dir = _templates_dir().parent / "static"
+
+    def _asset(name: str) -> str:
+        return (static_dir / name).read_text(encoding="utf-8")
+
+    def _link(match: re.Match[str]) -> str:
+        path, anchor = match.group(1), match.group(2) or ""
+        target = _STATIC_PAGES.get(path) or f"{server_url}{path}"
+        return f'href="{target}{anchor}"'
+
+    html = re.sub(
+        r'<link rel="stylesheet" href="/static/([\w.-]+)">',
+        lambda m: f"<style>\n{_asset(m.group(1))}</style>",
+        html,
+    )
+    html = re.sub(
+        r'<script src="/static/([\w.-]+)"></script>',
+        lambda m: f"<script>\n{_asset(m.group(1))}</script>",
+        html,
+    )
+    html = re.sub(
+        r'href="/static/([\w.-]+\.svg)"',
+        lambda m: f'href="data:image/svg+xml,{quote(_asset(m.group(1)))}"',
+        html,
+    )
+    return re.sub(r'href="(/[^"#]*)(#[^"]*)?"', _link, html)
+
+
 def render_static_pages(
     output_dir: Path,
     jobs: list[dict[str, Any]],
@@ -1036,9 +1084,10 @@ def render_static_pages(
         active_tab="mercado",
         market=market,
     )
-    atomic_write_text(output_dir / "hoje.html", hoje_html)
-    atomic_write_text(output_dir / "vagas.html", vagas_html)
-    atomic_write_text(output_dir / "mercado.html", mercado_html)
+    server_url = f"http://127.0.0.1:{(config.get('server') or {}).get('port', 7433)}"
+    atomic_write_text(output_dir / "hoje.html", _standalone_html(hoje_html, server_url))
+    atomic_write_text(output_dir / "vagas.html", _standalone_html(vagas_html, server_url))
+    atomic_write_text(output_dir / "mercado.html", _standalone_html(mercado_html, server_url))
 
 
 _PIPELINE_HOOK_STAGES = ("post_dedup", "post_filter", "post_score")
