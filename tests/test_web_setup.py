@@ -27,6 +27,9 @@ def test_first_run_redirects_home_to_configurar(tmp_path: Path) -> None:
     assert "Configuração inicial" in body
     assert "Primeira execução detectada" in body
     assert 'id="setup-form"' in body
+    assert 'class="tab tab-settings active"' in body
+    assert 'aria-label="Configurar"' in body
+    assert '<span>Configurar</span>' not in body
 
 
 def test_parse_cv_upload_accepts_markdown_and_rejects_bad_files(tmp_path: Path) -> None:
