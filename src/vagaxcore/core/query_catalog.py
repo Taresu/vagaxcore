@@ -111,11 +111,51 @@ def _synonyms(config: dict[str, Any]) -> dict[str, set[str]]:
     return index
 
 
+def skill_vocabulary(config: dict[str, Any]) -> list[str]:
+    """Return every skill the pack can name: keywords plus the tools of each family."""
+    values: list[str] = []
+    seen: set[str] = set()
+    for group in ("keywords", "skill_families"):
+        for terms in (config.get(group) or {}).values():
+            for term in terms or []:
+                _append_unique(values, seen, term)
+    return values
+
+
+def with_umbrella_skills(skills: list[str], config: dict[str, Any]) -> list[str]:
+    """Add the umbrella skills evidenced by ``skills`` (Wazuh evidences SIEM, not QRadar)."""
+    synonyms = _synonyms(config)
+    families = config.get("skill_families") or {}
+    result = list(skills)
+    known: set[str] = set()
+    for skill in result:
+        name = _normalize(skill)
+        known |= synonyms.get(name, {name})
+        for umbrella, tools in families.items():
+            if _normalize(umbrella) not in known and any(_normalize(tool) in known for tool in tools or []):
+                result.append(str(umbrella))
+                known |= synonyms.get(_normalize(umbrella), {_normalize(umbrella)})
+    return result
+
+
+def relevance_groups(config: dict[str, Any]) -> list[list[str]]:
+    """Group related terms to decide whether a job belongs to the area, never to prove a skill."""
+    synonyms = _synonyms(config)
+    groups = [[str(term) for term in group] for group in config.get("synonyms") or []]
+    families = [(umbrella, *(tools or [])) for umbrella, tools in (config.get("skill_families") or {}).items()]
+    for terms in (*families, *(config.get("related_terms") or [])):
+        related: set[str] = set()
+        for term in terms:
+            related |= synonyms.get(_normalize(term), {_normalize(term)})
+        groups.append(sorted(related))
+    return groups
+
+
 def domain_evidence(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, str]]:
     """Return catalog aliases evidenced in a job's title or description."""
     catalog = config.get("search", {}).get("query_pairs") or {}
     text = _normalize(f"{job.get('title', '')} {job.get('description', '')}")
-    synonyms = _synonyms(config)
+    synonyms = _synonyms({"synonyms": relevance_groups(config)})
     evidence: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
     for tier, pairs in catalog.items():
@@ -136,7 +176,8 @@ def domain_evidence(job: dict[str, Any], config: dict[str, Any]) -> list[dict[st
 
 def ecosystem_gaps(evidence: list[dict[str, str]], config: dict[str, Any]) -> list[str]:
     """List matched ecosystem terms not supported by confirmed candidate skills."""
-    confirmed = [_normalize(skill) for skill in config.get("candidate", {}).get("skills", [])]
+    skills = with_umbrella_skills(config.get("candidate", {}).get("skills", []), config)
+    confirmed = [_normalize(skill) for skill in skills]
     synonyms = _synonyms(config)
     gaps: list[str] = []
     seen: set[str] = set()

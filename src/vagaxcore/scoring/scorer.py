@@ -12,6 +12,7 @@ from functools import lru_cache
 from typing import Any
 
 from vagaxcore.core import location_tiers
+from vagaxcore.core.query_catalog import relevance_groups
 from vagaxcore.scoring import semantic
 
 SHORT_TERM_MAX = 4
@@ -53,9 +54,9 @@ def _fold(text: str) -> str:
 
 
 def synonym_index(config: dict[str, Any]) -> dict[str, tuple[str, ...]]:
-    """Map every folded term in ``config["synonyms"]`` to all terms in its group."""
+    """Map every folded term to all related terms used to judge job relevance."""
     index: dict[str, set[str]] = {}
-    for group in config.get("synonyms") or []:
+    for group in relevance_groups(config):
         folded = {_fold(term) for term in group if str(term).strip()}
         for term in folded:
             index.setdefault(term, set()).update(folded)

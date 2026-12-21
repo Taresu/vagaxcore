@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Domain packs accept `skill_families` (umbrella skill to specific tools) and `related_terms` (same area, used only for relevance), documented in `docs/SCHEMAS.md`.
+
+### Changed
+
+- Fit now lists a tool requested by the job as a gap unless the profile names that tool, so scores can be lower than in 0.3.2 for the same profile. Re-import the resume or review the skills in **Configurar** to refresh profiles created earlier.
+
+### Fixed
+
+- Resume import records the skills written in the resume (`Pytest` stays `pytest`, `PostgreSQL` stays `postgresql`) instead of the first name of a related group.
+- Gaps only list terms that appear in the job posting.
+- `hoje.html`, `vagas.html` and `mercado.html` in `data/output/` open directly from disk with styles, scripts and working links between pages.
+
 ## [0.3.2] - 2026-12-21
 
 ### Security
