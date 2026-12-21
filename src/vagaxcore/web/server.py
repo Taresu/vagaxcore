@@ -897,8 +897,9 @@ def create_app(
                         "title": record["title"],
                         "company": record["company"],
                         "url": record["url"],
-                        "origin": str(payload.get("origin") or "").strip()[:40],
-                        "referred_by": str(payload.get("referred_by") or "").strip()[:120],
+                        # Empty means "not informed": None keeps what an earlier save recorded.
+                        "origin": str(payload.get("origin") or "").strip()[:40] or None,
+                        "referred_by": str(payload.get("referred_by") or "").strip()[:120] or None,
                     },
                 )
             except ValueError:

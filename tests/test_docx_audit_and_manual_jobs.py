@@ -261,6 +261,7 @@ def test_kanban_origin_and_referred_by_persistence(tmp_path: Path) -> None:
             "company": "Empresa Exemplo",
             "location": "Remoto",
             "modality": "remoto",
+            "url": "https://example.com/vaga/1",
             "description": "Python, SQL e APIs REST.",
             "origin": "indicacao",
             "referred_by": "Ana (time de Dados)",
@@ -285,6 +286,26 @@ def test_kanban_origin_and_referred_by_persistence(tmp_path: Path) -> None:
     assert updated.status_code == 200
     assert updated.get_json()["origin"] == "networking"
     assert updated.get_json()["referred_by"] == "Bruno (comunidade)"
+
+    # Saving the job again without these fields must not erase them.
+    again = client.post(
+        "/api/jobs/manual",
+        json={
+            "title": "Desenvolvedor Python Júnior",
+            "company": "Empresa Exemplo",
+            "location": "Remoto",
+            "modality": "remoto",
+            "url": "https://example.com/vaga/1",
+            "description": "Python, SQL, APIs REST e Docker.",
+            "origin": "",
+            "referred_by": "",
+            "add_to_kanban": True,
+        },
+    )
+    assert again.get_json()["job"]["id"] == job_id
+    kept = client.get("/api/applications").get_json()[job_id]
+    assert kept["origin"] == "networking"
+    assert kept["referred_by"] == "Bruno (comunidade)"
 
     cand_html = client.get("/candidaturas").get_data(as_text=True)
     assert "Origem / canal" in cand_html
