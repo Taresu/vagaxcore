@@ -114,3 +114,11 @@ def test_reload_waits_until_the_code_is_valid_again(tmp_path: Path) -> None:
     assert server_mod._code_is_valid(tmp_path) is True
     (tmp_path / "merging.py").write_text("<<<<<<< HEAD\nx = 1\n", encoding="utf-8")
     assert server_mod._code_is_valid(tmp_path) is False
+
+
+def test_website_example_uses_the_real_score() -> None:
+    from vagaxcore.scoring.fit_engine import requirements_part
+
+    skills = ["python", "sql", "docker", "git", "kafka"]
+    points = [requirements_part(skills[:known], skills[known:])[0] for known in range(6)]
+    assert points == [1, 10, 18, 27, 35, 44]  # Also in cloudflare/worker.test.mjs, for site/score.js.

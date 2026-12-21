@@ -1,3 +1,4 @@
+import { OTHER_POINTS, requirementPoints } from './score.js';
 import { detectSystem } from './system.js';
 
 const NAMES = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
@@ -15,9 +16,15 @@ function setupTabs(list) {
       document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
     }
     if (focus) chosen.focus();
+    list.scrollTo({ left: chosen.offsetLeft - (list.clientWidth - chosen.offsetWidth) / 2 });
   }
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => choose(tab));
+    // Get the picture ready while the pointer is still on its way to the click.
+    tab.addEventListener('pointerenter', () => {
+      const image = document.getElementById(tab.getAttribute('aria-controls')).querySelector('img');
+      if (image) image.loading = 'eager';
+    });
     tab.addEventListener('keydown', (event) => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (!step) return;
@@ -26,6 +33,23 @@ function setupTabs(list) {
     });
   });
   choose(tabs[0]);
+
+  // On touch screens, swiping a panel sideways goes to the next one.
+  for (const [index, tab] of tabs.entries()) {
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    let start = null;
+    panel.addEventListener('touchstart', (event) => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    panel.addEventListener('touchend', (event) => {
+      if (!start) return;
+      const x = event.changedTouches[0].clientX - start.clientX;
+      const y = event.changedTouches[0].clientY - start.clientY;
+      start = null;
+      const next = tabs[index + (x < 0 ? 1 : -1)];
+      if (next && Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) choose(next);
+    }, { passive: true });
+  }
   return choose;
 }
 
@@ -71,6 +95,44 @@ fetch('https://api.github.com/repos/Taresu/vagaxcore/releases/latest')
     document.getElementById('version').textContent = `Versão ${release.tag_name.slice(1)}, de ${date}. Arquivo .zip de ${size} MB.`;
   })
   .catch(() => {});
+
+// The X-ray in the header answers to what the visitor knows.
+function setupXray() {
+  const jobItems = [...document.getElementById('xray-job').children];
+  const youItems = [...document.getElementById('xray-you').children];
+  const names = jobItems.map((item) => item.textContent);
+  const known = names.map((_, index) => !jobItems[index].classList.contains('gap'));
+  const list = document.getElementById('xray-you');
+  list.setAttribute('aria-label', 'Marque o que você sabe');
+
+  const buttons = names.map((name, index) => {
+    const skill = document.createElement('button');
+    skill.type = 'button';
+    skill.textContent = name;
+    skill.addEventListener('click', () => {
+      known[index] = !known[index];
+      update();
+      const missing = names.filter((_, i) => !known[i]);
+      document.getElementById('xray-status').textContent = `Nota ${score()} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
+    });
+    youItems[index].replaceChildren(skill);
+    return skill;
+  });
+
+  const score = () => OTHER_POINTS + requirementPoints(known.filter(Boolean).length, names.length);
+  function update() {
+    names.forEach((_, index) => {
+      jobItems[index].classList.toggle('gap', !known[index]);
+      youItems[index].classList.toggle('gap', !known[index]);
+      buttons[index].setAttribute('aria-pressed', String(known[index]));
+    });
+    document.getElementById('xray-score').textContent = score();
+    document.getElementById('xray').style.setProperty('--known', known.filter(Boolean).length / names.length);
+  }
+  update();
+  document.getElementById('xray-note').textContent = 'Toque no que você sabe. Aqui, área, cidade e nível já combinam e somam 55 pontos.';
+}
+setupXray();
 
 // The title goes through its verbs once and stops, in under 5 seconds (WCAG 2.2.2), so it needs no
 // pause button. Screen readers always get the fixed text.

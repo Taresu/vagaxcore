@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import worker, { SECURITY_HEADERS } from './worker.js';
 import { detectSystem } from '../site/system.js';
+import { requirementPoints } from '../site/score.js';
 
 const site = new URL('../site/', import.meta.url);
 const html = readFileSync(new URL('index.html', site), 'utf8');
@@ -41,4 +42,9 @@ test('recognizes each system, including phones that look like computers', () => 
   assert.equal(detectSystem({ userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel)' }), 'phone');
   assert.equal(detectSystem({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)' }), 'phone');
   assert.equal(detectSystem({ userAgent: '' }), null);
+});
+
+test('the example score follows the program', () => {
+  // tests/test_launchers_and_release.py checks the same numbers against fit_engine.py.
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((known) => requirementPoints(known, 5)), [1, 10, 18, 27, 35, 44]);
 });

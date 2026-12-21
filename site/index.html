@@ -46,22 +46,24 @@
         <p class="small" id="version"></p>
       </div>
 
-      <figure class="xray">
+      <figure class="xray" id="xray">
         <svg viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <path class="strand-job" d="M20 0 C150 90 185 130 185 170 C185 210 150 250 20 340"/>
-          <path class="strand-you" d="M380 0 C250 90 215 130 215 170 C215 210 250 250 380 340"/>
+          <path class="strand-job" d="M380 0 C250 90 215 130 215 170 C215 210 250 250 380 340"/>
+          <path class="strand-you" pathLength="100" d="M380 340 C250 250 215 210 215 170 C215 130 250 90 380 0"/>
         </svg>
         <div class="xray-side">
           <p class="xray-title">A vaga pede</p>
-          <ul><li>Python</li><li>SQL</li><li>Docker</li><li class="gap">Kafka</li></ul>
+          <ul id="xray-job"><li>Python</li><li>SQL</li><li>Docker</li><li>Git</li><li class="gap">Kafka</li></ul>
         </div>
-        <p class="xray-fit"><strong>82</strong><span>de 100</span></p>
+        <p class="xray-fit"><strong id="xray-score">90</strong><span>de 100</span></p>
         <div class="xray-side xray-you">
-          <p class="xray-title">Você tem</p>
-          <ul><li>Python</li><li>PostgreSQL</li><li>Docker</li><li class="gap">Falta estudar</li></ul>
+          <p class="xray-title">Você sabe</p>
+          <ul id="xray-you"><li>Python</li><li>SQL</li><li>Docker</li><li>Git</li><li class="gap">Falta estudar</li></ul>
         </div>
-        <figcaption>Exemplo fictício do Raio-X, que abre em qualquer vaga.</figcaption>
+        <figcaption id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</figcaption>
       </figure>
+      <p class="sr" id="xray-status" role="status"></p>
     </section>
 
     <section class="wrap" id="telas" aria-labelledby="telas-titulo">
@@ -81,6 +83,8 @@
         <p>As vagas mais promissoras do dia aparecem primeiro, com prazo, data de publicação e nota.</p>
         <a class="shot" href="./telas/hoje.webp" aria-label="Ampliar a tela Hoje">
           <picture>
+            <source srcset="./telas/hoje-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
+            <source srcset="./telas/hoje-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/hoje-escuro.webp" media="(prefers-color-scheme: dark)">
             <img src="./telas/hoje.webp" width="1280" height="820" loading="lazy" alt="Tela Hoje, com as vagas do dia ordenadas pela nota.">
           </picture>
@@ -92,6 +96,8 @@
         <p>Abra qualquer vaga e veja de onde veio a nota, o que falta no seu currículo e se o anúncio mistura tarefas de outra área. Recebeu uma vaga pelo WhatsApp? Cole o texto e analise do mesmo jeito.</p>
         <a class="shot" href="./telas/raio-x.webp" aria-label="Ampliar a tela Raio-X">
           <picture>
+            <source srcset="./telas/raio-x-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
+            <source srcset="./telas/raio-x-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/raio-x-escuro.webp" media="(prefers-color-scheme: dark)">
             <img src="./telas/raio-x.webp" width="1280" height="820" loading="lazy" alt="Raio-X de uma vaga com nota 90 de 100, os quatro critérios e um alerta de acúmulo de função com suporte de TI.">
           </picture>
@@ -103,6 +109,8 @@
         <p>Um quadro mostra em que etapa está cada candidatura, com prazos, notas e retornos.</p>
         <a class="shot" href="./telas/candidaturas.webp" aria-label="Ampliar a tela Candidaturas">
           <picture>
+            <source srcset="./telas/candidaturas-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
+            <source srcset="./telas/candidaturas-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/candidaturas-escuro.webp" media="(prefers-color-scheme: dark)">
             <img src="./telas/candidaturas.webp" width="1280" height="820" loading="lazy" alt="Quadro de candidaturas com as colunas Salvas, Prioridade, Candidatada e Entrevista.">
           </picture>
@@ -114,6 +122,8 @@
         <p>Descubra quais conhecimentos as vagas mais pedem e você ainda não tem, para decidir o que estudar.</p>
         <a class="shot" href="./telas/mercado.webp" aria-label="Ampliar a tela Mercado">
           <picture>
+            <source srcset="./telas/mercado-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
+            <source srcset="./telas/mercado-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/mercado-escuro.webp" media="(prefers-color-scheme: dark)">
             <img src="./telas/mercado.webp" width="1280" height="820" loading="lazy" alt="Tela Mercado, com gráficos do que estudar, das áreas, das modalidades e das faixas de nota.">
           </picture>
@@ -125,6 +135,8 @@
         <p>Envie o currículo, confira o que foi encontrado e escolha nível, cidade, modalidade e fontes.</p>
         <a class="shot" href="./telas/configurar.webp" aria-label="Ampliar a tela Configurar">
           <picture>
+            <source srcset="./telas/configurar-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
+            <source srcset="./telas/configurar-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/configurar-escuro.webp" media="(prefers-color-scheme: dark)">
             <img src="./telas/configurar.webp" width="1280" height="820" loading="lazy" alt="Tela Configurar, com envio de currículo e preferências de cidade, nível, modalidade e contrato.">
           </picture>

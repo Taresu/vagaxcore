@@ -80,17 +80,23 @@ main > section + section { margin-top: clamp(4.5rem, 10vw, 7.5rem); scroll-margi
 
 /* The brand mark at full size: what the job asks and what the person has meet at the score. */
 .xray { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0; min-height: 340px; }
-.xray svg { position: absolute; inset: 0 0 2.5rem; width: 100%; height: calc(100% - 2.5rem); overflow: visible; }
+.xray svg { position: absolute; inset: 0 0 3.75rem; width: 100%; height: calc(100% - 3.75rem); overflow: visible; }
 .xray path { fill: none; stroke-width: 12; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .strand-job { stroke: var(--strand); }
-.strand-you { stroke: var(--teal); }
-.xray-side { position: relative; padding-bottom: 2.5rem; }
+.xray .strand-you { stroke: var(--teal); stroke-dasharray: calc(var(--known, 0.8) * 100) 200; transition: stroke-dasharray 0.45s cubic-bezier(.4, 0, .2, 1); }
+.xray-side { position: relative; padding-bottom: 3.75rem; }
 .xray-you { text-align: right; }
 .xray-title { margin: 0 0 0.5rem; font-weight: 600; }
 .xray ul { margin: 0; padding: 0; list-style: none; color: var(--muted); }
 .xray li { padding-block: 0.12rem; }
 .xray .gap { color: var(--amber); }
-.xray-fit { position: relative; display: grid; place-content: center; width: 7.2rem; height: 7.2rem; margin: 0 0 2.5rem; border-radius: 50%; background: var(--canvas); text-align: center; line-height: 1; }
+.js .xray li { display: flex; align-items: center; min-height: 2.75rem; padding: 0; }
+.js .xray-you li { justify-content: flex-end; }
+.xray button { min-height: 2.5rem; padding: 0.3rem 0.85rem; border: 1.5px dashed currentColor; border-radius: 999px; background: var(--canvas); color: inherit; font: inherit; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.xray button::before { content: "+ "; }
+.xray button[aria-pressed="true"] { border: 1.5px solid var(--teal); background: var(--teal); color: var(--on-teal); }
+.xray button[aria-pressed="true"]::before { content: "✓ "; }
+.xray-fit { position: relative; display: grid; place-content: center; width: 7.2rem; height: 7.2rem; margin: 0 0 3.75rem; border-radius: 50%; background: var(--canvas); text-align: center; line-height: 1; }
 .xray-fit strong { font-size: 3.4rem; letter-spacing: -0.03em; }
 .xray-fit span { font-size: 0.95rem; color: var(--muted); }
 .xray figcaption { position: absolute; bottom: 0; width: 100%; text-align: center; font-size: 0.9rem; color: var(--muted); }
@@ -100,7 +106,12 @@ main > section + section { margin-top: clamp(4.5rem, 10vw, 7.5rem); scroll-margi
 .shot img { display: block; width: 100%; height: auto; }
 
 .tabs { display: none; }
-.js .tabs { display: flex; border-bottom: 1px solid var(--line); }
+.js .tabs { display: flex; position: relative; border-bottom: 1px solid var(--line); }
+/* Until the script runs, keep its final layout, so nothing jumps and hidden pictures do not load. */
+@media (scripting: enabled) {
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .panel-name, html:not(.js) .panel ~ .panel { display: none; }
+}
 .tabs button { padding: 0.75rem 1.3rem; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { border-color: var(--teal); color: var(--ink); }
@@ -150,15 +161,23 @@ footer p + p a + a { margin-left: 1.4rem; }
 @media (max-width: 520px) {
   .top nav { flex-wrap: wrap; width: 100%; gap: 0 1.2rem; }
   .xray { min-height: 460px; }
-  .xray svg { inset: 0 0 4rem; height: calc(100% - 4rem); }
+  .xray svg { inset: 0 0 5.25rem; height: calc(100% - 5.25rem); }
   .xray path { stroke-width: 9; }
-  .xray-side { padding-bottom: 4rem; }
-  .xray-fit { width: 6rem; height: 6rem; margin-bottom: 4rem; }
+  .xray-side { padding-bottom: 5.25rem; }
+  .xray button { padding-inline: 0.6rem; }
+  .xray-fit { width: 6rem; height: 6rem; margin-bottom: 5.25rem; }
   .button { width: 100%; text-align: center; }
   .tabs button { flex: 1; padding-inline: 0.5rem; }
   .steps li { padding-left: 2.6rem; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .tabs-scroll { scroll-behavior: smooth; }
+  .js .panel { animation: appear 0.25s ease-out; }
+  @keyframes appear { from { opacity: 0; } }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .xray .strand-you { transition: none; }
   html { scroll-behavior: auto; }
 }
