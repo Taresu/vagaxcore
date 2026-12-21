@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>VagaXcore | Configurar</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  {% include '_nav.html.j2' %}
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <h1>{% if first_run %}Configuração inicial{% else %}Preferências locais{% endif %}</h1>
+        <p class="subtitle">
+          {% if first_run %}
+          Configure seu perfil 100% localmente em <code>data/</code> antes da primeira coleta. Você pode alterar tudo depois nesta mesma tela.
+          {% else %}
+          Atualize nível, cidades, trilhas, competências reais e fontes ativas sem editar YAML manualmente.
+          {% endif %}
+        </p>
+      </div>
+      {% if not first_run %}
+      <div>
+        <a class="btn" href="/">Voltar para Hoje</a>
+      </div>
+      {% endif %}
+    </header>
+
+    {% if first_run %}
+    <div class="disclaimer">
+      <strong>Primeira execução detectada:</strong> ainda não existe <code>data/config.yml</code>. Preencha os campos abaixo (ou importe um currículo local em <code>.pdf</code>, <code>.txt</code> ou <code>.md</code>) e clique em <strong>Salvar preferências</strong>. Seus dados nunca saem da sua máquina.
+    </div>
+    {% endif %}
+
+    <section class="card" aria-label="Importar currículo opcional">
+      <h2 style="margin-top:0">1. Importar currículo (opcional)</h2>
+      <p class="subtitle">O arquivo é lido localmente em memória para sugerir competências, nível e trilhas. PDFs escaneados como imagem não possuem OCR integrado.</p>
+      <div class="setup-upload-row">
+        <input type="file" id="cv-file" accept=".pdf,.txt,.md,.markdown" aria-label="Selecionar currículo (.pdf, .txt ou .md)">
+        <button type="button" class="btn" id="btn-parse-cv">Analisar currículo</button>
+      </div>
+      <p class="subtitle" id="cv-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+    </section>
+
+    <form id="setup-form" novalidate>
+      <section class="card" aria-label="Perfil e localização">
+        <h2 style="margin-top:0">2. Perfil e localização</h2>
+        <div class="setup-grid">
+          <label class="setup-field">
+            <span>Pack de área</span>
+            <select id="s-pack" name="pack">
+              {% for p in packs %}
+              <option value="{{ p }}"{% if p == form.pack %} selected{% endif %}>{{ p }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="setup-field">
+            <span>Seu nome ou apelido</span>
+            <input type="text" id="s-name" name="display_name" value="{{ form.display_name }}" placeholder="Ex.: Alex Silva" maxlength="120">
+          </label>
+          <label class="setup-field">
+            <span>Nível alvo</span>
+            <select id="s-level" name="level">
+              <option value="estagio"{% if form.level == 'estagio' %} selected{% endif %}>Estágio (somente vagas de estágio)</option>
+              <option value="junior"{% if form.level == 'junior' %} selected{% endif %}>Formado / Júnior e Trainee</option>
+              <option value="pleno"{% if form.level == 'pleno' %} selected{% endif %}>Pleno</option>
+            </select>
+          </label>
+          <label class="setup-field">
+            <span>Cidade principal</span>
+            <input type="text" id="s-city" name="city" value="{{ form.city }}" placeholder="Ex.: São Paulo" maxlength="80">
+          </label>
+          <label class="setup-field">
+            <span>Estado (UF)</span>
+            <input type="text" id="s-state" name="state_code" value="{{ form.state_code }}" placeholder="Ex.: SP" maxlength="4">
+          </label>
+          <label class="setup-field">
+            <span>Cidades vizinhas / região metropolitana (opcional)</span>
+            <input type="text" id="s-metro" name="metro_cities" value="{{ form.metro_cities }}" placeholder="Ex.: Osasco, Barueri, Campinas">
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Trilhas e competências reais">
+        <h2 style="margin-top:0">3. Trilhas e competências reais</h2>
+        <p class="subtitle">Selecione as áreas de interesse e liste apenas competências realmente presentes na sua experiência.</p>
+        <div class="check-grid" id="tracks-grid">
+          {% for tr in available_tracks %}
+          <label class="check-pill">
+            <input type="checkbox" name="tracks" value="{{ tr.key }}"{% if tr.key in form.tracks %} checked{% endif %}>
+            <span>{{ tr.label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <label class="setup-field" style="margin-top:14px">
+          <span>Competências do perfil (separadas por vírgula ou uma por linha)</span>
+          <textarea id="s-skills" name="skills" rows="4" placeholder="Ex.: Python, SQL, PostgreSQL, Docker, Git, FastAPI, React">{{ form.skills }}</textarea>
+        </label>
+      </section>
+
+      <section class="card" aria-label="Filtros extras e fontes públicas">
+        <h2 style="margin-top:0">4. Filtros e fontes públicas</h2>
+        <div class="setup-grid">
+          <label class="setup-field">
+            <span>Palavras para ignorar no título (opcional, vírgula)</span>
+            <input type="text" id="s-exclusions" name="extra_exclusions" value="{{ form.extra_exclusions }}" placeholder="Ex.: suporte, comercial, vendas">
+          </label>
+          <div class="setup-field">
+            <span>Destacar vagas afirmativas (opcional, não infla o Fit)</span>
+            <div class="check-grid" style="margin-top:4px">
+              {% for grp in affirmative_options %}
+              <label class="check-pill">
+                <input type="checkbox" name="affirmative_groups" value="{{ grp.key }}"{% if grp.key in form.affirmative_groups %} checked{% endif %}>
+                <span>{{ grp.label }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-field" style="margin-top:14px">
+          <span>Fontes públicas sem login</span>
+          <div class="check-grid" style="margin-top:4px">
+            {% for src in available_sources %}
+            <label class="check-pill">
+              <input type="checkbox" name="enabled_sources" value="{{ src.key }}"{% if src.enabled %} checked{% endif %}>
+              <span>{{ src.label }}{% if src.optional_note %} ({{ src.optional_note }}){% endif %}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <div class="setup-actions">
+        <button type="submit" class="btn btn-primary" id="btn-save-setup">Salvar preferências</button>
+        <span class="muted" id="save-hint">Grava em <code>data/config.yml</code> e <code>data/candidate_profile.yml</code>.</span>
+      </div>
+    </form>
+
+    <section class="card setup-result" id="setup-result" hidden aria-live="polite"></section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function splitCsvOrLines(raw) {
+      return String(raw || '')
+        .split(/[\n,]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    document.getElementById('btn-parse-cv').addEventListener('click', async () => {
+      const fileInput = document.getElementById('cv-file');
+      const statusEl = document.getElementById('cv-status');
+      if (!fileInput.files || !fileInput.files.length) {
+        statusEl.textContent = 'Selecione um arquivo .pdf, .txt ou .md primeiro.';
+        return;
+      }
+      const fd = new FormData();
+      fd.append('cv', fileInput.files[0]);
+      fd.append('pack', document.getElementById('s-pack').value || 'tech-br');
+      statusEl.textContent = 'Analisando currículo localmente...';
+      try {
+        const res = await fetch('/api/setup/parse-cv', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = data.error || 'Não foi possível ler este currículo.';
+          return;
+        }
+        if (Array.isArray(data.skills) && data.skills.length) {
+          document.getElementById('s-skills').value = data.skills.join(', ');
+        }
+        if (data.detected_level) {
+          const levelMap = { internship: 'estagio', junior: 'junior', mid: 'pleno' };
+          document.getElementById('s-level').value = levelMap[data.detected_level] || 'junior';
+        }
+        if (Array.isArray(data.detected_tracks) && data.detected_tracks.length) {
+          const picked = new Set(data.detected_tracks);
+          document.querySelectorAll('input[name="tracks"]').forEach((cb) => {
+            cb.checked = picked.has(cb.value);
+          });
+        }
+        statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s). Revise antes de salvar.`;
+        showToast('Competências preenchidas a partir do currículo.');
+      } catch (_err) {
+        statusEl.textContent = 'Erro ao comunicar com o servidor local.';
+      }
+    });
+
+    document.getElementById('setup-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = document.getElementById('btn-save-setup');
+      const resultBox = document.getElementById('setup-result');
+      btn.disabled = true;
+      const tracks = Array.from(document.querySelectorAll('input[name="tracks"]:checked')).map((el) => el.value);
+      const affirmative = Array.from(document.querySelectorAll('input[name="affirmative_groups"]:checked')).map((el) => el.value);
+      const enabledSources = Array.from(document.querySelectorAll('input[name="enabled_sources"]:checked')).map((el) => el.value);
+      const payload = {
+        pack: document.getElementById('s-pack').value || 'tech-br',
+        display_name: document.getElementById('s-name').value.trim(),
+        level: document.getElementById('s-level').value,
+        city: document.getElementById('s-city').value.trim(),
+        state_code: document.getElementById('s-state').value.trim(),
+        metro_cities: splitCsvOrLines(document.getElementById('s-metro').value),
+        tracks,
+        skills: splitCsvOrLines(document.getElementById('s-skills').value),
+        extra_exclusions: splitCsvOrLines(document.getElementById('s-exclusions').value),
+        affirmative_groups: affirmative,
+        enabled_sources: enabledSources,
+      };
+      try {
+        const res = await fetch('/api/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        resultBox.hidden = false;
+        resultBox.textContent = '';
+        if (!res.ok) {
+          const p = document.createElement('p');
+          p.textContent = data.error || 'Verifique os campos preenchidos.';
+          resultBox.append(p);
+          showToast('Erro ao salvar preferências.');
+          return;
+        }
+        const h3 = document.createElement('h3');
+        h3.style.marginTop = '0';
+        h3.textContent = 'Preferências salvas localmente!';
+        const p = document.createElement('p');
+        p.className = 'subtitle';
+        p.textContent = data.rerendered
+          ? `Perfil salvo (${data.skills_count} competências) e vagas locais reavaliadas com as novas preferências.`
+          : `Perfil salvo (${data.skills_count} competências). Execute "uv run vcore run" (ou "docker compose run --rm vagaxcore run --no-open") para coletar as vagas.`;
+        const actions = document.createElement('div');
+        actions.className = 'job-actions';
+        const link = document.createElement('a');
+        link.className = 'btn btn-primary';
+        link.href = '/';
+        link.textContent = 'Ir para Hoje';
+        actions.append(link);
+        resultBox.append(h3, p, actions);
+        showToast('Preferências salvas em data/config.yml.');
+      } catch (_err) {
+        showToast('Erro ao salvar preferências.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

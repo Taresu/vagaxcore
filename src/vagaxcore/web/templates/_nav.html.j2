@@ -39,6 +39,17 @@
     </svg>
     <span>Mercado</span>
   </a>
+  <a href="/configurar" class="tab{% if active_tab == 'configurar' %} active{% endif %}"{% if active_tab == 'configurar' %} aria-current="page"{% endif %}>
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 7h10"/>
+      <circle cx="17" cy="7" r="2.25"/>
+      <path d="M20 12H10"/>
+      <circle cx="7" cy="12" r="2.25"/>
+      <path d="M4 17h12"/>
+      <circle cx="18.5" cy="17" r="2.25"/>
+    </svg>
+    <span>Configurar</span>
+  </a>
   {% for tab in extra_tabs or [] %}
   <a href="{{ tab.href }}" class="tab{% if active_tab == tab.id %} active{% endif %}"{% if active_tab == tab.id %} aria-current="page"{% endif %}>
     <span>{{ tab.label }}</span>

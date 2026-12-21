@@ -28,14 +28,15 @@ Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia dem
 
 O **VagaXcore** existe para ajudar você a **separar o joio do trigo** sem alimentar esse ruído. Ele reúne vagas públicas em uma interface local (`http://127.0.0.1:7433`), faz um **raio-X transparente** dos requisitos reais frente ao seu currículo, sinaliza modalidade e data de publicação e organiza suas candidaturas **sem enviar seus dados para servidores de terceiros**, sem login obrigatório e sem bots de envio em massa.
 
-### Visão geral das 4 telas locais
+### Visão geral das 5 telas locais
 
 | Tela | O que resolve na prática |
 | --- | --- |
 | **Hoje** | Prioridades diárias de leitura, alertas de saúde das fontes e atalhos diretos para busca manual. |
-| **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, além do painel **Raio-X do Fit** em cada cartão. |
+| **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, ordenação por **Prioridade de ação** e o painel **Raio-X do Fit** em cada cartão. |
 | **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
 | **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
+| **Configurar** | Configuração inicial pelo navegador (redireciona automaticamente na primeira vez) e edição posterior de perfil, currículo (`.pdf`/`.txt`/`.md`), trilhas, cidades e fontes sem editar YAML manualmente. |
 
 ## Capturas de tela
 

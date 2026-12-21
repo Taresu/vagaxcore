@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Local Web Setup & Preferences screen (`/configurar`, `POST /api/setup`, `POST /api/setup/parse-cv`) with automatic first-run redirect from `/` when `data/config.yml` is missing, local `.pdf`/`.txt`/`.md` CV parsing, and ongoing browser editing of profile, cities, tracks, skills, exclusions, and sources.
 - Versioned public schemas (`schema_version: 1` for `config.yml`, `jobs.json`, and `search_status.json` in `core/schemas.py`, documented in `docs/SCHEMAS.md`).
 - Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`, `vagaxcore.pipeline_hooks`, `vagaxcore.web_extensions` in `core/plugins.py`).
 - Pipeline extension hooks (`post_dedup`, `post_filter`, `post_score` via `register_pipeline_hook()` or `run_pipeline(..., hooks=...)`) and Web UI extension hooks (`create_app(..., extra_blueprints=..., extra_tabs=...)`) without forking core modules.
