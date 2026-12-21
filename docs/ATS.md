@@ -69,3 +69,16 @@ O **Fit local (0 a 100)** faz o caminho inverso: uma **triagem transparente da v
 1. Quais requisitos técnicos do anúncio têm evidência real no seu currículo e quais são lacunas genuínas.
 2. Se a senioridade, a área e a modalidade (remoto, híbrido ou presencial) combinam com o que você procura.
 3. Quais competências aparecem com mais frequência nas vagas da sua área, para orientar seu estudo de forma honesta, sem *keyword stuffing* e sem bots de candidatura em massa.
+
+---
+
+## 5. Checklist prático de formatação (Canva, Word e Gupy)
+
+Se você mantém uma versão visual do currículo (especialmente em **Design**, feita no **Canva**, Figma ou Illustrator), vale manter também uma versão simples em texto selecionável para envio nos portais ATS:
+
+- **Prefira coluna única e texto selecionável:** use `.pdf` gerado com texto real ou `.docx` simples. Evite salvar o currículo como imagem ou PDF achatado.
+- **Evite tabelas, caixas de texto e barras de habilidade:** parsers automáticos costumam quebrar a ordem de leitura em layouts com duas colunas, ícones soltos ou gráficos de nível (ex.: 4 de 5 estrelas em Figma).
+- **Mantenha contato e links no corpo do documento:** coloque e-mail, LinkedIn e link de portfólio (Behance, Dribbble, site) ou GitHub no corpo da página, fora de cabeçalhos e rodapés ocultos.
+- **Espelhe a sigla e o nome por extenso (quando for real na sua experiência):** exemplo: `IAM (Identity and Access Management)` ou `UX/UI (User Experience / User Interface)`.
+- **Preencha os campos estruturados da Gupy e de outros portais:** anexar o PDF não substitui o preenchimento de experiências, formação e habilidades no formulário da plataforma.
+- **Use o checklist local do VagaXcore:** ao importar seu `.pdf`, `.docx`, `.txt` ou `.md` na tela **`/configurar`**, o sistema exibe uma verificação determinística local (texto selecionável, seções, links, sinais de tabelas/caixas de texto e evidências concretas) sem enviar seu arquivo para nenhum servidor.

@@ -23,6 +23,7 @@
   <header class="top wrap">
     <a class="brand" href="#conteudo"><img src="./favicon.svg" width="32" height="32" alt="">VagaXcore</a>
     <nav aria-label="Seções">
+      <a href="#como-funciona">Como funciona</a>
       <a href="#instalar">Instalar</a>
       <a href="#atualizar">Atualizar</a>
       <a href="#duvidas">Dúvidas</a>
@@ -33,7 +34,10 @@
   <main id="conteudo">
     <section class="hero wrap">
       <div>
-        <h1>Encontre as vagas que combinam com o seu currículo</h1>
+        <div class="headline">
+          <h1><span class="sr">Encontre</span> <span class="verb" aria-hidden="true"><span id="verb">Encontre</span></span> as vagas que combinam com o seu currículo</h1>
+          <button type="button" class="verb-toggle" id="verb-toggle" aria-label="Pausar a troca de palavras no título" hidden></button>
+        </div>
         <p class="lead">O VagaXcore busca vagas em sites públicos, compara cada uma com a sua experiência e mostra de onde veio a nota. É gratuito, não pede login e roda no seu computador.</p>
         <p class="actions">
           <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
@@ -67,9 +71,30 @@
       <img class="shot" src="./hoje.png" width="1280" height="820" loading="lazy" alt="Tela Hoje do VagaXcore, com as vagas do dia ordenadas pela nota de compatibilidade. Os dados são fictícios.">
     </section>
 
+    <section class="wrap" id="como-funciona" aria-labelledby="como-titulo">
+      <h2 id="como-titulo">Como funciona, do anúncio à nota</h2>
+      <div class="columns">
+        <ol class="steps">
+          <li><strong>Busca.</strong> Lê vagas públicas nas fontes que você escolheu, sem usar a sua conta em nenhum site.</li>
+          <li><strong>Limpa.</strong> Remove textos escondidos nos anúncios e junta a mesma vaga publicada em vários lugares.</li>
+          <li><strong>Filtra.</strong> Deixa só o que combina com o nível, a modalidade e o contrato que você quer.</li>
+          <li><strong>Avalia.</strong> Dá uma nota de 0 a 100 para cada vaga e mostra o motivo.</li>
+        </ol>
+        <div>
+          <h3>O que entra na nota</h3>
+          <dl class="weights">
+            <div><dt>Requisitos</dt><dd>até 45</dd><dd class="why">Quanto do que a vaga pede está no seu currículo.</dd></div>
+            <div><dt>Área</dt><dd>até 20</dd><dd class="why">Se o cargo é do tipo que você procura.</dd></div>
+            <div><dt>Localização</dt><dd>até 20</dd><dd class="why">Se fica perto de você ou é remota.</dd></div>
+            <div><dt>Nível</dt><dd>até 15</dd><dd class="why">Se é estágio, júnior, pleno ou sênior, como você marcou.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
     <section class="wrap" id="instalar" aria-labelledby="instalar-titulo">
       <h2 id="instalar-titulo">Instalar leva três passos</h2>
-      <p class="intro">Você não precisa saber programar. Na primeira vez, o próprio VagaXcore baixa o que falta, o que pode levar alguns minutos e exige internet.</p>
+      <p class="intro">Na primeira vez, o próprio VagaXcore baixa o que falta, o que pode levar alguns minutos e exige internet.</p>
 
       <div class="tabs" role="tablist" aria-label="Seu sistema">
         <button role="tab" type="button" id="tab-windows" aria-controls="passos-windows">Windows</button>
@@ -149,6 +174,8 @@ docker compose up -d --build</code></pre>
     <section class="wrap" id="duvidas" aria-labelledby="duvidas-titulo">
       <h2 id="duvidas-titulo">Dúvidas comuns</h2>
       <details><summary>Meu currículo vai para algum servidor?</summary><p>Não. O currículo, as vagas e as candidaturas ficam na pasta <code>data</code>, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova.</p></details>
+      <details><summary>Quais currículos funcionam?</summary><p>PDF com texto selecionável, Word (<code>.docx</code>), TXT ou Markdown. PDF escaneado como imagem ou com senha não funciona. Depois de enviar, confira as competências encontradas em <b>Configurar</b>.</p></details>
+      <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p>Sim. Em <b>Configurar</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
       <details><summary>Ele se candidata por mim?</summary><p>Não. Ele ajuda a escolher, e a candidatura é sempre sua, no site da vaga.</p></details>
       <details><summary>A nota é a mesma que a empresa vê?</summary><p>Não. A nota avalia a vaga para você: requisitos, área, localização e nível. Ela não imita o sistema de nenhuma empresa.</p></details>
       <details><summary>Serve para a minha área?</summary><p>Hoje há vocabulário pronto para Tecnologia e Design. Outras áreas podem ser adicionadas, e o <a href="https://github.com/Taresu/vagaxcore#readme">README</a> explica como.</p></details>

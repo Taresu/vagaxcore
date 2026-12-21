@@ -69,3 +69,16 @@ Its local **Fit score (0 to 100)** flips the lens into **transparent job-for-can
 1. Which technical requirements in a posting are backed by real evidence in your resume, and which ones are genuine gaps.
 2. Whether the seniority, track, and work model (remote, hybrid, or on-site) match what you actually want.
 3. Which skills appear most often across your target market, helping guide honest study without keyword stuffing or mass auto-apply spam.
+
+---
+
+## 5. Practical formatting checklist (Canva, Word, and Gupy)
+
+If you maintain a visual resume (especially in **Design**, built with **Canva**, Figma, or Illustrator), keep a clean selectable-text copy specifically for ATS applications:
+
+- **Use single-column selectable text:** export a text-based `.pdf` or plain `.docx`. Avoid image-only or flattened PDFs.
+- **Avoid tables, text boxes, and skill bars:** automated parsers frequently scramble reading order across two-column layouts, floating icons, or star/bar meters (e.g., 4/5 stars in Figma).
+- **Place contact details and links in the main body:** keep email, LinkedIn, and portfolio (Behance, Dribbble, website) or GitHub links in the document body rather than hidden headers or footers.
+- **Mirror acronyms and full names (when truthful):** for example, `IAM (Identity and Access Management)` or `UX/UI (User Experience / User Interface)`.
+- **Complete structured form fields on Gupy and similar portals:** attaching a PDF does not replace filling out experience, education, and skills inside the ATS form.
+- **Run VagaXcore's local readability checklist:** when importing a `.pdf`, `.docx`, `.txt`, or `.md` file on **`/configurar`**, the app runs a deterministic local check (selectable text, sections, contact links, table/textbox warnings, and concrete evidence) without uploading your resume anywhere.

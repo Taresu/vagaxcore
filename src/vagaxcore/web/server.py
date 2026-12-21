@@ -37,8 +37,14 @@ from vagaxcore.core.config import assemble_config, list_packs, load_config, load
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.onboarding import wizard
-from vagaxcore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
-from vagaxcore.pipeline import build_market_context, run_pipeline, safe_http_url
+from vagaxcore.onboarding.cv_parser import inspect_cv_file
+from vagaxcore.pipeline import (
+    MANUAL_JOBS_FILE,
+    build_market_context,
+    evaluate_single_job,
+    run_pipeline,
+    safe_http_url,
+)
 from vagaxcore.scoring import fit_engine
 
 ACCESS_COOKIE = "vagaxcore_access"
@@ -145,9 +151,43 @@ def _safe_cv_filename(filename: str) -> str | None:
     lowered = str(filename or "").strip().lower()
     if lowered.endswith(".pdf"):
         return "resume.pdf"
+    if lowered.endswith(".docx"):
+        return "resume.docx"
     if lowered.endswith((".txt", ".md", ".markdown")):
         return "resume.txt"
     return None
+
+
+def _build_manual_job_record(payload: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
+    """Validate and normalize a manually supplied job posting."""
+    if not isinstance(payload, dict):
+        return None, "Payload inválido."
+    title = str(payload.get("title") or "").strip()[:200]
+    description = str(payload.get("description") or "").strip()[:25000]
+    if not title or not description:
+        return None, "Informe pelo menos o título e a descrição da vaga."
+    company = str(payload.get("company") or "").strip()[:120]
+    location = str(payload.get("location") or "").strip()[:120]
+    modality_val = str(payload.get("modality") or "").strip().lower()
+    if modality_val not in _ALLOWED_MODALITIES:
+        return None, "Modalidade inválida."
+    raw_url = str(payload.get("url") or "").strip()
+    url = safe_http_url(raw_url) if raw_url else ""
+    digest_src = f"{title.casefold()}|{company.casefold()}|{url or description[:120].casefold()}"
+    job_id = "manual_" + hashlib.sha256(digest_src.encode("utf-8")).hexdigest()[:12]
+    record: dict[str, Any] = {
+        "id": job_id,
+        "source": "Manual",
+        "title": title,
+        "company": company,
+        "location": location,
+        "modality": modality_val,
+        "description": description,
+        "url": url,
+        "apply_url": url,
+        "posted_at": datetime.now().date().isoformat(),
+    }
+    return record, None
 
 
 def _resolve_known_pack(requested: object) -> str | None:
@@ -222,6 +262,7 @@ def create_app(
     notes_path = resolved_dir / "job_notes.json"
     dates_path = resolved_dir / "job_dates.json"
     modalities_path = resolved_dir / "job_modalities.json"
+    manual_jobs_path = resolved_dir / MANUAL_JOBS_FILE
     feedback_path = resolved_dir / "rejection_feedback.json"
     activity_path = resolved_dir / "activity_log.jsonl"
     key_path = resolved_dir / ".access_key"
@@ -816,14 +857,68 @@ def create_app(
                 continue
         return jsonify(rows)
 
+    @app.route("/api/jobs/analyze", methods=["POST"])
+    def api_jobs_analyze():
+        if not (resolved_dir / "config.yml").exists():
+            return jsonify({"error": "Salve suas preferências em Configurar antes de analisar vagas."}), 400
+        record, err = _build_manual_job_record(request.get_json(silent=True) or {})
+        if err or record is None:
+            return jsonify({"error": err or "Dados da vaga inválidos."}), 400
+        scored = evaluate_single_job(record, _cfg())
+        return jsonify({"ok": True, "job": scored})
+
+    @app.route("/api/jobs/manual", methods=["POST"])
+    def api_jobs_manual_save():
+        if not (resolved_dir / "config.yml").exists():
+            return jsonify({"error": "Salve suas preferências em Configurar antes de salvar vagas."}), 400
+        payload = request.get_json(silent=True) or {}
+        record, err = _build_manual_job_record(payload)
+        if err or record is None:
+            return jsonify({"error": err or "Dados da vaga inválidos."}), 400
+
+        with locked(manual_jobs_path):
+            items = read_json(manual_jobs_path, [])
+            if not isinstance(items, list):
+                items = []
+            items = [item for item in items if isinstance(item, dict) and item.get("id") != record["id"]]
+            items.insert(0, record)
+            write_json(manual_jobs_path, items[:500])
+
+        if payload.get("add_to_kanban"):
+            desired_status = str(payload.get("status") or "saved").strip().lower()
+            if desired_status not in STATUSES:
+                desired_status = "saved"
+            try:
+                app_store.update(
+                    record["id"],
+                    {
+                        "status": desired_status,
+                        "title": record["title"],
+                        "company": record["company"],
+                        "url": record["url"],
+                    },
+                )
+            except ValueError:
+                pass
+
+        rerendered = False
+        try:
+            run_pipeline(resolved_dir, rerender=True, open_browser=False)
+            rerendered = True
+        except Exception:
+            rerendered = False
+
+        scored = evaluate_single_job(record, _cfg())
+        return jsonify({"ok": True, "job": scored, "rerendered": rerendered}), 201
+
     @app.route("/api/setup/parse-cv", methods=["POST"])
     def api_setup_parse_cv():
         uploaded = request.files.get("cv")
         if uploaded is None or not uploaded.filename:
-            return jsonify({"error": "Envie um arquivo de currículo (.pdf, .txt ou .md)."}), 400
+            return jsonify({"error": "Envie um arquivo de currículo (.pdf, .docx, .txt ou .md)."}), 400
         safe_filename = _safe_cv_filename(uploaded.filename)
         if safe_filename is None:
-            return jsonify({"error": "Formato não suportado. Use .pdf, .txt ou .md."}), 400
+            return jsonify({"error": "Formato não suportado. Use .pdf, .docx, .txt ou .md."}), 400
         pack_name = _resolve_known_pack(request.form.get("pack"))
         if pack_name is None:
             return jsonify({"error": "Pack de área inválido."}), 400
@@ -836,28 +931,31 @@ def create_app(
             with tempfile.TemporaryDirectory() as tmpdir:
                 safe_path = Path(tmpdir) / safe_filename
                 uploaded.save(str(safe_path))
-                cv_text = extract_cv_text(safe_path)
-            match = match_cv_against_pack(cv_text, pack)
+                inspected = inspect_cv_file(safe_path, pack)
         except ValueError:
             return jsonify({
                 "error": (
                     "Não foi possível extrair texto deste currículo. "
                     "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
-                    "envie uma cópia com texto selecionável, .txt ou .md."
+                    "envie uma cópia com texto selecionável, .docx, .txt ou .md."
                 )
             }), 400
         except OSError:
             return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
 
+        match = inspected["match"]
+        audit = inspected["audit"]
         if not match.get("skills"):
             return jsonify({
-                "error": "Nenhuma competência do pack foi reconhecida no texto do currículo. Preencha suas competências manualmente abaixo."
+                "error": "Nenhuma competência do pack foi reconhecida no texto do currículo. Preencha suas competências manualmente abaixo.",
+                "audit": audit,
             }), 400
 
         return jsonify({
             "skills": match["skills"],
             "detected_level": match["detected_level"],
             "detected_tracks": match["detected_tracks"],
+            "audit": audit,
         })
 
     @app.route("/api/setup", methods=["POST"])

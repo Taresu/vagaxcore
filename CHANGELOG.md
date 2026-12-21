@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- Local `.docx` (Word) resume extraction (pure stdlib `zipfile` + XML parser with size limit and `<!DOCTYPE`/`<!ENTITY` rejection) and a deterministic local readability checklist (`audit_cv_readability()` / `inspect_cv_file()`) displayed inside `/configurar` after upload.
+- External job analyzer and saver (`+ Analisar vaga avulsa`): `POST /api/jobs/analyze`, `POST /api/jobs/manual`, `pipeline.evaluate_single_job()`, and persistent `data/manual_jobs.json` protected from filter drops across `--rerender` runs, with modal UI on `Vagas` and quick shortcut on `Hoje`.
+- Practical ATS formatting checklist (Canva, Word, multi-column PDFs, and Gupy form fields) in `docs/ATS.md` and `docs/ATS.en.md`.
+
+### Changed
+
+- The README shows the logo, and its mind map gives each branch a distinct color, readable in light and dark themes.
+- The website now explains how the score works and is the starting point for installing. Its title rotates through what the program does, with a pause button. The README focuses on the terminal, development, and technical details.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

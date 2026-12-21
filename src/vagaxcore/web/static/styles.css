@@ -947,3 +947,42 @@ th {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+.cv-audit {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+
+.cv-audit[hidden] {
+  display: none;
+}
+
+.cv-audit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--good-border);
+  background: var(--good-soft);
+}
+
+.cv-audit-item.cv-audit-warn {
+  border-color: var(--warn-border);
+  background: var(--warn-soft);
+}
+
+.cv-audit-label {
+  font-weight: 700;
+}
+
+.manual-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
