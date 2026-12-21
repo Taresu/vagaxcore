@@ -202,3 +202,35 @@ def test_manual_job_analyze_and_save_persists_across_rerender(tmp_path: Path) ->
 
     hoje_html = client.get("/").get_data(as_text=True)
     assert "+ Analisar vaga" in hoje_html
+
+
+_W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+def test_docx_with_doctype_is_refused_in_any_encoding(tmp_path: Path, encoding: str) -> None:
+    xml = (
+        f'<?xml version="1.0" encoding="{encoding}"?><!DOCTYPE d [<!ENTITY a "x">]>'
+        f"<w:document {_W}><w:body><w:p><w:r><w:t>&a;</w:t></w:r></w:p></w:body></w:document>"
+    )
+    path = tmp_path / "cv.docx"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("word/document.xml", xml.encode(encoding))
+    with pytest.raises(ValueError, match="não permitidas"):
+        extract_cv_text(path)
+
+
+def test_docx_text_box_is_read_once_and_tabs_and_breaks_split_words(tmp_path: Path) -> None:
+    mc = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
+    box = "<w:txbxContent><w:p><w:r><w:t>Figma</w:t></w:r></w:p></w:txbxContent>"
+    xml = (
+        f"<w:document {_W} {mc}><w:body>"
+        "<w:p><w:r><w:t>Python</w:t><w:tab/><w:t>Java</w:t><w:br/><w:t>SQL</w:t></w:r></w:p>"
+        "<w:p><w:r><w:t>Antes</w:t></w:r><w:r><mc:AlternateContent>"
+        f"<mc:Choice>{box}</mc:Choice><mc:Fallback>{box}</mc:Fallback>"
+        "</mc:AlternateContent></w:r></w:p></w:body></w:document>"
+    )
+    path = tmp_path / "cv.docx"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("word/document.xml", xml)
+    assert extract_cv_text(path).split() == ["Python", "Java", "SQL", "Antes", "Figma"]

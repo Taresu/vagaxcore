@@ -152,7 +152,7 @@
         </div>
       </article>
       {% else %}
-      <div class="empty-state">Nenhuma vaga disponível. Execute <code>vcore run</code> para iniciar a coleta.</div>
+      <div class="empty-state">Nenhuma vaga disponível. Execute <code>vxcore run</code> para iniciar a coleta.</div>
       {% endfor %}
     </section>
   </main>
@@ -490,7 +490,9 @@
           }
           renderResult(data.job || {}, isSave);
           msgEl.textContent = isSave
-            ? 'Vaga salva! Ela aparecerá na lista ao recarregar a página.'
+            ? (data.rerendered
+              ? 'Vaga salva! Ela aparecerá na lista ao recarregar a página.'
+              : 'Vaga salva, mas a lista não foi atualizada agora. Ela aparecerá na próxima busca de vagas.')
             : 'Análise pronta (nenhum arquivo foi alterado ainda).';
           if (isSave) showToast('Vaga avulsa salva em data/manual_jobs.json.');
         } catch (_err) {

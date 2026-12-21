@@ -28,7 +28,7 @@ if not defined UV_CMD (
 )
 
 echo [2/3] Preparando o ambiente local...
-"%UV_CMD%" sync
+"%UV_CMD%" sync --inexact
 if errorlevel 1 (
     echo.
     echo Erro ao preparar as dependencias. Verifique sua conexao com a internet.
@@ -40,11 +40,24 @@ echo [3/3] Abrindo o VagaXcore em http://127.0.0.1:7433 ...
 echo Mantenha esta janela aberta enquanto usar o navegador.
 echo Para encerrar, aperte Ctrl+C ou feche esta janela.
 echo.
-start "" /b powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:7433'"
-"%UV_CMD%" run vcore serve
-if errorlevel 1 (
-    echo.
-    echo O servidor foi encerrado com erro.
-    pause
-    exit /b 1
+if not defined VAGAXCORE_NO_BROWSER start "" /b powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:7433'"
+
+:run
+set "VAGAXCORE_LAUNCHER=%TEMP%\vagaxcore-update-%RANDOM%%RANDOM%.cmd"
+"%UV_CMD%" run vxcore serve %*
+if errorlevel 76 goto failed
+rem Exit code 75 means "finish the update and open again". The update replaces this file
+rem while it runs, so everything until the jump must stay inside a single block.
+if errorlevel 75 (
+    call "%VAGAXCORE_LAUNCHER%"
+    del "%VAGAXCORE_LAUNCHER%" >nul 2>nul
+    goto run
 )
+if errorlevel 1 goto failed
+exit /b 0
+
+:failed
+echo.
+echo O servidor foi encerrado com erro.
+pause
+exit /b 1

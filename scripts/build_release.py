@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import shutil
 import subprocess
 import tomllib
@@ -11,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Everything a person needs to run VagaXcore, without tests, CI and repository settings.
-LEFT_OUT = ("tests/", ".github/", "scripts/", "docs/screenshots/")
+LEFT_OUT = ("tests/", ".github/", "scripts/", "docs/screenshots/", "site/", "cloudflare/", "wrangler.jsonc")
 
 
 def tracked_files(root: Path) -> list[tuple[str, bool]]:
@@ -35,12 +36,22 @@ def build_zip(root: Path, target: Path) -> None:
             archive.writestr(info, (root / name).read_bytes())
 
 
+def release_notes(changelog: str, version: str) -> str:
+    """Return the changelog section of ``version``."""
+    match = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", changelog, re.MULTILINE | re.DOTALL)
+    if not match or not match.group(1).strip():
+        raise SystemExit(f"CHANGELOG.md has no section for {version}")
+    return match.group(1).strip() + "\n"
+
+
 def build(root: Path, output: Path) -> list[Path]:
     """Build every release file into ``output``."""
     version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     if f'__version__ = "{version}"' not in (root / "src/vagaxcore/__init__.py").read_text(encoding="utf-8"):
         raise SystemExit("pyproject.toml and __init__.py have different versions")
     output.mkdir(parents=True, exist_ok=True)
+    notes = release_notes((root / "CHANGELOG.md").read_text(encoding="utf-8"), version)
+    (output / "NOTES.md").write_text(notes, encoding="utf-8")
     archive = output / "vagaxcore.zip"
     build_zip(root, archive)
     subprocess.run(  # noqa: S603

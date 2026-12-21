@@ -18,7 +18,7 @@ This document defines the conceptual, visual, and editorial identity of **VagaXc
   - `src/vagaxcore/web/static/favicon.svg`
 - **Minimum legibility:** the mark uses only 4 primitives so it remains sharp at `16px` (browser favicon), `28px` (navigation bar), and `96px+` (previews and docs).
 - **Wordmark:** `Vaga` + `<span class="brand-x">X</span>` + `core` (singular, capital `X`, lowercase `core`), highlighting only the central `X` with `--accent`.
-- **ASCII banner:** 8-row, 80-column ANSI Shadow `VAGAXCORE` block art with the central `X` extending one row above and below `VAGA` and `CORE`, centered via `<div align="center"><pre>...</pre></div>` in `README.md` / `README.en.md` and printed by `vcore doctor`.
+- **ASCII banner:** 8-row, 80-column ANSI Shadow `VAGAXCORE` block art with the central `X` extending one row above and below `VAGA` and `CORE`, centered via `<div align="center"><pre>...</pre></div>` in `README.md` / `README.en.md` and printed by `vxcore doctor`.
 
 ## 3. Color System
 

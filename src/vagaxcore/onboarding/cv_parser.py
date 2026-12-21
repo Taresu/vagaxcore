@@ -47,6 +47,13 @@ def _local_tag(tag: str) -> str:
     return tag.rsplit("}", 1)[-1] if "}" in tag else tag
 
 
+class _NoDoctype(ET.TreeBuilder):
+    """Tree builder that refuses documents carrying a DOCTYPE."""
+
+    def doctype(self, name: str, pubid: str | None, system: str | None) -> None:
+        raise ValueError("Arquivo .docx rejeitado por conter declarações XML não permitidas.")
+
+
 def _extract_docx_data(path: Path) -> tuple[str, bool, bool]:
     """Extract paragraph text plus table/textbox indicators from a ``.docx`` file."""
     try:
@@ -63,30 +70,40 @@ def _extract_docx_data(path: Path) -> tuple[str, bool, bool]:
 
     if len(raw_xml) > _MAX_DOCX_XML_BYTES:
         raise ValueError("Arquivo .docx excede o limite seguro de leitura.")
-    lowered_xml = raw_xml.lower()
-    if b"<!doctype" in lowered_xml or b"<!entity" in lowered_xml:
-        raise ValueError("Arquivo .docx rejeitado por conter declarações XML não permitidas.")
 
     try:
-        root = ET.fromstring(raw_xml)  # noqa: S314
+        # _NoDoctype refuses the declarations entity expansion depends on, in any encoding.
+        root = ET.fromstring(raw_xml, parser=ET.XMLParser(target=_NoDoctype()))  # noqa: S314
     except ET.ParseError as exc:
         raise ValueError("Conteúdo XML do .docx inválido ou corrompido.") from exc
 
     has_tables = False
     has_textboxes = False
-    paragraphs: list[str] = []
-    for elem in root.iter():
+    collected: list[list[str]] = []
+    stack: list[tuple[ET.Element, list[str] | None]] = [(root, None)]
+    while stack:
+        elem, current = stack.pop()
         tag = _local_tag(elem.tag)
+        if tag in ("Fallback", "pPr"):
+            # Fallback repeats the same text box for old Word versions; pPr only holds settings.
+            continue
         if tag == "tbl":
             has_tables = True
         elif tag == "txbxContent":
             has_textboxes = True
         elif tag == "p":
-            chunks = [child.text for child in elem.iter() if _local_tag(child.tag) == "t" and child.text]
-            line = "".join(chunks).strip()
-            if line:
-                paragraphs.append(line)
+            current = []
+            collected.append(current)
+        elif current is not None:
+            if tag == "t":
+                current.append(elem.text or "")
+            elif tag == "tab":
+                current.append(" ")
+            elif tag in ("br", "cr"):
+                current.append("\n")
+        stack.extend((child, current) for child in reversed(elem))
 
+    paragraphs = [line for line in ("".join(parts).strip() for parts in collected) if line]
     return "\n".join(paragraphs).strip(), has_tables, has_textboxes
 
 

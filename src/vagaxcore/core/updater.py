@@ -57,7 +57,7 @@ class Install:
     def command(self) -> str:
         if self.kind == "docker":
             return "git pull --ff-only && docker compose up -d --build"
-        return "vcore update" if self.kind == "package" else "uv run vcore update"
+        return "vxcore update" if self.kind == "package" else "uv run vxcore update"
 
 
 def _in_container() -> bool:
@@ -333,9 +333,11 @@ def hand_over(job: dict[str, Any], restart: list[str] | None = None) -> None:
         command = finish_command({**job, "restart": restart})
         _release_open_files()
         os.execv(command[0], command)  # noqa: S606
-    if restart and os.environ.get("VAGAXCORE_LAUNCHER"):
-        # The .bat runs the finisher and opens the server again in the same window.
-        finish_command(job)
+    launcher = os.environ.get("VAGAXCORE_LAUNCHER")
+    if restart and launcher:
+        # iniciar-windows.bat calls this file and opens the server again in the same window.
+        line = " ".join(f'"{part}"' for part in finish_command(job)).replace("%", "%%")
+        Path(launcher).write_text(f"@{line}\r\n", encoding="utf-8", newline="")
         os._exit(RESTART_EXIT_CODE)
     subprocess.Popen(finish_command({**job, "restart": restart, "wait_pid": os.getpid()}))  # noqa: S603
     os._exit(0)

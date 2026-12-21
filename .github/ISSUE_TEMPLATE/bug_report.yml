@@ -19,7 +19,7 @@ body:
       label: Steps to reproduce
       description: Minimal anonymized example or command that reproduces the issue.
       placeholder: |
-        1. Run `uv run vcore ...`
+        1. Run `uv run vxcore ...`
         2. Observe ...
     validations:
       required: true
