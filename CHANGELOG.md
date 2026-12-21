@@ -9,9 +9,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - "Diretor(a) de Arte" is no longer discarded as a management role.
+- Menu links on the website stop right below the menu; the offset for the fixed menu was applied twice.
+- Specialty buttons on the website keep their height when an area has a single row of them, as QA does.
 
 ### Changed
 
+- The example on the website also shows the share of requirements met, next to the count.
 - Initial setup now separates the search area from the specialty the person is most interested in, which expresses interest and not mastery. Collection covers the entire selected area; sibling specialties remain in the results with 10 rather than 20 area points. The web setup and CLI support these preferences while legacy multi-track configs retain their behavior. Area selection never assigns candidate skills. The title decides the area; a description only counts with two distinct area terms and never overrides a title from another area.
 - Added the published Köchling & Wehner (2020) review and Wilson et al. (FAccT 2026) reanalysis to the website, both READMEs and both ATS guides after full-text verification, with page references and limitations. The 2026 paper reuses the 2025 sample; its viewing-time comparison is confounded by task order.
 - The website, the `README` and `docs/ATS` cite only peer-reviewed studies that were read in full. Company surveys, preprints and working papers moved to a separate table in `docs/ATS`, labeled as such.
