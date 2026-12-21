@@ -6,27 +6,27 @@
 }
 
 :root {
-  --canvas: #f6f8f9;
+  --canvas: #f8f7f5;
   --surface: #ffffff;
-  --line: #d3dde3;
-  --ink: #0e151b;
-  --muted: #47555f;
+  --line: #dcd9d4;
+  --ink: #1a1917;
+  --muted: #56524c;
   --teal: #0f766e;
   --on-teal: #ffffff;
-  --strand: #a9b8c2;
+  --strand: #b9b4ac;
   --amber: #92400e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #0e151b;
-    --surface: #16212b;
-    --line: #2a3b49;
-    --ink: #eef4f6;
-    --muted: #a3b3be;
+    --canvas: #171614;
+    --surface: #211f1d;
+    --line: #3b3834;
+    --ink: #f4f2ee;
+    --muted: #b5b0a8;
     --teal: #2dd4bf;
     --on-teal: #06302c;
-    --strand: #50636f;
+    --strand: #67625b;
     --amber: #fcd34d;
   }
 }
@@ -86,15 +86,17 @@ main > section + section { margin-top: clamp(4.5rem, 10vw, 7.5rem); }
 .xray svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .xray path { fill: none; stroke-width: 11; stroke-linecap: round; }
 .strand-job { stroke: var(--strand); }
-.xray .strand-you { --part: clamp(0, var(--known, 0.8) * 2, 1); stroke: var(--teal); stroke-dasharray: calc(var(--part) * 100px) 200px; opacity: min(1, var(--part) * 100); transition: stroke-dasharray 0.45s cubic-bezier(.4, 0, .2, 1); }
-.xray .strand-top { --part: clamp(0, var(--known, 0.8) * 2 - 1, 1); }
+.xray .strand-you { --part: clamp(0, var(--known, 0) * 2, 1); stroke: var(--teal); stroke-dasharray: calc(var(--part) * 100px) 200px; opacity: min(1, var(--part) * 100); transition: stroke-dasharray 0.45s cubic-bezier(.4, 0, .2, 1); }
+.xray .strand-top { --part: clamp(0, var(--known, 0) * 2 - 1, 1); }
 .xray-side { align-self: center; }
 .xray-you { text-align: right; }
 .xray-title { margin: 0 0 0.5rem; font-weight: 600; white-space: nowrap; }
 .xray ul { margin: 0; padding: 0; list-style: none; color: var(--muted); }
 .xray li { padding-block: 0.12rem; }
 .xray .gap { color: var(--amber); }
-@media (scripting: enabled) { .xray li { display: flex; align-items: center; min-height: 2.75rem; padding: 0; } }
+.xray.blank .gap { color: inherit; }
+@media (scripting: none) { .xray-fit, .xray-sum { display: none; } }
+@media (scripting: enabled) { .xray li { display: flex; align-items: center; min-height: 3rem; padding: 0; } }
 .xray-you li { justify-content: flex-end; }
 .xray-areas { grid-column: 1 / -1; display: none; gap: 0.4rem; }
 /* Always room for two rows of three, so choosing never moves the rest. */
@@ -242,8 +244,8 @@ footer p + p a + a { margin-left: 1.4rem; }
   .xray { gap: 0.35rem 0.5rem; }
   .xray figcaption { min-height: 0; line-height: 1.4; }
   .xray-choices { grid-auto-rows: 2.4rem; gap: 0.35rem; min-height: 5.15rem; margin-bottom: 0.2rem; }
-  .xray-you button { min-height: 1.9rem; padding-block: 0; }
-  .xray li { min-height: 2.1rem; }
+  .xray-you button { min-height: 1.75rem; padding-block: 0; line-height: 1.3; }
+  .xray li { min-height: 2.2rem; }
   .xray-title { margin-bottom: 0.2rem; }
   .evidence { gap: 1rem 2.5rem; }
   .evidence > div { padding-top: 0.7rem; }
@@ -265,7 +267,7 @@ footer p + p a + a { margin-left: 1.4rem; }
   .xray-total { display: block; }
   .xray-choices { grid-auto-rows: 2.5rem; min-height: 5.4rem; }
   .xray button { min-height: 2.2rem; }
-  .xray li { min-height: 2.45rem; }
+  .xray li { min-height: 2.7rem; }
   #telas .shot img { height: max(17rem, 100svh - 23rem); object-fit: cover; object-position: top; }
 }
 @media (max-width: 380px) {

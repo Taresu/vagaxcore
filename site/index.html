@@ -55,7 +55,7 @@
         </div>
         <div class="xray-side">
           <p class="xray-title">A vaga pede</p>
-          <ul id="xray-job"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li class="gap">ETL</li></ul>
+          <ul id="xray-job"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li>ETL</li></ul>
         </div>
         <div class="xray-mid">
           <svg viewBox="0 0 110 260" aria-hidden="true" focusable="false">
@@ -66,20 +66,20 @@
             <path class="strand-you" pathLength="100" d="M102 252 C90 226 67 210 67 182"/>
             <path class="strand-you strand-top" pathLength="100" d="M67 78 C67 50 90 34 102 8"/>
           </svg>
-          <p class="xray-fit"><strong id="xray-match">5</strong><span>de 6</span></p>
+          <p class="xray-fit"><strong id="xray-match">?</strong><span>de 6</span></p>
         </div>
         <div class="xray-side xray-you">
           <p class="xray-title">Você sabe</p>
-          <ul id="xray-you"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li class="gap">Falta estudar</li></ul>
+          <ul id="xray-you"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li>ETL</li></ul>
         </div>
-        <p class="xray-sum"><span>Requisitos <b id="xray-points">38</b> + Área <b>20</b> + Cidade <b>20</b> + Nível <b>15</b></span> <span class="xray-total">= nota <b id="xray-score">93</b> de 100</span></p>
+        <p class="xray-sum"><span>Requisitos <b id="xray-points">?</b> + Área <b>20</b> + Cidade <b>20</b> + Nível <b>15</b></span> <span class="xray-total">= nota <b id="xray-score">?</b> de 100</span></p>
         <figcaption id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</figcaption>
       </figure>
       <p class="sr" id="xray-status" role="status"></p>
     </section>
 
     <section class="wrap" id="telas" aria-labelledby="telas-titulo">
-      <h2 id="telas-titulo">Pare de abrir vaga que não é para você</h2>
+      <h2 id="telas-titulo">Pare de se candidatar a vagas que não são para você (e não se frustre tanto)</h2>
 
       <div class="tour-bar">
       <div class="tabs tabs-scroll" role="tablist" aria-label="Telas do VagaXcore">
@@ -179,16 +179,43 @@
         <div>
           <h3>A própria IA</h3>
           <p><strong>23% a 60%</strong> mais chance na triagem para quem escreveu com a mesma IA que avalia. Mesma qualificação, em simulações. <a href="https://arxiv.org/abs/2509.00462">Xu, Li e Jiang, 2025</a></p>
-          <p><strong>85%</strong> dos testes de triagem simulada favoreceram nomes associados a pessoas brancas. <a href="https://arxiv.org/abs/2407.20371">Wilson e Caliskan, 2024</a></p>
+          <p><strong>85%</strong> dos testes de 2024 favoreceram nomes associados a pessoas brancas. <a href="https://arxiv.org/abs/2407.20371">Wilson e Caliskan, 2024</a> Em outro estudo, com modelos mais novos, o viés sumiu ou mudou de lado. <a href="https://arxiv.org/abs/2606.28978">Gao, Jiang e Yan, 2026</a></p>
         </div>
       </div>
 
-      <p>Nesse experimento, até quem achou a sugestão da IA ruim podia ser levado por ela. E quem se candidata sente: uma <a href="https://www.wi.uni-muenster.de/publication/194382169">meta-análise de 53 estudos</a>, com mais de 24 mil participantes, mostra que decisões de RH feitas por algoritmos são vistas como menos justas e menos confiáveis.</p>
-      <p>O VagaXcore nasceu para organizar esse caos do lado de quem procura. Não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este, mas não envia candidaturas, não escreve currículos e não deixa uma IA dar a nota. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
+      <p>No experimento dos 90%, até quem achou a sugestão da IA ruim podia ser levado por ela. E quem se candidata sente: uma <a href="https://www.wi.uni-muenster.de/publication/194382169">meta-análise de 53 estudos</a>, com mais de 24 mil participantes, mostra que decisões de RH feitas por algoritmos são vistas como menos justas e menos confiáveis.</p>
 
       <details><summary>O que esses números não dizem</summary>
-        <p>Os 73% e os 88% são respostas a pesquisas de opinião. A primeira foi feita por uma empresa de recrutamento, e a segunda ouviu empregadores dos Estados Unidos, do Reino Unido e da Alemanha. Os outros quatro vêm de simulações, testes e um experimento com 528 pessoas, não de processos seletivos reais.</p>
+        <p>Os 73% e os 88% são respostas a pesquisas de opinião. A primeira foi feita por uma empresa de recrutamento, e a segunda ouviu empregadores dos Estados Unidos, do Reino Unido e da Alemanha. Os outros vêm de simulações, testes e um experimento com 528 pessoas, não de processos seletivos reais.</p>
+        <p>Os estudos também discordam entre si. O viés depende do modelo, da versão e de como o teste foi feito. E <a href="https://arxiv.org/abs/2610.41866">um estudo de 2026</a> com cartas de apresentação encontrou uma preferência da IA pelo próprio texto mais fraca do que os 23% a 60% sugerem.</p>
         <p>Também não é verdade que todo sistema de recrutamento descarta currículos sozinho: muitos só organizam e ordenam, e a decisão é de uma pessoa. As fontes completas estão em <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md">O que é um ATS</a>.</p>
+      </details>
+    </section>
+
+    <section class="wrap" id="agentes" aria-labelledby="agentes-titulo">
+      <h2 id="agentes-titulo">Agora a IA também entrevista</h2>
+      <p class="intro">Um agente de IA não só responde perguntas: ele executa tarefas. Procura candidatos, manda mensagem, conduz entrevista por voz. Em setembro de 2026, o LinkedIn <a href="https://economiasp.com/2026/09/16/ia-ganha-espaco-no-recrutamento-e-linkedin-lanca-agente-para-selecao-de-talentos-em-portugues/">lançou o dele em português</a> para recrutadores.</p>
+
+      <div class="evidence">
+        <div>
+          <h3>Já é comum</h3>
+          <p><strong>63%</strong> de quem procura emprego nos Estados Unidos já foi entrevistado por uma IA. E 70% dizem que ninguém avisou isso com clareza antes. <a href="https://www.greenhouse.com/newsroom/63-of-job-seekers-have-faced-an-ai-interview-most-havent-had-a-good-one-yet">Greenhouse, maio de 2026</a></p>
+        </div>
+        <div>
+          <h3>Pode funcionar</h3>
+          <p><strong>12%</strong> mais chance de receber proposta para quem foi entrevistado por um agente de voz. A decisão continuou com pessoas. <a href="https://arxiv.org/abs/2607.28222">Jabarian e Henkel, 2026</a></p>
+        </div>
+        <div>
+          <h3>O custo muda de lado</h3>
+          <p><strong>75%</strong> dos convidados para uma entrevista com IA não a concluíram. A triagem fica mais barata para a empresa e mais cara para quem se candidata. <a href="https://arxiv.org/abs/2507.08029">Aka e outros, 2026</a></p>
+        </div>
+      </div>
+
+      <p>O VagaXcore nasceu para organizar esse caos do lado de quem procura. Não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este, mas não envia candidaturas, não escreve currículos e não deixa uma IA dar a nota. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
+
+      <details><summary>De onde vêm esses números</summary>
+        <p>Os 63% e os 70% são de uma pesquisa com 1.200 pessoas, feita por uma empresa que vende entrevistas com IA. Os 12% são de um experimento com cerca de 70 mil candidaturas reais, mas só para atendimento ao cliente nas Filipinas. Os 75% são de vagas júnior de tecnologia, e parte dos autores trabalha na plataforma estudada. Os dois estudos ainda não passaram por revisão de outros cientistas, até onde verificamos.</p>
+        <p>Não encontramos um estudo confiável sobre agentes de IA em processos seletivos no Brasil, nem sobre robôs que se candidatam sozinhos. Por isso não há número sobre eles aqui.</p>
       </details>
       <details><summary>Uma máquina me recusou. E agora?</summary>
         <p>Se a decisão foi tomada só por um sistema automático, a LGPD permite pedir a revisão dela e informações claras sobre os critérios usados. A lei não garante que a revisão seja feita por uma pessoa. Veja o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm#art20">artigo 20</a>.</p>
@@ -196,7 +223,7 @@
     </section>
 
     <section class="wrap" id="como-funciona" aria-labelledby="como-titulo">
-      <h2 id="como-titulo">Do anúncio à nota, sem caixa-preta</h2>
+      <h2 id="como-titulo">Do anúncio à nota, com a conta à mostra</h2>
       <div class="columns">
         <ol class="steps">
           <li><strong>Busca.</strong> Lê vagas públicas nas fontes que você escolheu. Não usa a sua conta em site nenhum.</li>

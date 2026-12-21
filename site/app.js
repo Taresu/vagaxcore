@@ -158,7 +158,7 @@ function setupXray() {
   let area = Object.keys(AREAS)[0];
   let specialty = Object.keys(AREAS[area])[0];
   // One list of skills for every area, as in the program: Linux counts wherever a job asks for it.
-  const known = new Set(AREAS[area][specialty].slice(0, SHOWN - 1));
+  const known = new Set();
   let terms = [];
 
   function update(announce) {
@@ -171,12 +171,13 @@ function setupXray() {
     const matches = SHOWN - missing.length;
     const points = requirementPoints(matches, SHOWN);
     const score = OTHER_POINTS + points;
-    document.getElementById('xray-match').textContent = matches;
-    document.getElementById('xray-points').textContent = points;
-    document.getElementById('xray-score').textContent = score;
+    document.getElementById('xray-match').textContent = matches || '?'; // Nothing marked is not the same as knowing nothing.
+    document.getElementById('xray-points').textContent = matches ? points : '?';
+    document.getElementById('xray-score').textContent = matches ? score : '?';
     xray.style.setProperty('--known', matches / SHOWN);
+    xray.classList.toggle('blank', !matches);
     if (announce) {
-      document.getElementById('xray-status').textContent = `${matches} de ${SHOWN} requisitos, nota ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
+      document.getElementById('xray-status').textContent = !matches ? 'Nenhuma habilidade marcada.' : `${matches} de ${SHOWN} requisitos, nota ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
     }
   }
 
