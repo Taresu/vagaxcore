@@ -211,3 +211,69 @@ def test_ignored_phrases_are_not_skills(text: str, skill: str) -> None:
     pack["keywords"] = {"only": [skill]}
     pack["skill_families"] = {}
     assert skill not in match_cv_against_pack(text, pack)["skills"]
+
+
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [
+        ("AWS EC2, S3, Lambda, RDS e API Gateway", "rds"),
+        ("AWS EC2, S3, Lambda, RDS e API Gateway", "api gateway"),
+        ("Elasticsearch e OpenSearch", "opensearch"),
+        ("Microsoft Azure, Azure Functions e Azure DevOps", "azure functions"),
+        ("Azure Data Factory e Microsoft Fabric", "microsoft fabric"),
+        ("Azure Cosmos DB e Azure OpenAI", "cosmos db"),
+        ("Oracle Cloud (OCI), PL/SQL e Oracle APEX", "oci"),
+        ("Oracle Cloud (OCI), PL/SQL e Oracle APEX", "oracle apex"),
+        ("MCP, RAG, OpenAI API e Gemini API", "openai api"),
+        ("MCP, RAG, OpenAI API e Gemini API", "gemini api"),
+        ("CrewAI, LlamaIndex, pgvector e Ollama", "crewai"),
+        ("CrewAI, LlamaIndex, pgvector e Ollama", "pgvector"),
+        ("Langfuse e MLOps", "langfuse"),
+        ("Pacote Office, Excel avançado, VBA e Power Query", "pacote office"),
+        ("Power BI, DAX, Power Automate e Power Apps", "power apps"),
+        ("Power Platform e SharePoint", "power platform"),
+        ("OpenAPI (Swagger), gRPC, SQLAlchemy e Pydantic", "openapi"),
+        ("Svelte, Vite, Jira, Confluence, SOLID, DDD e TDD", "svelte"),
+        ("Svelte, Vite, Jira, Confluence, SOLID, DDD e TDD", "confluence"),
+    ],
+)
+def test_expanded_cloud_ai_office_and_framework_skills(written: str, expected: str) -> None:
+    assert expected in _cv_skills(f"Experiência com {written}.")
+
+
+@pytest.mark.parametrize(
+    ("skill", "requested"),
+    [
+        ("rds", "aws"),
+        ("opensearch", "aws"),
+        ("azure functions", "azure"),
+        ("cosmos db", "azure"),
+        ("oci", "oracle"),
+        ("pl/sql", "oracle"),
+        ("crewai", "agentes de ia"),
+        ("pgvector", "vector database"),
+        ("power apps", "power platform"),
+        ("dax", "power bi"),
+        ("excel", "pacote office"),
+    ],
+)
+def test_expanded_skill_families_cover_umbrella(skill: str, requested: str) -> None:
+    job = _score([skill], f"Exigimos {requested}.")
+    assert requested in job["covered_terms"]
+    assert job["gaps"] == []
+
+
+@pytest.mark.parametrize(
+    ("written", "not_a_skill"),
+    [
+        ("OpenAI API", "rest api"),
+        ("Gemini API", "rest api"),
+        ("word of mouth and solid teamwork", "word"),
+        ("word of mouth and solid teamwork", "solid"),
+        ("outlook for the future and fabric of society", "outlook"),
+        ("outlook for the future and fabric of society", "fabric"),
+        ("glue that holds the team together", "glue"),
+    ],
+)
+def test_expanded_disambiguation_prevents_false_positives(written: str, not_a_skill: str) -> None:
+    assert not_a_skill not in _cv_skills(written)
