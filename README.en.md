@@ -295,6 +295,17 @@ Recruiters, hiring platforms, and candidates already use automation and AI at sc
 </details>
 
 <details>
+<summary><strong>Customize or fork it for your career field</strong></summary>
+
+Every job search has its own nuances. VagaXcore is released under the **MIT** license so you can adapt it freely:
+
+- **Quick local adjustments:** edit `data/config.yml` (target roles, cities, enabled sources, and exclusions) and `data/candidate_profile.yml` (your real skills and evidence).
+- **Want to change the search rules, filters, or scoring criteria (or adapt it to another profession beyond Tech)?** Click **Fork** on GitHub to maintain your own tailored version, or publish a separate plugin/pack using the official extension points (`entry_points` and hooks documented in [docs/SCHEMAS.md](docs/SCHEMAS.md)).
+- If an improvement could help other job seekers too, Pull Requests are always welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+</details>
+
+<details>
 <summary><strong>Optional AI-agent workflow</strong></summary>
 
 VagaXcore runs completely standalone from the terminal and browser. If you choose to open your local clone with coding agents such as Claude Code, Codex, or Antigravity, [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) instruct the agent to refine truthful evidence inside `data/candidate_profile.yml` without fabricating skills and without exposing `data/` or `.env`.
@@ -319,6 +330,7 @@ VagaXcore runs completely standalone from the terminal and browser. If you choos
 
 - [CHANGELOG.md](CHANGELOG.md): release history and public roadmap (SemVer).
 - [docs/DESIGN.md](docs/DESIGN.md): conceptual identity, brand mark, color system, and visual guidelines.
+- [docs/SCHEMAS.md](docs/SCHEMAS.md): versioned schemas (`config.yml`, `jobs.json`), plugins (`entry_points`), and extension hooks.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): direct dependencies, official APIs/MCPs, and conceptual inspirations.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
 - [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.

@@ -12,6 +12,7 @@ import yaml
 from vagaxcore.core.config import load_config, load_pack, validate_config
 from vagaxcore.core.location_tiers import UF_NAMES
 from vagaxcore.core.platform_utils import atomic_write_text
+from vagaxcore.core.schemas import CONFIG_SCHEMA_VERSION
 from vagaxcore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
 
 LEVEL_ALIASES: dict[str, tuple[list[str], bool, bool]] = {
@@ -252,6 +253,7 @@ def build_initial_files(
         search_cfg["exclude_title_terms"] = list(dict.fromkeys(base_exclusions + extra_exclusions))
 
     config: dict[str, Any] = {
+        "schema_version": CONFIG_SCHEMA_VERSION,
         "pack": pack_name,
         "profile": {
             "id": _slug(display_name),

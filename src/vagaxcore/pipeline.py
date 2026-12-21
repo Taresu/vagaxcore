@@ -13,7 +13,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from jinja2 import Environment, FileSystemLoader
 
-from vagaxcore.core import freshness, location_tiers, posting_guard, source_health
+from vagaxcore.core import freshness, location_tiers, plugins, posting_guard, schemas, source_health
 from vagaxcore.core.applications import ApplicationStore
 from vagaxcore.core.cache import SourceCache
 from vagaxcore.core.config import load_config
@@ -975,6 +975,42 @@ def render_static_pages(
     atomic_write_text(output_dir / "mercado.html", mercado_html)
 
 
+_PIPELINE_HOOK_STAGES = ("post_dedup", "post_filter", "post_score")
+_REGISTERED_HOOKS: dict[str, list[Any]] = {stage: [] for stage in _PIPELINE_HOOK_STAGES}
+
+
+def register_pipeline_hook(stage: str, fn: Any) -> None:
+    """Register an extension hook for ``post_dedup``, ``post_filter``, or ``post_score``."""
+    if stage not in _REGISTERED_HOOKS:
+        raise ValueError(f"Unsupported pipeline hook stage: {stage!r}")
+    if not callable(fn):
+        raise ValueError("Pipeline hook must be callable")
+    _REGISTERED_HOOKS[stage].append(fn)
+
+
+def clear_pipeline_hooks() -> None:
+    """Remove all manually registered pipeline hooks (primarily for tests)."""
+    for stage in _REGISTERED_HOOKS:
+        _REGISTERED_HOOKS[stage].clear()
+
+
+def _collect_hooks(
+    explicit_hooks: dict[str, list[Any]] | None = None,
+    *,
+    include_entry_points: bool = True,
+) -> dict[str, list[Any]]:
+    discovered = plugins.discover_pipeline_hooks() if include_entry_points else {}
+    merged: dict[str, list[Any]] = {}
+    for stage in _PIPELINE_HOOK_STAGES:
+        items = list(discovered.get(stage) or [])
+        items.extend(_REGISTERED_HOOKS[stage])
+        if explicit_hooks and stage in explicit_hooks:
+            raw = explicit_hooks[stage]
+            items.extend(raw if isinstance(raw, list) else [raw])
+        merged[stage] = [fn for fn in items if callable(fn)]
+    return merged
+
+
 def run_pipeline(
     data_dir: Path,
     *,
@@ -984,6 +1020,7 @@ def run_pipeline(
     playwright: bool = False,
     open_browser: bool = False,
     resolve_employer: bool = False,
+    hooks: dict[str, list[Any]] | None = None,
 ) -> dict[str, Any]:
     """Execute the full VagaXcore local pipeline (or offline ``--rerender``)."""
     resolved = Path(data_dir).resolve()
@@ -998,12 +1035,13 @@ def run_pipeline(
     app_store = ApplicationStore(resolved / "applications.json")
     protected_ids = set(app_store.all().keys())
     jobs_path = output_dir / "jobs.json"
+    active_hooks = _collect_hooks(hooks)
 
     raw_jobs: list[dict[str, Any]]
     raw_health: list[dict[str, Any]]
     if rerender:
         prior = read_json(jobs_path, [])
-        raw_jobs = prior if isinstance(prior, list) else []
+        raw_jobs = schemas.extract_jobs_list(prior)
         raw_health = []
     else:
         sources = get_sources(selected_sources)
@@ -1021,8 +1059,14 @@ def run_pipeline(
         )
         deduped = [modality.fill_modality(job) for job in deduped]
 
+    for hook in active_hooks["post_dedup"]:
+        deduped = list(hook(deduped, config))
+
     dropped: list[dict[str, Any]] = []
     filtered = filter_jobs(deduped, config, protected_ids=protected_ids, dropped=dropped)
+
+    for hook in active_hooks["post_filter"]:
+        filtered = list(hook(filtered, config, dropped))
 
     search_cfg = config.get("search") or {}
     if search_cfg.get("enrich_details", True) and filtered:
@@ -1039,6 +1083,9 @@ def run_pipeline(
     scored = score_all(filtered, config, dropped=dropped, protected_ids=protected_ids)
     if search_cfg.get("group_multicity", True):
         scored = group_multicity(scored, protected_ids=protected_ids)
+
+    for hook in active_hooks["post_score"]:
+        scored = list(hook(scored, config))
 
     prev_health = source_health.load_source_health(output_dir / "source_health.json")
     health_report = source_health.build_source_health(
@@ -1062,6 +1109,7 @@ def run_pipeline(
     generated_at = datetime.now().astimezone().strftime("%d/%m/%Y %H:%M")
 
     status_payload = {
+        "schema_version": schemas.JOBS_SCHEMA_VERSION,
         "generated_at": generated_at,
         "mode": "rerender" if rerender else "collect",
         "collected": len(raw_jobs),

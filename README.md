@@ -295,6 +295,17 @@ Recrutadores, plataformas e candidatos já utilizam automação e IA em escala. 
 </details>
 
 <details>
+<summary><strong>Personalize ou faça um fork para a sua realidade</strong></summary>
+
+Cada carreira tem suas particularidades. O VagaXcore foi feito sob licença **MIT** justamente para você adaptar sem travas:
+
+- **Ajustes rápidos no seu uso local:** edite `data/config.yml` (cargos-alvo, cidades, fontes ativas e exclusões) e `data/candidate_profile.yml` (suas competências e evidências reais).
+- **Quer mudar as regras de busca, filtros ou critérios de pontuação (ou levar para outra área fora de Tech)?** Clique em **Fork** no GitHub para manter sua própria versão adaptada, ou crie um plugin/pack separado usando os pontos de extensão oficiais (`entry_points` e hooks documentados em [docs/SCHEMAS.md](docs/SCHEMAS.md)).
+- Se alguma melhoria puder ajudar outras pessoas na busca por emprego, Pull Requests são muito bem-vindos (veja [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+</details>
+
+<details>
 <summary><strong>Uso opcional com agentes de IA</strong></summary>
 
 O VagaXcore funciona de forma independente pelo terminal e pelo navegador. Caso deseje utilizar assistentes de código como Claude Code, Codex ou Antigravity no seu clone local, os arquivos [AGENTS.md](AGENTS.md) e [CLAUDE.md](CLAUDE.md) definem diretrizes para refinar evidências reais em `data/candidate_profile.yml` sem inventar competências e sem expor `data/` ou `.env`.
@@ -319,6 +330,7 @@ O VagaXcore funciona de forma independente pelo terminal e pelo navegador. Caso 
 
 - [CHANGELOG.md](CHANGELOG.md): histórico de versões e roadmap público (SemVer).
 - [docs/DESIGN.md](docs/DESIGN.md): identidade conceitual, marca, paleta de cores e diretrizes visuais.
+- [docs/SCHEMAS.md](docs/SCHEMAS.md): schemas versionados (`config.yml`, `jobs.json`), plugins (`entry_points`) e hooks de extensão.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): dependências diretas, APIs/MCPs oficiais e inspirações conceituais.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.

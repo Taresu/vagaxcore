@@ -8,17 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Versioned public schemas (`schema_version: 1` for `config.yml`, `jobs.json`, and `search_status.json` in `core/schemas.py`, documented in `docs/SCHEMAS.md`).
+- Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`, `vagaxcore.pipeline_hooks`, `vagaxcore.web_extensions` in `core/plugins.py`).
+- Pipeline extension hooks (`post_dedup`, `post_filter`, `post_score` via `register_pipeline_hook()` or `run_pipeline(..., hooks=...)`) and Web UI extension hooks (`create_app(..., extra_blueprints=..., extra_tabs=...)`) without forking core modules.
+- README customization and fork tip in `README.md` and `README.en.md` explaining how to adapt search rules, filters, and scoring criteria.
 - Multi-city posting grouping (`pipeline.group_multicity`) collapsing duplicate company + title + modality listings across different cities onto the highest-Fit card while preserving tracked applications and showing `+N cidade(s)` badges in `Hoje` and `Vagas`.
 - Client-side sorting selector (`Ordenar por`: `Maior Fit`, `Prioridade de ação`, `Mais recentes`, `Prazo mais próximo`) powered by `job_priority.js` on the `Vagas` screen.
 - Automatic cached `fetch_detail()` enrichment pass (`pipeline.enrich_details`) for Gupy, Sólides, and Catho using domain-allowlisted URLs and persistent `data/cache/job_details_cache.json`.
 - Prompt-injection and hidden-text sanitization (`core/posting_guard.py`) stripping hidden HTML via DOM parsing, invisible/obfuscation Unicode characters, and explicit LLM injection directives before scoring and rendering.
-
-### Planned for 0.3.0
-
-- Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`).
-- Pipeline extension hooks for custom filters, enrichment passes, and post-scoring annotations without forking `pipeline.py`.
-- Web UI extension hooks for mounting extra Flask Blueprints and navigation tabs via `create_app()`.
-- Versioned public schemas for `jobs.json` and `config.yml`.
 
 ## [0.2.1] - 2026-12-20
 

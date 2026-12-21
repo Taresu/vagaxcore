@@ -39,6 +39,11 @@
     </svg>
     <span>Mercado</span>
   </a>
+  {% for tab in extra_tabs or [] %}
+  <a href="{{ tab.href }}" class="tab{% if active_tab == tab.id %} active{% endif %}"{% if active_tab == tab.id %} aria-current="page"{% endif %}>
+    <span>{{ tab.label }}</span>
+  </a>
+  {% endfor %}
   <span class="tab-meta">
     <span>Local-first · {{ generated_at or 'aguardando coleta' }}</span>
     <button type="button" id="theme-toggle" class="theme-toggle" onclick="toggleVagaXcoreTheme()">Tema claro</button>
