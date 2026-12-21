@@ -34,12 +34,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The short command is now `vxcore`. `vcore` keeps working.
-- README (PT and EN): a short mind map at the top, and the long sections and the FAQ are now collapsible.
+- README (PT and EN): a short mind map at the top, a numbered getting-started guide for people who do not code, and collapsible long sections and FAQ.
 - One update notice per moment: the banner appears only on `Hoje`, `vxcore run` repeats it at most once a day and `vxcore serve` leaves it to the page.
 - Fit now lists a tool requested by the job as a gap unless the profile names that tool, so scores can be lower than in 0.3.2 for the same profile. Re-import the resume or review the skills in **Configurar** to refresh profiles created earlier.
 
 ### Fixed
 
+- The server waits for valid code before reloading, so saving or merging files no longer stops it.
 - The `design-br` pack records the tool written in the resume (`Hotjar`, `HTML`, `CSS`, `Wireframe`, `Blender`) instead of the first name of a related group, and `AI` no longer means Illustrator.
 - A collection started from the browser prints the failure reason in the terminal.
 - Resume import records the skills written in the resume (`Pytest` stays `pytest`, `PostgreSQL` stays `postgresql`) instead of the first name of a related group.

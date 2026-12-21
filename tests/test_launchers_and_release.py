@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 from vagaxcore.core import scheduler, updater
+from vagaxcore.web import server as server_mod
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -106,3 +107,10 @@ def test_release_notes_come_from_the_changelog(builder) -> None:
     assert builder.release_notes(text, "0.4.0") == "### Added\n\n- One\n"
     with pytest.raises(SystemExit):
         builder.release_notes(text, "9.9.9")
+
+
+def test_reload_waits_until_the_code_is_valid_again(tmp_path: Path) -> None:
+    (tmp_path / "ok.py").write_text("x = 1\n", encoding="utf-8")
+    assert server_mod._code_is_valid(tmp_path) is True
+    (tmp_path / "merging.py").write_text("<<<<<<< HEAD\nx = 1\n", encoding="utf-8")
+    assert server_mod._code_is_valid(tmp_path) is False

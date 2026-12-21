@@ -1168,6 +1168,16 @@ def _py_mtimes(package_root: Path) -> dict[Path, float]:
     return mtimes
 
 
+def _code_is_valid(package_root: Path) -> bool:
+    """Whether every module parses, which is not the case in the middle of a merge or a save."""
+    try:
+        for path in package_root.rglob("*.py"):
+            compile(path.read_text(encoding="utf-8"), str(path), "exec", dont_inherit=True)
+    except (OSError, SyntaxError, ValueError):
+        return False
+    return True
+
+
 def _watch_for_changes(data_dir: Path, server_args: list[str], interval: float = 2.0) -> None:
     """Pure-Python cross-platform watcher that reloads the server or rerenders outputs."""
     package_root = Path(__file__).resolve().parents[1]
@@ -1181,7 +1191,7 @@ def _watch_for_changes(data_dir: Path, server_args: list[str], interval: float =
 
     while True:
         time.sleep(interval)
-        if _py_mtimes(package_root) != code_mtime:
+        if _py_mtimes(package_root) != code_mtime and _code_is_valid(package_root):
             if os.environ.get("VAGAXCORE_SUPERVISED"):
                 os._exit(0)
             respawn_self(server_args, delay=1.0)
