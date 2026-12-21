@@ -192,7 +192,7 @@
           <h2 style="margin:0">5. Agendamento automático</h2>
           <p class="subtitle">
             Execute coletas em segundo plano via
-            {% if schedule_info.platform == 'windows' %}<strong>Windows Task Scheduler</strong>{% else %}<strong>systemd --user</strong> (Linux){% endif %}.
+            {% if schedule_info.platform == 'windows' %}<strong>Windows Task Scheduler</strong>{% elif schedule_info.platform == 'macos' %}<strong>launchd</strong> (macOS){% else %}<strong>systemd --user</strong> (Linux){% endif %}.
           </p>
         </div>
         <span class="badge {% if schedule_info.installed %}badge-good{% endif %}" id="schedule-status-badge">

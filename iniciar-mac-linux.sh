@@ -32,18 +32,19 @@ if [ -z "$UV_CMD" ]; then
 fi
 
 echo "[2/3] Preparando o ambiente local..."
-"$UV_CMD" sync
+# --inexact keeps optional extras that were installed by hand.
+"$UV_CMD" sync --inexact
 
 echo "[3/3] Abrindo o VagaXcore em http://127.0.0.1:7433 ..."
 echo "Mantenha esta janela aberta enquanto usar o navegador. Para encerrar: Ctrl+C."
 echo
-(
+if [ -z "${VAGAXCORE_NO_BROWSER:-}" ]; then (
   sleep 2
   if command -v xdg-open >/dev/null 2>&1; then
     xdg-open "http://127.0.0.1:7433" >/dev/null 2>&1 || true
   elif command -v open >/dev/null 2>&1; then
     open "http://127.0.0.1:7433" >/dev/null 2>&1 || true
   fi
-) &
+) & fi
 
-exec "$UV_CMD" run vcore serve
+exec "$UV_CMD" run vcore serve "$@"

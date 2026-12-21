@@ -9,9 +9,11 @@ import importlib.util
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
+import textwrap
 import time
 import urllib.request
 import zipfile
@@ -20,13 +22,15 @@ from pathlib import Path
 
 import pytest
 
+from vagaxcore.core import scheduler
+
 pytestmark = pytest.mark.skipif(os.environ.get("VAGAXCORE_E2E") != "1", reason="set VAGAXCORE_E2E=1 to run")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NEW = "9.9.9"
 UV = shutil.which("uv") or "uv"
 # Runs the real program, answering GitHub requests with the local release files.
-DRIVER = """
+PATCH = """
 import json, sys
 from pathlib import Path
 from vagaxcore.core import update_check, updater
@@ -36,9 +40,8 @@ updater._get = lambda url, *_: (
     json.dumps(meta).encode() if url == updater.RELEASE_API_URL else (release / url.rsplit("/", 1)[1]).read_bytes()
 )
 update_check._default_fetcher = lambda: meta
-from vagaxcore import cli
-raise SystemExit(cli.main(sys.argv[1:]))
 """
+DRIVER = PATCH + "from vagaxcore import cli\nraise SystemExit(cli.main(sys.argv[1:]))\n"
 
 
 def _env(**extra: str) -> dict[str, str]:
@@ -210,26 +213,47 @@ def test_update_button_restarts_the_server_in_the_new_version(zip_install: Path,
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    serve = ["serve", "--port", str(port)]
-    command = [str(_python(zip_install)), str(good_release / "driver.py"), str(good_release), *serve]
+    # The real launcher, with a sitecustomize that answers GitHub requests with the local files.
+    patches = good_release / "patches"
+    patches.mkdir(exist_ok=True)
+    (patches / "sitecustomize.py").write_text(
+        "try:\n    import vagaxcore\nexcept ImportError:\n    pass\nelse:\n"
+        + textwrap.indent(PATCH.replace("sys.argv.pop(1)", repr(str(good_release))), "    "),
+        encoding="utf-8",
+    )
+    launcher = ["cmd", "/c", "iniciar-windows.bat"] if os.name == "nt" else ["bash", "./iniciar-mac-linux.sh"]
+    if sys.platform == "darwin":
+        launcher = ["./iniciar-mac.command"]
     log = (zip_install / "server.log").open("wb")
-    server = subprocess.Popen(command, cwd=zip_install, env=_env(VAGAXCORE_LAUNCHER="1"), stdout=log, stderr=log)  # noqa: S603
+    server = subprocess.Popen(  # noqa: S603
+        [*launcher, "--port", str(port)], cwd=zip_install, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+        env=_env(PYTHONPATH=str(patches), VAGAXCORE_NO_BROWSER="1"), start_new_session=os.name != "nt",
+    )
     try:
         old = _wait(lambda: _get(port, "/health"))
         assert old["version"] != NEW
         info = _get(port, "/api/update-check?force=1")
         assert (info["update_available"], info["can_update"], info["install_kind"]) == (True, True, "zip")
         assert _get(port, "/api/update", "POST") == {"ok": True}
-        if os.name == "nt":  # What iniciar-windows.bat does in the same window.
-            assert server.wait(timeout=120) == 75
-            work = zip_install / "data" / ".update"
-            _call(sys.executable, "-I", work / "finish_update.py", work / "job.json", cwd=zip_install)
-            server = subprocess.Popen(  # noqa: S603
-                [str(_python(zip_install)), "-m", "vagaxcore.cli", *serve], cwd=zip_install, env=_env(), stdout=log, stderr=log
-            )
         _wait(lambda: (_get(port, "/health") or {}).get("version") == NEW)
         assert _get(port, "/api/update/status")["last_result"]["ok"] is True
+    except AssertionError as exc:
+        raise AssertionError(f"{exc}\n{(zip_install / 'server.log').read_text(encoding='utf-8', errors='replace')}") from exc
     finally:
-        server.kill()
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(server.pid)], check=False, capture_output=True)  # noqa: S603,S607
+        else:
+            os.killpg(server.pid, signal.SIGKILL)
         server.wait(timeout=20)
         log.close()
+
+
+@pytest.mark.skipif(sys.platform not in ("win32", "darwin"), reason="covered by unit tests on Linux")
+def test_schedule_is_accepted_by_the_real_system(tmp_path: Path) -> None:
+    try:
+        for frequency in scheduler.FREQUENCIES:
+            assert scheduler.install_schedule(tmp_path, frequency=frequency)["installed"] is True
+            assert scheduler.schedule_status(data_dir=tmp_path)["installed"] is True
+    finally:
+        scheduler.remove_schedule(data_dir=tmp_path)
+    assert scheduler.schedule_status(data_dir=tmp_path)["installed"] is False

@@ -1074,8 +1074,8 @@ def create_app(
         except (RuntimeError, OSError, subprocess.CalledProcessError):
             return jsonify({"error": "Não foi possível configurar o agendamento neste sistema."}), 500
         preview = (
-            result.get("xml")
-            if result.get("platform") == "windows"
+            result.get("xml") or result.get("plist")
+            if result.get("platform") in ("windows", "macos")
             else f"--- service ---\n{result.get('service', '')}\n--- timer ---\n{result.get('timer', '')}"
         )
         return jsonify({

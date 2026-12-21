@@ -1,6 +1,8 @@
-"""Cross-platform scheduler generator and installer (systemd --user / Windows Task Scheduler)."""
+"""Cross-platform scheduler generator and installer (systemd --user, Windows Task Scheduler and macOS launchd)."""
 from __future__ import annotations
 
+import os
+import plistlib
 import re
 import shutil
 import subprocess
@@ -15,6 +17,7 @@ from vagaxcore.core.storage import locked, read_json, write_json
 
 UNIT_NAME = "vagaxcore-scout"
 WINDOWS_TASK_NAME = "VagaXcoreJobScout"
+LAUNCH_AGENT = "dev.thales-salata.vagaxcore"
 SCHEDULE_META_FILE = "schedule.json"
 _TIME_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
 
@@ -252,6 +255,62 @@ def render_windows_task_xml(
     )
 
 
+def render_launch_agent(
+    python_exe: str,
+    data_dir: Path,
+    run_time: str = "08:30",
+    *,
+    frequency: str = "daily",
+    weekday: str = "mon",
+) -> str:
+    """Render the macOS LaunchAgent. launchd runs a missed collection when the Mac wakes up."""
+    hhmm = _validate_time(run_time)
+    freq = _validate_frequency(frequency)
+    day = _validate_weekday(weekday)
+    resolved_data = Path(data_dir).resolve()
+    step = {"every_12h": 12, "every_6h": 6}.get(freq, 24)
+    times = [dict(zip(("Hour", "Minute"), map(int, t.split(":")), strict=True)) for t in _shifted_times(hhmm, step)]
+    if freq == "weekdays":
+        times = [{**times[0], "Weekday": number} for number in range(1, 6)]
+    elif freq == "weekly":
+        # launchd counts from Sunday (0) to Saturday (6).
+        times = [{**times[0], "Weekday": (list(WEEKDAYS).index(day) + 1) % 7}]
+    log = str(resolved_data / "cache" / "schedule.log")
+    return plistlib.dumps({
+        "Label": LAUNCH_AGENT,
+        "ProgramArguments": [
+            python_exe, "-m", "vagaxcore.cli", "run", "--no-open", "--scheduled", "--data-dir", str(resolved_data),
+        ],
+        "StartCalendarInterval": times,
+        "RunAtLoad": False,
+        "ProcessType": "Background",
+        "StandardOutPath": log,
+        "StandardErrorPath": log,
+    }).decode("utf-8")
+
+
+def _launchctl(*args: str, check: bool = False) -> subprocess.CompletedProcess[str]:
+    launchctl = shutil.which("launchctl")
+    if not launchctl:
+        raise RuntimeError("launchctl not found; cannot manage the macOS schedule")
+    return subprocess.run([launchctl, *args], check=check, capture_output=True, text=True)  # noqa: S603
+
+
+def _launch_domain() -> str:
+    return f"gui/{os.getuid() if hasattr(os, 'getuid') else 0}"
+
+
+def _launch_agent_path() -> Path:
+    return Path.home() / "Library" / "LaunchAgents" / f"{LAUNCH_AGENT}.plist"
+
+
+def _save_schedule_meta(data_dir: Path, frequency: str, run_time: str, weekday: str) -> None:
+    meta_path = data_dir / SCHEDULE_META_FILE
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    with locked(meta_path):
+        write_json(meta_path, {"frequency": frequency, "run_time": run_time, "weekday": weekday})
+
+
 def install_schedule(
     data_dir: Path,
     run_time: str = "08:30",
@@ -306,10 +365,30 @@ def install_schedule(
         finally:
             if xml_path.exists():
                 xml_path.unlink()
-        meta_path = resolved_dir / SCHEDULE_META_FILE
-        meta_path.parent.mkdir(parents=True, exist_ok=True)
-        with locked(meta_path):
-            write_json(meta_path, {"frequency": freq, "run_time": hhmm, "weekday": day})
+        _save_schedule_meta(resolved_dir, freq, hhmm, day)
+        return result
+
+    if plat == "darwin":
+        plist = render_launch_agent(py_exe, resolved_dir, run_time=hhmm, frequency=freq, weekday=day)
+        path = _launch_agent_path()
+        result = {
+            "platform": "macos",
+            "frequency": freq,
+            "run_time": hhmm,
+            "weekday": day,
+            "host_command": host_cmd,
+            "plist_path": str(path),
+            "plist": plist,
+            "installed": False,
+        }
+        if dry_run:
+            return result
+        (resolved_dir / "cache").mkdir(parents=True, exist_ok=True)
+        _launchctl("bootout", f"{_launch_domain()}/{LAUNCH_AGENT}")
+        atomic_write_text(path, plist)
+        _launchctl("bootstrap", _launch_domain(), str(path), check=True)
+        _save_schedule_meta(resolved_dir, freq, hhmm, day)
+        result["installed"] = True
         return result
 
     service_content, timer_content = render_systemd_units(
@@ -340,10 +419,7 @@ def install_schedule(
     atomic_write_text(timer_path, timer_content)
     subprocess.run([systemctl, "--user", "daemon-reload"], check=True)  # noqa: S603
     subprocess.run([systemctl, "--user", "enable", "--now", f"{UNIT_NAME}.timer"], check=True)  # noqa: S603
-    meta_path = resolved_dir / SCHEDULE_META_FILE
-    meta_path.parent.mkdir(parents=True, exist_ok=True)
-    with locked(meta_path):
-        write_json(meta_path, {"frequency": freq, "run_time": hhmm, "weekday": day})
+    _save_schedule_meta(resolved_dir, freq, hhmm, day)
     result["installed"] = True
     return result
 
@@ -358,7 +434,7 @@ def schedule_status(
     meta = _read_schedule_meta(data_dir)
     host_cmd = _host_command(meta["frequency"], meta["run_time"], meta["weekday"])
     in_container = _in_container()
-    platform_label = "windows" if plat == "win32" else "linux"
+    platform_label = {"win32": "windows", "darwin": "macos"}.get(plat, "linux")
     if in_container:
         return {
             "platform": platform_label,
@@ -392,6 +468,17 @@ def schedule_status(
             "in_container": False,
             "host_command": host_cmd,
             "output": (proc.stdout or proc.stderr).strip(),
+            **meta,
+        }
+    if plat == "darwin":
+        available = shutil.which("launchctl") is not None
+        installed = available and _launchctl("print", f"{_launch_domain()}/{LAUNCH_AGENT}").returncode == 0
+        return {
+            "platform": "macos",
+            "available": available,
+            "installed": installed,
+            "in_container": False,
+            "host_command": host_cmd,
             **meta,
         }
     systemctl = shutil.which("systemctl")
@@ -439,6 +526,10 @@ def remove_schedule(
             text=True,
         )
         platform_label = "windows"
+    elif plat == "darwin":
+        _launchctl("bootout", f"{_launch_domain()}/{LAUNCH_AGENT}")
+        _launch_agent_path().unlink(missing_ok=True)
+        platform_label = "macos"
     else:
         unit_dir = Path.home() / ".config" / "systemd" / "user"
         systemctl = shutil.which("systemctl")

@@ -239,6 +239,8 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
         if args.dry_run:
             if result["platform"] == "windows":
                 print(result["xml"])
+            elif result["platform"] == "macos":
+                print(result["plist"])
             else:
                 print("--- service ---")
                 print(result["service"])

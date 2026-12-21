@@ -1,0 +1,108 @@
+"""Launchers, macOS scheduling and the files published with a release."""
+from __future__ import annotations
+
+import importlib.util
+import plistlib
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from vagaxcore.core import scheduler, updater
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def builder():
+    spec = importlib.util.spec_from_file_location("build_release", REPO_ROOT / "scripts" / "build_release.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize(
+    ("frequency", "expected"),
+    [
+        ("daily", [{"Hour": 8, "Minute": 30}]),
+        ("weekdays", [{"Hour": 8, "Minute": 30, "Weekday": day} for day in range(1, 6)]),
+        ("every_12h", [{"Hour": 8, "Minute": 30}, {"Hour": 20, "Minute": 30}]),
+        ("every_6h", [{"Hour": hour, "Minute": 30} for hour in (2, 8, 14, 20)]),
+        ("weekly", [{"Hour": 8, "Minute": 30, "Weekday": 0}]),
+    ],
+)
+def test_launch_agent_for_every_frequency(tmp_path: Path, frequency: str, expected: list[dict]) -> None:
+    agent = plistlib.loads(scheduler.render_launch_agent("/py thon", tmp_path, frequency=frequency, weekday="sun"))
+    assert agent["StartCalendarInterval"] == expected
+    assert agent["ProgramArguments"] == [
+        "/py thon", "-m", "vagaxcore.cli", "run", "--no-open", "--scheduled", "--data-dir", str(tmp_path.resolve()),
+    ]
+    assert agent["RunAtLoad"] is False
+
+
+def test_macos_schedule_install_status_and_remove(tmp_path: Path, monkeypatch) -> None:
+    calls: list[list[str]] = []
+    monkeypatch.setattr(scheduler.Path, "home", classmethod(lambda _cls: tmp_path))
+    monkeypatch.setattr(scheduler.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setattr(scheduler, "_in_container", lambda: False)
+    monkeypatch.setattr(
+        scheduler.subprocess, "run",
+        lambda cmd, **_k: calls.append(cmd) or SimpleNamespace(returncode=0, stdout="", stderr=""),
+    )
+    plist = tmp_path / "Library" / "LaunchAgents" / f"{scheduler.LAUNCH_AGENT}.plist"
+    preview = scheduler.install_schedule(tmp_path, dry_run=True, platform_override="darwin")
+    assert preview["platform"] == "macos"
+    assert "StartCalendarInterval" in preview["plist"]
+    assert not plist.exists()
+    assert calls == []
+
+    assert scheduler.install_schedule(tmp_path, platform_override="darwin")["installed"] is True
+    assert plist.is_file()
+    assert [call[1] for call in calls] == ["bootout", "bootstrap"]
+    status = scheduler.schedule_status("darwin", data_dir=tmp_path)
+    assert (status["platform"], status["available"], status["installed"]) == ("macos", True, True)
+    assert scheduler.remove_schedule("darwin", data_dir=tmp_path) == {"platform": "macos", "removed": True}
+    assert not plist.exists()
+
+
+def test_windows_launcher_finishes_the_update_inside_one_block() -> None:
+    raw = (REPO_ROOT / "iniciar-windows.bat").read_bytes().decode("utf-8")
+    text = raw.replace("\r\n", "\n")
+    # cmd reads the file while running it, and the update replaces it: nothing may be read in between.
+    block = text[text.index(f"if errorlevel {updater.RESTART_EXIT_CODE} ("):]
+    block = block[: block.index("\n)")]
+    assert 'call "%VAGAXCORE_LAUNCHER%"' in block
+    assert block.rstrip().endswith("goto run")
+    assert "\n:run\n" in text
+    assert "sync --inexact" in text
+
+
+def test_mac_launcher_is_executable_and_uses_unix_line_endings() -> None:
+    listing = subprocess.run(  # noqa: S603
+        ["git", "ls-files", "--stage", "iniciar-mac.command", "iniciar-mac-linux.sh"],  # noqa: S607
+        cwd=REPO_ROOT, check=True, capture_output=True, text=True,
+    ).stdout.splitlines()
+    assert [line.split()[0] for line in listing] == ["100755", "100755"]
+    assert b"\r\n" not in (REPO_ROOT / "iniciar-mac.command").read_bytes()
+    if sys.platform != "win32":
+        subprocess.run(["bash", "-n", str(REPO_ROOT / "iniciar-mac.command")], check=True)  # noqa: S603,S607
+
+
+def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path: Path) -> None:
+    builder.build_zip(REPO_ROOT, tmp_path / "vagaxcore.zip")
+    with zipfile.ZipFile(tmp_path / "vagaxcore.zip") as archive:
+        names = {name.removeprefix("vagaxcore/") for name in archive.namelist()}
+        modes = {info.filename: info.external_attr >> 16 for info in archive.infolist()}
+    assert {"iniciar-windows.bat", "iniciar-mac.command", "iniciar-mac-linux.sh", "uv.lock", "packs/tech-br.yml"} <= names
+    assert not [name for name in names if name.startswith(("data/", ".env", "tests/", "site/", ".github/")) and name != ".env.example"]
+    assert modes["vagaxcore/iniciar-mac.command"] & 0o111
+
+
+def test_release_notes_come_from_the_changelog(builder) -> None:
+    text = "# Changelog\n\n## [Unreleased]\n\n## [0.4.0] - 2026-12-21\n\n### Added\n\n- One\n\n## [0.3.2] - 2026-12-21\n\n- Old\n"
+    assert builder.release_notes(text, "0.4.0") == "### Added\n\n- One\n"
+    with pytest.raises(SystemExit):
+        builder.release_notes(text, "9.9.9")
