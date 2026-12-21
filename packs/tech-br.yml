@@ -274,7 +274,8 @@ ambiguous_terms:
   "ids": ["ips", "firewall", "siem"]
   "conscientização": ["phishing", "segurança da informação", "cibersegurança", "lgpd"]
   "cisa": ["cism", "crisc", "cissp", "isaca"]
-  "go": ["golang", "python", "java", "rust", "typescript", "node.js", "c#", "terraform"]
+  "go": ["golang", "python", "java", "rust", "typescript", "node.js", "c#", "terraform", "docker", "kubernetes", "microsserviços", "postgresql", "grpc"]
+  "ai": ["ia", "llm", "machine learning", "artificial", "agents", "generative", "security"]
   "make": ["n8n", "zapier", "power automate", "integromat"]
   "vault": ["hashicorp", "consul", "terraform", "secrets", "segredos"]
   "prisma": ["nestjs", "node.js", "typescript", "postgresql", "typeorm"]
@@ -283,6 +284,9 @@ ambiguous_terms:
   "lambda": ["aws", "serverless"]
   "wiz": ["cspm", "cnapp", "cloud"]
   "fortify": ["sast", "appsec", "devsecops", "checkmarx", "veracode"]
+
+# Phrases that contain a skill name but never mean the skill (GO is also the state of Goiás).
+ignored_phrases: ["go-live", "go live", "go-to-market", "go to market", "goiânia/go", "goiânia - go", "goiânia, go", "goiânia (go)", "goiânia go", "anápolis/go", "anápolis - go", "anápolis, go", "e aí"]
 
 # Recognized in the resume and in postings. A certification the profile has is evidence; a missing one is not a gap.
 certifications: ["comptia security+", "comptia cysa+", "comptia network+", "comptia pentest+", "cissp", "cism", "cisa", "crisc", "ccsp", "ceh", "oscp", "gcih", "gsec", "ejpt", "sscp", "lead implementer", "lead auditor", "sc-200", "sc-300", "sc-900", "az-500", "az-900", "aws security specialty", "ccna", "ccnp", "lpic-1", "cdpse"]
@@ -347,7 +351,7 @@ keywords:
   fullstack: ["javascript", "typescript", "react", "node.js", "python", "sql", "postgresql", "docker", "git", "rest api", "html", "css", "ci/cd"]
   mobile: ["flutter", "dart", "react native", "kotlin", "android", "swift", "ios", "git", "rest api", "firebase"]
   cloud_devops: ["linux", "docker", "kubernetes", "terraform", "aws", "gcp", "azure", "ci/cd", "github actions", "python", "bash", "prometheus", "grafana", "git", "ansible", "vagrant", "molecule", "openshift", "argo cd", "jenkins", "hashicorp vault", "powershell", "openvpn", "windows server", "vmware", "zabbix", "datadog", "dns", "dhcp", "tcp/ip", "nginx"]
-  data_ai: ["python", "sql", "pandas", "numpy", "power bi", "tableau", "etl", "airflow", "dbt", "spark", "machine learning", "scikit-learn", "postgresql", "git", "databricks", "snowflake", "bigquery", "looker", "kafka", "llm", "ia generativa", "agentes de ia", "orquestração multiagente", "langchain", "rag", "mcp", "tool calling", "prompt engineering", "anthropic api", "n8n", "make", "power automate", "tensorflow", "pytorch"]
+  data_ai: ["python", "sql", "pandas", "numpy", "power bi", "tableau", "etl", "airflow", "dbt", "spark", "machine learning", "scikit-learn", "postgresql", "git", "databricks", "snowflake", "bigquery", "looker", "kafka", "llm", "ia generativa", "agentes de ia", "orquestração multiagente", "langchain", "rag", "mcp", "tool calling", "prompt engineering", "anthropic api", "n8n", "make", "power automate", "tensorflow", "pytorch", "ia", "business intelligence"]
   qa: ["qa", "testes automatizados", "playwright", "cypress", "selenium", "pytest", "jest", "sql", "rest api", "git", "ci/cd", "postman", "junit", "cucumber", "appium", "jmeter", "k6"]
   security: ["segurança da informação", "appsec", "owasp", "pentest", "soc", "siem", "devsecops", "cloud security", "iam", "grc", "resposta a incidentes", "gestão de vulnerabilidades", "segurança de redes", "ai security", "wireshark", "nmap", "kali linux", "mitre att&ck", "threat intelligence", "threat hunting", "lgpd", "vpn", "hardening", "linux", "python", "docker", "git", "nist", "cis controls", "edr", "firewall", "waf", "dlp", "ids/ips", "active directory", "entra id", "gestão de riscos", "continuidade de negócios", "zero trust", "tcp/ip", "dns", "proxy", "aws", "azure", "gcp", "powershell", "bash", "kql", "soar", "sast", "dast", "pam", "mfa", "sase", "ztna", "zscaler", "fortinet", "cvss", "trellix", "axur", "shodan", "netcat", "phishing", "engenharia social", "cobit", "itil", "pci-dss", "sigma", "yara", "análise de logs", "playbooks", "engenharia de detecção", "correlação de eventos", "ioc", "cyber kill chain", "análise de malware", "engenharia reversa", "menor privilégio", "segregação de funções", "conscientização em segurança", "criptografia", "pki", "tls", "gestão de segredos", "api security", "arquitetura de segurança", "superfície de ataque", "sgsi", "privacidade de dados", "microsoft purview", "microsoft 365", "conditional access", "swg", "mdr", "ndr", "windows", "ransomware", "ddos", "akamai", "cloudflare", "forcepoint", "imperva", "trend micro", "sophos", "microsoft defender", "secure coding", "modelagem de ameaças", "dfir", "csirt", "iso 27002", "iso 22301", "cisco", "bloodhound", "nuclei", "snort", "suricata", "zeek"]
 

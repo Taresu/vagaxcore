@@ -176,3 +176,38 @@ def test_missing_certification_is_not_a_gap() -> None:
 @pytest.mark.parametrize(("written", "expected"), [("ITIL Foundation", "itil"), ("Burp", "burp suite")])
 def test_common_short_forms_are_recognized(written: str, expected: str) -> None:
     assert expected in _cv_skills(f"Experiência com {written}.")
+
+
+@pytest.mark.parametrize(
+    ("text", "skill"),
+    [
+        ("Inteligência Artificial aplicada a processos", "ia"),
+        ("Automação com IA", "ia"),
+        ("Projetos de AI e LLM", "ia"),
+        ("Business Intelligence", "business intelligence"),
+        ("Dashboards de BI", "business intelligence"),
+        ("Go com Docker", "go"),
+        ("Backend em Go e PostgreSQL", "go"),
+        ("Microsserviços em Go no Kubernetes", "go"),
+    ],
+)
+def test_resume_import_reads_short_skill_names(text: str, skill: str) -> None:
+    assert skill in match_cv_against_pack(text, load_pack("tech-br"))["skills"]
+
+
+@pytest.mark.parametrize(
+    ("text", "skill"),
+    [
+        ("E aí, vem com a gente? Python e SQL", "ia"),
+        ("E ai, se identificou? Vaga com LLM", "ia"),
+        ("Goiânia/GO, backend Python com Docker", "go"),
+        ("Aparecida de Goiânia - GO. Backend com PostgreSQL", "go"),
+        ("Apoio ao go-live do backend em Python", "go"),
+        ("Go-to-market e backend em Java", "go"),
+    ],
+)
+def test_ignored_phrases_are_not_skills(text: str, skill: str) -> None:
+    pack = load_pack("tech-br")
+    pack["keywords"] = {"only": [skill]}
+    pack["skill_families"] = {}
+    assert skill not in match_cv_against_pack(text, pack)["skills"]

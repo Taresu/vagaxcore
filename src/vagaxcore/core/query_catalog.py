@@ -81,10 +81,20 @@ def all_domain_terms(config: dict[str, Any]) -> list[str]:
     return values
 
 
-def _normalize(value: object) -> str:
-    normalized = unicodedata.normalize("NFKD", str(value or ""))
+def _fold(text: str) -> str:
+    normalized = unicodedata.normalize("NFKD", text)
     normalized = normalized.encode("ascii", "ignore").decode("ascii")
     return " ".join(normalized.casefold().split())
+
+
+_fold_term = functools.lru_cache(maxsize=8192)(_fold)
+_fold_document = functools.lru_cache(maxsize=16)(_fold)
+
+
+def _normalize(value: object) -> str:
+    """Fold case and accents, caching the short terms and the last few job texts."""
+    text = str(value or "")
+    return _fold_term(text) if len(text) <= 100 else _fold_document(text)
 
 
 @functools.lru_cache(maxsize=4096)
@@ -154,6 +164,7 @@ class SkillMatcher:
         self._config = config
         self._synonyms = _synonyms(config)
         self._names = {_normalize(term) for term in resume_vocabulary(config)} | set(self._synonyms)
+        self._names |= {_normalize(phrase) for phrase in config.get("ignored_phrases") or []}
         self._context = {
             _normalize(term): [_normalize(hint) for hint in hints or []]
             for term, hints in (config.get("ambiguous_terms") or {}).items()
