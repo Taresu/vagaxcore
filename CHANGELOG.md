@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Official SVG tab icons (`docs/icons/*.svg`), a Mermaid system mind map, and a documented project file-structure/architecture tree in `README.md` and `README.en.md`.
 - Domain packs accept `skill_families` (umbrella skill to specific tools) and `related_terms` (same area, used only for relevance), documented in `docs/SCHEMAS.md`.
 - The `tech-br` pack recognizes about 300 skills, adding security tools and frameworks (NIST, CIS Controls, EDR, WAF, Entra ID, Zscaler, Fortinet), infrastructure (Ansible, PowerShell, HashiCorp Vault, OpenVPN), backend and data (NestJS, Flask, Kafka, RabbitMQ, Databricks) and applied AI (LLM, RAG, MCP, LangChain, AI agents).
 - Domain packs accept `ambiguous_terms` for names that are also common words, such as `Make` and `Go`.
