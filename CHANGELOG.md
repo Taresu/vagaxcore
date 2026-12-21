@@ -27,6 +27,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The `design-br` pack records the tool written in the resume (`Hotjar`, `HTML`, `CSS`, `Wireframe`, `Blender`) instead of the first name of a related group, and `AI` no longer means Illustrator.
+- A collection started from the browser prints the failure reason in the terminal.
 - Resume import records the skills written in the resume (`Pytest` stays `pytest`, `PostgreSQL` stays `postgresql`) instead of the first name of a related group.
 - Gaps only list terms that appear in the job posting, including when it uses another name for the skill (`Mongo` for `mongodb`).
 - Overlapping names are told apart: `React Native` no longer counts as `react`, `Anthropic API` as `rest api`, `Azure AD` as `azure` or `SOC 2` as `soc`.
