@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Local `.docx` (Word) resume extraction (pure stdlib `zipfile` + XML parser with size limit and `<!DOCTYPE`/`<!ENTITY` rejection) and a deterministic local readability checklist (`audit_cv_readability()` / `inspect_cv_file()`) displayed inside `/configurar` after upload.
 - External job analyzer and saver (`+ Analisar vaga avulsa`): `POST /api/jobs/analyze`, `POST /api/jobs/manual`, `pipeline.evaluate_single_job()`, and persistent `data/manual_jobs.json` protected from filter drops across `--rerender` runs, with modal UI on `Vagas` and quick shortcut on `Hoje`.
 - Practical ATS formatting checklist (Canva, Word, multi-column PDFs, and Gupy form fields) in `docs/ATS.md` and `docs/ATS.en.md`.
+- **Update from the program itself:** an "Atualizar agora" button on `Hoje` and `/configurar`, and the `vcore update` command (`--check` only checks, `--yes` skips the question). It works for `.zip`, Git and Python package installs: downloads come only from GitHub Releases and must match the published SHA-256, the files in `data/` are copied to `data/backups` first, and the previous version returns if the new one does not start. Docker shows the right command to run on the computer.
+- Section **6. Atualizações** on `/configurar`, with the installed version and "Verificar agora", and a small badge on the other pages.
+- Desktop notification of a new version after a scheduled collection, once per version, on Linux, Windows and macOS.
+- `scripts/build_release.py` builds the files attached to a release.
 - Expanded `packs/tech-br.yml` to 500+ skills (550+ with certifications) covering AWS, Microsoft Azure, GCP, and Oracle/OCI services, AI/AI Agents/MCP/RAG/vector DBs, Microsoft Office/Excel/Power Platform, backend/frontend/mobile/data frameworks and docs, `ambiguous_terms` disambiguation, Tech/Cybersecurity `scope_alerts` (`it_general_support`, `tech_sales_marketing`, `tech_admin_drift`), and neutral `info_signals` (`oncall_shift`, `technical_test`, `travel_cnh`).
 - Pack-driven scope-creep alerts (`scope_alerts`), neutral informational badges (`info_signals`, including `Pede portfólio`), and track-scoped gap evaluation in `pipeline.py`, `Hoje`, and `Vagas` (with Raio-X details) so out-of-scope requirements (copywriting, scripts, video editing, Google Analytics, social media metrics, portfolio) flag attention points without penalizing a candidate's Fit score.
 - Design domain pack (`packs/design-br.yml`) and fictional persona (`examples/design-ux-ui/`) covering UX/UI & Product Design, Graphic & Visual Design, Branding, Motion/3D, Social Media, and UX Research, with Brazilian false-positive exclusions and pack-agnostic onboarding in `wizard.py` and `/configurar`.
@@ -26,10 +30,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- README (PT and EN): a short mind map at the top, and the long sections and the FAQ are now collapsible.
+- One update notice per moment: the banner appears only on `Hoje`, `vcore run` repeats it at most once a day and `vcore serve` leaves it to the page.
 - Fit now lists a tool requested by the job as a gap unless the profile names that tool, so scores can be lower than in 0.3.2 for the same profile. Re-import the resume or review the skills in **Configurar** to refresh profiles created earlier.
 
 ### Fixed
 
+- The `design-br` pack records the tool written in the resume (`Hotjar`, `HTML`, `CSS`, `Wireframe`, `Blender`) instead of the first name of a related group, and `AI` no longer means Illustrator.
+- A collection started from the browser prints the failure reason in the terminal.
 - Resume import records the skills written in the resume (`Pytest` stays `pytest`, `PostgreSQL` stays `postgresql`) instead of the first name of a related group.
 - Gaps only list terms that appear in the job posting, including when it uses another name for the skill (`Mongo` for `mongodb`).
 - Overlapping names are told apart: `React Native` no longer counts as `react`, `Anthropic API` as `rest api`, `Azure AD` as `azure` or `SOC 2` as `soc`.

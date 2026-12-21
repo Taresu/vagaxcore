@@ -238,7 +238,7 @@ def test_api_update_check_and_schedule_security(
             "latest_version": "0.4.0",
             "update_available": True,
             "release_url": "https://github.com/Taresu/vagaxcore/releases/tag/v0.4.0",
-            "update_command": update_check.UPDATE_COMMAND,
+            "update_command": "uv run vcore update",
             "checked_at": "2026-12-21T12:00:00+00:00",
             "cached": True,
             "source": "cache",

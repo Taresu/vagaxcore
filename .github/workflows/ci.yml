@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest]
+        os: [ubuntu-24.04, windows-latest, macos-latest]
         python-version: ["3.12"]
 
     runs-on: ${{ matrix.os }}
@@ -43,8 +43,13 @@ jobs:
       - name: Run unit tests
         run: uv run pytest -v
 
-      - name: Smoke test CLI (Ubuntu)
-        if: runner.os == 'Linux'
+      - name: Update real installs (.zip, Git, package and rollback)
+        run: uv run pytest -v tests/test_update_e2e.py
+        env:
+          VAGAXCORE_E2E: "1"
+
+      - name: Smoke test CLI (Linux and macOS)
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           uv run vcore init --non-interactive --pack tech-br --level estagio --city "Belo Horizonte" --state MG --data-dir "${{ runner.temp }}/vagaxcore-smoke"

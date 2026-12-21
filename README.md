@@ -25,6 +25,27 @@
 
 [English version](README.en.md) · [Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Como funciona](#como-funciona) · [Arquitetura](#estrutura-e-arquitetura-do-projeto) · [ATS](#o-que-é-um-ats-e-por-que-isso-importa) · [FAQ](#perguntas-frequentes-faq) · [Segurança](#segurança-e-privacidade)
 
+```mermaid
+mindmap
+  root((VagaXcore))
+    Busca
+      Gupy, Sólides e Quickin
+      LinkedIn público e Catho
+      Indeed e outras fontes
+    Avalia
+      Remove texto oculto
+      Junta vagas repetidas
+      Fit de 0 a 100 explicado
+    Organiza
+      Hoje e Vagas
+      Kanban de candidaturas
+      Lacunas do mercado
+    Protege
+      Dados no seu computador
+      Sem login obrigatório
+      Você decide onde se candidatar
+```
+
 ## Visão geral
 
 Buscar emprego ou estágio já exige tempo, planejamento e energia demais. Na era dos agentes de IA, esse desgaste aumentou: empresas filtram grandes volumes com sistemas **ATS**, enquanto plataformas ficam saturadas por candidaturas automáticas em massa.
@@ -86,14 +107,14 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 
 **ATS** (*Applicant Tracking System*, ou **Sistema de Rastreamento de Candidatos**) é o software usado por departamentos de RH e consultorias para receber currículos, extrair texto, aplicar perguntas eliminatórias, filtrar perfis por critérios ou palavras-chave e organizar processos seletivos em grande volume.
 
+<details>
+<summary><strong>Ver estudos sobre triagem automática e plataformas ATS no Brasil e no mundo</strong></summary>
+
 Evidências públicas verificadas mostram por que depender apenas do envio em massa prejudica quem procura emprego:
 
 - **Adoção quase universal ([Jobscan](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/)):** cerca de **97% a 99%** das empresas da Fortune 500 usam algum ATS (como Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS e Greenhouse).
 - **Perda de candidatos qualificados ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682)):** **88% dos empregadores** concordam que sistemas automatizados filtram candidatos qualificados em alta especialização (e **94%** em qualificação intermediária) por não casarem exatamente com os termos cadastrados.
 - **Impacto na percepção de justiça ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** meta-análise de **30 estudos** (**10.601 participantes**, **591 tamanhos de efeito**) indica menor percepção de justiça, confiança e atratividade em triagens algorítmicas frente à avaliação humana.
-
-<details>
-<summary><strong>Ver mais estudos (viés em IA, revisões sistemáticas) e plataformas ATS no Brasil e no mundo</strong></summary>
 
 - **Viés em triagem por modelos de linguagem ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** em mais de **3 milhões de comparações currículo-vaga**, modelos de embeddings favoreceram nomes associados a pessoas brancas em **85,1%** dos casos e nomes femininos em **11,1%**, com desvantagem interseccional acentuada para homens negros.
 - **Opacidade e governança ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), revisão sistemática de 51 artigos; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** destacam a natureza de "caixa-preta" de algoritmos comerciais e defendem auditoria independente e supervisão humana.
@@ -139,7 +160,7 @@ Antes de começar, tenha instalado:
 4. Na tela **Configurar**, escolha o pack da sua área (**Design (`design-br`)** ou **Tecnologia (`tech-br`)**), importe seu currículo (`.pdf`, `.txt` ou `.md`) ou preencha as preferências e clique em **Salvar preferências**.
 5. Clique em **Buscar vagas agora** na própria tela web (sem precisar digitar comandos). Mantenha a janela do script aberta enquanto usar o VagaXcore.
 
-> **Como atualizar quando você usa `.zip`:** baixe o novo `.zip`, extraia em outra pasta e copie apenas a pasta **`data/`** antiga para dentro da pasta nova. Suas vagas, candidaturas e preferências ficam preservadas.
+> **Para atualizar depois:** use o botão **Atualizar agora** na tela **Hoje**. Seus dados são preservados.
 
 </details>
 
@@ -319,7 +340,7 @@ docker compose build --no-cache && docker compose up -d
   uv sync --extra dev
   uv run ruff check src tests && uv run pytest -v
   ```
-- **Atalhos CLI:** `vagaxcore` e `vcore` executam o mesmo comando (`init`, `doctor`, `run`, `serve`, `schedule`).
+- **Atalhos CLI:** `vagaxcore` e `vcore` executam o mesmo comando (`init`, `doctor`, `run`, `serve`, `update`, `schedule`).
 
 </details>
 
@@ -360,32 +381,34 @@ Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computado
 <details>
 <summary><strong>Como atualizar para uma nova versão</strong></summary>
 
-O VagaXcore consulta a API pública de Releases do GitHub **no máximo 1 vez a cada 24 horas** (cache local em `data/cache/update_check.json`) e exibe um aviso discreto:
+A partir da **v0.4.0**, o próprio VagaXcore se atualiza. Antes de trocar qualquer arquivo, ele confere o download, copia seus dados para `data/backups` e, se a versão nova não iniciar, volta para a anterior.
 
-- **Na interface web:** faixa no topo das telas **Hoje** e **Configurar** com botão para as notas da versão e opção de ocultar.
-- **No terminal:** mensagem automática em `vcore doctor`, `vcore run` e `vcore serve`.
+| Como você instalou | Como atualizar |
+| --- | --- |
+| **`.zip`** ou **Git** | Botão **Atualizar agora** na tela **Hoje** ou em **Configurar > Atualizações**, ou `uv run vcore update` no terminal |
+| **Pacote Python** | O mesmo botão, ou `vcore update` |
+| **Docker** | `git pull --ff-only && docker compose up -d --build` na pasta do projeto |
 
-### Atualizar (Git + `uv`)
+O botão só aparece no computador em que o VagaXcore está instalado. Pelo celular você vê apenas o aviso.
 
-```bash
-git pull --ff-only && uv sync
-```
+> **Vem de uma versão anterior à v0.4.0?** Com Git, rode `git pull --ff-only && uv sync`. Com `.zip`, baixe o novo arquivo, extraia em outra pasta e copie a pasta **`data/`** antiga para dentro dela. Isso só é necessário uma vez.
 
-Se estiver usando Docker:
+### Verificar agora
 
-```bash
-git pull --ff-only
-docker compose build && docker compose up -d
-```
+Em **Configurar > Atualizações**, clique em **Verificar agora**, ou rode `uv run vcore update --check`.
+
+### Onde o aviso aparece
+
+A consulta ao GitHub acontece no máximo 1 vez a cada 24 horas, e cada lugar avisa sem repetir o outro:
+
+- **Tela Hoje:** uma faixa, que você pode ocultar até a próxima versão. Nas outras telas, só um selo **Atualizar** no menu (no celular, um ponto sobre a engrenagem).
+- **Terminal:** no máximo uma vez por dia em `vcore run`, e sempre em `vcore doctor`.
+- **Notificação do sistema:** uma por versão, depois de uma coleta agendada.
+- **GitHub:** clique em **Watch > Custom > Releases** ou assine o feed `https://github.com/Taresu/vagaxcore/releases.atom`.
 
 ### Desativar a verificação automática
 
-Defina `check_updates: false` no `data/config.yml` ou exporte `VAGAXCORE_NO_UPDATE_CHECK=1` no ambiente antes de rodar o `vcore`.
-
-### Receber avisos pelo GitHub ou leitor RSS
-
-- No repositório, clique em **Watch > Custom > Releases** para receber e-mail ou notificação apenas em novas versões.
-- Ou assine o feed Atom oficial: `https://github.com/Taresu/vagaxcore/releases.atom`.
+Defina `check_updates: false` no `data/config.yml` ou exporte `VAGAXCORE_NO_UPDATE_CHECK=1` no ambiente. O botão **Verificar agora** continua funcionando.
 
 </details>
 
@@ -398,41 +421,15 @@ Fontes públicas -> posting_guard (sanitização) -> Deduplicação + agrupament
 -> Filtros (nível, modalidade, contrato, janela) -> Frescor -> Fit (0 a 100) -> Telas locais
 ```
 
-### Mapa mental do sistema
-
-```mermaid
-mindmap
-  root((VagaXcore))
-    Fontes públicas
-      Gupy e Sólides MCP
-      Quickin e Catho
-      LinkedIn público
-      Indeed e Glassdoor
-      ProgramaThor e MeuHome
-    Motor local
-      posting_guard
-      Deduplicação e multi-cidade
-      Modalidade e frescor
-      Fit 0 a 100
-    5 telas locais
-      Hoje
-      Vagas e Raio-X
-      Candidaturas Kanban
-      Mercado e Lacunas
-      Configurar
-    Privacidade e controle
-      100% local em data/
-      Sem login obrigatório
-      Sem auto-apply
-      Plugins e schemas v1
-```
-
 ### Estrutura e arquitetura do projeto
+
+<details>
+<summary><strong>Ver as pastas do projeto</strong></summary>
 
 ```text
 vagaxcore/
 ├── src/vagaxcore/
-│   ├── cli.py           # CLI vagaxcore / vcore: init, doctor, run, serve e schedule
+│   ├── cli.py           # CLI vagaxcore / vcore: init, doctor, run, serve, update e schedule
 │   ├── pipeline.py      # Orquestração: coleta, posting_guard, dedup, filtros, Fit e saída
 │   ├── core/            # Config, cache, filelock, posting_guard, frescor, saúde, plugins e agendador
 │   ├── sources/         # Coletores públicos sem login, BYOK linkedin_posts, modalidade e employer_page
@@ -452,9 +449,14 @@ vagaxcore/
 └── data/                # Criada em execução (ignorada pelo Git): perfil, vagas e candidaturas
 ```
 
+</details>
+
 ### Composição transparente do Fit (0 a 100)
 
 O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS:
+
+<details>
+<summary><strong>Ver os quatro critérios e seus pesos</strong></summary>
 
 | Dimensão | Peso | O que avalia |
 | --- | --- | --- |
@@ -463,9 +465,14 @@ O **Fit** avalia a **vaga para o candidato** com base em evidências reais regis
 | **Localização** | 0 a 20 | Aderência geográfica configurada por cidade/região metropolitana, estado, trabalho remoto ou fora da região. |
 | **Nível / Senioridade** | 0 a 15 | Alinhamento com os níveis selecionados (`estágio`, `trainee`, `júnior`, `pleno` e/ou `sênior`), dando 15/15 a qualquer nível marcado nas preferências. |
 
+</details>
+
 Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `presencial` ou `tanto faz`) e **tipo de contrato** (`estágio`, `trainee`, `CLT`, `PJ` ou `tanto faz`). Anúncios que omitem esses campos continuam visíveis para evitar falsos negativos.
 
 ### Fontes públicas, modos de senioridade e Pack Tech Brasil
+
+<details>
+<summary><strong>Ver fontes, personas de teste e packs</strong></summary>
 
 - **Fontes públicas sem login:** API do portal Gupy, [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Enriquecimento com cache:** `fetch_detail()` busca detalhes adicionais em Gupy, Sólides e Catho (apenas domínios permitidos) e reutiliza cache persistente em `data/cache/job_details_cache.json`.
@@ -479,6 +486,8 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 - **Packs disponíveis (`packs/`):**
   - **`tech-br.yml`:** mais de 500 habilidades (550+ contando certificações) em 8 trilhas Tech e Cibersegurança, incluindo AWS/Azure/GCP/Oracle, IA e Agentes de IA (MCP, RAG, LLMs, bancos vetoriais), Pacote Office/Excel/Power Platform, frameworks e documentação, além de `ambiguous_terms`, `scope_alerts` (suporte geral, comercial/social media, rotinas administrativas/SAC) e selos neutros (**`Plantão / Escala`**, **`Possui teste técnico`**, **`Exige CNH / Viagens`**).
   - **`design-br.yml`:** sinônimos PT/EN para 6 trilhas de Design (Figma, Adobe Creative Cloud, Design Systems, Branding, Motion, Research), `meuhome.areas: ["Design"]`, `programathor` desativado por padrão, exclusões contra falsos positivos (sobrancelhas, unhas, cílios, interiores, moda), alertas de desvio/acúmulo de função (`scope_alerts` para Social Media/métricas, copy/roteiro e vídeo/captação) e selo neutro **`Pede portfólio`** sem penalizar o Fit.
+
+</details>
 
 ### Personalize ou faça um fork
 
@@ -494,6 +503,9 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 
 ### Segurança e privacidade
 
+<details>
+<summary><strong>Ver as proteções em detalhe</strong></summary>
+
 - **Local por padrão:** escuta apenas em `127.0.0.1:7433` (zero exposição na rede).
 - **Cabeçalhos endurecidos:** `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `CSP: frame-ancestors 'self'` e `Cache-Control: no-store` nas rotas `/api/`.
 - **Higienização de anúncios (`posting_guard`):** remove HTML oculto, comentários, caracteres Unicode invisíveis de ofuscação e diretivas explícitas de *prompt injection* antes da pontuação e exibição.
@@ -501,41 +513,67 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 - **Acesso remoto privado e CSRF:** suporte a [Tailscale Serve](https://tailscale.com/kb/1312/serve) com cookie HMAC, limite de tentativas e checagem de `Origin` / `Sec-Fetch-Site`.
 - **Persistência confiável:** escrita atômica em UTF-8 e locks multiplataforma via [`filelock`](https://py-filelock.readthedocs.io/en/latest/).
 
+</details>
+
 ---
 
 ## Perguntas frequentes (FAQ)
 
-### O que é o VagaXcore?
+<details>
+<summary><strong>O que é o VagaXcore?</strong></summary>
 
 O VagaXcore é um agregador e triador local de vagas gratuito e de código aberto (licença MIT). Ele coleta oportunidades públicas no Brasil, calcula um índice transparente de aderência (Fit de 0 a 100) entre cada vaga e o seu currículo e oferece um Kanban local de candidaturas, sem enviar seus dados para servidores de terceiros.
 
-### O que é um ATS (Applicant Tracking System)?
+</details>
+
+<details>
+<summary><strong>O que é um ATS (Applicant Tracking System)?</strong></summary>
 
 ATS (*Applicant Tracking System*, ou Sistema de Rastreamento de Candidatos) é o software que empresas usam para receber currículos, extrair texto, aplicar perguntas eliminatórias e filtrar ou ordenar candidaturas em alto volume, como Gupy, Sólides, Quickin, Workday e Greenhouse. Veja definições, estudos e estatísticas verificadas em [docs/ATS.md](docs/ATS.md).
 
-### O VagaXcore envia meu currículo para algum servidor?
+</details>
+
+<details>
+<summary><strong>O VagaXcore envia meu currículo para algum servidor?</strong></summary>
 
 Não. Tudo roda localmente no seu computador (ou no seu próprio container Docker), e seus arquivos ficam apenas na pasta `data/` (ignorada pelo Git). O programa só faz requisições de leitura às fontes públicas de vagas configuradas (e, se você ativar manualmente uma chave BYOK no `.env`, ao provedor de busca escolhido).
 
-### O VagaXcore faz candidatura automática (auto-apply) ou usa minha conta do LinkedIn?
+</details>
+
+<details>
+<summary><strong>O VagaXcore faz candidatura automática (auto-apply) ou usa minha conta do LinkedIn?</strong></summary>
 
 Não. O VagaXcore exclui propositalmente robôs de candidatura em massa e raspagem autenticada do LinkedIn (`li_at`), para evitar spam e proteger a sua conta. A coleta do LinkedIn é feita apenas em rotas públicas (sem login) e a decisão de se candidatar é sempre humana.
 
-### O Fit (0 a 100) simula o algoritmo da Gupy ou de outro ATS?
+</details>
+
+<details>
+<summary><strong>O Fit (0 a 100) simula o algoritmo da Gupy ou de outro ATS?</strong></summary>
 
 Não. O Fit não é simulador oficial de algoritmos proprietários nem uma nota punitiva para o candidato. Ele faz o caminho inverso: uma triagem local transparente que avalia se a **vaga faz sentido para você**, somando Requisitos (/45), Área (/20), Localização (/20) e Nível (/15).
 
-### Quais formatos de currículo são aceitos? Funciona com PDF escaneado?
+</details>
+
+<details>
+<summary><strong>Quais formatos de currículo são aceitos? Funciona com PDF escaneado?</strong></summary>
 
 O VagaXcore aceita PDF com texto selecionável, TXT e Markdown (`.md`). Não há OCR integrado: fotos, PNG/JPG e PDFs digitalizados precisam passar por OCR local e revisão antes da importação. PDFs protegidos por senha ou corrompidos são recusados preservando os dados já salvos.
 
-### Preciso saber programar ou usar o terminal para configurar?
+</details>
+
+<details>
+<summary><strong>Preciso saber programar ou usar o terminal para configurar?</strong></summary>
 
 Não para o dia a dia. Após instalar as dependências e iniciar o servidor (`uv run vcore serve`), a tela **`/configurar`** abre automaticamente no navegador para importar o currículo e ajustar níveis, modalidade, contrato, trilhas, cidades e fontes sem editar YAML manualmente.
 
-### Posso adaptar o VagaXcore para outra profissão fora de Tecnologia?
+</details>
+
+<details>
+<summary><strong>Posso adaptar o VagaXcore para outra profissão fora de Tecnologia?</strong></summary>
 
 Sim. O projeto é MIT e desacoplado por *domain packs* (`packs/`), schemas versionados e pontos de extensão (`entry_points`). Você pode fazer um fork para adaptar filtros e sinônimos à sua área ou publicar um pack separado seguindo [docs/SCHEMAS.md](docs/SCHEMAS.md).
+
+</details>
 
 ---
 

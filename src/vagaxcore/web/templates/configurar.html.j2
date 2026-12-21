@@ -36,7 +36,6 @@
     </div>
     {% endif %}
 
-    <section id="update-banner" class="update-banner" hidden aria-live="polite"></section>
 
     <section class="card" aria-label="Importar currículo opcional">
       <h2 style="margin-top:0">1. Importar currículo (opcional)</h2>
@@ -249,6 +248,18 @@
         <code id="schedule-host-cmd">{{ schedule_info.host_command }}</code>
       </p>
       <pre id="schedule-preview" class="schedule-preview" hidden></pre>
+    </section>
+
+    <section class="card" id="atualizacoes" aria-label="Atualizações do VagaXcore">
+      <h2 style="margin-top:0">6. Atualizações</h2>
+      <p class="subtitle" id="update-summary" role="status" aria-live="polite">Consultando a versão instalada...</p>
+      <p class="subtitle" id="update-manual" hidden>Para atualizar, use no computador: <code id="update-command"></code></p>
+      <div class="setup-actions" style="margin-bottom:0">
+        <button type="button" class="btn btn-primary" data-update-apply hidden>Atualizar agora</button>
+        <button type="button" class="btn" id="btn-update-check">Verificar agora</button>
+        <a class="btn" id="update-notes" href="https://github.com/Taresu/vagaxcore/releases" target="_blank" rel="noopener noreferrer">Ver novidades</a>
+      </div>
+      <p class="subtitle" style="margin-top:12px">Antes de atualizar, seus dados são copiados para <code>data/backups</code>. Suas vagas, candidaturas e preferências são mantidas.</p>
     </section>
   </main>
 
@@ -636,57 +647,6 @@
       }
     })();
 
-    (async function checkReleaseUpdate() {
-      const banner = document.getElementById('update-banner');
-      if (!banner) return;
-      try {
-        const res = await fetch('/api/update-check');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.update_available || !data.latest_version) return;
-        const dismissedKey = 'vagaxcore_dismissed_update';
-        try {
-          if (window.localStorage && localStorage.getItem(dismissedKey) === data.latest_version) return;
-        } catch (_err) { /* ignore storage errors */ }
-
-        const msg = document.createElement('div');
-        const strong = document.createElement('strong');
-        strong.textContent = `Nova versão disponível: v${data.latest_version}`;
-        const detail = document.createElement('span');
-        detail.textContent = ` (você está na v${data.current_version}). Atualize com: `;
-        const cmd = document.createElement('code');
-        cmd.textContent = data.update_command || 'git pull --ff-only && uv sync';
-        msg.append(strong, detail, cmd);
-
-        const actions = document.createElement('div');
-        actions.className = 'update-banner-actions';
-        const releaseUrl = String(data.release_url || '');
-        if (releaseUrl.startsWith('https://github.com/Taresu/vagaxcore/releases')) {
-          const link = document.createElement('a');
-          link.className = 'btn btn-sm btn-primary';
-          link.href = releaseUrl;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = 'Ver notas da versão';
-          actions.append(link);
-        }
-        const dismiss = document.createElement('button');
-        dismiss.type = 'button';
-        dismiss.className = 'btn btn-sm';
-        dismiss.textContent = 'Ocultar';
-        dismiss.addEventListener('click', () => {
-          banner.hidden = true;
-          try {
-            if (window.localStorage) localStorage.setItem(dismissedKey, data.latest_version);
-          } catch (_err) { /* ignore storage errors */ }
-        });
-        actions.append(dismiss);
-
-        banner.textContent = '';
-        banner.append(msg, actions);
-        banner.hidden = false;
-      } catch (_err) { /* offline */ }
-    })();
   </script>
 </body>
 </html>

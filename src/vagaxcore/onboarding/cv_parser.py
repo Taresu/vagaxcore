@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from pypdf import PdfReader
 from pypdf.errors import FileNotDecryptedError, PdfReadError
@@ -15,7 +16,26 @@ from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
 
 _MAX_DOCX_XML_BYTES = 10 * 1024 * 1024
 _EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
+_URL_TOKEN_RE = re.compile(r"(?:https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:/[^\s,;)>\]]*)?")
 _METRIC_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|mil|k\b|x\b|dias?|meses|anos?|usuarios?|clientes?|projetos?|requisicoes|req/s)", re.I)
+
+
+def _extract_cv_hosts(cv_text: str) -> set[str]:
+    """Parse candidate domain hostnames from URL/domain tokens inside CV text."""
+    hosts: set[str] = set()
+    for token in _URL_TOKEN_RE.findall(cv_text or ""):
+        probe = token if "://" in token else f"https://{token}"
+        try:
+            host = (urlsplit(probe).hostname or "").lower().removeprefix("www.")
+        except ValueError:
+            continue
+        if host:
+            hosts.add(host)
+    return hosts
+
+
+def _has_host(hosts: set[str], domain: str) -> bool:
+    return any(h == domain or h.endswith("." + domain) for h in hosts)
 
 
 def _fold(text: str) -> str:
@@ -256,14 +276,26 @@ def audit_cv_readability(
         })
 
     # 3. Contact & portfolio/repo links
+    hosts = _extract_cv_hosts(cv_text or "")
     has_email = bool(_EMAIL_RE.search(cv_text or ""))
-    has_linkedin = "linkedin.com" in folded
+    has_linkedin = _has_host(hosts, "linkedin.com")
+    has_portfolio_word = bool(re.search(r"\bportfolio\b", folded))
     is_design = pack_name == "design-br"
     if is_design:
-        has_work_link = any(k in folded for k in ("behance", "dribbble", "portfolio", "figma.com/@"))
+        has_work_link = (
+            _has_host(hosts, "behance.net")
+            or _has_host(hosts, "dribbble.com")
+            or _has_host(hosts, "figma.com")
+            or has_portfolio_word
+        )
         work_label = "portfólio (Behance, Dribbble ou site)"
     else:
-        has_work_link = any(k in folded for k in ("github.com", "gitlab.com", "portfolio", "behance"))
+        has_work_link = (
+            _has_host(hosts, "github.com")
+            or _has_host(hosts, "gitlab.com")
+            or _has_host(hosts, "behance.net")
+            or has_portfolio_word
+        )
         work_label = "GitHub, GitLab ou portfólio"
 
     if has_email and (has_linkedin or has_work_link):
