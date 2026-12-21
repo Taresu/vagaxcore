@@ -323,6 +323,13 @@ textarea:focus-visible {
   letter-spacing: -0.02em;
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
 .subtitle {
   margin: 4px 0 0;
   color: var(--muted);

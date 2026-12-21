@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+echo "=================================================="
+echo "  VagaXcore - Inicio rapido (macOS / Linux)"
+echo "=================================================="
+echo
+
+UV_CMD=""
+if command -v uv >/dev/null 2>&1; then
+  UV_CMD="uv"
+elif [ -x "$HOME/.local/bin/uv" ]; then
+  UV_CMD="$HOME/.local/bin/uv"
+fi
+
+if [ -z "$UV_CMD" ]; then
+  echo "[1/3] Instalando o uv (gerenciador rapido de Python)..."
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  if [ -x "$HOME/.local/bin/uv" ]; then
+    UV_CMD="$HOME/.local/bin/uv"
+  elif command -v uv >/dev/null 2>&1; then
+    UV_CMD="uv"
+  fi
+fi
+
+if [ -z "$UV_CMD" ]; then
+  echo "Nao foi possivel localizar o uv automaticamente."
+  echo "Instale em: https://docs.astral.sh/uv/getting-started/installation/"
+  exit 1
+fi
+
+echo "[2/3] Preparando o ambiente local..."
+"$UV_CMD" sync
+
+echo "[3/3] Abrindo o VagaXcore em http://127.0.0.1:7433 ..."
+echo "Mantenha esta janela aberta enquanto usar o navegador. Para encerrar: Ctrl+C."
+echo
+(
+  sleep 2
+  if command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "http://127.0.0.1:7433" >/dev/null 2>&1 || true
+  elif command -v open >/dev/null 2>&1; then
+    open "http://127.0.0.1:7433" >/dev/null 2>&1 || true
+  fi
+) &
+
+exec "$UV_CMD" run vcore serve

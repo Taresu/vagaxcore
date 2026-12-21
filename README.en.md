@@ -126,7 +126,22 @@ You only need two tools installed:
 
 **Supported resumes:** PDF with extractable text, TXT, or Markdown. Scanned, password-protected, or corrupt PDFs are rejected (and import stops without overwriting existing data if no pack-recognized skills are found). For multi-column or unusual PDF layouts, review imported skills in `data/candidate_profile.yml` or inside the **Configurar** screen.
 
-**Fastest path (browser-first setup):** after installing dependencies (`uv sync`), simply run `uv run vcore serve` and open **`http://127.0.0.1:7433`**. On first launch, VagaXcore redirects automatically to **`/configurar`**, where you can upload your resume and configure seniority levels, work model, contract type, tracks, cities, and sources with zero manual YAML editing.
+**Fastest path (browser-first setup):** after installing dependencies (`uv sync`), simply run `uv run vcore serve` and open **`http://127.0.0.1:7433`**. On first launch, VagaXcore redirects automatically to **`/configurar`**, where you can upload your resume and configure domain pack (`tech-br` or `design-br`), seniority levels, work model, contract type, tracks, cities, and sources with zero manual YAML editing.
+
+<details>
+<summary><strong>Downloaded the <code>.zip</code> (no Git or terminal needed)</strong></summary>
+
+1. **Extract the `.zip` archive** to a simple folder (for example, `Documents\vagaxcore-main`).
+2. **Launch with one click:**
+   - **Windows 11:** double-click **`iniciar-windows.bat`**.
+   - **macOS or Linux:** run `./iniciar-mac-linux.sh` (or double-click if your file manager allows launching scripts).
+3. On first run, the script installs `uv` automatically (if missing), syncs dependencies, and opens **`http://127.0.0.1:7433`** in your browser.
+4. On the **Configurar** screen, pick your field's pack (**Design (`design-br`)** or **Tech (`tech-br`)**), upload your resume (`.pdf`, `.txt`, or `.md`) or fill in your preferences, and click **Salvar preferências**.
+5. Click **Buscar vagas agora** directly inside the browser (no CLI commands needed). Keep the launcher window open while using VagaXcore.
+
+> **Updating from a `.zip`:** download the new `.zip`, extract it to a new folder, and copy only your old **`data/`** directory into the new folder. Your jobs, applications, and preferences stay intact.
+
+</details>
 
 <details>
 <summary><strong>Linux or macOS (Bash/Zsh): complete guide</strong></summary>
@@ -425,10 +440,13 @@ vagaxcore/
 │   ├── onboarding/      # Local CV parser (.pdf/.txt/.md) and vcore init wizard
 │   └── web/             # Hardened Flask server, static CSS/JS, and 5 screen templates
 ├── packs/
-│   └── tech-br.yml      # Curated PT/EN Technology and Cybersecurity pack
-├── examples/            # Fictional personas: tech-junior, tech-estagio, and tech-seguranca
+│   ├── tech-br.yml      # Curated PT/EN Technology and Cybersecurity pack
+│   └── design-br.yml    # Curated PT/EN Design pack (UX/UI, Graphic, Branding, Motion, Research)
+├── examples/            # Fictional personas: tech-junior, tech-estagio, tech-seguranca, design-ux-ui
 ├── docs/                # ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, icons, and screenshots
 ├── tests/               # pytest suite: scoring, security, sources, setup, and plugins
+├── iniciar-windows.bat  # Double-click starter script for Windows .zip users
+├── iniciar-mac-linux.sh # Quick-start launcher script for macOS and Linux
 ├── Dockerfile           # Optional isolated image (non-root, read_only)
 ├── docker-compose.yml   # Local container execution bound to 127.0.0.1:7433
 └── data/                # Created at runtime (gitignored): profile, jobs, and applications
@@ -452,11 +470,14 @@ You can also filter by **preferred work model** (`remote`, `hybrid`, `on-site`, 
 - **Public no-login sources:** Gupy portal API, [Sólides official public candidate MCP](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (incremental sitemap and JSON-LD), LinkedIn public guest search, Catho, Indeed BR and Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co, and MeuHome. Technical notes live in [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Cached detail enrichment:** `fetch_detail()` fetches extra details from Gupy, Sólides, and Catho (allowlisted domains only) and persists them in `data/cache/job_details_cache.json`.
 - **Optional BYOK discovery (`.env`):** public LinkedIn hiring posts (`linkedin_posts`) using your own Tavily, Serper, or Brave API key.
-- **3 fictional sample personas ready to test:**
+- **4 fictional sample personas ready to test:**
   - **Graduated / Junior** (`examples/tech-junior/`): backend/fullstack junior in São Paulo.
   - **Internship** (`examples/tech-estagio/`): `only_internships: true`, inverted curve, and Gupy `vacancy_type_internship` sweep.
   - **Information Security / Cybersecurity** (`examples/tech-seguranca/`): automatic `query_tiers: ["security"]` routing covering SOC/Blue Team, CSIRT, AppSec, DevSecOps, Pentest/Red Team, Cloud Security, Vulnerability Management, IAM, GRC, and Network Security.
-- **Tech BR pack (`packs/tech-br.yml`):** PT/EN synonyms across 8 tech tracks (Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, and Security & Cybersecurity) plus exclusions for non-IT physical/occupational safety roles.
+  - **UX/UI & Graphic Design** (`examples/design-ux-ui/`): powered by `packs/design-br.yml` (Belo Horizonte / Remote), covering UX/UI, Product Design, Graphic/Visual, Branding, Motion/3D, Social Media, and UX Research.
+- **Included domain packs (`packs/`):**
+  - **`tech-br.yml`:** PT/EN synonyms across 8 tech tracks plus exclusions for non-IT roles.
+  - **`design-br.yml`:** PT/EN synonyms across 6 design tracks (Figma, Adobe Creative Cloud, Design Systems, Branding, Motion, Research), `meuhome.areas: ["Design"]`, `programathor` disabled by default, and exclusions for common false positives (beauty/lash/nail/eyebrow, interior, and fashion design).
 
 ### Customize or fork it
 
