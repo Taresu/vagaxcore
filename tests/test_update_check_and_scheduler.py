@@ -1,6 +1,9 @@
 """Tests for cached update notifications and flexible cross-platform scheduling."""
 from __future__ import annotations
 
+import os
+import shutil
+import subprocess
 import sys
 import urllib.error
 import xml.etree.ElementTree as ET
@@ -301,3 +304,26 @@ def test_windows_status_survives_output_that_is_not_utf8(tmp_path: Path, monkeyp
     assert status["installed"] is False
     assert "arquivo especificado" in status["output"]
     assert scheduler.remove_schedule(platform_override="win32", data_dir=tmp_path)["removed"] is True
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="uses the way Python reads other programs on Windows")
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
+def test_configurar_opens_when_windows_answers_in_portuguese(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    (tools / "answer.txt").write_bytes("ERRO: O sistema não pode encontrar o arquivo especificado.\r\n".encode("cp850"))
+    (tools / "schtasks.cmd").write_bytes(b'@type "%~dp0answer.txt" 1>&2\r\n@exit /b 1\r\n')
+    monkeypatch.setenv("PATH", f"{tools}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setattr(scheduler, "_in_container", lambda: False)
+    tool = shutil.which("schtasks")
+    assert tool is not None
+    assert Path(tool).parent == tools
+
+    # The failure being guarded against: a strict read loses the whole answer.
+    if sys.flags.utf8_mode:
+        assert subprocess.run([tool], capture_output=True, text=True, check=False).stderr is None
+
+    client = create_app(tmp_path / "data", include_entry_points=False).test_client()
+
+    assert client.get("/configurar").status_code == 200
+    assert client.get("/api/schedule").get_json()["installed"] is False
