@@ -1,6 +1,8 @@
-# VagaXcore
-
 <div align="center">
+
+<img src="src/vagaxcore/web/static/favicon.svg" width="88" height="88" alt="VagaXcore logo">
+
+# VagaXcore
 
 <pre>
                                    ██╗     ██╗                                  
@@ -24,7 +26,7 @@
 
 ### [Download and install](https://vagaxcore.thales-salata.dev/)
 
-Windows, macOS, and Linux, no coding needed (page in Portuguese)
+Available for Windows, macOS, and Linux (page in Portuguese)
 
 ---
 
@@ -35,7 +37,7 @@ Windows, macOS, and Linux, no coding needed (page in Portuguese)
 </div>
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"git0": "#0f766e", "gitBranchLabel0": "#ffffff", "cScale1": "#0e7490", "cScaleLabel1": "#ffffff", "cScaleInv1": "#0e7490", "cScale2": "#1d5fa8", "cScaleLabel2": "#ffffff", "cScaleInv2": "#1d5fa8", "cScale3": "#526277", "cScaleLabel3": "#ffffff", "cScaleInv3": "#526277", "cScale4": "#4c5aa8", "cScaleLabel4": "#ffffff", "cScaleInv4": "#4c5aa8"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
 mindmap
   root((VagaXcore))
     Collects
@@ -103,7 +105,7 @@ Searching for a job or internship already demands enough time, planning, and ene
 
 ## Getting started
 
-No coding needed. The interface is in Portuguese.
+This is the fastest way. Prefer Git, Docker, or the terminal? See [More options](#more-options). The interface is in Portuguese.
 
 1. **Download** [**vagaxcore.zip**](https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip).
 2. **Extract** it somewhere permanent, such as your home folder. Your data lives in that folder.

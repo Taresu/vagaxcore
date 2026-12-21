@@ -14,7 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- The README mind map uses the project colors and stays readable in light and dark themes.
+- The README shows the logo, and its mind map gives each branch a distinct color, readable in light and dark themes.
 - The README opens with a plain summary, a separate download link and menu, and shows how to install before the comparisons.
 
 ## [0.4.0] - 2026-12-21
