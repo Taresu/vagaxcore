@@ -96,57 +96,69 @@ fetch('https://api.github.com/repos/Taresu/vagaxcore/releases/latest')
   })
   .catch(() => {});
 
-// The X-ray in the header answers to what the visitor knows.
+// The X-ray in the header answers to the area and to what the visitor knows.
 function setupXray() {
-  const jobItems = [...document.getElementById('xray-job').children];
-  const youItems = [...document.getElementById('xray-you').children];
-  const names = jobItems.map((item) => item.textContent);
-  const known = names.map((_, index) => !jobItems[index].classList.contains('gap'));
-  const list = document.getElementById('xray-you');
-  list.setAttribute('aria-label', 'Marque o que você sabe');
+  const xray = document.getElementById('xray');
+  const job = document.getElementById('xray-job');
+  const you = document.getElementById('xray-you');
+  const areas = [...xray.querySelectorAll('[data-terms]')];
+  let terms = [];
 
-  const buttons = names.map((name, index) => {
-    const skill = document.createElement('button');
-    skill.type = 'button';
-    skill.textContent = name;
-    skill.addEventListener('click', () => {
-      known[index] = !known[index];
-      update();
-      const missing = names.filter((_, i) => !known[i]);
-      document.getElementById('xray-status').textContent = `Nota ${score()} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
+  function update(announce) {
+    terms.forEach(({ known, wanted, button }) => {
+      wanted.classList.toggle('gap', !known);
+      button.parentElement.classList.toggle('gap', !known);
+      button.setAttribute('aria-pressed', String(known));
     });
-    youItems[index].replaceChildren(skill);
-    return skill;
-  });
-
-  const score = () => OTHER_POINTS + requirementPoints(known.filter(Boolean).length, names.length);
-  function update() {
-    names.forEach((_, index) => {
-      jobItems[index].classList.toggle('gap', !known[index]);
-      youItems[index].classList.toggle('gap', !known[index]);
-      buttons[index].setAttribute('aria-pressed', String(known[index]));
-    });
-    document.getElementById('xray-score').textContent = score();
-    document.getElementById('xray').style.setProperty('--known', known.filter(Boolean).length / names.length);
+    const missing = terms.filter(({ known }) => !known).map(({ name }) => name);
+    const total = terms.length;
+    const score = OTHER_POINTS + requirementPoints(total - missing.length, total);
+    document.getElementById('xray-score').textContent = score;
+    xray.style.setProperty('--known', (total - missing.length) / total);
+    if (announce) {
+      document.getElementById('xray-status').textContent = `Nota ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
+    }
   }
-  update();
-  document.getElementById('xray-note').textContent = 'Toque no que você sabe. Aqui, área, cidade e nível já combinam e somam 55 pontos.';
+
+  function show(area, announce = false) {
+    for (const other of areas) other.setAttribute('aria-pressed', String(other === area));
+    terms = area.dataset.terms.split(',').map((name, index, all) => {
+      const term = { name, known: index < all.length - 1, wanted: document.createElement('li'), button: document.createElement('button') };
+      term.wanted.textContent = name;
+      term.button.type = 'button';
+      term.button.textContent = name;
+      term.button.addEventListener('click', () => { term.known = !term.known; update(true); });
+      return term;
+    });
+    job.replaceChildren(...terms.map(({ wanted }) => wanted));
+    you.replaceChildren(...terms.map(({ button }) => {
+      const item = document.createElement('li');
+      item.append(button);
+      return item;
+    }));
+    update(announce);
+  }
+
+  for (const area of areas) area.addEventListener('click', () => show(area, true));
+  you.setAttribute('aria-label', 'Marque o que você sabe');
+  document.getElementById('xray-note').textContent = 'Escolha a sua área e toque no que você sabe. O exemplo parte de 55 pontos, porque área, cidade e nível já combinam.';
+  show(areas[0]);
 }
 setupXray();
 
 // The title goes through its verbs once and stops, in under 5 seconds (WCAG 2.2.2), so it needs no
 // pause button. Screen readers always get the fixed text.
-const VERBS = ['Compare', 'Priorize', 'Organize', 'Acompanhe', 'Encontre'];
+const VERBS = ['Compare', 'Acompanhe', 'Encontre'];
 const verb = document.getElementById('verb');
 
 async function showVerbs() {
-  const timing = { duration: 240, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
+  const timing = { duration: 350, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
   for (const next of VERBS) {
-    await new Promise((resolve) => { setTimeout(resolve, 520); });
+    await new Promise((resolve) => { setTimeout(resolve, 1300); });
     await verb.animate({ transform: ['none', 'translateY(-115%)'] }, timing).finished;
     verb.textContent = next;
     await verb.animate({ transform: ['translateY(115%)', 'none'] }, timing).finished;
   }
 }
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(showVerbs, 500);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) showVerbs();

@@ -46,5 +46,7 @@ test('recognizes each system, including phones that look like computers', () => 
 
 test('the example score follows the program', () => {
   // tests/test_launchers_and_release.py checks the same numbers against fit_engine.py.
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map((known) => requirementPoints(known, 5)), [1, 10, 18, 27, 35, 44]);
+  const points = (total) => Array.from({ length: total + 1 }, (_, known) => requirementPoints(known, total));
+  assert.deepEqual(points(5), [1, 10, 18, 27, 35, 44]);
+  assert.deepEqual(points(6), [0, 8, 15, 22, 30, 38, 45]);
 });

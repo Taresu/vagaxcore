@@ -119,6 +119,29 @@ def test_reload_waits_until_the_code_is_valid_again(tmp_path: Path) -> None:
 def test_website_example_uses_the_real_score() -> None:
     from vagaxcore.scoring.fit_engine import requirements_part
 
-    skills = ["python", "sql", "docker", "git", "kafka"]
-    points = [requirements_part(skills[:known], skills[known:])[0] for known in range(6)]
-    assert points == [1, 10, 18, 27, 35, 44]  # Also in cloudflare/worker.test.mjs, for site/score.js.
+    # The same numbers are in cloudflare/worker.test.mjs, for site/score.js.
+    expected = {5: [1, 10, 18, 27, 35, 44], 6: [0, 8, 15, 22, 30, 38, 45]}
+    for total, points in expected.items():
+        terms = [f"term {index}" for index in range(total)]
+        assert [
+            requirements_part(terms[:known], terms[known:])[0] for known in range(total + 1)
+        ] == points
+
+
+
+def test_website_example_uses_only_terms_the_packs_know() -> None:
+    import re
+
+    from vagaxcore.core.config import load_pack
+
+    known = {
+        term
+        for pack in ("tech-br", "design-br")
+        for terms in load_pack(pack)["keywords"].values()
+        for term in terms
+    }
+    html = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    examples = re.findall(r'data-terms="([^"]+)"', html)
+    assert len(examples) == 5
+    assert all(len(terms.split(",")) == 6 for terms in examples)  # Fewer would not start at 55.
+    assert {term.lower() for terms in examples for term in terms.split(",")} <= known

@@ -4,5 +4,7 @@ export const OTHER_POINTS = 20 + 20 + 15; // Area, location and level, all a mat
 
 export function requirementPoints(known, total) {
   const prior = (2 * Math.max(0, 6 - total)) / 6;
-  return Math.round((45 * (known + prior / 2)) / (total + prior));
+  const points = (45 * (known + prior / 2)) / (total + prior);
+  const rounded = Math.round(points);
+  return rounded - points === 0.5 && rounded % 2 ? rounded - 1 : rounded; // Python rounds halves to even.
 }

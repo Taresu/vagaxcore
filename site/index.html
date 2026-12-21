@@ -37,7 +37,7 @@
     <section class="hero wrap">
       <div>
         <h1><span class="sr">Encontre</span> <span class="verb" aria-hidden="true"><span id="verb">Encontre</span></span> as vagas que combinam com o seu currículo</h1>
-        <p class="lead">O VagaXcore busca vagas em sites públicos, compara cada uma com a sua experiência e mostra de onde veio a nota. É gratuito, não pede login e roda no seu computador.</p>
+        <p class="lead">O VagaXcore busca vagas em sites públicos, compara cada uma com a sua experiência e mostra de onde veio a nota. É gratuito, não pede login e roda no seu computador. Atende vagas de tecnologia, dados, segurança, design e redes sociais.</p>
         <p class="actions">
           <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
           <a href="#instalar">Ver como instalar</a>
@@ -47,19 +47,32 @@
       </div>
 
       <figure class="xray" id="xray">
-        <svg viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path class="strand-job" d="M20 0 C150 90 185 130 185 170 C185 210 150 250 20 340"/>
-          <path class="strand-job" d="M380 0 C250 90 215 130 215 170 C215 210 250 250 380 340"/>
-          <path class="strand-you" pathLength="100" d="M380 340 C250 250 215 210 215 170 C215 130 250 90 380 0"/>
-        </svg>
+        <div class="xray-areas" role="group" aria-labelledby="xray-area">
+          <p class="xray-title" id="xray-area">Sua área</p>
+          <button type="button" data-terms="Excel,Power BI,SQL,Tableau,Looker,VBA" aria-pressed="true">Dados</button>
+          <button type="button" data-terms="Figma,Photoshop,Tipografia,Canva,Miro,Branding" aria-pressed="false">Design</button>
+          <button type="button" data-terms="Canva,Premiere,Figma,Photoshop,Illustrator,Branding" aria-pressed="false">Redes sociais</button>
+          <button type="button" data-terms="Linux,Firewall,LGPD,VPN,SIEM,Pentest" aria-pressed="false">Segurança</button>
+          <button type="button" data-terms="Python,SQL,Docker,Git,React,Kafka" aria-pressed="false">Programação</button>
+        </div>
         <div class="xray-side">
           <p class="xray-title">A vaga pede</p>
-          <ul id="xray-job"><li>Python</li><li>SQL</li><li>Docker</li><li>Git</li><li class="gap">Kafka</li></ul>
+          <ul id="xray-job"><li>Excel</li><li>Power BI</li><li>SQL</li><li>Tableau</li><li>Looker</li><li class="gap">VBA</li></ul>
         </div>
-        <p class="xray-fit"><strong id="xray-score">90</strong><span>de 100</span></p>
+        <div class="xray-mid">
+          <svg viewBox="0 0 110 260" aria-hidden="true" focusable="false">
+            <path class="strand-job" d="M8 8 C20 34 43 50 43 78"/>
+            <path class="strand-job" d="M8 252 C20 226 43 210 43 182"/>
+            <path class="strand-job" d="M102 8 C90 34 67 50 67 78"/>
+            <path class="strand-job" d="M102 252 C90 226 67 210 67 182"/>
+            <path class="strand-you" pathLength="100" d="M102 252 C90 226 67 210 67 182"/>
+            <path class="strand-you strand-top" pathLength="100" d="M67 78 C67 50 90 34 102 8"/>
+          </svg>
+          <p class="xray-fit"><strong id="xray-score">93</strong><span>de 100</span></p>
+        </div>
         <div class="xray-side xray-you">
           <p class="xray-title">Você sabe</p>
-          <ul id="xray-you"><li>Python</li><li>SQL</li><li>Docker</li><li>Git</li><li class="gap">Falta estudar</li></ul>
+          <ul id="xray-you"><li>Excel</li><li>Power BI</li><li>SQL</li><li>Tableau</li><li>Looker</li><li class="gap">Falta estudar</li></ul>
         </div>
         <figcaption id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</figcaption>
       </figure>
@@ -286,6 +299,7 @@ docker compose up -d --build</code></pre>
       <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p>Sim. Em <b>Configurar</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
       <details><summary>Posso ver as vagas no celular?</summary><p>Sim, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a> explica como, em <b>Acessar pelo celular</b>.</p></details>
       <details><summary>Ele se candidata por mim?</summary><p>Não. Ele ajuda a escolher, e a candidatura é sempre sua, no site da vaga.</p></details>
+      <details><summary>Funciona para qualquer profissão?</summary><p>Ainda não. Hoje ele reconhece os termos de tecnologia (programação, dados, testes, infraestrutura e segurança) e de design (UX, gráfico, marca, vídeo e redes sociais). Em outras áreas, a nota não é confiável.</p></details>
       <details><summary>O que é um ATS?</summary><p>É o sistema que as empresas usam para receber currículos, fazer perguntas eliminatórias e filtrar candidatos, como Gupy, Sólides e Quickin. Há dicas para o seu currículo ser lido direito no <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md#5-checklist-prático-de-formatação-canva-word-e-gupy">guia sobre ATS</a>.</p></details>
       <details><summary>A nota é a mesma que a empresa vê?</summary><p>Não. A nota avalia a vaga para você: requisitos, área, localização e nível. Ela não imita o sistema de nenhuma empresa.</p></details>
       <details><summary>Serve para a minha área?</summary><p>Hoje há vocabulário pronto para Tecnologia e Design. Outras áreas podem ser adicionadas, e o <a href="https://github.com/Taresu/vagaxcore#readme">README</a> explica como.</p></details>

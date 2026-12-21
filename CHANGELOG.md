@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The website shows each screen in tabs, in light and dark themes, and has a section on AI in hiring with its sources and limits. The headline goes through its verbs once and stops, so the pause button is gone.
-- The X-ray example on the website is interactive: visitors mark what they know and see the score change, with the same math as the program. Phones get their own, lighter screenshots and can swipe between screens.
+- The X-ray example on the website is interactive: visitors choose an area, mark what they know and see the score change, with the same math as the program. Phones get their own, lighter screenshots and can swipe between screens.
 - New screenshots, in Portuguese and with the current screens.
 
 ### Fixed
