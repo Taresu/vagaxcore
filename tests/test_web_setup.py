@@ -60,6 +60,21 @@ def test_parse_cv_upload_accepts_markdown_and_rejects_bad_files(tmp_path: Path) 
     assert empty_txt.status_code == 400
     assert "OCR" in empty_txt.get_json()["error"]
 
+    traversal_name = client.post(
+        "/api/setup/parse-cv",
+        data={"pack": "tech-br", "cv": (io.BytesIO(sample_cv), "../../nested/curriculo.md")},
+        content_type="multipart/form-data",
+    )
+    assert traversal_name.status_code == 200
+    assert "python" in [s.lower() for s in traversal_name.get_json()["skills"]]
+
+    bad_pack = client.post(
+        "/api/setup/parse-cv",
+        data={"pack": "../tech-br", "cv": (io.BytesIO(sample_cv), "curriculo.md")},
+        content_type="multipart/form-data",
+    )
+    assert bad_pack.status_code == 400
+
 
 def test_web_setup_saves_preferences_preserves_applications_and_blocks_csrf(tmp_path: Path) -> None:
     data_dir = tmp_path / "data"

@@ -47,7 +47,6 @@ _INTERNAL_NETS = (
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
 _DESKTOP_ONLY_PATHS = frozenset({"/api/open-config"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
-_ALLOWED_CV_EXTENSIONS = frozenset({".pdf", ".txt", ".md", ".markdown"})
 _MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024
 _AFFIRMATIVE_OPTIONS = (
     {"key": "mulheres", "label": "Mulheres"},
@@ -108,6 +107,25 @@ def _safe_nav_href(raw: object) -> str:
     if href.startswith("/") and not href.startswith("//"):
         return href
     return safe_http_url(href)
+
+
+def _safe_cv_filename(filename: str) -> str | None:
+    """Map an uploaded resume filename to a constant temp filename (no user path data)."""
+    lowered = str(filename or "").strip().lower()
+    if lowered.endswith(".pdf"):
+        return "resume.pdf"
+    if lowered.endswith((".txt", ".md", ".markdown")):
+        return "resume.txt"
+    return None
+
+
+def _resolve_known_pack(requested: object) -> str | None:
+    """Resolve ``requested`` against known packs, returning the server-owned name."""
+    candidate = str(requested or "tech-br").strip()
+    for available in list_packs():
+        if available == candidate:
+            return available
+    return None
 
 
 def create_app(
@@ -691,10 +709,12 @@ def create_app(
         uploaded = request.files.get("cv")
         if uploaded is None or not uploaded.filename:
             return jsonify({"error": "Envie um arquivo de currículo (.pdf, .txt ou .md)."}), 400
-        ext = Path(uploaded.filename).suffix.lower()
-        if ext not in _ALLOWED_CV_EXTENSIONS:
+        safe_filename = _safe_cv_filename(uploaded.filename)
+        if safe_filename is None:
             return jsonify({"error": "Formato não suportado. Use .pdf, .txt ou .md."}), 400
-        pack_name = str(request.form.get("pack") or "tech-br").strip()
+        pack_name = _resolve_known_pack(request.form.get("pack"))
+        if pack_name is None:
+            return jsonify({"error": "Pack de área inválido."}), 400
         try:
             pack = load_pack(pack_name)
         except (FileNotFoundError, ValueError):
@@ -702,7 +722,7 @@ def create_app(
 
         try:
             with tempfile.TemporaryDirectory() as tmpdir:
-                safe_path = Path(tmpdir) / f"resume{ext}"
+                safe_path = Path(tmpdir) / safe_filename
                 uploaded.save(str(safe_path))
                 cv_text = extract_cv_text(safe_path)
             match = match_cv_against_pack(cv_text, pack)
@@ -734,7 +754,9 @@ def create_app(
         if not isinstance(payload, dict):
             return jsonify({"error": "Payload inválido."}), 400
 
-        pack_name = str(payload.get("pack") or "tech-br").strip()
+        pack_name = _resolve_known_pack(payload.get("pack"))
+        if pack_name is None:
+            return jsonify({"error": "Pack de área não encontrado."}), 400
         try:
             pack = load_pack(pack_name)
         except (FileNotFoundError, ValueError):
