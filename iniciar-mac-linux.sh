@@ -47,4 +47,4 @@ if [ -z "${VAGAXCORE_NO_BROWSER:-}" ]; then (
   fi
 ) & fi
 
-exec "$UV_CMD" run vcore serve "$@"
+exec "$UV_CMD" run vxcore serve "$@"

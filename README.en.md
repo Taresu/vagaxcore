@@ -147,7 +147,7 @@ You only need two tools installed:
 
 **Supported resumes:** PDF with extractable text, TXT, or Markdown. Scanned, password-protected, or corrupt PDFs are rejected (and import stops without overwriting existing data if no pack-recognized skills are found). For multi-column or unusual PDF layouts, review imported skills in `data/candidate_profile.yml` or inside the **Configurar** screen.
 
-**Fastest path (browser-first setup):** after installing dependencies (`uv sync`), simply run `uv run vcore serve` and open **`http://127.0.0.1:7433`**. On first launch, VagaXcore redirects automatically to **`/configurar`**, where you can upload your resume and configure domain pack (`tech-br` or `design-br`), seniority levels, work model, contract type, tracks, cities, and sources with zero manual YAML editing.
+**Fastest path (browser-first setup):** after installing dependencies (`uv sync`), simply run `uv run vxcore serve` and open **`http://127.0.0.1:7433`**. On first launch, VagaXcore redirects automatically to **`/configurar`**, where you can upload your resume and configure domain pack (`tech-br` or `design-br`), seniority levels, work model, contract type, tracks, cities, and sources with zero manual YAML editing.
 
 <details>
 <summary><strong>Downloaded the <code>.zip</code> (no Git or terminal needed)</strong></summary>
@@ -189,14 +189,14 @@ cd vagaxcore
 uv sync
 
 # Option A (recommended): configure everything in the browser
-uv run vcore serve
+uv run vxcore serve
 # Open http://127.0.0.1:7433 (redirects to /configurar on first run)
 
 # Option B: configure from the CLI using the bundled sample CV (or your own .pdf/.txt/.md)
-uv run vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
-uv run vcore doctor
-uv run vcore run
-uv run vcore serve
+uv run vxcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+uv run vxcore doctor
+uv run vxcore run
+uv run vxcore serve
 ```
 
 ### Alternative without `uv` (`venv` and `pip`)
@@ -207,8 +207,8 @@ cd vagaxcore
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
-vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
-vcore doctor && vcore run && vcore serve
+vxcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+vxcore doctor && vxcore run && vxcore serve
 ```
 
 ### Automatic scheduling on Linux (`systemd --user`)
@@ -217,10 +217,10 @@ Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/sys
 
 ```bash
 # Supported frequencies: daily, weekdays, every_12h, every_6h, or weekly (with --weekday mon..sun)
-uv run vcore schedule install --frequency daily --time 08:30
-uv run vcore schedule install --frequency every_12h --time 08:30 --dry-run
-uv run vcore schedule status
-uv run vcore schedule remove
+uv run vxcore schedule install --frequency daily --time 08:30
+uv run vxcore schedule install --frequency every_12h --time 08:30 --dry-run
+uv run vxcore schedule status
+uv run vxcore schedule remove
 ```
 
 </details>
@@ -248,14 +248,14 @@ cd vagaxcore
 uv sync
 
 # Option A (recommended): configure everything in the browser
-uv run vcore serve
+uv run vxcore serve
 # Open http://127.0.0.1:7433 (redirects to /configurar on first run)
 
 # Option B: configure from the CLI using the bundled sample CV (or your own .pdf/.txt/.md)
-uv run vcore init --pack tech-br --cv examples\tech-junior\sample_cv.md
-uv run vcore doctor
-uv run vcore run
-uv run vcore serve
+uv run vxcore init --pack tech-br --cv examples\tech-junior\sample_cv.md
+uv run vxcore doctor
+uv run vxcore run
+uv run vxcore serve
 ```
 
 ### Alternative without `uv` (`venv` and `pip`)
@@ -266,10 +266,10 @@ cd vagaxcore
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e .
-vcore init --pack tech-br --cv examples\tech-junior\sample_cv.md
-vcore doctor
-vcore run
-vcore serve
+vxcore init --pack tech-br --cv examples\tech-junior\sample_cv.md
+vxcore doctor
+vxcore run
+vxcore serve
 ```
 
 ### Automatic scheduling on Windows (Task Scheduler)
@@ -278,10 +278,10 @@ Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/tas
 
 ```powershell
 # Supported frequencies: daily, weekdays, every_12h, every_6h, or weekly (with --weekday mon..sun)
-uv run vcore schedule install --frequency daily --time 08:30
-uv run vcore schedule install --frequency weekdays --time 08:30 --dry-run
-uv run vcore schedule status
-uv run vcore schedule remove
+uv run vxcore schedule install --frequency daily --time 08:30
+uv run vxcore schedule install --frequency weekdays --time 08:30 --dry-run
+uv run vxcore schedule status
+uv run vxcore schedule remove
 ```
 
 </details>
@@ -320,15 +320,15 @@ docker compose build --no-cache && docker compose up -d
 
 - **Test internship mode** (`examples/tech-estagio/`):
   ```bash
-  uv run vcore init --pack tech-br --cv examples/tech-estagio/sample_cv.md
+  uv run vxcore init --pack tech-br --cv examples/tech-estagio/sample_cv.md
   ```
 - **Test Information Security / Cybersecurity mode** (`examples/tech-seguranca/`):
   ```bash
-  uv run vcore init --pack tech-br --cv examples/tech-seguranca/sample_cv.md
+  uv run vxcore init --pack tech-br --cv examples/tech-seguranca/sample_cv.md
   ```
 - **Run a quick test collection** (no optional extras required):
   ```bash
-  uv run vcore run --sources gupy,solides,programathor,meuhome --no-open
+  uv run vxcore run --sources gupy,solides,programathor,meuhome --no-open
   ```
 - **Install optional extras** ([`python-jobspy`](https://github.com/speedyapply/JobSpy) for Indeed/Glassdoor and [Playwright](https://playwright.dev/python/docs/intro) for JS rendering):
   ```bash
@@ -340,7 +340,7 @@ docker compose build --no-cache && docker compose up -d
   uv sync --extra dev
   uv run ruff check src tests && uv run pytest -v
   ```
-- **CLI aliases:** both `vagaxcore` and `vcore` invoke the same CLI (`init`, `doctor`, `run`, `serve`, `update`, `schedule`).
+- **CLI aliases:** `vxcore`, `vagaxcore`, and the former name `vcore` invoke the same CLI (`init`, `doctor`, `run`, `serve`, `update`, `schedule`).
 
 </details>
 
@@ -356,18 +356,18 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
    - **Windows (PowerShell):** `ipconfig` (`IPv4 Address`)
 2. Start the server listening on the LAN:
    ```bash
-   uv run vcore serve --host 0.0.0.0 --port 7433
+   uv run vxcore serve --host 0.0.0.0 --port 7433
    ```
 3. On your phone (same Wi-Fi), open `http://<COMPUTER-IP>:7433`.
 4. If unreachable, check your firewall (`ufw` on Linux or Windows Firewall) for port `7433`. Press `Ctrl+C` when finished.
 
-> **Shared Wi-Fi:** generate a key with `uv run vcore serve --new-key`, set `require_key_on_lan: true` under `server:` in `data/config.yml`, and open `http://<IP>:7433/?k=<KEY>` once on your phone (HMAC-signed `HttpOnly` cookie valid for 90 days).
+> **Shared Wi-Fi:** generate a key with `uv run vxcore serve --new-key`, set `require_key_on_lan: true` under `server:` in `data/config.yml`, and open `http://<IP>:7433/?k=<KEY>` once on your phone (HMAC-signed `HttpOnly` cookie valid for 90 days).
 
 ### Option 2: Tailscale Serve (recommended away from home, with HTTPS)
 
 1. Keep VagaXcore bound locally to `127.0.0.1:7433`:
    ```bash
-   uv run vcore serve
+   uv run vxcore serve
    ```
 2. In another terminal, publish privately to your own devices via [Tailscale Serve](https://tailscale.com/kb/1312/serve):
    ```bash
@@ -385,8 +385,8 @@ From **v0.4.0** on, VagaXcore updates itself. Before replacing any file it verif
 
 | How you installed | How to update |
 | --- | --- |
-| **`.zip`** or **Git** | **Atualizar agora** button on **Hoje** or in **Configurar > Atualizações**, or `uv run vcore update` in a terminal |
-| **Python package** | The same button, or `vcore update` |
+| **`.zip`** or **Git** | **Atualizar agora** button on **Hoje** or in **Configurar > Atualizações**, or `uv run vxcore update` in a terminal |
+| **Python package** | The same button, or `vxcore update` |
 | **Docker** | `git pull --ff-only && docker compose up -d --build` in the project folder |
 
 The button only appears on the computer where VagaXcore is installed. On a phone you only see the notice.
@@ -395,14 +395,14 @@ The button only appears on the computer where VagaXcore is installed. On a phone
 
 ### Check now
 
-In **Configurar > Atualizações**, click **Verificar agora**, or run `uv run vcore update --check`.
+In **Configurar > Atualizações**, click **Verificar agora**, or run `uv run vxcore update --check`.
 
 ### Where the notice appears
 
 GitHub is checked at most once every 24 hours, and each place notifies without repeating the others:
 
 - **Hoje screen:** a banner you can hide until the next version. Other screens only show an **Atualizar** badge in the menu (a dot over the gear on phones).
-- **Terminal:** at most once a day in `vcore run`, and always in `vcore doctor`.
+- **Terminal:** at most once a day in `vxcore run`, and always in `vxcore doctor`.
 - **System notification:** once per version, after a scheduled collection.
 - **GitHub:** choose **Watch > Custom > Releases** or subscribe to `https://github.com/Taresu/vagaxcore/releases.atom`.
 
@@ -429,12 +429,12 @@ Public sources -> posting_guard (sanitization) -> Deduplication + multi-city gro
 ```text
 vagaxcore/
 ├── src/vagaxcore/
-│   ├── cli.py           # vagaxcore / vcore CLI: init, doctor, run, serve, update, and schedule
+│   ├── cli.py           # vagaxcore / vxcore CLI: init, doctor, run, serve, update, and schedule
 │   ├── pipeline.py      # Orchestration: collect, posting_guard, dedup, filter, Fit, and render
 │   ├── core/            # Config, cache, filelock, posting_guard, freshness, health, plugins, scheduler
 │   ├── sources/         # No-login public collectors, BYOK linkedin_posts, modality, employer_page
 │   ├── scoring/         # Level-parameterized Fit engine (0 to 100), scorer.py, and semantic.py
-│   ├── onboarding/      # Local CV parser (.pdf/.txt/.md) and vcore init wizard
+│   ├── onboarding/      # Local CV parser (.pdf/.txt/.md) and vxcore init wizard
 │   └── web/             # Hardened Flask server, static CSS/JS, and 5 screen templates
 ├── packs/
 │   ├── tech-br.yml      # Curated PT/EN Technology and Cybersecurity pack
@@ -563,7 +563,7 @@ VagaXcore accepts selectable-text PDF, TXT, and Markdown (`.md`) files. There is
 <details>
 <summary><strong>Do I need to know how to code or edit YAML to get started?</strong></summary>
 
-No for everyday usage. After installing dependencies and launching `uv run vcore serve`, the **`/configurar`** screen opens automatically in your browser so you can import your resume and edit seniority levels, work model, contract type, tracks, cities, and sources visually.
+No for everyday usage. After installing dependencies and launching `uv run vxcore serve`, the **`/configurar`** screen opens automatically in your browser so you can import your resume and edit seniority levels, work model, contract type, tracks, cities, and sources visually.
 
 </details>
 

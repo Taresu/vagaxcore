@@ -44,7 +44,7 @@ if not defined VAGAXCORE_NO_BROWSER start "" /b powershell -NoProfile -WindowSty
 
 :run
 set "VAGAXCORE_LAUNCHER=%TEMP%\vagaxcore-update-%RANDOM%%RANDOM%.cmd"
-"%UV_CMD%" run vcore serve %*
+"%UV_CMD%" run vxcore serve %*
 if errorlevel 76 goto failed
 rem Exit code 75 means "finish the update and open again". The update replaces this file
 rem while it runs, so everything until the jump must stay inside a single block.

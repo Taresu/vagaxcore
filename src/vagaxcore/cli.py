@@ -1,4 +1,4 @@
-"""VagaXcore command-line interface (``vagaxcore`` / ``vcore``)."""
+"""VagaXcore command-line interface (``vagaxcore`` / ``vxcore``)."""
 from __future__ import annotations
 
 import argparse
@@ -113,9 +113,9 @@ def _cmd_init(args: argparse.Namespace) -> int:
     )
     print(f"  - Competências carregadas: {summary['skills_count']}")
     print("\nPróximos passos:")
-    print("  uv run vcore doctor")
-    print("  uv run vcore run")
-    print("  uv run vcore serve")
+    print("  uv run vxcore doctor")
+    print("  uv run vxcore run")
+    print("  uv run vxcore serve")
     return 0
 
 
@@ -172,7 +172,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
 
     config_path = data_dir / "config.yml"
     if not config_path.exists():
-        print("  Configuração: AUSENTE (execute `uv run vcore init` para criar data/config.yml)")
+        print("  Configuração: AUSENTE (execute `uv run vxcore init` para criar data/config.yml)")
         return 1
 
     try:
@@ -270,7 +270,7 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="vcore",
+        prog="vxcore",
         description="VagaXcore (Vaga Score + Vagas Core): Local-First, ATS-Aware Job Scout",
     )
     parser.add_argument("--version", action="version", version=f"vagaxcore {__version__}")

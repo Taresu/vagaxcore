@@ -56,7 +56,8 @@ Changelog = "https://github.com/Taresu/vagaxcore/blob/main/CHANGELOG.md"
 
 [project.scripts]
 vagaxcore = "vagaxcore.cli:main"
-vcore = "vagaxcore.cli:main"
+vxcore = "vagaxcore.cli:main"
+vcore = "vagaxcore.cli:main"  # Name used before 0.4.0, kept so existing habits and scripts work.
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vagaxcore"]

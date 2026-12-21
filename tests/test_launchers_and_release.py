@@ -35,7 +35,7 @@ def builder():
     ],
 )
 def test_launch_agent_for_every_frequency(tmp_path: Path, frequency: str, expected: list[dict]) -> None:
-    agent = plistlib.loads(scheduler.render_launch_agent("/py thon", tmp_path, frequency=frequency, weekday="sun"))
+    agent = plistlib.loads(scheduler.render_launch_agent("/py thon", tmp_path, frequency=frequency, weekday="sun").encode())
     assert agent["StartCalendarInterval"] == expected
     assert agent["ProgramArguments"] == [
         "/py thon", "-m", "vagaxcore.cli", "run", "--no-open", "--scheduled", "--data-dir", str(tmp_path.resolve()),

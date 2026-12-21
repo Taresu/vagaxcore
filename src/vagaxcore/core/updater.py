@@ -57,7 +57,7 @@ class Install:
     def command(self) -> str:
         if self.kind == "docker":
             return "git pull --ff-only && docker compose up -d --build"
-        return "vcore update" if self.kind == "package" else "uv run vcore update"
+        return "vxcore update" if self.kind == "package" else "uv run vxcore update"
 
 
 def _in_container() -> bool:

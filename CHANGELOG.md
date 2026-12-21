@@ -8,7 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **Update from the program itself:** an "Atualizar agora" button on `Hoje` and `/configurar`, and the `vcore update` command (`--check` only checks, `--yes` skips the question). It works for `.zip`, Git and Python package installs: downloads come only from GitHub Releases and must match the published SHA-256, the files in `data/` are copied to `data/backups` first, and the previous version returns if the new one does not start. Docker shows the right command to run on the computer.
+- Double-click launcher for macOS (`iniciar-mac.command`) and scheduled collections on macOS (launchd), in `vxcore schedule` and on `/configurar`.
+- `iniciar-windows.bat` finishes an update and opens VagaXcore again in the same window.
+- Releases now include `vagaxcore.zip`, the Python package and `SHA256SUMS.txt`, built when a version tag is pushed.
+- Download and installation page with steps for each system: https://vagaxcore.thales-salata.dev/
+- **Update from the program itself:** an "Atualizar agora" button on `Hoje` and `/configurar`, and the `vxcore update` command (`--check` only checks, `--yes` skips the question). It works for `.zip`, Git and Python package installs: downloads come only from GitHub Releases and must match the published SHA-256, the files in `data/` are copied to `data/backups` first, and the previous version returns if the new one does not start. Docker shows the right command to run on the computer.
 - Section **6. Atualizações** on `/configurar`, with the installed version and "Verificar agora", and a small badge on the other pages.
 - Desktop notification of a new version after a scheduled collection, once per version, on Linux, Windows and macOS.
 - `scripts/build_release.py` builds the files attached to a release.
@@ -18,7 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Desktop-only one-click local collection endpoints (`POST /api/run`, `GET /api/run/status`) and **"Buscar vagas agora"** buttons on `Hoje` and `/configurar`.
 - Beginner-friendly `.zip` launcher scripts (`iniciar-windows.bat` and `iniciar-mac-linux.sh`) plus `.zip` onboarding guides in `README.md` and `README.en.md`.
 - Non-intrusive release update checker (`core/update_check.py`) with 24-hour local cache (`data/cache/update_check.json`), opt-out (`check_updates: false` or `VAGAXCORE_NO_UPDATE_CHECK=1`), Web UI banners on `Hoje` and `/configurar` (`GET /api/update-check`), CLI notices in `doctor`/`run`/`serve`, and update guides in `README.md` / `README.en.md`.
-- Flexible-frequency cross-platform scheduling (`daily`, `weekdays`, `every_12h`, `every_6h`, `weekly` with `--weekday mon..sun`) for Linux `systemd --user` and Windows Task Scheduler in both CLI (`vcore schedule install`) and the desktop-only section **5. Agendamento automático** on `/configurar` (`/api/schedule`, with Docker host-command guidance).
+- Flexible-frequency cross-platform scheduling (`daily`, `weekdays`, `every_12h`, `every_6h`, `weekly` with `--weekday mon..sun`) for Linux `systemd --user` and Windows Task Scheduler in both CLI (`vxcore schedule install`) and the desktop-only section **5. Agendamento automático** on `/configurar` (`/api/schedule`, with Docker host-command guidance).
 - Official SVG tab icons (`docs/icons/*.svg`), a Mermaid system mind map, and a documented project file-structure/architecture tree in `README.md` and `README.en.md`.
 - Domain packs accept `skill_families` (umbrella skill to specific tools) and `related_terms` (same area, used only for relevance), documented in `docs/SCHEMAS.md`.
 - The `tech-br` pack recognizes over 340 skills, adding security tools, practices and frameworks (NIST, CIS Controls, EDR, WAF, Entra ID, Zscaler, Fortinet, log analysis, playbooks, detection engineering, least privilege, encryption), infrastructure (Ansible, PowerShell, HashiCorp Vault, OpenVPN), backend and data (NestJS, Flask, Kafka, RabbitMQ, Databricks) and applied AI (LLM, RAG, MCP, LangChain, AI agents).
@@ -27,8 +31,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The short command is now `vxcore`. `vcore` keeps working.
 - README (PT and EN): a short mind map at the top, and the long sections and the FAQ are now collapsible.
-- One update notice per moment: the banner appears only on `Hoje`, `vcore run` repeats it at most once a day and `vcore serve` leaves it to the page.
+- One update notice per moment: the banner appears only on `Hoje`, `vxcore run` repeats it at most once a day and `vxcore serve` leaves it to the page.
 - Fit now lists a tool requested by the job as a gap unless the profile names that tool, so scores can be lower than in 0.3.2 for the same profile. Re-import the resume or review the skills in **Configurar** to refresh profiles created earlier.
 
 ### Fixed

@@ -135,7 +135,7 @@ def _windows_trigger_xml(frequency: str, hhmm: str, weekday: str) -> str:
 
 
 def _host_command(frequency: str, hhmm: str, weekday: str) -> str:
-    cmd = f"uv run vcore schedule install --frequency {frequency} --time {hhmm}"
+    cmd = f"uv run vxcore schedule install --frequency {frequency} --time {hhmm}"
     if frequency == "weekly":
         cmd += f" --weekday {weekday}"
     return cmd

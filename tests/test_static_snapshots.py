@@ -1,4 +1,4 @@
-"""Pages opened by ``vcore run`` are loaded from disk, without the local server."""
+"""Pages opened by ``vxcore run`` are loaded from disk, without the local server."""
 from __future__ import annotations
 
 import re
