@@ -10,8 +10,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Excluir** button for external jobs on `Vagas` (`DELETE /api/jobs/manual/<id>`). It asks for confirmation and lets the user choose whether the job also leaves `Candidaturas`.
 
+### Changed
+
+- The website shows each screen in tabs that change by themselves, with pause, arrows, keyboard and swipe, in light and dark themes, and has sections on AI in hiring and on AI agents that interview, with their sources and limits. A new page, `/fit/`, explains every rule of the Fit score with an example and its limits. The headline goes through its verbs once and stops, so the pause button is gone.
+- The X-ray example on the website is interactive: visitors choose an area and a specialty, mark what they know and see how many requirements they meet and how the score adds up, with the same math as the program. The menu stays on screen, and each section opens with what matters in view. Phones get their own, lighter screenshots and can swipe between screens.
+- New screenshots, in Portuguese and with the current screens.
+
 ### Fixed
 
+- `README` and `docs/ATS` had wrong figures for the 2026 meta-analysis (it covers 53 studies and 24,578 participants) and gender results that the authors of the 2024 bias audit later reported as inverted. An adoption figure that could not be checked was replaced by the Harvard survey.
 - Saving an external job again with a corrected description updates the list even after a collection.
 
 ## [0.5.0] - 2026-12-21

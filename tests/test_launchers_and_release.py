@@ -114,3 +114,68 @@ def test_reload_waits_until_the_code_is_valid_again(tmp_path: Path) -> None:
     assert server_mod._code_is_valid(tmp_path) is True
     (tmp_path / "merging.py").write_text("<<<<<<< HEAD\nx = 1\n", encoding="utf-8")
     assert server_mod._code_is_valid(tmp_path) is False
+
+
+def test_website_example_uses_the_real_score() -> None:
+    from vagaxcore.scoring.fit_engine import requirements_part
+
+    # The same numbers are in cloudflare/worker.test.mjs, for site/score.js.
+    expected = {5: [1, 10, 18, 27, 35, 44], 6: [0, 8, 15, 22, 30, 38, 45]}
+    for total, points in expected.items():
+        terms = [f"term {index}" for index in range(total)]
+        assert [
+            requirements_part(terms[:known], terms[known:])[0] for known in range(total + 1)
+        ] == points
+
+
+
+def test_website_explains_the_real_fit_rules() -> None:
+    import re
+
+    from vagaxcore.core.location_tiers import DEFAULT_SCORES
+    from vagaxcore.scoring import fit_engine
+
+    page = (REPO_ROOT / "site" / "fit" / "index.html").read_text(encoding="utf-8")
+
+    def numbers(table_id: str) -> list[tuple[int, ...]]:
+        table = page.split(f'id="{table_id}"', 1)[1].split("</table>", 1)[0]
+        rows = [re.findall(r"<td>(\d+)</td>", row) for row in table.split("<tr>")]
+        return [tuple(map(int, row)) for row in rows if row]
+
+    tiers = ("region", "remote", "state", "country", "unknown", "international")
+    assert numbers("tabela-local") == [(DEFAULT_SCORES[tier],) for tier in tiers]
+    levels = ("junior", "mid", "unspecified", "misleading_junior", "senior", "internship", "specialist")
+    rules = [fit_engine.SENIORITY_PROFILES["junior"][level] for level in levels]
+    assert numbers("tabela-nivel") == [(points, cap or 85 + points) for points, cap, _ in rules]
+
+    terms = [f"term {index}" for index in range(6)]
+    assert fit_engine.requirements_part([], [])[0] == fit_engine.requirements_part(terms[:3], terms[3:])[0] == 22
+    assert (fit_engine.AREA_MAX, fit_engine.AREA_BODY_ONLY, fit_engine.FEW_TERMS) == (20, 5, 6)
+    job = {"title": "Analista de Dados Júnior", "location": "Recife, PE", "description": " ".join(terms)}
+    config = {
+        "target_roles": ["analista de dados"],
+        "profile": {"target_levels": ["junior"]},
+        "search": {"location_priority": {"region_cities": ["Curitiba"], "state_code": "pr"}},
+    }
+    parts = {"highlights": terms[:4], "canon": {}, "gaps": terms[4:], "evidence_terms": terms[:4]}
+    assert fit_engine.fit(job, config, **parts)["score"] == 73
+    assert fit_engine.fit({**job, "modality": "Remoto"}, config, **parts)["score"] == 85
+
+
+def test_website_example_uses_only_terms_the_packs_know() -> None:
+    import json
+
+    from vagaxcore.core.config import load_pack
+
+    known = {
+        term
+        for pack in ("tech-br", "design-br")
+        for terms in load_pack(pack)["keywords"].values()
+        for term in terms
+    }
+    source = (REPO_ROOT / "site" / "areas.js").read_text(encoding="utf-8")
+    areas = json.loads(source.split("AREAS = ", 1)[1].rstrip().removesuffix(";"))
+    lists = [terms for specialties in areas.values() for terms in specialties.values()]
+    assert all(1 < len(specialties) <= 6 for specialties in areas.values())  # Two rows of three.
+    assert all(len(set(terms)) == 6 for terms in lists)  # Fewer would not start at 55.
+    assert {term.lower() for terms in lists for term in terms} <= known
