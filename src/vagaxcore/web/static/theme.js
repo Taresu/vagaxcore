@@ -18,13 +18,9 @@
   function updateToggleLabel(theme) {
     var btn = document.getElementById('theme-toggle');
     if (!btn) return;
-    if (theme === 'light') {
-      btn.textContent = 'Tema escuro';
-      btn.setAttribute('aria-label', 'Alternar para tema escuro');
-    } else {
-      btn.textContent = 'Tema claro';
-      btn.setAttribute('aria-label', 'Alternar para tema claro');
-    }
+    var label = theme === 'light' ? 'Alternar para tema escuro' : 'Alternar para tema claro';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
   }
 
   function applyTheme(theme) {
