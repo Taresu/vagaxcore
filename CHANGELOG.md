@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - External job analyzer and saver (`+ Analisar vaga avulsa`): `POST /api/jobs/analyze`, `POST /api/jobs/manual`, `pipeline.evaluate_single_job()`, and persistent `data/manual_jobs.json` protected from filter drops across `--rerender` runs, with modal UI on `Vagas` and quick shortcut on `Hoje`.
 - Practical ATS formatting checklist (Canva, Word, multi-column PDFs, and Gupy form fields) in `docs/ATS.md` and `docs/ATS.en.md`.
 
+### Changed
+
+- The README mind map uses the project colors and stays readable in light and dark themes.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

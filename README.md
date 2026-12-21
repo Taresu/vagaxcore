@@ -28,6 +28,7 @@
 [English version](README.en.md) · [Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Como funciona](#como-funciona) · [Arquitetura](#estrutura-e-arquitetura-do-projeto) · [ATS](#o-que-é-um-ats-e-por-que-isso-importa) · [FAQ](#perguntas-frequentes-faq) · [Segurança](#segurança-e-privacidade)
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"git0": "#0f766e", "gitBranchLabel0": "#ffffff", "cScale1": "#0e7490", "cScaleLabel1": "#ffffff", "cScaleInv1": "#0e7490", "cScale2": "#1d5fa8", "cScaleLabel2": "#ffffff", "cScaleInv2": "#1d5fa8", "cScale3": "#526277", "cScaleLabel3": "#ffffff", "cScaleInv3": "#526277", "cScale4": "#4c5aa8", "cScaleLabel4": "#ffffff", "cScaleInv4": "#4c5aa8"}}}%%
 mindmap
   root((VagaXcore))
     Busca

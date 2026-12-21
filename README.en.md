@@ -28,6 +28,7 @@
 [Leia em Português](README.md) · [Overview](#overview) · [Install](#getting-started) · [How it works](#how-it-works) · [Architecture](#project-structure-and-architecture) · [ATS](#what-is-an-ats-and-why-it-matters) · [FAQ](#frequently-asked-questions-faq) · [Security](#security-and-privacy)
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"git0": "#0f766e", "gitBranchLabel0": "#ffffff", "cScale1": "#0e7490", "cScaleLabel1": "#ffffff", "cScaleInv1": "#0e7490", "cScale2": "#1d5fa8", "cScaleLabel2": "#ffffff", "cScaleInv2": "#1d5fa8", "cScale3": "#526277", "cScaleLabel3": "#ffffff", "cScaleInv3": "#526277", "cScale4": "#4c5aa8", "cScaleLabel4": "#ffffff", "cScaleInv4": "#4c5aa8"}}}%%
 mindmap
   root((VagaXcore))
     Collects
