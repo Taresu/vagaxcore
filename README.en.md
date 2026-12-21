@@ -284,6 +284,43 @@ docker compose build --no-cache && docker compose up -d
 
 </details>
 
+<details>
+<summary><strong>Access from your phone (local Wi-Fi or Tailscale)</strong></summary>
+
+By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). When you want to review openings, update your Kanban board, or adjust preferences from your phone, use one of two safe options:
+
+#### Option 1: Same Wi-Fi (local network)
+
+1. Find your computer's local IP address:
+   - **Linux / macOS:** `hostname -I` (use your LAN address, e.g. `192.168.x.x`)
+   - **Windows (PowerShell):** `ipconfig` (`IPv4 Address` of your Wi-Fi/Ethernet adapter)
+2. Start the server listening on the local network (without changing `data/config.yml` permanently):
+   ```bash
+   uv run vcore serve --host 0.0.0.0 --port 7433
+   ```
+3. On your phone's browser (connected to the same Wi-Fi), open `http://<COMPUTER-IP>:7433`.
+4. **If your phone cannot connect:** check whether your OS firewall (`ufw` on Linux or Windows Firewall) is blocking port `7433` on the local network. Stop the server with `Ctrl+C` when finished.
+
+> **Shared Wi-Fi:** to require an access key even on the local network, generate one with `uv run vcore serve --new-key`, set `require_key_on_lan: true` under `server:` in `data/config.yml`, and open `http://<IP>:7433/?k=<KEY>` once on your phone (the server sets an HMAC-signed `HttpOnly` cookie valid for 90 days). Desktop-only routes (such as opening the local editor) remain blocked outside your computer.
+
+#### Option 2: Tailscale Serve (recommended for ongoing use and away from home, with HTTPS)
+
+1. Keep VagaXcore bound strictly to `127.0.0.1:7433` (no LAN exposure):
+   ```bash
+   uv run vcore serve
+   ```
+2. In another terminal, publish privately only to your own authenticated devices via [Tailscale Serve](https://tailscale.com/kb/1312/serve):
+   ```bash
+   tailscale serve --bg 7433
+   ```
+3. Open the private HTTPS URL printed by Tailscale (`https://<your-machine>.<your-tailnet>.ts.net`) on your phone with the Tailscale app active.
+4. To disable access later:
+   ```bash
+   tailscale serve reset
+   ```
+
+</details>
+
 ---
 
 ## How it works
