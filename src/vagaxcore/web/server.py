@@ -1049,8 +1049,8 @@ def create_app(
         if area_key or specialty_key:
             try:
                 chosen_area, preferred = resolve_selection(pack, area_key, specialty_key)
-            except ValueError as exc:
-                return jsonify({"error": str(exc)}), 400
+            except ValueError:
+                return jsonify({"error": "Escolha uma área e, se quiser, uma especialidade que faça parte dela."}), 400
             tracks = list(preferred["tracks"]) if preferred else area_tracks(chosen_area)
         elif raw_tracks:
             tracks = wizard._normalize_tracks(raw_tracks)

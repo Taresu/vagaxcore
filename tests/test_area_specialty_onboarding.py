@@ -116,7 +116,9 @@ def test_specialty_does_not_bypass_contract_modality_or_user_exclusions(tmp_path
 
 @pytest.mark.parametrize("area,specialty", [("programming", "ux_ui"), ("design", "backend"), ("", "ux_ui")])
 def test_invalid_cross_area_selections_write_nothing(tmp_path: Path, area: str, specialty: str) -> None:
-    assert save_scope(setup_client(tmp_path), area=area, specialty=specialty).status_code == 400
+    response = save_scope(setup_client(tmp_path), area=area, specialty=specialty)
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Escolha uma área e, se quiser, uma especialidade que faça parte dela."
     assert not (tmp_path / "config.yml").exists()
 
 
