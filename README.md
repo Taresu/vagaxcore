@@ -24,13 +24,13 @@
 
 [![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
-### [Baixar e instalar](https://vagaxcore.thales-salata.dev/)
+### [Conhecer e instalar](https://vagaxcore.thales-salata.dev/)
 
 Disponível para Windows, macOS e Linux
 
 ---
 
-[Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Por que usar](#por-que-usar-o-vagaxcore) · [Como funciona](#como-funciona) · [Segurança](#segurança-e-privacidade) · [FAQ](#perguntas-frequentes-faq)
+[Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Por que usar](#por-que-usar-o-vagaxcore) · [Como funciona](#como-funciona) · [Desenvolvimento](#desenvolvimento) · [Segurança](#segurança-e-privacidade) · [FAQ](#perguntas-frequentes-faq)
 
 [Read in English](README.en.md)
 
@@ -74,7 +74,7 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 | <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, selo `+N cidade(s)` para anúncios multi-cidade, ordenação por **Prioridade de ação** e painel **Raio-X do Fit**. O botão **+ Analisar vaga avulsa** avalia uma vaga recebida por WhatsApp ou indicação. |
 | <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
 | <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
-| <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Configuração inicial pelo navegador (redireciona automaticamente na primeira vez) e edição posterior de currículo (`.pdf`/`.docx`/`.txt`/`.md`), níveis (estágio, trainee, júnior, pleno, sênior), modalidade (remoto, híbrido, presencial ou tanto faz), contrato (estágio, trainee, CLT, PJ ou tanto faz), trilhas, cidades e fontes. |
+| <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Currículo (`.pdf`/`.docx`/`.txt`/`.md`), nível, modalidade, contrato, cidades, fontes, agendamento e atualizações. Abre sozinha na primeira vez. |
 
 <details>
 <summary><strong>Ver mais telas (Raio-X do Fit, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
@@ -105,30 +105,69 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 
 ## Primeiros passos
 
-Este é o caminho mais rápido. Prefere Git, Docker ou o terminal? Veja [Mais opções](#mais-opções).
+### Pelo site
 
-1. **Baixe** o [**vagaxcore.zip**](https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip).
-2. **Extraia** o arquivo em um lugar fixo, como a sua pasta pessoal. Seus dados ficam nessa pasta.
-3. **Abra** o atalho do seu sistema, dentro da pasta `vagaxcore`:
-   - **Windows:** dois cliques em `iniciar-windows.bat`
-   - **macOS:** dois cliques em `iniciar-mac.command`
-   - **Linux:** rode `./iniciar-mac-linux.sh` no terminal
-4. **Configure** na página que abre no navegador: escolha sua área, envie o currículo e clique em **Salvar preferências**.
-5. Clique em **Buscar vagas agora**. Pronto!
+[**vagaxcore.thales-salata.dev**](https://vagaxcore.thales-salata.dev/) tem o download, o passo a passo de cada sistema e uma explicação de como tudo funciona.
 
-Na primeira vez, o passo 3 leva alguns minutos, porque baixa o que falta. Deixe a janela aberta enquanto usa. Nos outros dias, repita só o passo 3.
+### Pelo terminal
 
-A [página de instalação](https://vagaxcore.thales-salata.dev/) mostra esses passos já no seu sistema.
+Com [Git](https://git-scm.com/downloads) e [uv](https://docs.astral.sh/uv/getting-started/installation/), que também cuida do Python:
+
+```bash
+git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
+uv sync
+uv run vxcore serve
+```
+
+Abra **`http://127.0.0.1:7433`**. Na primeira vez, a tela **Configurar** pede sua área, seu currículo e suas preferências.
 
 <details>
-<summary><strong>O sistema bloqueou o arquivo</strong></summary>
+<summary><strong>Python sem <code>uv</code></strong></summary>
 
-O aviso aparece porque o arquivo veio da internet e não tem assinatura paga.
-
-- **Windows:** clique em **Mais informações** e em **Executar assim mesmo**.
-- **macOS:** em **Ajustes do Sistema > Privacidade e Segurança**, clique em **Abrir Mesmo Assim**.
+Com Python 3.12 ou mais novo, crie um ambiente com `python3 -m venv .venv` (no Windows, `py -m venv .venv`), ative-o, rode `pip install -e .` e depois `vxcore serve`.
 
 </details>
+
+<details>
+<summary><strong>Docker</strong></summary>
+
+1. Baixe o projeto e entre na pasta:
+   ```bash
+   git clone https://github.com/Taresu/vagaxcore.git
+   cd vagaxcore
+   mkdir -p data
+   ```
+2. Só no Linux, para a pasta `data/` continuar sendo sua:
+   ```bash
+   export VAGAXCORE_UID=$(id -u) VAGAXCORE_GID=$(id -g)
+   ```
+3. Inicie:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Abra **`http://127.0.0.1:7433`** e configure pelo navegador. Para parar, use `docker compose down`.
+
+O container roda sem privilégios de administrador e só aceita conexões do próprio computador. A imagem não inclui os extras `boards` e `playwright`.
+
+</details>
+
+<details>
+<summary><strong>Configurar e buscar sem abrir o navegador</strong></summary>
+
+```bash
+uv run vxcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
+uv run vxcore doctor
+uv run vxcore run
+```
+
+O exemplo usa um currículo fictício. Troque `tech-junior` por `tech-estagio`, `tech-seguranca` ou, com `--pack design-br`, `design-ux-ui`.
+
+`vxcore`, `vagaxcore` e o nome antigo `vcore` são o mesmo comando.
+
+</details>
+
+### No dia a dia
 
 <details>
 <summary><strong>Quais currículos funcionam?</strong></summary>
@@ -138,8 +177,6 @@ PDF com texto selecionável, Word (`.docx`), TXT ou Markdown. PDF escaneado como
 Ao importar, a tela também mostra uma lista de pontos que facilitam ou atrapalham a leitura do arquivo. Tudo acontece no seu computador.
 
 </details>
-
-### Mais opções
 
 <details>
 <summary><strong>Buscar vagas automaticamente todos os dias</strong></summary>
@@ -227,75 +264,17 @@ Defina `check_updates: false` no `data/config.yml` ou exporte `VAGAXCORE_NO_UPDA
 
 </details>
 
-<details>
-<summary><strong>Instalar com Git</strong></summary>
+### Desenvolvimento
 
-1. Instale o [Git](https://git-scm.com/downloads) e o [uv](https://docs.astral.sh/uv/getting-started/installation/), que cuida do Python para você.
-2. Baixe e inicie:
-   ```bash
-   git clone https://github.com/Taresu/vagaxcore.git
-   cd vagaxcore
-   uv sync
-   uv run vxcore serve
-   ```
-3. Abra **`http://127.0.0.1:7433`** e configure pelo navegador.
+```bash
+uv sync --extra dev
+uv run ruff check src tests && uv run pytest -v
+uv run vxcore run --sources gupy,solides,programathor,meuhome --no-open  # coleta rápida
+```
 
-**Sem `uv`:** com Python 3.12 ou mais novo, crie um ambiente com `python3 -m venv .venv` (no Windows, `py -m venv .venv`), ative-o, rode `pip install -e .` e depois `vxcore serve`.
+Para Indeed e Glassdoor ([`python-jobspy`](https://github.com/speedyapply/JobSpy)) e páginas dinâmicas ([Playwright](https://playwright.dev/python/docs/intro)), rode `uv sync --extra all` e `uv run playwright install chromium`.
 
-</details>
-
-<details>
-<summary><strong>Instalar com Docker</strong></summary>
-
-1. Baixe o projeto e entre na pasta:
-   ```bash
-   git clone https://github.com/Taresu/vagaxcore.git
-   cd vagaxcore
-   mkdir -p data
-   ```
-2. Só no Linux, para a pasta `data/` continuar sendo sua:
-   ```bash
-   export VAGAXCORE_UID=$(id -u) VAGAXCORE_GID=$(id -g)
-   ```
-3. Inicie:
-   ```bash
-   docker compose up -d --build
-   ```
-4. Abra **`http://127.0.0.1:7433`** e configure pelo navegador. Para parar, use `docker compose down`.
-
-O container roda sem privilégios de administrador e só aceita conexões do próprio computador. A imagem não inclui os extras `boards` e `playwright`.
-
-</details>
-
-<details>
-<summary><strong>Terminal, testes e desenvolvimento</strong></summary>
-
-Com o projeto instalado pelo Git:
-
-- **Configurar pelo terminal** com um currículo fictício (troque `tech-junior` por `tech-estagio`, `tech-seguranca` ou, com `--pack design-br`, `design-ux-ui`):
-  ```bash
-  uv run vxcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
-  uv run vxcore doctor
-  uv run vxcore run
-  ```
-- **Coleta rápida de teste:**
-  ```bash
-  uv run vxcore run --sources gupy,solides,programathor,meuhome --no-open
-  ```
-- **Extras opcionais** ([`python-jobspy`](https://github.com/speedyapply/JobSpy) para Indeed e Glassdoor, [Playwright](https://playwright.dev/python/docs/intro) para páginas dinâmicas):
-  ```bash
-  uv sync --extra all
-  uv run playwright install chromium
-  ```
-- **Testes:**
-  ```bash
-  uv sync --extra dev
-  uv run ruff check src tests && uv run pytest -v
-  ```
-
-`vxcore`, `vagaxcore` e o nome antigo `vcore` são o mesmo comando.
-
-</details>
+O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pontos de extensão, em [docs/SCHEMAS.md](docs/SCHEMAS.md).
 
 ---
 
@@ -346,11 +325,12 @@ Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md).
 
 ## Como funciona
 
-1. **Coleta** vagas nas fontes públicas que você escolheu.
-2. **Limpa** o texto escondido nos anúncios e junta vagas repetidas, inclusive a mesma vaga em várias cidades.
-3. **Filtra** por nível, modalidade, contrato e data.
-4. **Avalia** cada vaga com o Fit, de 0 a 100, e explica a nota.
-5. **Mostra** o resultado nas telas do seu navegador.
+1. **Coleta** (`sources/`): lê as fontes públicas escolhidas, sem login.
+2. **Limpeza** (`posting_guard`): remove texto escondido e tentativas de *prompt injection* dos anúncios.
+3. **Deduplicação:** junta vagas repetidas, inclusive a mesma vaga em várias cidades.
+4. **Filtros:** nível, modalidade, contrato e data de publicação.
+5. **Fit** (`scoring/`): nota de 0 a 100, com a explicação de cada critério.
+6. **Telas** (`web/`): páginas locais servidas em Flask.
 
 ### Estrutura e arquitetura do projeto
 
@@ -491,13 +471,6 @@ Não. O Fit não é simulador oficial de algoritmos proprietários nem uma nota 
 <summary><strong>Quais formatos de currículo são aceitos? Funciona com PDF escaneado?</strong></summary>
 
 O VagaXcore aceita PDF com texto selecionável, Word (`.docx`), TXT e Markdown (`.md`). Não há OCR integrado: fotos, PNG/JPG e PDFs digitalizados precisam passar por OCR local e revisão antes da importação. PDFs protegidos por senha ou corrompidos são recusados preservando os dados já salvos.
-
-</details>
-
-<details>
-<summary><strong>Preciso saber programar ou usar o terminal para configurar?</strong></summary>
-
-Não. Baixe o arquivo, abra o atalho do seu sistema e configure tudo pelo navegador, como mostram os [Primeiros passos](#primeiros-passos). No Linux, abrir o atalho usa um único comando no terminal.
 
 </details>
 

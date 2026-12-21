@@ -118,6 +118,12 @@ details > :last-child { margin-bottom: 1.4rem; }
 
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 3.5rem; margin: 1.8rem 0 1rem; }
 
+.weights { margin: 0; }
+.weights > div { display: grid; grid-template-columns: 1fr auto; padding-block: 0.75rem; border-top: 1px solid var(--line); }
+.weights dt { font-weight: 600; }
+.weights dd { margin: 0; color: var(--teal); font-weight: 600; }
+.weights .why { grid-column: 1 / -1; color: var(--muted); font-weight: 400; }
+
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; margin-top: 6rem; padding-block: 1.6rem; border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--muted); }
 footer p { margin: 0.3rem 0; }
 footer p + p a + a { margin-left: 1.4rem; }
@@ -128,7 +134,7 @@ footer p + p a + a { margin-left: 1.4rem; }
 }
 
 @media (max-width: 520px) {
-  .top nav { width: 100%; justify-content: space-between; gap: 0.5rem; }
+  .top nav { flex-wrap: wrap; width: 100%; gap: 0 1.2rem; }
   .xray { min-height: 460px; }
   .xray svg { inset: 0 0 4rem; height: calc(100% - 4rem); }
   .xray path { stroke-width: 9; }
