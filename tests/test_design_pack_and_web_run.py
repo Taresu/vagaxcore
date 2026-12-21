@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -197,5 +198,11 @@ def test_starter_scripts_exist_and_shell_syntax_is_valid() -> None:
     assert "vcore serve" in win_text
     assert '"%UV_CMD%" sync' in win_text
 
-    proc = subprocess.run(["bash", "-n", str(sh_script)], capture_output=True, text=True, check=False)  # noqa: S603,S607
-    assert proc.returncode == 0, proc.stderr
+    sh_text = sh_script.read_bytes().decode("utf-8")
+    assert "#!/usr/bin/env bash" in sh_text
+    assert "vcore serve" in sh_text
+    assert "\r\n" not in sh_text
+
+    if sys.platform != "win32":
+        proc = subprocess.run(["bash", "-n", str(sh_script)], capture_output=True, text=True, check=False)  # noqa: S603,S607
+        assert proc.returncode == 0, proc.stderr
