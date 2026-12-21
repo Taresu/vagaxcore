@@ -92,7 +92,7 @@ def test_zip_update_replaces_the_program_and_keeps_user_files(tmp_path: Path) ->
     )
     assert (package / "__init__.py").read_text(encoding="utf-8") == '__version__ = "0.3.2"\n'
 
-    job["commands"] = [[sys.executable, "-c", "pass"]]
+    job["commands"] = job["undo"] = [[sys.executable, "-c", "pass"]]  # Never touch the environment running the tests.
     job["check"] = [sys.executable, "-c", "pass"]
     result = _finish_update.finish(job)
 
@@ -115,7 +115,7 @@ def test_failed_check_restores_the_previous_version(tmp_path: Path) -> None:
         release=_release(payload),
         download=lambda _url: payload,
     )
-    job["commands"] = [[sys.executable, "-c", "pass"]]
+    job["commands"] = job["undo"] = [[sys.executable, "-c", "pass"]]  # Never touch the environment running the tests.
     job["check"] = [sys.executable, "-c", "raise SystemExit(3)"]
     result = _finish_update.finish(job)
 

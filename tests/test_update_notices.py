@@ -14,6 +14,11 @@ from vagaxcore.core import platform_utils, update_check, updater
 from vagaxcore.web import server as server_mod
 
 
+@pytest.fixture(autouse=True)
+def _no_real_notifications(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cli, "notify", lambda *_a: True)
+
+
 @pytest.fixture
 def data_dir(tmp_path: Path) -> Path:
     cache = tmp_path / "cache"
