@@ -6,23 +6,31 @@ import json
 import re
 import unicodedata
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
 from jinja2 import Environment, FileSystemLoader
 
-from vagaxcore.core import freshness, location_tiers, source_health
+from vagaxcore.core import freshness, location_tiers, posting_guard, source_health
 from vagaxcore.core.applications import ApplicationStore
 from vagaxcore.core.cache import SourceCache
 from vagaxcore.core.config import load_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path
 from vagaxcore.core.query_catalog import domain_evidence, ecosystem_gaps
 from vagaxcore.core.runtime import collect_sources
-from vagaxcore.core.storage import read_json, write_json
+from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.scoring import fit_engine, scorer
-from vagaxcore.sources import employer_page, get_sources, jobspy_boards, modality
+from vagaxcore.sources import (
+    catho,
+    employer_page,
+    get_sources,
+    gupy,
+    jobspy_boards,
+    modality,
+    solides,
+)
 
 INTERNSHIP_JOB_TYPES = frozenset({"vacancy_type_internship", "internship"})
 DROP_OFF_TARGET = "Título fora da área configurada"
@@ -738,6 +746,126 @@ def _append_history(path: Path, jobs: list[dict[str, Any]], dropped: list[dict[s
     atomic_write_text(path, payload)
 
 
+DETAIL_FETCHERS = {
+    "Gupy": gupy.fetch_detail,
+    "Sólides": solides.fetch_detail,
+    "Catho": catho.fetch_detail,
+}
+_DETAIL_ALLOWED_DOMAINS = {
+    "Gupy": ("gupy.io",),
+    "Sólides": ("solides.com.br",),
+    "Catho": ("catho.com.br",),
+}
+
+
+def _url_matches_source_domain(source: str, url: str) -> bool:
+    clean = safe_http_url(url)
+    if not clean:
+        return False
+    host = (urlsplit(clean).hostname or "").lower().rstrip(".")
+    allowed = _DETAIL_ALLOWED_DOMAINS.get(source, ())
+    return any(host == dom or host.endswith(f".{dom}") for dom in allowed)
+
+
+def _needs_detail_enrichment(job: dict[str, Any]) -> bool:
+    source = str(job.get("source") or "")
+    if source not in _DETAIL_ALLOWED_DOMAINS:
+        return False
+    url = str(job.get("url") or "")
+    if not _url_matches_source_domain(source, url):
+        return False
+    desc_len = len(str(job.get("description") or "").strip())
+    if desc_len < 600:
+        return True
+    return source in ("Gupy", "Catho") and not str(job.get("deadline") or "").strip()
+
+
+def _merge_detail(job: dict[str, Any], detail: dict[str, Any]) -> dict[str, Any]:
+    merged = dict(job)
+    detail_desc = str(detail.get("description") or "").strip()
+    if detail_desc and len(detail_desc) > len(str(merged.get("description") or "").strip()):
+        merged["description"] = detail_desc[:12000]
+    for field in ("company", "deadline", "updated_at", "requisition_id", "requisition_source", "about"):
+        if detail.get(field) and not merged.get(field):
+            merged[field] = detail[field]
+    if detail.get("last_checked_at"):
+        merged["last_checked_at"] = detail["last_checked_at"]
+    if detail.get("check_source"):
+        merged["check_source"] = detail["check_source"]
+    if detail.get("published_date") and not merged.get("posted_at"):
+        merged["posted_at"] = detail["published_date"]
+    detail_ev = detail.get("publication_evidence")
+    if isinstance(detail_ev, dict) and _evidence_rank(detail_ev) > _evidence_rank(merged.get("publication_evidence")):
+        merged["publication_evidence"] = detail_ev
+    return merged
+
+
+def enrich_details(
+    jobs: list[dict[str, Any]],
+    cache_path: Path,
+    *,
+    allow_network: bool = True,
+    max_fetch: int = 40,
+    ttl_days: int = 7,
+    fetchers: dict[str, Any] | None = None,
+) -> tuple[list[dict[str, Any]], int]:
+    """Enrich Gupy, Sólides, and Catho jobs with cached ``fetch_detail()`` results."""
+    active_fetchers = DETAIL_FETCHERS if fetchers is None else fetchers
+    now = datetime.now(UTC)
+    ttl = timedelta(days=max(1, int(ttl_days)))
+
+    with locked(cache_path):
+        cached = read_json(cache_path, {})
+        if not isinstance(cached, dict):
+            cached = {}
+
+        enriched: list[dict[str, Any]] = []
+        fetched_count = 0
+        dirty = False
+
+        for job in jobs:
+            source = str(job.get("source") or "")
+            url = str(job.get("url") or "")
+            if source not in active_fetchers or not _needs_detail_enrichment(job):
+                enriched.append(job)
+                continue
+
+            cache_key = _url_key(url) or f"{source}:{job.get('id', '')}"
+            entry = cached.get(cache_key)
+            detail: dict[str, Any] | None = None
+            cache_valid = False
+            if isinstance(entry, dict) and entry.get("cached_at"):
+                try:
+                    ts = datetime.fromisoformat(str(entry["cached_at"]))
+                    if ts.tzinfo is None:
+                        ts = ts.replace(tzinfo=UTC)
+                    if now - ts < ttl:
+                        cache_valid = True
+                        stored = entry.get("detail")
+                        detail = stored if isinstance(stored, dict) else None
+                except (ValueError, TypeError):
+                    cache_valid = False
+
+            if not cache_valid and allow_network and fetched_count < max_fetch:
+                fetcher = active_fetchers[source]
+                fetched_count += 1
+                try:
+                    fetched = fetcher(url)
+                except Exception as exc:
+                    print(f"  [{source}] erro ao detalhar vaga: {type(exc).__name__}")
+                    fetched = None
+                detail = fetched if isinstance(fetched, dict) else None
+                cached[cache_key] = {"cached_at": now.isoformat(), "detail": detail}
+                dirty = True
+
+            enriched.append(_merge_detail(job, detail) if detail else job)
+
+        if dirty:
+            write_json(cache_path, cached)
+
+    return enriched, fetched_count
+
+
 def render_static_pages(
     output_dir: Path,
     jobs: list[dict[str, Any]],
@@ -816,6 +944,7 @@ def run_pipeline(
         raw_health = list(config.get("_source_health") or [])
 
     deduped = deduplicate(raw_jobs)
+    deduped = [posting_guard.sanitize_job(job) for job in deduped]
     deduped = [modality.fill_modality(job) for job in deduped]
     if resolve_employer and deduped:
         deduped, _ = employer_page.fill_from_employer(
@@ -827,6 +956,18 @@ def run_pipeline(
 
     dropped: list[dict[str, Any]] = []
     filtered = filter_jobs(deduped, config, protected_ids=protected_ids, dropped=dropped)
+
+    search_cfg = config.get("search") or {}
+    if search_cfg.get("enrich_details", True) and filtered:
+        max_detail_fetch = int(search_cfg.get("max_detail_fetch", 40))
+        filtered, _ = enrich_details(
+            filtered,
+            cache_dir / "job_details_cache.json",
+            allow_network=not rerender,
+            max_fetch=max_detail_fetch,
+        )
+        filtered = [modality.fill_modality(posting_guard.sanitize_job(job)) for job in filtered]
+
     freshness.annotate(filtered, resolved / "first_seen.observations.json")
     scored = score_all(filtered, config, dropped=dropped, protected_ids=protected_ids)
 
