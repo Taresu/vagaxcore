@@ -25,6 +25,7 @@
       <h2 style="margin-top:0">Calibração empírica do funil</h2>
       <p class="subtitle" id="funnel-summary">Carregando métricas locais...</p>
       <div class="table-wrap" id="funnel-table"></div>
+      <div id="origin-summary" style="margin-top:16px"></div>
     </section>
   </main>
 
@@ -40,6 +41,17 @@
       ['rejected', 'Recusada'],
       ['archived', 'Arquivada'],
     ];
+    const ORIGIN_OPTIONS = [
+      ['', 'Origem / canal...'],
+      ['indicacao', 'Indicação pessoal'],
+      ['networking', 'Networking'],
+      ['linkedin', 'LinkedIn'],
+      ['recruiter', 'Tech Recruiter'],
+      ['portal', 'Portal de vagas'],
+      ['evento', 'Evento / Comunidade'],
+      ['outro', 'Outro'],
+    ];
+    const ORIGIN_LABELS = Object.fromEntries(ORIGIN_OPTIONS.filter(([k]) => k));
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -109,6 +121,23 @@
             statusSel.append(opt);
           });
 
+          const originSel = document.createElement('select');
+          originSel.setAttribute('aria-label', 'Origem da candidatura');
+          ORIGIN_OPTIONS.forEach(([val, lb]) => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = lb;
+            opt.selected = val === (item.origin || '');
+            originSel.append(opt);
+          });
+
+          const referredInput = document.createElement('input');
+          referredInput.type = 'text';
+          referredInput.maxLength = 120;
+          referredInput.placeholder = 'Quem indicou / contato (opcional)';
+          referredInput.value = item.referred_by || '';
+          referredInput.setAttribute('aria-label', 'Quem indicou ou contato');
+
           const deadlineInput = document.createElement('input');
           deadlineInput.type = 'date';
           deadlineInput.value = item.deadline || '';
@@ -134,24 +163,61 @@
             title: item.title || '',
             company: item.company || '',
             url: item.url || '',
+            origin: originSel.value || '',
+            referred_by: referredInput.value.trim(),
             deadline: deadlineInput.value || '',
             note: noteArea.value || '',
             feedback: fbArea.value || '',
           }));
 
           card.append(h3, comp);
+          if (item.origin || item.referred_by) {
+            const originBadge = document.createElement('span');
+            originBadge.className = 'badge badge-accent';
+            const label = ORIGIN_LABELS[item.origin] || 'Origem';
+            originBadge.textContent = item.referred_by ? `${label}: ${item.referred_by}` : label;
+            card.append(originBadge);
+          }
           if (item.deadline) {
             const badge = document.createElement('span');
             badge.className = 'badge badge-warn';
             badge.textContent = deadlineBadge(item.deadline);
             card.append(badge);
           }
-          card.append(statusSel, deadlineInput, noteArea, fbArea, btn);
+          card.append(statusSel, originSel, referredInput, deadlineInput, noteArea, fbArea, btn);
           col.append(card);
         });
 
         board.append(col);
       });
+
+      renderOriginSummary(apps);
+    }
+
+    function renderOriginSummary(apps) {
+      const container = document.getElementById('origin-summary');
+      if (!container) return;
+      const counts = {};
+      Object.values(apps || {}).forEach((item) => {
+        const key = item.origin || '';
+        if (!key) return;
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      container.textContent = '';
+      if (!entries.length) return;
+      const heading = document.createElement('strong');
+      heading.textContent = 'Candidaturas por origem / canal:';
+      const wrap = document.createElement('div');
+      wrap.className = 'job-meta';
+      wrap.style.marginTop = '8px';
+      entries.forEach(([key, count]) => {
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-accent';
+        badge.textContent = `${ORIGIN_LABELS[key] || key}: ${count}`;
+        wrap.append(badge);
+      });
+      container.append(heading, wrap);
     }
 
     async function loadFunnel() {

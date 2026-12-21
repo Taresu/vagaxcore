@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Expanded `packs/tech-br.yml` with Pesquisa Código Fonte 2026 Brazilian stacks and AI coding assistants: `ADVPL`/`TOTVS Protheus`, `Salesforce`/`Apex`/`Lightning`/`LWC`, `Clojure`, `CodeIgniter`, `VB.NET`, `Automation Anywhere`, `Blue Prism`, `Claude Code`, `GitHub Copilot`, `Cursor`, `Codex CLI`, `Microsoft Copilot`, `Gemini Code Assist`, `Amazon Q Developer`, and `Devin`, with `skill_families` and `ambiguous_terms` guards (`apex`, `lwc`, `cursor`, `copilot`).
+- Added optional `origin` and `referred_by` ("Origem / Indicação") tracking to `ApplicationStore`, `POST /api/jobs/manual`, the external job modal on `Vagas`, and the Kanban cards and summary on `Candidaturas`.
+
 ## [0.6.1] - 2026-12-21
 
 ### Changed

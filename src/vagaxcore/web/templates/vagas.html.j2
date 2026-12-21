@@ -200,6 +200,25 @@
         <span>Link da vaga (opcional)</span>
         <input type="url" id="mj-url" placeholder="https://...">
       </label>
+      <div class="manual-form-grid" style="margin-top:10px">
+        <label class="setup-field">
+          <span>Origem / canal (opcional)</span>
+          <select id="mj-origin">
+            <option value="">Não informada</option>
+            <option value="indicacao">Indicação pessoal</option>
+            <option value="networking">Networking</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="recruiter">Tech Recruiter</option>
+            <option value="portal">Portal de vagas</option>
+            <option value="evento">Evento / Comunidade</option>
+            <option value="outro">Outro</option>
+          </select>
+        </label>
+        <label class="setup-field">
+          <span>Quem indicou / contato (opcional)</span>
+          <input type="text" id="mj-referred-by" maxlength="120" placeholder="Ex.: Ana (time de Dados)">
+        </label>
+      </div>
       <label class="setup-field" style="margin-top:10px">
         <span>Descrição completa da vaga *</span>
         <textarea id="mj-desc" rows="6" required maxlength="25000" placeholder="Cole aqui os requisitos e responsabilidades da vaga..."></textarea>
@@ -474,6 +493,8 @@
           location: document.getElementById('mj-location').value.trim(),
           modality: document.getElementById('mj-modality').value,
           url: document.getElementById('mj-url').value.trim(),
+          origin: document.getElementById('mj-origin').value,
+          referred_by: document.getElementById('mj-referred-by').value.trim(),
           description: document.getElementById('mj-desc').value.trim(),
           add_to_kanban: document.getElementById('mj-kanban').checked,
         };
