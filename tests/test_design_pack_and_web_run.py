@@ -277,3 +277,51 @@ def test_scope_alerts_portfolio_badge_and_track_scoped_gaps(tmp_path: Path) -> N
     assert "Pede portfólio" in vagas_html
     assert "Acúmulo de função: Copy / Roteiro" in vagas_html
     assert "scope_alerts" in vagas_html
+
+
+def test_design_2026_tools_skill_families_and_disambiguation(tmp_path: Path) -> None:
+    pack = load_pack("design-br", packs_dir=REPO_ROOT / "packs")
+    skills = set(
+        match_cv_against_pack(
+            "Experiência com Figma, Sketch, Adobe XD, Prototipação, Design Engineer, "
+            "IA generativa, Adobe Firefly, Rive e Lottie.",
+            pack,
+        )["skills"]
+    )
+    assert {
+        "figma",
+        "sketch",
+        "adobe xd",
+        "prototipagem",
+        "ia generativa",
+        "adobe firefly",
+        "rive",
+        "lottie",
+    }.issubset(skills)
+    assert "sketch" not in match_cv_against_pack("A quick sketch on paper.", pack)["skills"]
+
+    run_init(
+        tmp_path,
+        pack_name="design-br",
+        display_name="Camila",
+        level="junior",
+        city="Belo Horizonte",
+        state_code="MG",
+        tracks=["graphic_visual"],
+        non_interactive=True,
+    )
+    cfg = load_config(tmp_path)
+    cfg["candidate"]["skills"] = ["photoshop"]
+    scored = pipeline.score_all(
+        [
+            {
+                "id": "d_cc",
+                "title": "Designer Gráfico Júnior",
+                "description": "Exigimos Adobe Creative Cloud.",
+                "location": "Remoto",
+            }
+        ],
+        cfg,
+    )[0]
+    assert "adobe creative cloud" in scored["covered_terms"]
+    assert scored["gaps"] == []

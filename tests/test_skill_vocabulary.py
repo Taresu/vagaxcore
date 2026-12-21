@@ -277,3 +277,25 @@ def test_expanded_skill_families_cover_umbrella(skill: str, requested: str) -> N
 )
 def test_expanded_disambiguation_prevents_false_positives(written: str, not_a_skill: str) -> None:
     assert not_a_skill not in _cv_skills(written)
+
+
+def test_brazil_2026_languages_and_track_queries() -> None:
+    assert "assembly" in _cv_skills("Engenharia reversa com Assembly x86 e C++.")
+    assert "c/c++" in _cv_skills("Experiência com C/C++ em sistemas críticos.")
+    assert "c/c++" in _cv_skills("Programação em Linguagem C e Linux.")
+    assert "unity" in _cv_skills("Desenvolvimento de jogos com C# e Unity.")
+    assert "unity" not in _cv_skills("We value unity and collaboration across teams.")
+
+    pack = load_pack("tech-br", packs_dir=REPO_ROOT / "packs")
+    track_pts = {pair["pt"] for pair in pack["search"]["query_pairs"]["tracks"]}
+    assert {
+        "desenvolvedor c# .net",
+        "desenvolvedor typescript",
+        "desenvolvedor php laravel",
+        "desenvolvedor golang",
+    }.issubset(track_pts)
+
+    assert "agentes de ia" in _cv_skills("Experiência com Agentic AI e orquestração de agentes.")
+    assert "governança de dados" in _cv_skills("Projetos de Data Governance e Big Data.")
+    assert "ai security" in _cv_skills("Foco em AI/ML Security e prevenção a fraudes.")
+    assert "prevenção a fraudes" in _cv_skills("Foco em AI/ML Security e prevenção a fraudes.")
