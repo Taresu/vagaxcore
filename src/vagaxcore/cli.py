@@ -37,6 +37,15 @@ def _configure_stdio() -> None:
                 continue
 
 
+def _writes_to_journal() -> bool:
+    """Whether systemd runs this command as a service, with the output going to its journal."""
+    try:
+        info = os.fstat(sys.stdout.fileno())
+    except (OSError, ValueError, AttributeError):
+        return False
+    return os.environ.get("JOURNAL_STREAM") == f"{info.st_dev}:{info.st_ino}"
+
+
 def _print_update_notice(
     data_dir: Path,
     *,
@@ -126,8 +135,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         f"Concluído ({status['mode']}): {status['kept']} vagas mantidas "
         f"({status['recommended']} com Fit >= 75), {status['dropped']} descartadas."
     )
-    # systemd sets INVOCATION_ID, which also covers schedules installed before --scheduled existed.
-    scheduled = bool(args.scheduled or (args.no_open and os.environ.get("INVOCATION_ID")))
+    # The journal check covers schedules installed before --scheduled existed.
+    scheduled = bool(args.scheduled or _writes_to_journal())
     _print_update_notice(data_dir, allow_network=not bool(args.rerender), scheduled=scheduled)
     return 0
 

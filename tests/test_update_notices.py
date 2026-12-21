@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -32,6 +33,7 @@ def _run(monkeypatch: pytest.MonkeyPatch, data: Path, *extra: str) -> None:
 
 
 def test_terminal_notice_appears_once_a_day(data_dir: Path, monkeypatch, capsys) -> None:
+    monkeypatch.setenv("INVOCATION_ID", "abc")  # Terminals opened by systemd inherit it.
     _run(monkeypatch, data_dir)
     assert "9.9.9" in capsys.readouterr().out
     _run(monkeypatch, data_dir)
@@ -52,6 +54,16 @@ def test_scheduled_run_notifies_the_desktop_once_per_version(data_dir: Path, mon
     assert len(sent) == 1
     assert "9.9.9" in sent[0][0]
     assert "9.9.9" not in capsys.readouterr().out
+
+
+def test_schedules_from_older_versions_are_recognized_by_the_systemd_journal(tmp_path: Path, monkeypatch) -> None:
+    with (tmp_path / "log").open("w", encoding="utf-8") as log:
+        monkeypatch.setattr(cli.sys, "stdout", log)
+        info = os.fstat(log.fileno())
+        monkeypatch.setenv("JOURNAL_STREAM", f"{info.st_dev}:{info.st_ino}")
+        assert cli._writes_to_journal() is True
+        monkeypatch.setenv("JOURNAL_STREAM", "1:1")
+        assert cli._writes_to_journal() is False
 
 
 def test_update_check_command_reports_without_changing_anything(data_dir: Path, monkeypatch, capsys) -> None:
