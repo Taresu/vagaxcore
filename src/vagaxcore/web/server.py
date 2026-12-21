@@ -1083,7 +1083,8 @@ def create_app(
                         "dropped": int(status.get("dropped") or 0),
                         "error": None,
                     })
-            except Exception:
+            except Exception as exc:
+                print(f"[VagaXcore] erro na coleta: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
                 with run_lock:
                     run_state.update({
                         "running": False,
