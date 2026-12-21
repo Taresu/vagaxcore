@@ -9,6 +9,7 @@ import ipaddress
 import json
 import os
 import secrets
+import subprocess
 import sys
 import tempfile
 import threading
@@ -21,7 +22,7 @@ from urllib.parse import urlparse
 import yaml
 from flask import Flask, Response, jsonify, redirect, render_template, request
 
-from vagaxcore.core import funnel_calibration, plugins, schemas, source_health
+from vagaxcore.core import funnel_calibration, plugins, scheduler, schemas, source_health, update_check
 from vagaxcore.core.applications import STATUSES, ApplicationStore
 from vagaxcore.core.config import assemble_config, list_packs, load_config, load_pack, validate_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
@@ -45,7 +46,7 @@ _INTERNAL_NETS = (
     ipaddress.ip_network("fc00::/7"),
 )
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
-_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config"})
+_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config", "/api/schedule", "/api/run", "/api/run/status"})
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
@@ -221,6 +222,17 @@ def create_app(
     history_path = resolved_dir / "history.jsonl"
 
     key_failures: dict[str, list[float]] = {}
+    run_lock = threading.Lock()
+    run_state: dict[str, Any] = {
+        "running": False,
+        "started_at": None,
+        "finished_at": None,
+        "ok": None,
+        "kept": 0,
+        "recommended": 0,
+        "dropped": 0,
+        "error": None,
+    }
 
     def _cfg() -> dict[str, Any]:
         return load_config(resolved_dir)
@@ -471,20 +483,47 @@ def create_app(
         if not (resolved_dir / "config.yml").exists():
             return redirect("/configurar")
         jobs = _load_jobs()
-        return render_template("hoje.html.j2", **_common_ctx("hoje"), top_jobs=jobs[:25], jobs_json=jobs[:200])
+        return render_template(
+            "hoje.html.j2",
+            **_common_ctx("hoje"),
+            top_jobs=jobs[:25],
+            jobs_json=jobs[:200],
+            is_local_desktop=_is_local_desktop(),
+        )
 
     @app.route("/configurar")
     def configurar_page():
         first_run = not (resolved_dir / "config.yml").exists()
         cfg = _cfg()
         packs = list_packs() or ["tech-br"]
-        pack_name = str(cfg.get("pack") or packs[0]).strip()
+        default_pack = "tech-br" if "tech-br" in packs else packs[0]
+        pack_name = str(cfg.get("pack") or default_pack).strip()
         if pack_name not in packs:
-            pack_name = packs[0]
-        try:
-            pack = load_pack(pack_name)
-        except (FileNotFoundError, ValueError):
-            pack = {}
+            pack_name = default_pack
+
+        packs_meta: dict[str, dict[str, Any]] = {}
+        loaded_packs: dict[str, dict[str, Any]] = {}
+        for p_key in packs:
+            try:
+                p_data = load_pack(p_key)
+            except (FileNotFoundError, ValueError):
+                p_data = {}
+            loaded_packs[p_key] = p_data
+            packs_meta[p_key] = {
+                "label": str(p_data.get("label") or p_key),
+                "tracks": [
+                    {"key": str(t.get("key") or ""), "label": str(t.get("label") or t.get("key") or "")}
+                    for t in (p_data.get("tracks") or [])
+                    if isinstance(t, dict) and t.get("key")
+                ],
+                "default_tracks": wizard._default_tracks_for_pack(p_data),
+                "default_disabled_sources": [
+                    str(s).strip().lower()
+                    for s in (p_data.get("default_disabled_sources") or [])
+                    if str(s).strip()
+                ],
+            }
+        pack = loaded_packs.get(pack_name, {})
 
         search_cfg = cfg.get("search") or {}
         loc_cfg = search_cfg.get("location_priority") or {}
@@ -514,14 +553,10 @@ def create_app(
             if str(c).strip().lower() in ("estagio", "trainee", "clt", "pj")
         ]
 
-        available_tracks = [
-            {"key": str(t.get("key") or ""), "label": str(t.get("label") or t.get("key") or "")}
-            for t in (pack.get("tracks") or [])
-            if isinstance(t, dict) and t.get("key")
-        ]
+        available_tracks = packs_meta[pack_name]["tracks"]
         saved_tracks = [str(t) for t in ((cfg.get("profile") or {}).get("selected_tracks") or []) if str(t)]
         if not saved_tracks:
-            saved_tracks = ["backend", "fullstack"]
+            saved_tracks = list(packs_meta[pack_name]["default_tracks"])
 
         skills = [str(s).strip() for s in ((cfg.get("candidate") or {}).get("skills") or []) if str(s).strip()]
         pack_exclusions = {str(x).lower() for x in ((pack.get("search") or {}).get("exclude_title_terms") or [])}
@@ -533,12 +568,14 @@ def create_app(
         affirmative_groups = [str(g).strip().lower() for g in ((cfg.get("profile") or {}).get("affirmative_groups") or [])]
 
         has_jobspy = importlib.util.find_spec("jobspy") is not None
+        pack_disabled = set(packs_meta[pack_name]["default_disabled_sources"])
         src_cfg = cfg.get("sources") or {}
         available_sources = []
         for key, label, opt_note in _SETUP_SOURCES:
-            default_enabled = key in ("gupy", "solides", "catho", "linkedin_public", "programathor", "meuhome") or (
-                has_jobspy and key in ("indeed", "glassdoor")
-            )
+            default_enabled = (
+                key in ("gupy", "solides", "catho", "linkedin_public", "programathor", "meuhome")
+                or (has_jobspy and key in ("indeed", "glassdoor"))
+            ) and key not in pack_disabled
             enabled = bool((src_cfg.get(key) or {}).get("enabled", default_enabled)) if not first_run else default_enabled
             note = None if (opt_note and has_jobspy) else opt_note
             available_sources.append({"key": key, "label": label, "enabled": enabled, "optional_note": note})
@@ -558,11 +595,19 @@ def create_app(
             "extra_exclusions": ", ".join(extra_exclusions),
             "affirmative_groups": affirmative_groups,
         }
+        schedule_info = scheduler.schedule_status(data_dir=resolved_dir)
+        schedule_frequencies = [
+            {"key": key, "label": label} for key, label in scheduler.FREQUENCIES.items()
+        ]
+        schedule_weekdays = [
+            {"key": key, "label": meta["label"]} for key, meta in scheduler.WEEKDAYS.items()
+        ]
         return render_template(
             "configurar.html.j2",
             **_common_ctx("configurar"),
             first_run=first_run,
             packs=packs,
+            packs_meta=packs_meta,
             form=form,
             available_tracks=available_tracks,
             level_options=_LEVEL_OPTIONS,
@@ -570,6 +615,10 @@ def create_app(
             contract_options=_CONTRACT_OPTIONS,
             affirmative_options=_AFFIRMATIVE_OPTIONS,
             available_sources=available_sources,
+            is_local_desktop=_is_local_desktop(),
+            schedule_info=schedule_info,
+            schedule_frequencies=schedule_frequencies,
+            schedule_weekdays=schedule_weekdays,
         )
 
     @app.route("/vagas")
@@ -853,7 +902,7 @@ def create_app(
             if invalid_tracks:
                 return jsonify({"error": "Trilha inválida para o pack selecionado."}), 400
         else:
-            tracks = ["backend", "fullstack"]
+            tracks = wizard._default_tracks_for_pack(pack)
         skills = list(dict.fromkeys(str(s).strip()[:80] for s in (payload.get("skills") or []) if str(s).strip()))[:100]
         extra_exclusions = [str(e).strip()[:80] for e in (payload.get("extra_exclusions") or []) if str(e).strip()][:40]
         affirmative_groups = [str(a).strip().lower()[:30] for a in (payload.get("affirmative_groups") or []) if str(a).strip()][:10]
@@ -934,6 +983,117 @@ def create_app(
             "skills_count": len(profile["candidate"]["skills"]),
             "rerendered": rerendered,
         })
+
+    @app.route("/api/update-check", methods=["GET"])
+    def api_update_check():
+        force = request.args.get("force") == "1" and _is_local_desktop()
+        try:
+            cfg = _cfg()
+        except Exception:
+            cfg = {}
+        return jsonify(update_check.check_for_update(resolved_dir, config=cfg, force=force))
+
+    @app.route("/api/schedule", methods=["GET"])
+    def api_schedule_status():
+        return jsonify({
+            **scheduler.schedule_status(data_dir=resolved_dir),
+            "is_local_desktop": _is_local_desktop(),
+        })
+
+    @app.route("/api/schedule", methods=["POST"])
+    def api_schedule_install():
+        payload = request.get_json(silent=True) or {}
+        if not isinstance(payload, dict):
+            return jsonify({"error": "Payload inválido."}), 400
+        frequency = str(payload.get("frequency") or "daily").strip().lower()
+        run_time = str(payload.get("run_time") or "08:30").strip()
+        weekday = str(payload.get("weekday") or "mon").strip().lower()
+        dry_run = bool(payload.get("dry_run", False))
+        try:
+            result = scheduler.install_schedule(
+                resolved_dir,
+                run_time=run_time,
+                frequency=frequency,
+                weekday=weekday,
+                dry_run=dry_run,
+            )
+        except ValueError:
+            return jsonify({"error": "Frequência, horário ou dia da semana inválido."}), 400
+        except (RuntimeError, OSError, subprocess.CalledProcessError):
+            return jsonify({"error": "Não foi possível configurar o agendamento neste sistema."}), 500
+        preview = (
+            result.get("xml")
+            if result.get("platform") == "windows"
+            else f"--- service ---\n{result.get('service', '')}\n--- timer ---\n{result.get('timer', '')}"
+        )
+        return jsonify({
+            "ok": True,
+            "platform": result["platform"],
+            "frequency": result["frequency"],
+            "run_time": result["run_time"],
+            "weekday": result["weekday"],
+            "installed": result["installed"],
+            "dry_run": dry_run,
+            "host_command": result["host_command"],
+            "preview": preview,
+        })
+
+    @app.route("/api/schedule", methods=["DELETE"])
+    def api_schedule_remove():
+        try:
+            result = scheduler.remove_schedule(data_dir=resolved_dir)
+        except (RuntimeError, OSError, subprocess.CalledProcessError):
+            return jsonify({"error": "Não foi possível remover o agendamento neste sistema."}), 500
+        return jsonify({"ok": True, **result})
+
+    @app.route("/api/run/status", methods=["GET"])
+    def api_run_status():
+        with run_lock:
+            return jsonify(dict(run_state))
+
+    @app.route("/api/run", methods=["POST"])
+    def api_run_start():
+        if not (resolved_dir / "config.yml").exists():
+            return jsonify({"error": "Salve suas preferências em Configurar antes de coletar vagas."}), 400
+        with run_lock:
+            if run_state["running"]:
+                return jsonify({"error": "Uma coleta já está em andamento.", **dict(run_state)}), 409
+            run_state.update({
+                "running": True,
+                "started_at": datetime.now().isoformat(timespec="seconds"),
+                "finished_at": None,
+                "ok": None,
+                "kept": 0,
+                "recommended": 0,
+                "dropped": 0,
+                "error": None,
+            })
+            snapshot = dict(run_state)
+
+        def _worker() -> None:
+            try:
+                status = run_pipeline(resolved_dir, open_browser=False)
+                with run_lock:
+                    run_state.update({
+                        "running": False,
+                        "finished_at": datetime.now().isoformat(timespec="seconds"),
+                        "ok": True,
+                        "kept": int(status.get("kept") or 0),
+                        "recommended": int(status.get("recommended") or 0),
+                        "dropped": int(status.get("dropped") or 0),
+                        "error": None,
+                    })
+            except Exception:
+                with run_lock:
+                    run_state.update({
+                        "running": False,
+                        "finished_at": datetime.now().isoformat(timespec="seconds"),
+                        "ok": False,
+                        "error": "Falha ao executar a coleta. Verifique o terminal para detalhes.",
+                    })
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return jsonify({"ok": True, "started": True, **snapshot}), 202
 
     @app.route("/api/open-config", methods=["POST"])
     def api_open_config():

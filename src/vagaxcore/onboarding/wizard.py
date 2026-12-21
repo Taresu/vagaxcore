@@ -293,19 +293,44 @@ INTERNSHIP_ROLES_BY_TRACK: dict[str, list[str]] = {
 }
 
 
-def _build_target_roles(tracks: list[str], only_internships: bool) -> list[str]:
+def _default_tracks_for_pack(pack: dict[str, Any]) -> list[str]:
+    configured = [str(t).strip() for t in (pack.get("default_tracks") or []) if str(t).strip()]
+    if configured:
+        return list(dict.fromkeys(configured))
+    pack_tracks = [
+        str(t.get("key") or "").strip()
+        for t in (pack.get("tracks") or [])
+        if isinstance(t, dict) and t.get("key")
+    ]
+    if pack_tracks:
+        return pack_tracks[:2]
+    return ["backend", "fullstack"]
+
+
+def _build_target_roles(
+    tracks: list[str],
+    only_internships: bool,
+    *,
+    pack: dict[str, Any] | None = None,
+) -> list[str]:
+    pack_data = pack or {}
+    roles_by_track = pack_data.get("default_roles_by_track") or DEFAULT_ROLES_BY_TRACK
+    intern_roles_base = pack_data.get("internship_roles") or INTERNSHIP_ROLES
+    intern_roles_by_track = pack_data.get("internship_roles_by_track") or INTERNSHIP_ROLES_BY_TRACK
+
     if only_internships:
-        if tracks == ["security"]:
-            return list(dict.fromkeys(INTERNSHIP_ROLES_BY_TRACK["security"]))
-        roles = list(INTERNSHIP_ROLES)
+        if tracks == ["security"] and "security" in intern_roles_by_track:
+            return list(dict.fromkeys(intern_roles_by_track["security"]))
+        roles = list(intern_roles_base)
         for track in tracks:
-            roles.extend(INTERNSHIP_ROLES_BY_TRACK.get(track, []))
+            roles.extend(intern_roles_by_track.get(track, []))
         return list(dict.fromkeys(roles))
-    roles: list[str] = []
+    roles = []
     for track in tracks:
-        roles.extend(DEFAULT_ROLES_BY_TRACK.get(track, []))
+        roles.extend(roles_by_track.get(track, []))
     if not roles:
-        roles = ["desenvolvedor", "software engineer", "engenheiro de software"]
+        fallback = next(iter(roles_by_track.values()), ["desenvolvedor", "software engineer"])
+        roles = list(fallback)
     return list(dict.fromkeys(roles))
 
 
@@ -359,10 +384,14 @@ def build_initial_files(
     region_cities = list(dict.fromkeys([city.strip().lower(), *(c.strip().lower() for c in (metro_cities or []) if c.strip())]))
     region_label = f"{city.strip()} e região metropolitana" if city.strip() else "Sua região"
 
-    selected_tracks = list(dict.fromkeys(tracks or (cv_match or {}).get("detected_tracks") or ["backend", "fullstack"]))
-    target_roles = _build_target_roles(selected_tracks, only_internships)
+    selected_tracks = list(
+        dict.fromkeys(tracks or (cv_match or {}).get("detected_tracks") or _default_tracks_for_pack(pack))
+    )
+    target_roles = _build_target_roles(selected_tracks, only_internships, pack=pack)
     if not only_internships and "internship" in resolved_levels:
-        target_roles = list(dict.fromkeys(target_roles + _build_target_roles(selected_tracks, True)))
+        target_roles = list(
+            dict.fromkeys(target_roles + _build_target_roles(selected_tracks, True, pack=pack))
+        )
 
     matched_skills = list((cv_match or {}).get("skills") or [])
     if cv_match is not None and not matched_skills:
@@ -422,6 +451,11 @@ def build_initial_files(
         gupy_cfg["type_sweeps"] = ["vacancy_type_internship"]
 
     has_jobspy = importlib.util.find_spec("jobspy") is not None
+    default_disabled = {
+        str(s).strip().lower()
+        for s in (pack.get("default_disabled_sources") or [])
+        if str(s).strip()
+    }
     loc_string = f"{city.strip()}, {uf.upper()}" if city.strip() and uf else city.strip()
     search_cfg: dict[str, Any] = {
         "max_days": 30,
@@ -505,13 +539,16 @@ def build_initial_files(
                 "posted_within_days": 14 if only_internships else 7,
                 "max_pages": 2,
             },
-            "programathor": {"enabled": True, "max_pages": 2},
+            "programathor": {"enabled": "programathor" not in default_disabled, "max_pages": 2},
             "trampos": {"enabled": False, "max_pages": 2},
-            "meuhome": {"enabled": True},
+            "meuhome": {"enabled": "meuhome" not in default_disabled},
             "linkedin_posts": {"enabled": False, "provider": "auto"},
         },
         "server": {"port": port, "allow_lan": False},
     }
+    for src_name in default_disabled:
+        if src_name in config["sources"] and isinstance(config["sources"][src_name], dict):
+            config["sources"][src_name]["enabled"] = False
 
     profile: dict[str, Any] = {
         "candidate": {
@@ -558,7 +595,7 @@ def run_init(
         final_contracts: list[str] = []
         final_city = city or "São Paulo"
         final_state = state_code or "SP"
-        final_tracks = tracks or (cv_match or {}).get("detected_tracks") or ["backend", "fullstack"]
+        final_tracks = tracks or (cv_match or {}).get("detected_tracks") or _default_tracks_for_pack(pack)
         metro_cities: list[str] = []
         extra_exclusions: list[str] = []
         affirmative_groups: list[str] = []
@@ -592,8 +629,12 @@ def run_init(
         final_state = state_code or _prompt("Sigla do estado (UF)", "SP")
         metro_raw = _prompt("Outras cidades onde você aceitaria trabalhar presencial/híbrido (separadas por vírgula)", optional=True)
         metro_cities = [c.strip() for c in metro_raw.split(",") if c.strip()]
-        default_tracks = ",".join(tracks or (cv_match or {}).get("detected_tracks") or ["backend", "fullstack"])
-        tracks_raw = _prompt("Trilhas Tech (ex: backend,frontend,fullstack,data_ai,qa,cloud_devops,mobile,security)", default_tracks)
+        pack_track_keys = [
+            str(t.get("key") or "") for t in (pack.get("tracks") or []) if isinstance(t, dict) and t.get("key")
+        ]
+        default_tracks = ",".join(tracks or (cv_match or {}).get("detected_tracks") or _default_tracks_for_pack(pack))
+        tracks_hint = ",".join(pack_track_keys) or default_tracks
+        tracks_raw = _prompt(f"Trilhas da área (ex: {tracks_hint})", default_tracks)
         final_tracks = _normalize_tracks([t.strip() for t in tracks_raw.split(",") if t.strip()])
         excl_raw = _prompt("Palavras para ignorar no título (ex: suporte, comercial, vendas; separadas por vírgula)", optional=True)
         extra_exclusions = [e.strip() for e in excl_raw.split(",") if e.strip()]

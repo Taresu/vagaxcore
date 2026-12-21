@@ -17,18 +17,24 @@
         <h1>Hoje: prioridades de triagem</h1>
         <p class="subtitle">
           Perfil: <strong>{{ profile.display_name or 'Candidato(a)' }}</strong> ·
-          Modo: <strong>{% if seniority_mode == 'internship' %}Estágio{% elif seniority_mode == 'mid' %}Pleno{% else %}Formado / Júnior{% endif %}</strong> ·
+          Modo: <strong>{% if seniority_mode == 'internship' %}Estágio{% elif seniority_mode == 'mid' %}Pleno{% elif seniority_mode == 'senior' %}Sênior{% else %}Formado / Júnior{% endif %}</strong> ·
           Atualizado em {{ generated_at or 'sem coleta ainda' }}
         </p>
       </div>
-      <div>
+      <div class="header-actions">
+        {% if is_local_desktop %}
+        <button type="button" class="btn" id="btn-run-now">Buscar vagas agora</button>
+        {% endif %}
         <a class="btn btn-primary" href="/vagas">Explorar todas as vagas ({{ jobs_count }})</a>
       </div>
     </header>
+    <p id="run-status-msg" class="subtitle" role="status" aria-live="polite" hidden style="margin-bottom:14px"></p>
 
     <div class="disclaimer">
       <strong>Triagem transparente ATS-aware:</strong> o Fit (0–100) avalia a compatibilidade da <em>vaga para o seu perfil</em> com base em evidências locais. Ele <em>não</em> simula algoritmos proprietários de ATS nem funciona como score punitivo de candidatos. Sem auto-apply, sem spam.
     </div>
+
+    <section id="update-banner" class="update-banner" hidden aria-live="polite"></section>
 
     {% if health and health.alerts %}
     <section class="alert-banner" aria-label="Alertas de saúde das fontes">
@@ -112,7 +118,12 @@
       {% else %}
         <div class="empty-state">
           <p><strong>Nenhuma vaga triada ainda.</strong></p>
+          {% if is_local_desktop %}
+          <p>Clique no botão abaixo para buscar vagas nas fontes públicas configuradas (100% local, sem login).</p>
+          <p style="margin-top:12px"><button type="button" class="btn btn-primary" id="btn-run-empty">Buscar vagas agora</button></p>
+          {% else %}
           <p>Execute <code>vcore run</code> no terminal para coletar vagas nas fontes configuradas (100% local, sem login).</p>
+          {% endif %}
         </div>
       {% endif %}
     </section>
@@ -143,6 +154,108 @@
         showToast('Inicie o servidor (vcore serve) para salvar alterações.');
       }
     }
+
+    async function triggerRun(btn) {
+      const statusEl = document.getElementById('run-status-msg');
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.textContent = 'Iniciando coleta local de vagas...';
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/run', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok && res.status !== 409) {
+          statusEl.textContent = data.error || 'Não foi possível iniciar a coleta.';
+          if (btn) btn.disabled = false;
+          return;
+        }
+        statusEl.textContent = 'Coletando e avaliando vagas nas fontes públicas. A página será atualizada ao concluir...';
+        const poll = async () => {
+          try {
+            const stRes = await fetch('/api/run/status');
+            if (!stRes.ok) {
+              if (btn) btn.disabled = false;
+              return;
+            }
+            const st = await stRes.json();
+            if (st.running) {
+              setTimeout(poll, 2000);
+              return;
+            }
+            if (btn) btn.disabled = false;
+            if (st.ok) {
+              statusEl.textContent = `Coleta concluída: ${st.kept} vagas mantidas (${st.recommended} com Fit >= 75). Atualizando...`;
+              window.location.reload();
+            } else {
+              statusEl.textContent = st.error || 'Falha ao executar a coleta.';
+            }
+          } catch (_err) {
+            if (btn) btn.disabled = false;
+            statusEl.textContent = 'Erro ao acompanhar o status da coleta.';
+          }
+        };
+        setTimeout(poll, 1500);
+      } catch (_err) {
+        if (btn) btn.disabled = false;
+        statusEl.textContent = 'Erro ao comunicar com o servidor local.';
+      }
+    }
+    ['btn-run-now', 'btn-run-empty'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => triggerRun(el));
+    });
+
+    (async function checkReleaseUpdate() {
+      const banner = document.getElementById('update-banner');
+      if (!banner) return;
+      try {
+        const res = await fetch('/api/update-check');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.update_available || !data.latest_version) return;
+        const dismissedKey = 'vagaxcore_dismissed_update';
+        try {
+          if (window.localStorage && localStorage.getItem(dismissedKey) === data.latest_version) return;
+        } catch (_err) { /* ignore storage errors */ }
+
+        const msg = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `Nova versão disponível: v${data.latest_version}`;
+        const detail = document.createElement('span');
+        detail.textContent = ` (você está na v${data.current_version}). Atualize com: `;
+        const cmd = document.createElement('code');
+        cmd.textContent = data.update_command || 'git pull --ff-only && uv sync';
+        msg.append(strong, detail, cmd);
+
+        const actions = document.createElement('div');
+        actions.className = 'update-banner-actions';
+        const releaseUrl = String(data.release_url || '');
+        if (releaseUrl.startsWith('https://github.com/Taresu/vagaxcore/releases')) {
+          const link = document.createElement('a');
+          link.className = 'btn btn-sm btn-primary';
+          link.href = releaseUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Ver notas da versão';
+          actions.append(link);
+        }
+        const dismiss = document.createElement('button');
+        dismiss.type = 'button';
+        dismiss.className = 'btn btn-sm';
+        dismiss.textContent = 'Ocultar';
+        dismiss.addEventListener('click', () => {
+          banner.hidden = true;
+          try {
+            if (window.localStorage) localStorage.setItem(dismissedKey, data.latest_version);
+          } catch (_err) { /* ignore storage errors */ }
+        });
+        actions.append(dismiss);
+
+        banner.textContent = '';
+        banner.append(msg, actions);
+        banner.hidden = false;
+      } catch (_err) { /* offline or static snapshot */ }
+    })();
   </script>
 </body>
 </html>

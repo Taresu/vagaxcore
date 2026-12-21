@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Design domain pack (`packs/design-br.yml`) and fictional persona (`examples/design-ux-ui/`) covering UX/UI & Product Design, Graphic & Visual Design, Branding, Motion/3D, Social Media, and UX Research, with Brazilian false-positive exclusions and pack-agnostic onboarding in `wizard.py` and `/configurar`.
+- Desktop-only one-click local collection endpoints (`POST /api/run`, `GET /api/run/status`) and **"Buscar vagas agora"** buttons on `Hoje` and `/configurar`.
+- Beginner-friendly `.zip` launcher scripts (`iniciar-windows.bat` and `iniciar-mac-linux.sh`) plus `.zip` onboarding guides in `README.md` and `README.en.md`.
+- Non-intrusive release update checker (`core/update_check.py`) with 24-hour local cache (`data/cache/update_check.json`), opt-out (`check_updates: false` or `VAGAXCORE_NO_UPDATE_CHECK=1`), Web UI banners on `Hoje` and `/configurar` (`GET /api/update-check`), CLI notices in `doctor`/`run`/`serve`, and update guides in `README.md` / `README.en.md`.
+- Flexible-frequency cross-platform scheduling (`daily`, `weekdays`, `every_12h`, `every_6h`, `weekly` with `--weekday mon..sun`) for Linux `systemd --user` and Windows Task Scheduler in both CLI (`vcore schedule install`) and the desktop-only section **5. Agendamento automático** on `/configurar` (`/api/schedule`, with Docker host-command guidance).
 - Official SVG tab icons (`docs/icons/*.svg`), a Mermaid system mind map, and a documented project file-structure/architecture tree in `README.md` and `README.en.md`.
 - Domain packs accept `skill_families` (umbrella skill to specific tools) and `related_terms` (same area, used only for relevance), documented in `docs/SCHEMAS.md`.
 - The `tech-br` pack recognizes over 340 skills, adding security tools, practices and frameworks (NIST, CIS Controls, EDR, WAF, Entra ID, Zscaler, Fortinet, log analysis, playbooks, detection engineering, least privilege, encryption), infrastructure (Ansible, PowerShell, HashiCorp Vault, OpenVPN), backend and data (NestJS, Flask, Kafka, RabbitMQ, Databricks) and applied AI (LLM, RAG, MCP, LangChain, AI agents).

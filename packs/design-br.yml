@@ -1,0 +1,364 @@
+# VagaXcore Domain Pack: Design - Brazil (PT/EN)
+# Covers: UX/UI & Product Design, Graphic & Visual Design, Branding, Motion & 3D, Social Media, UX Research
+name: design-br
+label: Design (Brasil)
+language: pt-BR
+default_tracks:
+  - ux_ui
+  - graphic_visual
+default_disabled_sources:
+  - programathor
+
+synonyms:
+  - ["ux", "user experience", "experiencia do usuario", "experiência do usuário"]
+  - ["ui", "user interface", "interface do usuario", "interface do usuário"]
+  - ["ux/ui", "ui/ux", "ux ui", "ui ux", "product designer", "designer de produto", "designer ux/ui", "designer ui/ux"]
+  - ["design grafico", "design gráfico", "graphic design", "graphic designer", "designer grafico", "designer gráfico", "design visual", "visual designer", "designer visual"]
+  - ["branding", "identidade visual", "brand design", "brand designer", "direcao de arte", "direção de arte", "diretor de arte", "diretora de arte", "art director"]
+  - ["motion design", "motion designer", "motion graphics", "animacao", "animação", "video editor", "edicao de video", "edição de vídeo", "editor de video", "editor de vídeo"]
+  - ["3d", "modelagem 3d", "blender", "cinema 4d", "c4d"]
+  - ["social media", "designer de social media", "conteudo visual", "conteúdo visual", "designer de marketing", "marketing designer", "criativo"]
+  - ["ux research", "user research", "pesquisa com usuarios", "pesquisa com usuários", "service design", "design de servico", "design de serviço", "ux writer", "ux writing"]
+  - ["estágio", "estagio", "estagiário", "estagiario", "estagiária", "intern", "internship"]
+  - ["júnior", "junior", "jr", "trainee", "entry level", "entry-level"]
+  - ["figma", "figjam", "auto layout", "variables"]
+  - ["design system", "design systems", "sistema de design", "tokens", "design tokens", "componentizacao", "componentização"]
+  - ["prototipagem", "prototipo", "protótipo", "prototype", "prototyping", "wireframe", "wireframes", "fluxo de usuario", "user flow"]
+  - ["usabilidade", "teste de usabilidade", "usability testing", "heuristica", "heurística", "heuristicas de nielsen", "arquitetura da informacao", "arquitetura da informação"]
+  - ["acessibilidade", "wcag", "a11y", "design inclusivo", "inclusive design"]
+  - ["adobe creative cloud", "creative cloud", "pacote adobe", "adobe cc", "adobe"]
+  - ["photoshop", "adobe photoshop", "ps"]
+  - ["illustrator", "adobe illustrator", "ai"]
+  - ["indesign", "adobe indesign", "diagramacao", "diagramação", "editorial"]
+  - ["after effects", "adobe after effects", "ae"]
+  - ["premiere", "adobe premiere", "premiere pro"]
+  - ["lightroom", "adobe lightroom"]
+  - ["canva", "canva pro"]
+  - ["miro", "mural", "whimsical", "maze", "hotjar", "dovetail"]
+  - ["framer", "webflow", "wordpress", "elementor", "html", "css", "handoff"]
+  - ["tipografia", "typography", "grid", "hierarquia visual", "teoria das cores", "paleta de cores"]
+  - ["embalagem", "packaging", "fechamento de arquivo", "pre-impressao", "pré-impressão", "cmyk", "pantone", "impressos"]
+  - ["apresentacoes", "apresentações", "pitch deck", "keynote", "google slides", "powerpoint"]
+  - ["ilustracao", "ilustração", "illustration", "ilustracao vetorial", "vetor"]
+  - ["storytelling", "copywriting", "comunicacao visual", "comunicação visual"]
+  - ["portfolio", "portfólio", "behance", "dribbble"]
+  - ["design thinking", "double diamond", "design sprint", "lean ux", "discovery"]
+  - ["scrum", "kanban", "metodologias ageis", "agile"]
+
+tracks:
+  - key: ux_ui
+    label: UX/UI & Product Design
+    color: "#38bdf8"
+    signals: ["ux/ui", "ui/ux", "ux ui", "ui ux", "product designer", "product design", "designer de produto", "ux designer", "ui designer", "figma", "design system", "wireframe", "prototipagem", "prototipo", "handoff", "interface"]
+  - key: graphic_visual
+    label: Design Gráfico & Visual
+    color: "#a78bfa"
+    signals: ["design grafico", "designer grafico", "graphic design", "graphic designer", "design visual", "visual designer", "designer visual", "illustrator", "photoshop", "indesign", "diagramacao", "editorial", "embalagem", "fechamento de arquivo", "cmyk", "pre-impressao"]
+  - key: branding
+    label: Branding & Identidade Visual
+    color: "#f59e0b"
+    signals: ["branding", "identidade visual", "brand design", "brand designer", "direcao de arte", "diretor de arte", "diretora de arte", "art director", "manual da marca", "brandbook", "logotipo", "rebranding"]
+  - key: motion_3d
+    label: Motion, Vídeo & 3D
+    color: "#fb923c"
+    signals: ["motion", "motion design", "motion designer", "motion graphics", "after effects", "premiere", "animacao", "edicao de video", "editor de video", "blender", "cinema 4d", "modelagem 3d", "3d"]
+  - key: social_content
+    label: Social Media & Conteúdo Visual
+    color: "#f472b6"
+    signals: ["social media", "designer de marketing", "marketing designer", "redes sociais", "conteudo visual", "canva", "carrossel", "midias sociais", "midia paga", "criativo", "criativos", "ads"]
+  - key: ux_research
+    label: UX Research & Service Design
+    color: "#2dd4bf"
+    signals: ["ux research", "ux researcher", "user research", "pesquisa com usuarios", "service design", "design de servico", "ux writing", "ux writer", "arquitetura da informacao", "discovery", "teste de usabilidade", "dovetail", "maze"]
+
+category_labels:
+  ux_ui: UX/UI & Product Design
+  graphic_visual: Design Gráfico & Visual
+  branding: Branding & Identidade Visual
+  motion_3d: Motion, Vídeo & 3D
+  social_content: Social Media & Conteúdo
+  ux_research: UX Research & Service Design
+
+category_signals:
+  ux_ui: ["ux/ui", "ui/ux", "ux ui", "ui ux", "product designer", "product design", "ux", "ui", "figma", "design system", "wireframe"]
+  graphic_visual: ["design grafico", "designer grafico", "graphic design", "visual designer", "indesign", "diagramacao", "embalagem", "impressos"]
+  branding: ["branding", "identidade visual", "brand design", "brand designer", "direcao de arte", "diretor de arte", "art director"]
+  motion_3d: ["motion", "after effects", "premiere", "animacao", "edicao de video", "blender", "cinema 4d", "3d"]
+  social_content: ["social media", "redes sociais", "marketing designer", "canva", "conteudo visual", "criativos"]
+  ux_research: ["ux research", "researcher", "pesquisa com usuarios", "service design", "ux writing", "ux writer", "usabilidade"]
+
+keywords:
+  ux_ui: ["figma", "ux", "ui", "design system", "prototipagem", "wireframe", "usabilidade", "acessibilidade", "figjam", "handoff", "miro", "framer", "webflow", "html", "css", "design thinking"]
+  graphic_visual: ["photoshop", "illustrator", "indesign", "adobe creative cloud", "tipografia", "grid", "embalagem", "fechamento de arquivo", "diagramação", "cmyk", "ilustração", "canva", "apresentações"]
+  branding: ["branding", "identidade visual", "direção de arte", "illustrator", "photoshop", "indesign", "tipografia", "storytelling", "apresentações", "adobe creative cloud", "portfólio"]
+  motion_3d: ["after effects", "premiere", "motion design", "blender", "cinema 4d", "3d", "edição de vídeo", "illustrator", "photoshop", "animação"]
+  social_content: ["social media", "photoshop", "illustrator", "canva", "after effects", "premiere", "tipografia", "copywriting", "storytelling", "figma"]
+  ux_research: ["ux research", "teste de usabilidade", "usabilidade", "design thinking", "miro", "figma", "maze", "hotjar", "dovetail", "acessibilidade", "service design", "arquitetura da informação"]
+
+default_roles_by_track:
+  ux_ui: ["product designer", "ux/ui designer", "ui/ux designer", "ux designer", "ui designer", "designer de produto", "designer ux/ui"]
+  graphic_visual: ["designer gráfico", "designer grafico", "designer visual", "graphic designer", "visual designer", "arte-finalista", "diagramador"]
+  branding: ["brand designer", "designer de marca", "diretor de arte", "diretora de arte", "designer de identidade visual", "art director"]
+  motion_3d: ["motion designer", "designer de motion", "editor de vídeo", "editor de video", "designer 3d", "motion graphics"]
+  social_content: ["designer de social media", "social media designer", "designer de marketing", "marketing designer", "designer criativo"]
+  ux_research: ["ux researcher", "pesquisador ux", "pesquisadora ux", "service designer", "designer de serviço", "ux writer"]
+
+internship_roles:
+  - "estágio em design"
+  - "estágio design"
+  - "estágio em design gráfico"
+  - "estágio em ux"
+  - "estágio em ui"
+  - "estágio ux/ui"
+  - "estágio product design"
+  - "estágio em criação"
+  - "estágio direção de arte"
+  - "design intern"
+  - "ux intern"
+
+internship_roles_by_track:
+  ux_ui: ["estágio ux/ui", "estágio em ux", "estágio em ui", "estágio product design", "ux design intern", "product design intern"]
+  graphic_visual: ["estágio design gráfico", "estágio em design gráfico", "estágio design visual", "graphic design intern"]
+  branding: ["estágio branding", "estágio identidade visual", "estágio direção de arte", "brand design intern"]
+  motion_3d: ["estágio motion", "estágio motion design", "estágio edição de vídeo", "estágio 3d", "motion design intern"]
+  social_content: ["estágio social media", "estágio marketing digital design", "estágio criativo", "estágio conteúdo visual"]
+  ux_research: ["estágio ux research", "estágio pesquisa ux", "estágio service design", "estágio ux writing"]
+
+search:
+  exclude_title_terms:
+    - "designer de sobrancelhas"
+    - "designer de sobrancelha"
+    - "design de sobrancelhas"
+    - "design de sobrancelha"
+    - "nail designer"
+    - "designer de unhas"
+    - "lash designer"
+    - "designer de cilios"
+    - "designer de cílios"
+    - "designer de cabelos"
+    - "hair designer"
+    - "cake designer"
+    - "balloon designer"
+    - "flower designer"
+    - "floral designer"
+    - "designer de interiores"
+    - "design de interiores"
+    - "designer de moda"
+    - "design de moda"
+    - "estilista"
+    - "costureira"
+    - "costureiro"
+    - "modelista"
+    - "arquiteto"
+    - "arquiteta"
+    - "engenheiro civil"
+    - "engenheira civil"
+    - "paisagista"
+    - "vendedor"
+    - "vendedora"
+    - "executivo de vendas"
+    - "representante comercial"
+    - "corretor"
+    - "corretora"
+    - "motorista"
+    - "entregador"
+    - "motoboy"
+    - "telemarketing"
+    - "operador de caixa"
+    - "recepcionista"
+    - "atendente de loja"
+    - "auxiliar de limpeza"
+    - "servicos gerais"
+    - "porteiro"
+    - "vigilante"
+    - "cozinheiro"
+    - "garcom"
+    - "enfermeiro"
+    - "tecnico de enfermagem"
+    - "fisioterapeuta"
+    - "nutricionista"
+    - "advogado"
+    - "contador"
+    - "departamento pessoal"
+    - "almoxarife"
+    - "repositor"
+    - "mecanico"
+    - "eletricista"
+    - "pedreiro"
+    - "soldador"
+    - "jardineiro"
+    - "manicure"
+    - "cabeleireiro"
+    - "seguranca do trabalho"
+    - "segurança do trabalho"
+    - "seguranca patrimonial"
+    - "segurança patrimonial"
+    - "vigia"
+    - "bombeiro civil"
+  generic_body_terms:
+    - "criatividade"
+    - "inovação"
+    - "digital"
+    - "excel"
+    - "pacote office"
+    - "comunicação"
+    - "trabalho em equipe"
+    - "agile"
+    - "scrum"
+    - "kanban"
+    - "inglês"
+  generic_highlight_terms:
+    - "excel"
+    - "pacote office"
+    - "word"
+    - "powerpoint"
+    - "comunicação"
+    - "trabalho em equipe"
+    - "inglês"
+    - "scrum"
+    - "kanban"
+    - "jira"
+    - "trello"
+    - "notion"
+  reposters:
+    - "jobbol"
+    - "bne"
+    - "trabalha brasil"
+    - "jooble"
+    - "empregos.com.br"
+    - "talent.com"
+  query_pairs:
+    core:
+      - pt: "ux ui designer"
+        en: "ux ui designer"
+      - pt: "product designer"
+        en: "product designer"
+      - pt: "designer grafico"
+        en: "graphic designer"
+      - pt: "designer digital"
+        en: "digital designer"
+      - pt: "designer visual"
+        en: "visual designer"
+      - pt: "designer de produto"
+        en: "product designer"
+      - pt: "web designer"
+        en: "web designer"
+    tracks:
+      - pt: "identidade visual branding"
+        en: "brand designer"
+      - pt: "diretor de arte"
+        en: "art director"
+      - pt: "motion designer"
+        en: "motion designer"
+      - pt: "designer 3d"
+        en: "3d designer"
+      - pt: "designer social media"
+        en: "social media designer"
+      - pt: "ux researcher"
+        en: "ux researcher"
+      - pt: "service designer"
+        en: "service designer"
+      - pt: "ux writer"
+        en: "ux writer"
+    internship:
+      - pt: "estágio design"
+        en: "design intern"
+      - pt: "estágio design gráfico"
+        en: "graphic design intern"
+      - pt: "estágio ux ui"
+        en: "ux ui intern"
+      - pt: "estágio product design"
+        en: "product design intern"
+      - pt: "estágio motion design"
+        en: "motion design intern"
+      - pt: "estágio direção de arte"
+        en: "art direction intern"
+      - pt: "estágio social media"
+        en: "social media intern"
+    ecosystem:
+      - pt: "figma"
+        en: "figma"
+      - pt: "design system"
+        en: "design system"
+      - pt: "photoshop"
+        en: "photoshop"
+      - pt: "illustrator"
+        en: "illustrator"
+      - pt: "indesign"
+        en: "indesign"
+      - pt: "after effects"
+        en: "after effects"
+      - pt: "premiere"
+        en: "premiere"
+      - pt: "framer"
+        en: "framer"
+      - pt: "webflow"
+        en: "webflow"
+      - pt: "blender"
+        en: "blender"
+      - pt: "wcag"
+        en: "accessibility"
+      - pt: "miro"
+        en: "miro"
+      - pt: "maze"
+        en: "maze"
+      - pt: "hotjar"
+        en: "hotjar"
+
+sources:
+  meuhome:
+    areas:
+      - "Design"
+
+search_shortcuts:
+  - label: "Gupy - UX/UI & Product Design"
+    url: "https://portal.gupy.io/job-search/term=ux%20ui%20designer"
+    platform: gupy
+    level: junior
+  - label: "Gupy - Design Gráfico"
+    url: "https://portal.gupy.io/job-search/term=design%20grafico"
+    platform: gupy
+    level: junior
+  - label: "Gupy - Estágio em Design"
+    url: "https://portal.gupy.io/job-search/term=estagio%20design"
+    platform: gupy
+    level: internship
+  - label: "LinkedIn - UX/UI & Product Designer (BR)"
+    url: "https://www.linkedin.com/jobs/search/?keywords=product%20designer%20OR%20ux%20ui%20designer&geoId=106057199&f_TPR=r604800"
+    platform: linkedin
+    level: junior
+  - label: "LinkedIn - Designer Gráfico / Visual (BR)"
+    url: "https://www.linkedin.com/jobs/search/?keywords=designer%20grafico%20OR%20visual%20designer&geoId=106057199&f_TPR=r604800"
+    platform: linkedin
+    level: junior
+  - label: "LinkedIn - Estágio em Design (BR)"
+    url: "https://www.linkedin.com/jobs/search/?keywords=estagio%20design%20OR%20estagio%20ux&geoId=106057199&f_TPR=r604800"
+    platform: linkedin
+    level: internship
+
+study_courses:
+  - title: "Figma Learn: Guias Oficiais de Auto Layout, Componentes e Design Systems"
+    provider: "Figma"
+    url: "https://help.figma.com/hc/en-us/categories/360002051613"
+    track: "ux_ui"
+    free: true
+  - title: "Laws of UX: Princípios de Psicologia Aplicados a Interfaces"
+    provider: "Jon Yablonski"
+    url: "https://lawsofux.com/"
+    track: "ux_ui"
+    free: true
+  - title: "Material Design 3: Componentes, Tokens e Diretrizes Visuais"
+    provider: "Google"
+    url: "https://m3.material.io/"
+    track: "ux_ui"
+    free: true
+  - title: "Nielsen Norman Group: Artigos e Heurísticas de Usabilidade"
+    provider: "NN/g"
+    url: "https://www.nngroup.com/articles/"
+    track: "ux_research"
+    free: true
+  - title: "Learn Accessibility: Fundamentos Práticos de Acessibilidade Digital"
+    provider: "web.dev"
+    url: "https://web.dev/learn/accessibility"
+    track: "all"
+    free: true

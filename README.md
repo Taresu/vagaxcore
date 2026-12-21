@@ -126,7 +126,22 @@ Antes de começar, tenha instalado:
 
 **Currículo aceito:** PDF com texto extraível, TXT ou Markdown. PDFs escaneados como imagem, com senha ou corrompidos são rejeitados (e a importação é interrompida se nenhuma competência do pack for reconhecida, preservando seus dados existentes). Em PDFs com colunas ou fontes incomuns, revise as competências importadas em `data/candidate_profile.yml` ou na tela **Configurar**.
 
-**Caminho mais rápido (configuração pelo navegador):** após instalar as dependências (`uv sync`), basta executar `uv run vcore serve` e abrir **`http://127.0.0.1:7433`**. Na primeira execução, o VagaXcore redireciona automaticamente para **`/configurar`**, onde você pode importar seu currículo e escolher níveis, modalidade, contrato, trilhas, cidades e fontes sem usar YAML ou comandos extras.
+**Caminho mais rápido (configuração pelo navegador):** após instalar as dependências (`uv sync`), basta executar `uv run vcore serve` e abrir **`http://127.0.0.1:7433`**. Na primeira execução, o VagaXcore redireciona automaticamente para **`/configurar`**, onde você pode importar seu currículo e escolher área (`tech-br` ou `design-br`), níveis, modalidade, contrato, trilhas, cidades e fontes sem usar YAML ou comandos extras.
+
+<details>
+<summary><strong>Baixei o <code>.zip</code> (sem Git e sem terminal)</strong></summary>
+
+1. **Extraia o arquivo `.zip`** para uma pasta simples (por exemplo, `Documentos\vagaxcore-main`).
+2. **Inicie com um clique:**
+   - **Windows 11:** dê dois cliques em **`iniciar-windows.bat`**.
+   - **macOS ou Linux:** execute `./iniciar-mac-linux.sh` (ou dê dois cliques se o sistema permitir executar scripts).
+3. Na primeira vez, o script instala o `uv` automaticamente (se não estiver instalado), baixa as dependências e abre **`http://127.0.0.1:7433`** no navegador.
+4. Na tela **Configurar**, escolha o pack da sua área (**Design (`design-br`)** ou **Tecnologia (`tech-br`)**), importe seu currículo (`.pdf`, `.txt` ou `.md`) ou preencha as preferências e clique em **Salvar preferências**.
+5. Clique em **Buscar vagas agora** na própria tela web (sem precisar digitar comandos). Mantenha a janela do script aberta enquanto usar o VagaXcore.
+
+> **Como atualizar quando você usa `.zip`:** baixe o novo `.zip`, extraia em outra pasta e copie apenas a pasta **`data/`** antiga para dentro da pasta nova. Suas vagas, candidaturas e preferências ficam preservadas.
+
+</details>
 
 <details>
 <summary><strong>Linux ou macOS (Bash/Zsh): guia completo</strong></summary>
@@ -175,13 +190,16 @@ vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
 vcore doctor && vcore run && vcore serve
 ```
 
-### Agendamento diário no Linux (`systemd --user`)
+### Agendamento automático no Linux (`systemd --user`)
 
-Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html):
+Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) (também configurável na seção **5. Agendamento automático** da tela `/configurar` no computador local):
 
 ```bash
-uv run vcore schedule install --time 08:30
+# Frequências disponíveis: daily, weekdays, every_12h, every_6h ou weekly (com --weekday mon..sun)
+uv run vcore schedule install --frequency daily --time 08:30
+uv run vcore schedule install --frequency every_12h --time 08:30 --dry-run
 uv run vcore schedule status
+uv run vcore schedule remove
 ```
 
 </details>
@@ -233,13 +251,16 @@ vcore run
 vcore serve
 ```
 
-### Agendamento diário no Windows (Task Scheduler)
+### Agendamento automático no Windows (Task Scheduler)
 
-Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page):
+Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page) (também configurável na seção **5. Agendamento automático** da tela `/configurar` no computador local):
 
 ```powershell
-uv run vcore schedule install --time 08:30
+# Frequências disponíveis: daily, weekdays, every_12h, every_6h ou weekly (com --weekday mon..sun)
+uv run vcore schedule install --frequency daily --time 08:30
+uv run vcore schedule install --frequency weekdays --time 08:30 --dry-run
 uv run vcore schedule status
+uv run vcore schedule remove
 ```
 
 </details>
@@ -336,6 +357,38 @@ Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computado
 
 </details>
 
+<details>
+<summary><strong>Como atualizar para uma nova versão</strong></summary>
+
+O VagaXcore consulta a API pública de Releases do GitHub **no máximo 1 vez a cada 24 horas** (cache local em `data/cache/update_check.json`) e exibe um aviso discreto:
+
+- **Na interface web:** faixa no topo das telas **Hoje** e **Configurar** com botão para as notas da versão e opção de ocultar.
+- **No terminal:** mensagem automática em `vcore doctor`, `vcore run` e `vcore serve`.
+
+### Atualizar (Git + `uv`)
+
+```bash
+git pull --ff-only && uv sync
+```
+
+Se estiver usando Docker:
+
+```bash
+git pull --ff-only
+docker compose build && docker compose up -d
+```
+
+### Desativar a verificação automática
+
+Defina `check_updates: false` no `data/config.yml` ou exporte `VAGAXCORE_NO_UPDATE_CHECK=1` no ambiente antes de rodar o `vcore`.
+
+### Receber avisos pelo GitHub ou leitor RSS
+
+- No repositório, clique em **Watch > Custom > Releases** para receber e-mail ou notificação apenas em novas versões.
+- Ou assine o feed Atom oficial: `https://github.com/Taresu/vagaxcore/releases.atom`.
+
+</details>
+
 ---
 
 ## Como funciona
@@ -387,10 +440,13 @@ vagaxcore/
 │   ├── onboarding/      # Leitura local de CV (.pdf/.txt/.md) e assistente vcore init
 │   └── web/             # Servidor Flask endurecido, CSS/JS e templates das 5 telas
 ├── packs/
-│   └── tech-br.yml      # Pack curado PT/EN de Tecnologia e Cibersegurança
-├── examples/            # Personas fictícias: tech-junior, tech-estagio e tech-seguranca
+│   ├── tech-br.yml      # Pack curado PT/EN de Tecnologia e Cibersegurança
+│   └── design-br.yml    # Pack curado PT/EN de Design (UX/UI, Gráfico, Branding, Motion, Research)
+├── examples/            # Personas fictícias: tech-junior, tech-estagio, tech-seguranca e design-ux-ui
 ├── docs/                # Guias ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, ícones e capturas
 ├── tests/               # Suíte pytest: motor, segurança, fontes, setup e plugins
+├── iniciar-windows.bat  # Atalho de duplo clique para quem baixou o .zip no Windows
+├── iniciar-mac-linux.sh # Atalho de início rápido para macOS e Linux
 ├── Dockerfile           # Imagem isolada opcional (non-root, read_only)
 ├── docker-compose.yml   # Execução local via container em 127.0.0.1:7433
 └── data/                # Criada em execução (ignorada pelo Git): perfil, vagas e candidaturas
@@ -414,11 +470,14 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 - **Fontes públicas sem login:** API do portal Gupy, [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Enriquecimento com cache:** `fetch_detail()` busca detalhes adicionais em Gupy, Sólides e Catho (apenas domínios permitidos) e reutiliza cache persistente em `data/cache/job_details_cache.json`.
 - **Descoberta opcional BYOK (`.env`):** publicações públicas no LinkedIn (`linkedin_posts`) usando sua própria chave Tavily, Serper ou Brave.
-- **3 personas fictícias prontas para teste:**
+- **4 personas fictícias prontas para teste:**
   - **Formado / Júnior** (`examples/tech-junior/`): backend/fullstack júnior em São Paulo.
   - **Estágio** (`examples/tech-estagio/`): `only_internships: true`, curva invertida e varredura `vacancy_type_internship` na Gupy.
   - **Segurança da Informação / Cibersegurança** (`examples/tech-seguranca/`): roteamento automático para `query_tiers: ["security"]` cobrindo SOC/Blue Team, CSIRT, AppSec, DevSecOps, Pentest/Red Team, Cloud Security, Vulnerabilidades, IAM, GRC e Segurança de Redes.
-- **Pack Tech Brasil (`packs/tech-br.yml`):** sinônimos PT/EN para 8 trilhas Tech (Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Dados/IA, QA e Segurança & Cibersegurança) e exclusões contra ruído não-Tech (como segurança do trabalho, patrimonial, privada, prevenção de perdas e controlador de acesso).
+  - **Design UX/UI & Gráfico** (`examples/design-ux-ui/`): usando `packs/design-br.yml` (Belo Horizonte / Remoto), cobrindo UX/UI, Product Design, Gráfico/Visual, Branding, Motion/3D, Social Media e UX Research.
+- **Packs disponíveis (`packs/`):**
+  - **`tech-br.yml`:** sinônimos PT/EN para 8 trilhas Tech e exclusões contra ruído não-Tech.
+  - **`design-br.yml`:** sinônimos PT/EN para 6 trilhas de Design (Figma, Adobe Creative Cloud, Design Systems, Branding, Motion, Research), `meuhome.areas: ["Design"]`, `programathor` desativado por padrão e exclusões contra falsos positivos (sobrancelhas, unhas, cílios, interiores, moda).
 
 ### Personalize ou faça um fork
 

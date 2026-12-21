@@ -36,6 +36,8 @@
     </div>
     {% endif %}
 
+    <section id="update-banner" class="update-banner" hidden aria-live="polite"></section>
+
     <section class="card" aria-label="Importar currículo opcional">
       <h2 style="margin-top:0">1. Importar currículo (opcional)</h2>
       <p class="subtitle">O arquivo é lido localmente em memória para sugerir competências, nível e trilhas. PDFs escaneados como imagem não possuem OCR integrado.</p>
@@ -54,7 +56,7 @@
             <span>Pack de área</span>
             <select id="s-pack" name="pack">
               {% for p in packs %}
-              <option value="{{ p }}"{% if p == form.pack %} selected{% endif %}>{{ p }}</option>
+              <option value="{{ p }}"{% if p == form.pack %} selected{% endif %}>{{ packs_meta[p].label if packs_meta and p in packs_meta else p }} ({{ p }})</option>
               {% endfor %}
             </select>
           </label>
@@ -175,15 +177,92 @@
 
       <div class="setup-actions">
         <button type="submit" class="btn btn-primary" id="btn-save-setup">Salvar preferências</button>
+        {% if is_local_desktop and not first_run %}
+        <button type="button" class="btn" id="btn-run-from-setup" data-run-trigger>Buscar vagas agora</button>
+        {% endif %}
         <span class="muted" id="save-hint">Grava em <code>data/config.yml</code> e <code>data/candidate_profile.yml</code>.</span>
       </div>
     </form>
 
     <section class="card setup-result" id="setup-result" hidden aria-live="polite"></section>
+    <p class="subtitle" id="setup-run-status" role="status" aria-live="polite" hidden></p>
+
+    <section class="card" id="schedule-section" aria-label="Agendamento automático de coletas">
+      <div class="schedule-head">
+        <div>
+          <h2 style="margin:0">5. Agendamento automático</h2>
+          <p class="subtitle">
+            Execute coletas em segundo plano via
+            {% if schedule_info.platform == 'windows' %}<strong>Windows Task Scheduler</strong>{% else %}<strong>systemd --user</strong> (Linux){% endif %}.
+          </p>
+        </div>
+        <span class="badge {% if schedule_info.installed %}badge-good{% endif %}" id="schedule-status-badge">
+          {% if schedule_info.installed %}Ativo{% elif schedule_info.in_container %}Container Docker{% elif not schedule_info.available %}Indisponível{% else %}Desativado{% endif %}
+        </span>
+      </div>
+
+      <div class="setup-grid" style="margin-top:14px">
+        <label class="setup-field">
+          <span>Frequência</span>
+          <select id="sched-frequency">
+            {% for opt in schedule_frequencies %}
+            <option value="{{ opt.key }}"{% if opt.key == schedule_info.frequency %} selected{% endif %}>{{ opt.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="setup-field">
+          <span>Horário base (24h)</span>
+          <input type="time" id="sched-time" value="{{ schedule_info.run_time }}">
+        </label>
+        <label class="setup-field" id="sched-weekday-wrap"{% if schedule_info.frequency != 'weekly' %} hidden{% endif %}>
+          <span>Dia da semana</span>
+          <select id="sched-weekday">
+            {% for day in schedule_weekdays %}
+            <option value="{{ day.key }}"{% if day.key == schedule_info.weekday %} selected{% endif %}>{{ day.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      {% if is_local_desktop and schedule_info.available %}
+      <div class="setup-actions" style="margin-bottom:0">
+        <button type="button" class="btn btn-primary" id="btn-sched-install">Ativar agendamento</button>
+        <button type="button" class="btn" id="btn-sched-preview">Pré-visualizar comando</button>
+        <button type="button" class="btn" id="btn-sched-remove"{% if not schedule_info.installed %} hidden{% endif %}>Desativar</button>
+      </div>
+      {% else %}
+      <p class="subtitle" style="margin-top:12px">
+        {% if schedule_info.in_container %}
+        Rodando em container Docker: agende no sistema anfitrião com o comando abaixo.
+        {% elif not is_local_desktop %}
+        Por segurança, alterações de agendamento do sistema ficam disponíveis apenas no computador local (<code>http://127.0.0.1:7433/configurar</code>).
+        {% else %}
+        Ferramenta nativa de agendamento não encontrada neste ambiente. Use o comando abaixo no terminal do sistema.
+        {% endif %}
+      </p>
+      {% endif %}
+
+      <p class="subtitle" id="schedule-msg" role="status" aria-live="polite" style="margin-top:10px"></p>
+      <p class="subtitle" style="margin-top:8px">
+        Comando equivalente no terminal:
+        <code id="schedule-host-cmd">{{ schedule_info.host_command }}</code>
+      </p>
+      <pre id="schedule-preview" class="schedule-preview" hidden></pre>
+    </section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script id="packs-meta" type="application/json">{{ packs_meta | tojson }}</script>
   <script>
+    const PACKS_META = (() => {
+      try {
+        return JSON.parse(document.getElementById('packs-meta')?.textContent || '{}');
+      } catch (_err) {
+        return {};
+      }
+    })();
+    const IS_LOCAL_DESKTOP = {{ 'true' if is_local_desktop else 'false' }};
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -221,6 +300,93 @@
     }
     wireAnyToggle('mod-any', 'preferred_modalities');
     wireAnyToggle('contract-any', 'preferred_contracts');
+
+    function rebuildTracksForPack(packKey) {
+      const meta = PACKS_META[packKey];
+      const grid = document.getElementById('tracks-grid');
+      if (!meta || !grid) return;
+      const defaults = new Set(Array.isArray(meta.default_tracks) ? meta.default_tracks : []);
+      grid.textContent = '';
+      (meta.tracks || []).forEach((tr) => {
+        const label = document.createElement('label');
+        label.className = 'check-pill';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.name = 'tracks';
+        input.value = tr.key || '';
+        input.checked = defaults.has(tr.key);
+        const span = document.createElement('span');
+        span.textContent = tr.label || tr.key || '';
+        label.append(input, span);
+        grid.append(label);
+      });
+      const disabledSet = new Set(Array.isArray(meta.default_disabled_sources) ? meta.default_disabled_sources : []);
+      document.querySelectorAll('input[name="enabled_sources"]').forEach((cb) => {
+        const key = String(cb.value || '').toLowerCase();
+        if (disabledSet.has(key)) {
+          cb.checked = false;
+        } else if (key === 'programathor') {
+          cb.checked = true;
+        }
+      });
+    }
+
+    const packSelect = document.getElementById('s-pack');
+    if (packSelect) {
+      packSelect.addEventListener('change', () => rebuildTracksForPack(packSelect.value));
+    }
+
+    async function startLocalRun(triggerBtn, statusEl) {
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.textContent = 'Iniciando coleta local de vagas...';
+      if (triggerBtn) triggerBtn.disabled = true;
+      try {
+        const res = await fetch('/api/run', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok && res.status !== 409) {
+          statusEl.textContent = data.error || 'Não foi possível iniciar a coleta.';
+          if (triggerBtn) triggerBtn.disabled = false;
+          return;
+        }
+        statusEl.textContent = 'Coletando e avaliando vagas nas fontes públicas. Isso pode levar 1 a 3 minutos...';
+        const poll = async () => {
+          try {
+            const stRes = await fetch('/api/run/status');
+            if (!stRes.ok) {
+              if (triggerBtn) triggerBtn.disabled = false;
+              return;
+            }
+            const st = await stRes.json();
+            if (st.running) {
+              setTimeout(poll, 2000);
+              return;
+            }
+            if (triggerBtn) triggerBtn.disabled = false;
+            if (st.ok) {
+              statusEl.textContent = `Coleta concluída: ${st.kept} vagas mantidas (${st.recommended} com Fit >= 75).`;
+              showToast('Coleta concluída! Abra a aba Hoje.');
+            } else {
+              statusEl.textContent = st.error || 'Falha ao executar a coleta.';
+            }
+          } catch (_err) {
+            if (triggerBtn) triggerBtn.disabled = false;
+            statusEl.textContent = 'Erro ao acompanhar o status da coleta.';
+          }
+        };
+        setTimeout(poll, 1500);
+      } catch (_err) {
+        if (triggerBtn) triggerBtn.disabled = false;
+        statusEl.textContent = 'Erro ao comunicar com o servidor local.';
+      }
+    }
+
+    const runFromSetupBtn = document.getElementById('btn-run-from-setup');
+    if (runFromSetupBtn) {
+      runFromSetupBtn.addEventListener('click', () => {
+        startLocalRun(runFromSetupBtn, document.getElementById('setup-run-status'));
+      });
+    }
 
     document.getElementById('btn-parse-cv').addEventListener('click', async () => {
       const fileInput = document.getElementById('cv-file');
@@ -317,11 +483,23 @@
         p.className = 'subtitle';
         p.textContent = data.rerendered
           ? `Perfil salvo (${data.skills_count} competências) e vagas locais reavaliadas com as novas preferências.`
-          : `Perfil salvo (${data.skills_count} competências). Execute "uv run vcore run" (ou "docker compose run --rm vagaxcore run --no-open") para coletar as vagas.`;
+          : IS_LOCAL_DESKTOP
+            ? `Perfil salvo (${data.skills_count} competências). Clique em "Buscar vagas agora" para começar a coleta sem usar o terminal.`
+            : `Perfil salvo (${data.skills_count} competências). Execute "uv run vcore run" no computador para coletar as vagas.`;
         const actions = document.createElement('div');
         actions.className = 'job-actions';
+        if (IS_LOCAL_DESKTOP) {
+          const runBtn = document.createElement('button');
+          runBtn.type = 'button';
+          runBtn.className = 'btn btn-primary';
+          runBtn.textContent = 'Buscar vagas agora';
+          runBtn.addEventListener('click', () => {
+            startLocalRun(runBtn, document.getElementById('setup-run-status'));
+          });
+          actions.append(runBtn);
+        }
         const link = document.createElement('a');
-        link.className = 'btn btn-primary';
+        link.className = IS_LOCAL_DESKTOP ? 'btn' : 'btn btn-primary';
         link.href = '/';
         link.textContent = 'Ir para Hoje';
         actions.append(link);
@@ -333,6 +511,148 @@
         btn.disabled = false;
       }
     });
+
+    (function wireScheduleControls() {
+      const freqEl = document.getElementById('sched-frequency');
+      const timeEl = document.getElementById('sched-time');
+      const dayWrap = document.getElementById('sched-weekday-wrap');
+      const dayEl = document.getElementById('sched-weekday');
+      const hostCmdEl = document.getElementById('schedule-host-cmd');
+      const previewEl = document.getElementById('schedule-preview');
+      const msgEl = document.getElementById('schedule-msg');
+      const badgeEl = document.getElementById('schedule-status-badge');
+      const installBtn = document.getElementById('btn-sched-install');
+      const previewBtn = document.getElementById('btn-sched-preview');
+      const removeBtn = document.getElementById('btn-sched-remove');
+      if (!freqEl || !timeEl || !dayEl) return;
+
+      function syncCommand() {
+        const freq = freqEl.value || 'daily';
+        const runTime = timeEl.value || '08:30';
+        const weekday = dayEl.value || 'mon';
+        if (dayWrap) dayWrap.hidden = freq !== 'weekly';
+        let cmd = `uv run vcore schedule install --frequency ${freq} --time ${runTime}`;
+        if (freq === 'weekly') cmd += ` --weekday ${weekday}`;
+        if (hostCmdEl) hostCmdEl.textContent = cmd;
+        return { frequency: freq, run_time: runTime, weekday };
+      }
+      freqEl.addEventListener('change', syncCommand);
+      timeEl.addEventListener('change', syncCommand);
+      dayEl.addEventListener('change', syncCommand);
+      syncCommand();
+
+      async function postSchedule(dryRun) {
+        const payload = { ...syncCommand(), dry_run: dryRun };
+        if (msgEl) msgEl.textContent = dryRun ? 'Gerando pré-visualização...' : 'Aplicando agendamento...';
+        try {
+          const res = await fetch('/api/schedule', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            if (msgEl) msgEl.textContent = data.error || 'Não foi possível aplicar o agendamento.';
+            return;
+          }
+          if (previewEl && data.preview) {
+            previewEl.textContent = data.preview;
+            previewEl.hidden = false;
+          }
+          if (dryRun) {
+            if (msgEl) msgEl.textContent = 'Pré-visualização gerada (nenhuma alteração feita no sistema).';
+          } else {
+            if (msgEl) msgEl.textContent = `Agendamento ativado (${data.platform}, ${data.run_time}).`;
+            if (badgeEl) {
+              badgeEl.textContent = 'Ativo';
+              badgeEl.classList.add('badge-good');
+            }
+            if (removeBtn) removeBtn.hidden = false;
+            showToast('Agendamento ativado.');
+          }
+        } catch (_err) {
+          if (msgEl) msgEl.textContent = 'Erro ao comunicar com o servidor local.';
+        }
+      }
+
+      if (previewBtn) previewBtn.addEventListener('click', () => postSchedule(true));
+      if (installBtn) installBtn.addEventListener('click', () => postSchedule(false));
+      if (removeBtn) {
+        removeBtn.addEventListener('click', async () => {
+          if (msgEl) msgEl.textContent = 'Removendo agendamento...';
+          try {
+            const res = await fetch('/api/schedule', { method: 'DELETE' });
+            const data = await res.json();
+            if (!res.ok) {
+              if (msgEl) msgEl.textContent = data.error || 'Não foi possível desativar o agendamento.';
+              return;
+            }
+            if (msgEl) msgEl.textContent = 'Agendamento desativado.';
+            if (badgeEl) {
+              badgeEl.textContent = 'Desativado';
+              badgeEl.classList.remove('badge-good');
+            }
+            removeBtn.hidden = true;
+            if (previewEl) previewEl.hidden = true;
+            showToast('Agendamento desativado.');
+          } catch (_err) {
+            if (msgEl) msgEl.textContent = 'Erro ao comunicar com o servidor local.';
+          }
+        });
+      }
+    })();
+
+    (async function checkReleaseUpdate() {
+      const banner = document.getElementById('update-banner');
+      if (!banner) return;
+      try {
+        const res = await fetch('/api/update-check');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.update_available || !data.latest_version) return;
+        const dismissedKey = 'vagaxcore_dismissed_update';
+        try {
+          if (window.localStorage && localStorage.getItem(dismissedKey) === data.latest_version) return;
+        } catch (_err) { /* ignore storage errors */ }
+
+        const msg = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `Nova versão disponível: v${data.latest_version}`;
+        const detail = document.createElement('span');
+        detail.textContent = ` (você está na v${data.current_version}). Atualize com: `;
+        const cmd = document.createElement('code');
+        cmd.textContent = data.update_command || 'git pull --ff-only && uv sync';
+        msg.append(strong, detail, cmd);
+
+        const actions = document.createElement('div');
+        actions.className = 'update-banner-actions';
+        const releaseUrl = String(data.release_url || '');
+        if (releaseUrl.startsWith('https://github.com/Taresu/vagaxcore/releases')) {
+          const link = document.createElement('a');
+          link.className = 'btn btn-sm btn-primary';
+          link.href = releaseUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Ver notas da versão';
+          actions.append(link);
+        }
+        const dismiss = document.createElement('button');
+        dismiss.type = 'button';
+        dismiss.className = 'btn btn-sm';
+        dismiss.textContent = 'Ocultar';
+        dismiss.addEventListener('click', () => {
+          banner.hidden = true;
+          try {
+            if (window.localStorage) localStorage.setItem(dismissedKey, data.latest_version);
+          } catch (_err) { /* ignore storage errors */ }
+        });
+        actions.append(dismiss);
+
+        banner.textContent = '';
+        banner.append(msg, actions);
+        banner.hidden = false;
+      } catch (_err) { /* offline */ }
+    })();
   </script>
 </body>
 </html>
