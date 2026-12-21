@@ -11,12 +11,12 @@
  ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗
   ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
                                    ╚═╝     ╚═╝                                  
-Raio-X · Vaga Score + Vagas Core · Local-First
+                  Local-First · Sem Login · Open Source (MIT)
 </pre>
 
 </div>
 
-**VagaXcore** (junção de **Vaga Score** + **Vagas Core**, com **Raio-X** local de cada vaga): agregador e triador transparente, orientado a evidências.
+**VagaXcore** (*Vaga Score* + *Vagas Core*): agregador local de vagas com triagem transparente e orientada a evidências.
 
 [![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
