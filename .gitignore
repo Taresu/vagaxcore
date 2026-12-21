@@ -1,6 +1,9 @@
 # Local private candidate data (never commit)
 data/
 
+# Files used while updating
+.update/
+
 # Environment & optional BYOK API keys
 .env
 .env.*
