@@ -6,14 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Automatic cached `fetch_detail()` enrichment pass (`pipeline.enrich_details`) for Gupy, Sólides, and Catho using domain-allowlisted URLs and persistent `data/cache/job_details_cache.json`.
+- Prompt-injection and hidden-text sanitization (`core/posting_guard.py`) stripping hidden HTML via DOM parsing, invisible/obfuscation Unicode characters, and explicit LLM injection directives before scoring and rendering.
+
 ### Planned for 0.3.0
 
 - Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`).
 - Pipeline extension hooks for custom filters, enrichment passes, and post-scoring annotations without forking `pipeline.py`.
 - Web UI extension hooks for mounting extra Flask Blueprints and navigation tabs via `create_app()`.
 - Versioned public schemas for `jobs.json` and `config.yml`.
-- Automatic cached `fetch_detail()` enrichment pass for Gupy, Sólides, and Catho.
-- Prompt-injection / hidden-text sanitization (`posting_guard`), multi-city posting grouping, and client-side action-priority sorting toggle.
+- Multi-city posting grouping and client-side action-priority sorting toggle.
 
 ## [0.2.1] - 2026-12-20
 

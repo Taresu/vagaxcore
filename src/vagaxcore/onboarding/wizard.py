@@ -398,7 +398,7 @@ def run_init(
     atomic_write_text(profile_path, yaml.safe_dump(profile, allow_unicode=True, sort_keys=False))
 
     for cache_file in cache_dir.glob("*.json"):
-        if cache_file.name != "employer_modality.json":
+        if cache_file.name not in {"employer_modality.json", "job_details_cache.json"}:
             cache_file.unlink(missing_ok=True)
 
     loaded = load_config(resolved, packs_dir=packs_dir)
