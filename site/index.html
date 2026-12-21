@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VagaXcore: encontre vagas que combinam com o seu currículo</title>
-  <meta name="description" content="Programa gratuito que busca vagas em sites públicos, compara com o seu currículo e explica a nota de cada uma. Roda no seu computador, sem login. Windows, macOS e Linux.">
+  <meta name="description" content="Lê vagas públicas, compara com o que você sabe e mostra a conta da nota. Sem login, de graça, no seu computador. Windows, macOS e Linux.">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://vagaxcore.thales-salata.dev/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://vagaxcore.thales-salata.dev/">
   <meta property="og:title" content="VagaXcore: encontre vagas que combinam com o seu currículo">
-  <meta property="og:description" content="Gratuito, sem login e no seu computador. Para Windows, macOS e Linux.">
+  <meta property="og:description" content="Lê vagas públicas, compara com o que você sabe e mostra a conta da nota. De graça, sem login, no seu computador.">
   <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,15 +21,15 @@
 <body>
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
   <header class="top wrap">
-    <a class="brand" href="#conteudo"><img src="./favicon.svg" width="32" height="32" alt="">VagaXcore</a>
+    <a class="brand" href="#conteudo"><img src="./favicon.svg" width="32" height="32" alt=""><span>VagaXcore</span></a>
     <nav aria-label="Seções">
       <a href="#telas">Telas</a>
       <a href="#realidade">IA nas vagas</a>
-      <a href="#como-funciona">Como funciona</a>
+      <a class="wide" href="#como-funciona">Como funciona</a>
       <a href="#instalar">Instalar</a>
-      <a href="#atualizar">Atualizar</a>
+      <a class="wide" href="#atualizar">Atualizar</a>
       <a href="#duvidas">Dúvidas</a>
-      <a href="https://github.com/Taresu/vagaxcore">GitHub</a>
+      <a class="wide" href="https://github.com/Taresu/vagaxcore">GitHub</a>
     </nav>
   </header>
 
@@ -37,7 +37,7 @@
     <section class="hero wrap">
       <div>
         <h1><span class="sr">Encontre</span> <span class="verb" aria-hidden="true"><span id="verb">Encontre</span></span> as vagas que combinam com o seu currículo</h1>
-        <p class="lead">O VagaXcore busca vagas em sites públicos, compara cada uma com a sua experiência e mostra de onde veio a nota. É gratuito, não pede login e roda no seu computador. Atende vagas de tecnologia, dados, segurança, design e redes sociais.</p>
+        <p class="lead">Procurar emprego já cansa. Com IA escrevendo currículo e IA fazendo triagem, cansa mais. O VagaXcore lê vagas públicas de tecnologia e design, compara com o que você sabe e mostra a conta da nota. De graça, sem login, no seu computador.</p>
         <p class="actions">
           <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
           <a href="#instalar">Ver como instalar</a>
@@ -47,17 +47,15 @@
       </div>
 
       <figure class="xray" id="xray">
-        <div class="xray-areas" role="group" aria-labelledby="xray-area">
+        <div class="xray-areas">
           <p class="xray-title" id="xray-area">Sua área</p>
-          <button type="button" data-terms="Excel,Power BI,SQL,Tableau,Looker,VBA" aria-pressed="true">Dados</button>
-          <button type="button" data-terms="Figma,Photoshop,Tipografia,Canva,Miro,Branding" aria-pressed="false">Design</button>
-          <button type="button" data-terms="Canva,Premiere,Figma,Photoshop,Illustrator,Branding" aria-pressed="false">Redes sociais</button>
-          <button type="button" data-terms="Linux,Firewall,LGPD,VPN,SIEM,Pentest" aria-pressed="false">Segurança</button>
-          <button type="button" data-terms="Python,SQL,Docker,Git,React,Kafka" aria-pressed="false">Programação</button>
+          <div class="xray-choices" id="xray-areas" role="group" aria-labelledby="xray-area"></div>
+          <p class="xray-title" id="xray-specialty">Sua especialidade</p>
+          <div class="xray-choices" id="xray-specialties" role="group" aria-labelledby="xray-specialty"></div>
         </div>
         <div class="xray-side">
           <p class="xray-title">A vaga pede</p>
-          <ul id="xray-job"><li>Excel</li><li>Power BI</li><li>SQL</li><li>Tableau</li><li>Looker</li><li class="gap">VBA</li></ul>
+          <ul id="xray-job"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li class="gap">ETL</li></ul>
         </div>
         <div class="xray-mid">
           <svg viewBox="0 0 110 260" aria-hidden="true" focusable="false">
@@ -68,21 +66,22 @@
             <path class="strand-you" pathLength="100" d="M102 252 C90 226 67 210 67 182"/>
             <path class="strand-you strand-top" pathLength="100" d="M67 78 C67 50 90 34 102 8"/>
           </svg>
-          <p class="xray-fit"><strong id="xray-score">93</strong><span>de 100</span></p>
+          <p class="xray-fit"><strong id="xray-match">5</strong><span>de 6</span></p>
         </div>
         <div class="xray-side xray-you">
           <p class="xray-title">Você sabe</p>
-          <ul id="xray-you"><li>Excel</li><li>Power BI</li><li>SQL</li><li>Tableau</li><li>Looker</li><li class="gap">Falta estudar</li></ul>
+          <ul id="xray-you"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li class="gap">Falta estudar</li></ul>
         </div>
+        <p class="xray-sum"><span>Requisitos <b id="xray-points">38</b> + Área <b>20</b> + Cidade <b>20</b> + Nível <b>15</b></span> <span class="xray-total">= nota <b id="xray-score">93</b> de 100</span></p>
         <figcaption id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</figcaption>
       </figure>
       <p class="sr" id="xray-status" role="status"></p>
     </section>
 
     <section class="wrap" id="telas" aria-labelledby="telas-titulo">
-      <h2 id="telas-titulo">Comece o dia pelas vagas que valem a leitura</h2>
-      <p class="intro">Gupy, Sólides, Quickin, LinkedIn público, Catho, ProgramaThor, Trampos.co e MeuHome chegam em uma lista só, sem repetições. Indeed e Glassdoor também funcionam, com um <a href="https://github.com/Taresu/vagaxcore#desenvolvimento">complemento</a>.</p>
+      <h2 id="telas-titulo">Pare de abrir vaga que não é para você</h2>
 
+      <div class="tour-bar">
       <div class="tabs tabs-scroll" role="tablist" aria-label="Telas do VagaXcore">
         <button role="tab" type="button" id="tab-tela-hoje" aria-controls="tela-hoje">Hoje</button>
         <button role="tab" type="button" id="tab-tela-raio-x" aria-controls="tela-raio-x">Raio-X</button>
@@ -90,10 +89,14 @@
         <button role="tab" type="button" id="tab-tela-mercado" aria-controls="tela-mercado">Mercado</button>
         <button role="tab" type="button" id="tab-tela-configurar" aria-controls="tela-configurar">Configurar</button>
       </div>
+      <button type="button" class="tour-button tour-step" id="tour-back" aria-label="Tela anterior" hidden>‹</button>
+      <button type="button" class="tour-button tour-toggle" id="tour-toggle" aria-label="Pausar a troca de telas" hidden></button>
+      <button type="button" class="tour-button tour-step" id="tour-next" aria-label="Próxima tela" hidden>›</button>
+      </div>
 
       <div class="panel" role="tabpanel" id="tela-hoje" aria-labelledby="tab-tela-hoje">
         <h3 class="panel-name">Hoje</h3>
-        <p>As vagas mais promissoras do dia aparecem primeiro, com prazo, data de publicação e nota.</p>
+        <p>As maiores notas primeiro. Prazo e data de publicação à vista.</p>
         <a class="shot" href="./telas/hoje.webp" aria-label="Ampliar a tela Hoje">
           <picture>
             <source srcset="./telas/hoje-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
@@ -106,7 +109,7 @@
 
       <div class="panel" role="tabpanel" id="tela-raio-x" aria-labelledby="tab-tela-raio-x">
         <h3 class="panel-name">Raio-X</h3>
-        <p>Abra qualquer vaga e veja de onde veio a nota, o que falta no seu currículo e se o anúncio mistura tarefas de outra área. Recebeu uma vaga pelo WhatsApp? Cole o texto e analise do mesmo jeito.</p>
+        <p>De onde veio a nota, o que falta e se estão pedindo dois cargos em um. Vaga do WhatsApp? Cole o texto.</p>
         <a class="shot" href="./telas/raio-x.webp" aria-label="Ampliar a tela Raio-X">
           <picture>
             <source srcset="./telas/raio-x-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
@@ -119,7 +122,7 @@
 
       <div class="panel" role="tabpanel" id="tela-candidaturas" aria-labelledby="tab-tela-candidaturas">
         <h3 class="panel-name">Candidaturas</h3>
-        <p>Um quadro mostra em que etapa está cada candidatura, com prazos, notas e retornos.</p>
+        <p>A etapa de cada candidatura, o prazo e o retorno que veio. Se veio.</p>
         <a class="shot" href="./telas/candidaturas.webp" aria-label="Ampliar a tela Candidaturas">
           <picture>
             <source srcset="./telas/candidaturas-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
@@ -132,7 +135,7 @@
 
       <div class="panel" role="tabpanel" id="tela-mercado" aria-labelledby="tab-tela-mercado">
         <h3 class="panel-name">Mercado</h3>
-        <p>Descubra quais conhecimentos as vagas mais pedem e você ainda não tem, para decidir o que estudar.</p>
+        <p>O que as vagas mais pedem e você ainda não tem. Estude isso primeiro.</p>
         <a class="shot" href="./telas/mercado.webp" aria-label="Ampliar a tela Mercado">
           <picture>
             <source srcset="./telas/mercado-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
@@ -145,7 +148,7 @@
 
       <div class="panel" role="tabpanel" id="tela-configurar" aria-labelledby="tab-tela-configurar">
         <h3 class="panel-name">Configurar</h3>
-        <p>Envie o currículo, confira o que foi encontrado e escolha nível, cidade, modalidade e fontes.</p>
+        <p>Envie o currículo e confira o que foi lido. Depois escolha nível, cidade, modalidade e fontes.</p>
         <a class="shot" href="./telas/configurar.webp" aria-label="Ampliar a tela Configurar">
           <picture>
             <source srcset="./telas/configurar-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
@@ -155,56 +158,56 @@
           </picture>
         </a>
       </div>
-      <p class="small">Todos os dados das imagens são fictícios.</p>
+      <p class="sources">Gupy, Sólides, Quickin, LinkedIn público, Catho, ProgramaThor, Trampos.co e MeuHome em uma lista só, sem repetição. Indeed e Glassdoor precisam de um <a href="https://github.com/Taresu/vagaxcore#desenvolvimento">complemento</a>. <span class="small">Todos os dados das imagens são fictícios.</span></p>
     </section>
 
     <section class="wrap" id="realidade" aria-labelledby="realidade-titulo">
-      <h2 id="realidade-titulo">IA dos dois lados, e você no meio</h2>
-      <p class="intro">Candidatos usam IA para enviar mais currículos. Empresas usam IA para filtrar essa avalanche. <a href="https://fortune.com/2026/09/30/linkedin-ceo-dan-shapero-says-job-seekers-sending-out-30-more-applications-pre-pandemic-harder-know-who-can-do-job/">Um lado alimenta o outro</a>, e fica mais difícil uma pessoa de verdade ser vista.</p>
+      <h2 id="realidade-titulo">Com IA dos dois lados, ser bom não basta</h2>
+      <p class="intro">Candidatos usam IA para mandar mais currículos. Empresas usam IA para barrar a avalanche. <a href="https://fortune.com/2026/09/30/linkedin-ceo-dan-shapero-says-job-seekers-sending-out-30-more-applications-pre-pandemic-harder-know-who-can-do-job/">Um lado alimenta o outro</a>, e a pessoa mais adequada para a vaga fica mais difícil de enxergar.</p>
 
       <div class="evidence">
         <div>
           <h3>Quem se candidata</h3>
-          <p><strong>73%</strong> dos candidatos brasileiros usam IA para adaptar o currículo às vagas. <a href="https://www.infomoney.com.br/carreira/todo-mundo-usa-ia-no-curriculo-e-o-rh-ja-nao-sabe-quem-e-quem/">Michael Page, 2026, no InfoMoney</a></p>
-          <p><strong>19%</strong> menos contratações para os mais capazes, em uma simulação na qual o texto da candidatura deixa de diferenciar as pessoas. <a href="https://arxiv.org/abs/2511.08785">Galdin e Silbert, 2025</a></p>
+          <p><strong>73%</strong> dos candidatos brasileiros já usam IA para adaptar o currículo. <a href="https://www.infomoney.com.br/carreira/todo-mundo-usa-ia-no-curriculo-e-o-rh-ja-nao-sabe-quem-e-quem/">Michael Page, 2026, no InfoMoney</a></p>
+          <p><strong>19%</strong> menos contratações para os mais capazes quando o texto deixa de mostrar quem é bom. É uma simulação. <a href="https://arxiv.org/abs/2511.08785">Galdin e Silbert, 2025</a></p>
         </div>
         <div>
           <h3>Quem contrata</h3>
-          <p><strong>74%</strong> dos responsáveis por contratação no Brasil dizem que candidaturas feitas com IA aumentaram o tempo para preencher uma vaga. <a href="https://www.roberthalf.com/br/pt/sobre-robert-half/imprensa/candidaturasgeradas">Robert Half, 2026</a></p>
-          <p><strong>88%</strong> dos empregadores admitem perder gente qualificada para vagas especializadas porque o perfil não bate exatamente com o anúncio. <a href="https://www.hbs.edu/ris/Publication%20Files/hiddenworkers09032021_Fuller_white_paper_33a2047f-41dd-47b1-9a8d-bd08cf3bfa94.pdf">Harvard e Accenture, 2021</a></p>
+          <p><strong>74%</strong> de quem contrata no Brasil diz que candidaturas feitas com IA aumentaram o tempo para preencher a vaga. <a href="https://www.roberthalf.com/br/pt/sobre-robert-half/imprensa/candidaturasgeradas">Robert Half, 2026</a></p>
+          <p><strong>88%</strong> dos empregadores admitem: gente qualificada para vagas especializadas fica de fora porque não bate exatamente com o anúncio. <a href="https://www.hbs.edu/ris/Publication%20Files/hiddenworkers09032021_Fuller_white_paper_33a2047f-41dd-47b1-9a8d-bd08cf3bfa94.pdf">Harvard e Accenture, 2021</a></p>
         </div>
         <div>
           <h3>A própria IA</h3>
-          <p><strong>23% a 60%</strong> mais chance de passar na triagem para quem escreveu o currículo com o mesmo modelo que avalia, em simulações com pessoas igualmente qualificadas. <a href="https://arxiv.org/abs/2509.00462">Xu, Li e Jiang, 2025</a></p>
-          <p><strong>85%</strong> dos testes que simularam a triagem de currículos favoreceram nomes associados a pessoas brancas. <a href="https://arxiv.org/abs/2407.20371">Wilson e Caliskan, 2024</a></p>
+          <p><strong>23% a 60%</strong> mais chance na triagem para quem escreveu com a mesma IA que avalia. Mesma qualificação, em simulações. <a href="https://arxiv.org/abs/2509.00462">Xu, Li e Jiang, 2025</a></p>
+          <p><strong>85%</strong> dos testes de triagem simulada favoreceram nomes associados a pessoas brancas. <a href="https://arxiv.org/abs/2407.20371">Wilson e Caliskan, 2024</a></p>
         </div>
       </div>
 
-      <p>Quem passa por isso percebe. Uma <a href="https://www.wi.uni-muenster.de/publication/194382169">meta-análise de 53 estudos</a>, com mais de 24 mil participantes, concluiu que decisões de RH feitas por algoritmos são vistas como menos justas e menos confiáveis.</p>
-      <p>O VagaXcore não entra nessa corrida. Ele não envia candidaturas nem escreve currículos por você: mostra quais vagas combinam com a sua experiência, para você gastar energia em menos candidaturas, mais bem escolhidas.</p>
+      <p>Não é impressão sua. Uma <a href="https://www.wi.uni-muenster.de/publication/194382169">meta-análise de 53 estudos</a>, com mais de 24 mil participantes, mostra que decisões de RH feitas por algoritmos são vistas como menos justas e menos confiáveis.</p>
+      <p>O VagaXcore não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este. Mas não envia candidaturas, não escreve currículos e não deixa uma IA dar a nota. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
 
       <details><summary>O que esses números não dizem</summary>
         <p>Os 73%, 74% e 88% são respostas a pesquisas de opinião, as duas primeiras feitas por empresas de recrutamento. A de Harvard ouviu empregadores dos Estados Unidos, do Reino Unido e da Alemanha. Os outros três vêm de simulações e testes, não de processos seletivos reais.</p>
         <p>Também não é verdade que todo sistema de recrutamento descarta currículos sozinho: muitos só organizam e ordenam, e a decisão é de uma pessoa. As fontes completas estão em <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md">O que é um ATS</a>.</p>
       </details>
-      <details><summary>Uma máquina me recusou. Tenho algum direito?</summary>
+      <details><summary>Uma máquina me recusou. E agora?</summary>
         <p>Se a decisão foi tomada só por um sistema automático, a LGPD permite pedir a revisão dela e informações claras sobre os critérios usados. A lei não garante que a revisão seja feita por uma pessoa. Veja o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm#art20">artigo 20</a>.</p>
       </details>
     </section>
 
     <section class="wrap" id="como-funciona" aria-labelledby="como-titulo">
-      <h2 id="como-titulo">Como funciona, do anúncio à nota</h2>
+      <h2 id="como-titulo">Do anúncio à nota, sem caixa-preta</h2>
       <div class="columns">
         <ol class="steps">
-          <li><strong>Busca.</strong> Lê vagas públicas nas fontes que você escolheu, sem usar a sua conta em nenhum site.</li>
-          <li><strong>Limpa.</strong> Remove textos escondidos nos anúncios e junta a mesma vaga publicada em vários lugares.</li>
-          <li><strong>Filtra.</strong> Deixa só o que combina com o nível, a modalidade e o contrato que você quer.</li>
-          <li><strong>Avalia.</strong> Dá uma nota de 0 a 100 para cada vaga e mostra o motivo.</li>
+          <li><strong>Busca.</strong> Lê vagas públicas nas fontes que você escolheu. Não usa a sua conta em site nenhum.</li>
+          <li><strong>Limpa.</strong> Corta texto escondido no anúncio e junta a mesma vaga publicada em vários lugares.</li>
+          <li><strong>Filtra.</strong> Fica só o nível, a modalidade e o contrato que você aceita.</li>
+          <li><strong>Avalia.</strong> Nota de 0 a 100, com o motivo. É conta, não IA.</li>
         </ol>
         <div>
           <h3>O que entra na nota</h3>
           <dl class="weights">
-            <div><dt>Requisitos</dt><dd>até 45</dd><dd class="why">Quanto do que a vaga pede está no seu currículo.</dd></div>
+            <div><dt>Requisitos</dt><dd>até 45</dd><dd class="why">Quanto do que a vaga pede você já tem.</dd></div>
             <div><dt>Área</dt><dd>até 20</dd><dd class="why">Se o cargo é do tipo que você procura.</dd></div>
             <div><dt>Localização</dt><dd>até 20</dd><dd class="why">Se fica perto de você ou é remota.</dd></div>
             <div><dt>Nível</dt><dd>até 15</dd><dd class="why">Se é estágio, júnior, pleno ou sênior, como você marcou.</dd></div>
@@ -215,7 +218,7 @@
 
     <section class="wrap" id="instalar" aria-labelledby="instalar-titulo">
       <h2 id="instalar-titulo">Instalar leva três passos</h2>
-      <p class="intro">Na primeira vez, o próprio VagaXcore baixa o que falta, o que pode levar alguns minutos e exige internet.</p>
+      <p class="intro">Na primeira vez, ele baixa o que falta. Precisa de internet e leva alguns minutos.</p>
 
       <div class="tabs" role="tablist" aria-label="Seu sistema">
         <button role="tab" type="button" id="tab-windows" aria-controls="passos-windows">Windows</button>
@@ -275,7 +278,7 @@ docker compose up -d --build</code></pre>
     </section>
 
     <section class="wrap" id="atualizar" aria-labelledby="atualizar-titulo">
-      <h2 id="atualizar-titulo">Quando sai uma versão nova, um clique resolve</h2>
+      <h2 id="atualizar-titulo">Saiu versão nova? Um clique.</h2>
       <div class="columns">
         <div>
           <h3>Como você fica sabendo</h3>
@@ -298,11 +301,12 @@ docker compose up -d --build</code></pre>
       <details><summary>Quais currículos funcionam?</summary><p>PDF com texto selecionável, Word (<code>.docx</code>), TXT ou Markdown. PDF escaneado como imagem ou com senha não funciona. Depois de enviar, confira as competências encontradas em <b>Configurar</b>.</p></details>
       <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p>Sim. Em <b>Configurar</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
       <details><summary>Posso ver as vagas no celular?</summary><p>Sim, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a> explica como, em <b>Acessar pelo celular</b>.</p></details>
-      <details><summary>Ele se candidata por mim?</summary><p>Não. Ele ajuda a escolher, e a candidatura é sempre sua, no site da vaga.</p></details>
-      <details><summary>Funciona para qualquer profissão?</summary><p>Ainda não. Hoje ele reconhece os termos de tecnologia (programação, dados, testes, infraestrutura e segurança) e de design (UX, gráfico, marca, vídeo e redes sociais). Em outras áreas, a nota não é confiável.</p></details>
+      <details><summary>Ele usa IA?</summary><p>Para dar a nota, não. Ela é uma soma com os mesmos pesos para todas as vagas, e você vê cada parcela no Raio-X. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança.</p></details>
+      <details><summary>Ele se candidata por mim?</summary><p>Não. Já tem robô demais fazendo isso. Ele ajuda a escolher, e a candidatura é sua, no site da vaga.</p></details>
+      <details><summary>E se eu atuo em mais de uma área?</summary><p>Em <b>Configurar</b>, você pode marcar várias. Quem é de DevSecOps, por exemplo, marca <b>Cloud / DevOps / SRE</b> e <b>Segurança da Informação</b>. Suas habilidades formam uma lista só, então Linux ou Git contam em qualquer vaga que peça. Tecnologia e Design são conjuntos separados: escolha um por vez.</p></details>
       <details><summary>O que é um ATS?</summary><p>É o sistema que as empresas usam para receber currículos, fazer perguntas eliminatórias e filtrar candidatos, como Gupy, Sólides e Quickin. Há dicas para o seu currículo ser lido direito no <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md#5-checklist-prático-de-formatação-canva-word-e-gupy">guia sobre ATS</a>.</p></details>
-      <details><summary>A nota é a mesma que a empresa vê?</summary><p>Não. A nota avalia a vaga para você: requisitos, área, localização e nível. Ela não imita o sistema de nenhuma empresa.</p></details>
-      <details><summary>Serve para a minha área?</summary><p>Hoje há vocabulário pronto para Tecnologia e Design. Outras áreas podem ser adicionadas, e o <a href="https://github.com/Taresu/vagaxcore#readme">README</a> explica como.</p></details>
+      <details><summary>A nota é a mesma que a empresa vê?</summary><p>Não. Ninguém de fora vê a nota da empresa. A daqui avalia a vaga para você, e não imita o sistema de ninguém.</p></details>
+      <details><summary>Serve para a minha área?</summary><p>Hoje ele reconhece os termos de tecnologia (programação, dados, testes, infraestrutura e segurança) e de design (UX, gráfico, marca, vídeo e redes sociais). Em outras áreas, não confie na nota.</p></details>
       <details><summary>Em quais sistemas foi testado?</summary><p>O uso diário é no Linux Mint. A instalação e a atualização passam por testes automáticos em Windows, macOS e Ubuntu a cada mudança. Encontrou um problema? <a href="https://github.com/Taresu/vagaxcore/issues">Conte no GitHub</a>.</p></details>
       <details><summary>Como remover?</summary><p>Se agendou buscas, desative o agendamento em <b>Configurar</b>. Depois feche a janela do VagaXcore e apague a pasta <code>vagaxcore</code>. Seus dados estão dentro dela.</p></details>
     </section>

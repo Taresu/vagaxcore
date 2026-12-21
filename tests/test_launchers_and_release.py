@@ -130,7 +130,7 @@ def test_website_example_uses_the_real_score() -> None:
 
 
 def test_website_example_uses_only_terms_the_packs_know() -> None:
-    import re
+    import json
 
     from vagaxcore.core.config import load_pack
 
@@ -140,8 +140,9 @@ def test_website_example_uses_only_terms_the_packs_know() -> None:
         for terms in load_pack(pack)["keywords"].values()
         for term in terms
     }
-    html = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
-    examples = re.findall(r'data-terms="([^"]+)"', html)
-    assert len(examples) == 5
-    assert all(len(terms.split(",")) == 6 for terms in examples)  # Fewer would not start at 55.
-    assert {term.lower() for terms in examples for term in terms.split(",")} <= known
+    source = (REPO_ROOT / "site" / "areas.js").read_text(encoding="utf-8")
+    areas = json.loads(source.split("AREAS = ", 1)[1].rstrip().removesuffix(";"))
+    lists = [terms for specialties in areas.values() for terms in specialties.values()]
+    assert all(1 < len(specialties) <= 6 for specialties in areas.values())  # Two rows of three.
+    assert all(len(set(terms)) == 6 for terms in lists)  # Fewer would not start at 55.
+    assert {term.lower() for terms in lists for term in terms} <= known

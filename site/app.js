@@ -1,3 +1,4 @@
+import { AREAS } from './areas.js';
 import { OTHER_POINTS, requirementPoints } from './score.js';
 import { detectSystem } from './system.js';
 
@@ -5,10 +6,59 @@ const NAMES = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
 const button = document.getElementById('download');
 const note = document.getElementById('download-note');
 
+// The screens change by themselves. The line under the active tab is a CSS animation, and the next
+// screen comes when it ends, so pausing the line pauses the tour.
+function setupTour(list, choose) {
+  const section = list.closest('section');
+  const tabs = [...list.children];
+  const toggle = document.getElementById('tour-toggle');
+  const after = (tab, step = 1) => tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+
+  // The arrows, on screen or on the keyboard, work whenever the tour is in view.
+  function go(step) {
+    choose(after(list.querySelector('[aria-selected="true"]'), step));
+    list.dispatchEvent(new Event('pick'));
+  }
+  for (const [id, step] of [['tour-back', -1], ['tour-next', 1]]) {
+    const button = document.getElementById(id);
+    button.addEventListener('click', () => go(step));
+    button.hidden = false;
+  }
+  document.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    const here = event.target === document.body || section.contains(event.target);
+    if (!step || !here || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!section.classList.contains('in-view')) return;
+    event.preventDefault();
+    go(step);
+  });
+  new IntersectionObserver(([entry]) => section.classList.toggle('in-view', entry.isIntersecting), { threshold: 0.4 }).observe(section);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  function play(on) {
+    section.classList.toggle('touring', on);
+    toggle.setAttribute('aria-label', on ? 'Pausar a troca de telas' : 'Retomar a troca de telas');
+  }
+  list.addEventListener('animationstart', (event) => loadPicture(after(event.target)));
+  list.addEventListener('animationend', (event) => choose(after(event.target)));
+  list.addEventListener('pick', () => play(false));
+  toggle.addEventListener('click', () => play(!section.classList.contains('touring')));
+  toggle.hidden = false;
+  play(true);
+}
+
+function loadPicture(tab) {
+  const image = document.getElementById(tab.getAttribute('aria-controls')).querySelector('img');
+  if (image) image.loading = 'eager';
+}
+
 // Each tab list shows one of its panels at a time.
 function setupTabs(list) {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
   function choose(chosen, focus = false) {
+    const before = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+    const back = before - tabs.indexOf(chosen);
+    list.closest('section').classList.toggle('going-back', back === 1 || back === 1 - tabs.length);
     for (const tab of tabs) {
       const active = tab === chosen;
       tab.setAttribute('aria-selected', String(active));
@@ -18,18 +68,20 @@ function setupTabs(list) {
     if (focus) chosen.focus();
     list.scrollTo({ left: chosen.offsetLeft - (list.clientWidth - chosen.offsetWidth) / 2 });
   }
+  // The same, when it is the visitor who chooses.
+  function pick(chosen, focus) {
+    choose(chosen, focus);
+    list.dispatchEvent(new Event('pick'));
+  }
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => choose(tab));
+    tab.addEventListener('click', () => pick(tab));
     // Get the picture ready while the pointer is still on its way to the click.
-    tab.addEventListener('pointerenter', () => {
-      const image = document.getElementById(tab.getAttribute('aria-controls')).querySelector('img');
-      if (image) image.loading = 'eager';
-    });
+    tab.addEventListener('pointerenter', () => loadPicture(tab));
     tab.addEventListener('keydown', (event) => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (!step) return;
       event.preventDefault();
-      choose(tabs[(index + step + tabs.length) % tabs.length], true);
+      pick(tabs[(index + step + tabs.length) % tabs.length], true);
     });
   });
   choose(tabs[0]);
@@ -47,7 +99,7 @@ function setupTabs(list) {
       const y = event.changedTouches[0].clientY - start.clientY;
       start = null;
       const next = tabs[index + (x < 0 ? 1 : -1)];
-      if (next && Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) choose(next);
+      if (next && Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) pick(next);
     }, { passive: true });
   }
   return choose;
@@ -59,6 +111,7 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
   const choose = setupTabs(list);
   const own = list.querySelector(`#tab-${system}`);
   if (own) choose(own);
+  if (list.closest('#telas')) setupTour(list, choose);
 }
 
 // The enlarged image follows the theme of the one on screen.
@@ -101,48 +154,84 @@ function setupXray() {
   const xray = document.getElementById('xray');
   const job = document.getElementById('xray-job');
   const you = document.getElementById('xray-you');
-  const areas = [...xray.querySelectorAll('[data-terms]')];
+  const SHOWN = 6;
+  let area = Object.keys(AREAS)[0];
+  let specialty = Object.keys(AREAS[area])[0];
+  // One list of skills for every area, as in the program: Linux counts wherever a job asks for it.
+  const known = new Set(AREAS[area][specialty].slice(0, SHOWN - 1));
   let terms = [];
 
   function update(announce) {
-    terms.forEach(({ known, wanted, button }) => {
-      wanted.classList.toggle('gap', !known);
-      button.parentElement.classList.toggle('gap', !known);
-      button.setAttribute('aria-pressed', String(known));
-    });
-    const missing = terms.filter(({ known }) => !known).map(({ name }) => name);
-    const total = terms.length;
-    const score = OTHER_POINTS + requirementPoints(total - missing.length, total);
+    for (const { name, wanted, button } of terms) {
+      wanted.classList.toggle('gap', !known.has(name));
+      button.parentElement.classList.toggle('gap', !known.has(name));
+      button.setAttribute('aria-pressed', String(known.has(name)));
+    }
+    const missing = terms.map(({ name }) => name).filter((name) => !known.has(name));
+    const matches = SHOWN - missing.length;
+    const points = requirementPoints(matches, SHOWN);
+    const score = OTHER_POINTS + points;
+    document.getElementById('xray-match').textContent = matches;
+    document.getElementById('xray-points').textContent = points;
     document.getElementById('xray-score').textContent = score;
-    xray.style.setProperty('--known', (total - missing.length) / total);
+    xray.style.setProperty('--known', matches / SHOWN);
     if (announce) {
-      document.getElementById('xray-status').textContent = `Nota ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
+      document.getElementById('xray-status').textContent = `${matches} de ${SHOWN} requisitos, nota ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
     }
   }
 
-  function show(area, announce = false) {
-    for (const other of areas) other.setAttribute('aria-pressed', String(other === area));
-    terms = area.dataset.terms.split(',').map((name, index, all) => {
-      const term = { name, known: index < all.length - 1, wanted: document.createElement('li'), button: document.createElement('button') };
-      term.wanted.textContent = name;
-      term.button.type = 'button';
-      term.button.textContent = name;
-      term.button.addEventListener('click', () => { term.known = !term.known; update(true); });
-      return term;
-    });
-    job.replaceChildren(...terms.map(({ wanted }) => wanted));
-    you.replaceChildren(...terms.map(({ button }) => {
+  function show(announce) {
+    terms = AREAS[area][specialty].map((name) => {
+      const wanted = document.createElement('li');
+      wanted.textContent = name;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.addEventListener('click', () => {
+        if (!known.delete(name)) known.add(name);
+        update(true);
+      });
       const item = document.createElement('li');
       item.append(button);
-      return item;
-    }));
+      return { name, wanted, button };
+    });
+    job.replaceChildren(...terms.map(({ wanted }) => wanted));
+    you.replaceChildren(...terms.map(({ button }) => button.parentElement));
     update(announce);
   }
 
-  for (const area of areas) area.addEventListener('click', () => show(area, true));
+  // A group of buttons where one is always chosen.
+  function choices(id, names, pick) {
+    const buttons = names.map((name) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.addEventListener('click', () => {
+        mark(button);
+        pick(name);
+        show(true);
+      });
+      return button;
+    });
+    const mark = (chosen) => buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === chosen)));
+    mark(buttons[0]);
+    document.getElementById(id).replaceChildren(...buttons);
+  }
+
+  function showSpecialties() {
+    const names = Object.keys(AREAS[area]);
+    [specialty] = names;
+    choices('xray-specialties', names, (name) => { specialty = name; });
+  }
+
+  choices('xray-areas', Object.keys(AREAS), (name) => {
+    area = name;
+    showSpecialties();
+  });
+  showSpecialties();
   you.setAttribute('aria-label', 'Marque o que você sabe');
-  document.getElementById('xray-note').textContent = 'Escolha a sua área e toque no que você sabe. O exemplo parte de 55 pontos, porque área, cidade e nível já combinam.';
-  show(areas[0]);
+  document.getElementById('xray-note').textContent = 'Toque no que você sabe. No exemplo, área, cidade e nível já combinam. Termos frequentes em vagas da Gupy (dezembro de 2026).';
+  show(false);
 }
 setupXray();
 
