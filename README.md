@@ -262,6 +262,10 @@ docker compose build --no-cache && docker compose up -d
   ```bash
   uv run vcore init --pack tech-br --cv examples/tech-estagio/sample_cv.md
   ```
+- **Testar com foco em Segurança da Informação / Cibersegurança** (persona fictícia `examples/tech-seguranca/`):
+  ```bash
+  uv run vcore init --pack tech-br --cv examples/tech-seguranca/sample_cv.md
+  ```
 - **Executar uma coleta rápida de teste** (sem dependências extras):
   ```bash
   uv run vcore run --sources gupy,solides,programathor,meuhome --no-open
@@ -312,7 +316,7 @@ Recrutadores, plataformas e candidatos já utilizam automação e IA em escala. 
 - **Modos de senioridade prontos:**
   - **Formado / Júnior** (`examples/tech-junior/`): júnior/trainee = 15/15, pleno = 10/15, sênior/especialista limitados a 60 e estágios excluídos.
   - **Estágio** (`examples/tech-estagio/`): `only_internships: true`, curva invertida (estágio = 15/15, pleno/sênior limitados) e varredura `vacancy_type_internship` na Gupy.
-- **Pack Tech Brasil (`packs/tech-br.yml`):** sinônimos PT/EN para Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Dados/IA, QA e Segurança da Informação (incluindo AppSec, DevSecOps, SOC, Pentest, SIEM, OWASP, IAM e GRC), exclusões de ruído não-Tech (como segurança do trabalho e patrimonial) e atalhos rápidos de busca.
+- **Pack Tech Brasil (`packs/tech-br.yml`):** sinônimos PT/EN e queries dedicadas para Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Dados/IA, QA e Segurança da Informação / Cibersegurança (SOC/Blue Team, CSIRT/Resposta a Incidentes, AppSec, DevSecOps, Pentest/Red Team, Cloud Security, Gestão de Vulnerabilidades, IAM, GRC/ISO 27001/LGPD, Segurança de Redes e AI Security), exclusões de ruído não-Tech (como segurança do trabalho, patrimonial, privada, prevenção de perdas e controlador de acesso) e atalhos rápidos de busca.
 
 </details>
 

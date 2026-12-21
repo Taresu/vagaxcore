@@ -41,10 +41,36 @@ DEFAULT_ROLES_BY_TRACK: dict[str, list[str]] = {
         "segurança da informação",
         "cibersegurança",
         "cybersecurity",
-        "appsec",
-        "devsecops",
+        "cybersecurity analyst",
+        "information security analyst",
         "analista soc",
+        "analista de soc",
+        "soc analyst",
+        "blue team",
+        "resposta a incidentes",
+        "incident response",
+        "csirt",
+        "threat intelligence",
+        "appsec",
+        "application security",
+        "product security",
+        "devsecops",
+        "pentest",
         "pentester",
+        "segurança ofensiva",
+        "red team",
+        "cloud security",
+        "segurança em nuvem",
+        "gestão de vulnerabilidades",
+        "vulnerability management",
+        "analista iam",
+        "analista de iam",
+        "gestão de acessos",
+        "analista grc",
+        "analista de grc",
+        "grc",
+        "governança de segurança",
+        "segurança de redes",
         "security engineer",
         "engenheiro de segurança da informação",
         "infosec",
@@ -86,8 +112,21 @@ def _prompt(label: str, default: str = "", *, optional: bool = False) -> str:
 TRACK_ALIASES: dict[str, str] = {
     "seguranca": "security",
     "segurança": "security",
+    "ciberseguranca": "security",
+    "cibersegurança": "security",
     "infosec": "security",
     "appsec": "security",
+    "devsecops": "security",
+    "soc": "security",
+    "pentest": "security",
+    "grc": "security",
+    "blueteam": "security",
+    "blue_team": "security",
+    "redteam": "security",
+    "red_team": "security",
+    "iam": "security",
+    "dfir": "security",
+    "cloudsec": "security",
     "cyber": "security",
     "cybersecurity": "security",
     "sec": "security",
@@ -143,11 +182,21 @@ INTERNSHIP_ROLES_BY_TRACK: dict[str, list[str]] = {
         "estagio em seguranca da informacao",
         "estágio cibersegurança",
         "estagio ciberseguranca",
+        "estágio em cibersegurança",
+        "estagio em ciberseguranca",
         "estágio appsec",
         "estágio soc",
+        "estágio blue team",
+        "estágio pentest",
+        "estágio red team",
         "estágio devsecops",
+        "estágio cloud security",
+        "estágio grc",
+        "estágio iam",
+        "estágio gestão de vulnerabilidades",
         "estágio infosec",
         "cybersecurity intern",
+        "information security intern",
         "security intern",
     ],
 }
@@ -155,6 +204,8 @@ INTERNSHIP_ROLES_BY_TRACK: dict[str, list[str]] = {
 
 def _build_target_roles(tracks: list[str], only_internships: bool) -> list[str]:
     if only_internships:
+        if tracks == ["security"]:
+            return list(dict.fromkeys(INTERNSHIP_ROLES_BY_TRACK["security"]))
         roles = list(INTERNSHIP_ROLES)
         for track in tracks:
             roles.extend(INTERNSHIP_ROLES_BY_TRACK.get(track, []))
@@ -213,11 +264,36 @@ def build_initial_files(
         seed_track = selected_tracks[0]
         matched_skills = [str(k).title() for k in (pack.get("keywords", {}).get(seed_track) or [])[:6]]
 
+    security_only = selected_tracks == ["security"]
+    has_security = "security" in selected_tracks
+    if only_internships:
+        gupy_tiers = (
+            ["security_internship"]
+            if security_only
+            else (["internship", "security_internship", "core"] if has_security else ["internship", "core"])
+        )
+        board_tiers = (
+            ["security_internship"]
+            if security_only
+            else (["internship", "security_internship"] if has_security else ["internship"])
+        )
+    else:
+        gupy_tiers = (
+            ["security"]
+            if security_only
+            else (["core", "tracks", "security"] if has_security else ["core", "tracks"])
+        )
+        board_tiers = (
+            ["security"]
+            if security_only
+            else (["core", "security"] if has_security else ["core"])
+        )
+
     gupy_cfg: dict[str, Any] = {
         "enabled": True,
         "max_pages": 3 if only_internships else 2,
-        "query_tiers": ["internship", "core"] if only_internships else ["core", "tracks"],
-        "languages": ["pt"],
+        "query_tiers": gupy_tiers,
+        "languages": ["pt", "en"] if has_security else ["pt"],
     }
     if only_internships:
         gupy_cfg["type_sweeps"] = ["vacancy_type_internship"]
@@ -260,6 +336,7 @@ def build_initial_files(
             "display_name": display_name.strip() or "Candidato(a)",
             "language": "pt-BR",
             "target_levels": target_levels,
+            "selected_tracks": selected_tracks,
             "affirmative_groups": list(affirmative_groups or []),
         },
         "target_roles": target_roles,
@@ -269,13 +346,13 @@ def build_initial_files(
             "solides": {
                 "enabled": True,
                 "max_pages": 2,
-                "query_tiers": ["internship"] if only_internships else ["core"],
+                "query_tiers": board_tiers,
                 "languages": ["pt"],
             },
             "quickin": {"enabled": False, "max_age_days": 30},
             "indeed": {
                 "enabled": has_jobspy,
-                "query_tiers": ["internship"] if only_internships else ["core"],
+                "query_tiers": board_tiers,
                 "group_size": 3,
                 "locations": [loc_string, ""] if loc_string else [""],
                 "posted_within_days": 14 if only_internships else 7,
@@ -283,7 +360,7 @@ def build_initial_files(
             },
             "glassdoor": {
                 "enabled": has_jobspy and not only_internships,
-                "query_tiers": ["core"],
+                "query_tiers": board_tiers,
                 "group_size": 3,
                 "locations": [loc_string] if loc_string else [""],
                 "posted_within_days": 7,
@@ -292,12 +369,12 @@ def build_initial_files(
             "catho": {
                 "enabled": True,
                 "max_pages": 2,
-                "query_tiers": ["internship"] if only_internships else ["core"],
+                "query_tiers": board_tiers,
                 "languages": ["pt"],
             },
             "linkedin_public": {
                 "enabled": True,
-                "query_tiers": ["internship"] if only_internships else ["core"],
+                "query_tiers": board_tiers,
                 "group_size": 3,
                 "locations": [loc_string] if loc_string else [],
                 "posted_within_days": 14 if only_internships else 7,

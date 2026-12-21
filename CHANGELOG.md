@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Dedicated Information Security / Cybersecurity search tiers (`security` and `security_internship` in `packs/tech-br.yml`), expanded PT/EN synonyms and exclusions for non-IT physical/occupational safety roles, automatic security-focused query routing in `wizard.py` and `query_catalog.py`, and a complete fictional cybersecurity persona (`examples/tech-seguranca/`).
 - Plain-language ATS (*Applicant Tracking System*) definition, verified studies, meta-analyses, and real-world Brazilian/global ATS platform guides in `docs/ATS.md`, `docs/ATS.en.md`, `README.md`, and `README.en.md`.
 - Local Web Setup & Preferences screen (`/configurar`, `POST /api/setup`, `POST /api/setup/parse-cv`) with automatic first-run redirect from `/` when `data/config.yml` is missing, local `.pdf`/`.txt`/`.md` CV parsing, and ongoing browser editing of profile, cities, tracks, skills, exclusions, and sources.
 - Versioned public schemas (`schema_version: 1` for `config.yml`, `jobs.json`, and `search_status.json` in `core/schemas.py`, documented in `docs/SCHEMAS.md`).

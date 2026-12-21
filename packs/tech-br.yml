@@ -50,18 +50,20 @@ synonyms:
   - ["power bi", "powerbi", "tableau", "looker", "metabase", "bi", "business intelligence"]
   - ["qa", "quality assurance", "qualidade de software", "testes automatizados", "test automation", "tester"]
   - ["playwright", "cypress", "selenium", "pytest", "jest", "vitest", "junit"]
-  - ["segurança da informação", "seguranca da informacao", "cybersecurity", "ciberseguranca", "cibersegurança", "infosec"]
-  - ["appsec", "application security", "segurança de aplicações", "seguranca de aplicacoes"]
-  - ["devsecops", "segurança em devops"]
-  - ["pentest", "penetration testing", "red team", "ethical hacking", "teste de intrusão", "teste de invasao", "segurança ofensiva"]
-  - ["soc", "blue team", "security operations", "operações de segurança"]
-  - ["siem", "splunk", "microsoft sentinel", "qradar", "wazuh", "elastic security"]
-  - ["owasp", "owasp top 10", "burp suite", "sast", "dast"]
-  - ["iam", "identity and access management", "gestão de identidades", "gestao de identidades"]
-  - ["cloud security", "segurança em nuvem", "seguranca em nuvem", "cspm"]
-  - ["grc", "iso 27001", "lgpd", "nist", "governança de segurança"]
-  - ["resposta a incidentes", "incident response", "csirt", "dfir", "threat hunting", "mitre att&ck"]
-  - ["gestão de vulnerabilidades", "gestao de vulnerabilidades", "vulnerability management", "nessus", "qualys"]
+  - ["segurança da informação", "seguranca da informacao", "cybersecurity", "cyber security", "ciberseguranca", "cibersegurança", "infosec"]
+  - ["appsec", "application security", "product security", "segurança de aplicações", "seguranca de aplicacoes", "ssdlc", "secure coding", "modelagem de ameaças", "modelagem de ameacas", "threat modeling"]
+  - ["devsecops", "segurança em devops", "seguranca em devops", "ci/cd security", "sast", "dast", "sca", "sbom", "semgrep", "snyk", "trivy", "sonarqube"]
+  - ["pentest", "penetration testing", "pentester", "red team", "purple team", "ethical hacking", "teste de intrusão", "teste de intrusao", "teste de invasão", "teste de invasao", "segurança ofensiva", "seguranca ofensiva", "offensive security", "bug bounty", "burp suite", "nmap", "metasploit", "kali linux"]
+  - ["soc", "blue team", "security operations", "operações de segurança", "operacoes de seguranca", "analista soc", "soc analyst", "monitoramento de segurança", "monitoramento de seguranca"]
+  - ["siem", "soar", "splunk", "microsoft sentinel", "qradar", "wazuh", "elastic security", "edr", "xdr", "crowdstrike", "microsoft defender"]
+  - ["owasp", "owasp top 10", "owasp asvs", "owasp api", "api security"]
+  - ["iam", "identity and access management", "gestão de identidades", "gestao de identidades", "gestão de acessos", "gestao de acessos", "pam", "sso", "mfa", "oauth2", "oidc", "saml", "active directory", "entra id", "okta", "cyberark", "sailpoint"]
+  - ["cloud security", "segurança em nuvem", "seguranca em nuvem", "cspm", "cwpp", "cnapp", "zero trust", "waf", "aws security", "azure security", "gcp security", "container security"]
+  - ["grc", "iso 27001", "iso 27002", "iso 27701", "lgpd", "gdpr", "nist", "nist csf", "cis controls", "soc 2", "pci-dss", "governança de segurança", "governanca de seguranca", "gestão de riscos", "gestao de riscos", "auditoria de ti", "privacidade de dados", "tprm"]
+  - ["resposta a incidentes", "incident response", "csirt", "cert", "dfir", "forense digital", "threat hunting", "threat intelligence", "cti", "mitre att&ck"]
+  - ["gestão de vulnerabilidades", "gestao de vulnerabilidades", "vulnerability management", "nessus", "tenable", "qualys", "openvas", "nuclei", "cve", "cvss"]
+  - ["segurança de redes", "seguranca de redes", "network security", "firewall", "ids/ips", "wireshark", "tcp/ip", "vpn", "hardening", "pki", "tls"]
+  - ["ai security", "llm security", "segurança em ia", "seguranca em ia", "prompt injection"]
   - ["devops", "sre", "platform engineer", "site reliability", "observabilidade", "observability", "prometheus", "grafana"]
   - ["scrum", "kanban", "metodologias ageis", "agile"]
 
@@ -95,9 +97,9 @@ tracks:
     color: "#2dd4bf"
     signals: ["qa", "qualidade", "quality assurance", "testes", "tester", "automation", "cypress", "playwright", "selenium", "sdet"]
   - key: security
-    label: Segurança & AppSec
+    label: Segurança & Cibersegurança
     color: "#f87171"
-    signals: ["seguranca da informacao", "seguranca de aplicacoes", "seguranca ofensiva", "seguranca em nuvem", "ciberseguranca", "cyber", "security", "infosec", "appsec", "devsecops", "soc", "pentest", "siem", "red team", "blue team", "grc", "owasp"]
+    signals: ["seguranca da informacao", "seguranca de aplicacoes", "seguranca ofensiva", "seguranca em nuvem", "seguranca de redes", "ciberseguranca", "cyber", "security", "infosec", "appsec", "devsecops", "soc", "pentest", "pentester", "siem", "soar", "edr", "xdr", "red team", "blue team", "purple team", "grc", "owasp", "iam", "csirt", "dfir", "threat hunting", "threat intelligence", "vulnerabilidades", "iso 27001", "lgpd", "zero trust", "wazuh", "burp suite"]
 
 category_labels:
   backend: Backend
@@ -117,7 +119,7 @@ category_signals:
   cloud_devops: ["devops", "sre", "cloud", "infraestrutura", "platform", "kubernetes", "terraform"]
   data_ai: ["dados", "data", "machine learning", "ia", "ai", "analytics", "bi", "etl"]
   qa: ["qa", "qualidade", "test", "tester", "sdet", "quality assurance"]
-  security: ["seguranca da informacao", "seguranca de aplicacoes", "seguranca ofensiva", "seguranca em nuvem", "ciberseguranca", "cyber", "security", "infosec", "appsec", "devsecops", "soc", "pentest", "siem", "red team", "blue team", "grc", "owasp"]
+  security: ["seguranca da informacao", "seguranca de aplicacoes", "seguranca ofensiva", "seguranca em nuvem", "seguranca de redes", "ciberseguranca", "cyber", "security", "infosec", "appsec", "devsecops", "soc", "pentest", "pentester", "siem", "soar", "edr", "xdr", "red team", "blue team", "purple team", "grc", "owasp", "iam", "csirt", "dfir", "threat hunting", "threat intelligence", "vulnerabilidades", "iso 27001", "lgpd", "zero trust"]
 
 keywords:
   backend: ["python", "java", "node.js", "go", "c#", ".net", "php", "sql", "postgresql", "mysql", "redis", "rest api", "graphql", "docker", "git", "linux", "pytest", "spring boot", "fastapi", "django"]
@@ -127,7 +129,7 @@ keywords:
   cloud_devops: ["linux", "docker", "kubernetes", "terraform", "aws", "gcp", "azure", "ci/cd", "github actions", "python", "bash", "prometheus", "grafana", "git"]
   data_ai: ["python", "sql", "pandas", "numpy", "power bi", "tableau", "etl", "airflow", "dbt", "spark", "machine learning", "scikit-learn", "postgresql", "git"]
   qa: ["qa", "testes automatizados", "playwright", "cypress", "selenium", "pytest", "jest", "sql", "api", "git", "ci/cd", "postman"]
-  security: ["segurança da informação", "appsec", "owasp", "pentest", "soc", "siem", "devsecops", "cloud security", "iam", "grc", "resposta a incidentes", "gestão de vulnerabilidades", "linux", "python", "docker", "git"]
+  security: ["segurança da informação", "appsec", "owasp", "pentest", "soc", "siem", "devsecops", "cloud security", "iam", "grc", "resposta a incidentes", "gestão de vulnerabilidades", "segurança de redes", "ai security", "linux", "python", "docker", "git"]
 
 search:
   exclude_title_terms:
@@ -184,8 +186,19 @@ search:
     - "engenheiro de segurança do trabalho"
     - "seguranca patrimonial"
     - "segurança patrimonial"
+    - "seguranca privada"
+    - "segurança privada"
     - "agente de seguranca"
     - "agente de segurança"
+    - "controlador de acesso"
+    - "prevencao de perdas"
+    - "prevenção de perdas"
+    - "fiscal de loja"
+    - "medicina do trabalho"
+    - "sesmt"
+    - "brigadista"
+    - "escolta armada"
+    - "vigia"
     - "bombeiro civil"
     - "tst"
   generic_body_terms:
@@ -285,6 +298,48 @@ search:
         en: "infosec intern"
       - pt: "estágio appsec"
         en: "appsec intern"
+    security:
+      - pt: "segurança da informação"
+        en: "information security analyst"
+      - pt: "cibersegurança"
+        en: "cybersecurity analyst"
+      - pt: "analista soc"
+        en: "soc analyst"
+      - pt: "appsec"
+        en: "application security"
+      - pt: "devsecops"
+        en: "devsecops engineer"
+      - pt: "pentest"
+        en: "penetration tester"
+      - pt: "segurança ofensiva"
+        en: "red team"
+      - pt: "blue team"
+        en: "incident response"
+      - pt: "cloud security"
+        en: "cloud security engineer"
+      - pt: "gestão de vulnerabilidades"
+        en: "vulnerability management"
+      - pt: "grc segurança da informação"
+        en: "grc analyst"
+      - pt: "iam gestão de acessos"
+        en: "iam analyst"
+      - pt: "threat intelligence"
+        en: "security engineer"
+    security_internship:
+      - pt: "estágio segurança da informação"
+        en: "cybersecurity intern"
+      - pt: "estágio cibersegurança"
+        en: "information security intern"
+      - pt: "estágio soc"
+        en: "soc intern"
+      - pt: "estágio appsec"
+        en: "appsec intern"
+      - pt: "estágio devsecops"
+        en: "devsecops intern"
+      - pt: "estágio grc"
+        en: "grc intern"
+      - pt: "estágio pentest"
+        en: "security intern"
     ecosystem:
       - pt: "kubernetes"
         en: "kubernetes"
@@ -308,6 +363,14 @@ search:
         en: "airflow"
       - pt: "owasp"
         en: "owasp"
+      - pt: "siem"
+        en: "siem"
+      - pt: "mitre att&ck"
+        en: "mitre att&ck"
+      - pt: "iso 27001"
+        en: "iso 27001"
+      - pt: "burp suite"
+        en: "burp suite"
 
 sources:
   meuhome:
@@ -331,6 +394,14 @@ search_shortcuts:
     url: "https://www.linkedin.com/jobs/search/?keywords=estagio%20desenvolvimento%20OR%20estagio%20dados&geoId=106057199&f_TPR=r604800"
     platform: linkedin
     level: internship
+  - label: "Gupy - Segurança da Informação / Cibersegurança"
+    url: "https://portal.gupy.io/job-search/term=seguranca%20da%20informacao"
+    platform: gupy
+    level: junior
+  - label: "LinkedIn - Cibersegurança / SOC / AppSec (BR)"
+    url: "https://www.linkedin.com/jobs/search/?keywords=seguranca%20da%20informacao%20OR%20ciberseguranca%20OR%20appsec%20OR%20soc&geoId=106057199&f_TPR=r604800"
+    platform: linkedin
+    level: junior
 
 study_courses:
   - title: "CS50's Introduction to Programming with Python (Harvard)"
@@ -356,5 +427,15 @@ study_courses:
   - title: "PortSwigger Web Security Academy"
     provider: "PortSwigger"
     url: "https://portswigger.net/web-security"
+    track: "security"
+    free: true
+  - title: "OWASP Top 10: Guia de Riscos em Aplicações Web"
+    provider: "OWASP Foundation"
+    url: "https://owasp.org/www-project-top-ten/"
+    track: "security"
+    free: true
+  - title: "MITRE ATT&CK: Matriz de Táticas e Técnicas Adversariais"
+    provider: "MITRE"
+    url: "https://attack.mitre.org/"
     track: "security"
     free: true
