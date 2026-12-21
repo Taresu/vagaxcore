@@ -262,6 +262,10 @@ docker compose build --no-cache && docker compose up -d
   ```bash
   uv run vcore init --pack tech-br --cv examples/tech-estagio/sample_cv.md
   ```
+- **Test the Information Security / Cybersecurity focus** (bundled fictional persona `examples/tech-seguranca/`):
+  ```bash
+  uv run vcore init --pack tech-br --cv examples/tech-seguranca/sample_cv.md
+  ```
 - **Run a quick test collection** (no optional extras required):
   ```bash
   uv run vcore run --sources gupy,solides,programathor,meuhome --no-open
@@ -312,7 +316,7 @@ Recruiters, hiring platforms, and candidates already use automation and AI at sc
 - **Ready-to-use seniority modes:**
   - **Graduated / Junior** (`examples/tech-junior/`): junior/trainee = 15/15, mid = 10/15, senior/specialist capped at 60, internships excluded.
   - **Internship** (`examples/tech-estagio/`): `only_internships: true`, inverted curve (internship = 15/15, mid/senior capped), and Gupy `vacancy_type_internship` sweep.
-- **Tech BR pack (`packs/tech-br.yml`):** PT/EN synonyms across Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, and Information Security (including AppSec, DevSecOps, SOC, Pentest, SIEM, OWASP, IAM, and GRC), non-tech noise exclusions (including workplace and physical safety roles), and quick search shortcuts.
+- **Tech BR pack (`packs/tech-br.yml`):** PT/EN synonyms and dedicated query tiers across Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, and Information Security / Cybersecurity (SOC/Blue Team, CSIRT/Incident Response, AppSec, DevSecOps, Pentest/Red Team, Cloud Security, Vulnerability Management, IAM, GRC/ISO 27001/LGPD, Network Security, and AI Security), non-tech noise exclusions (including workplace safety, physical/private security, loss prevention, and access-control guards), and quick search shortcuts.
 
 </details>
 

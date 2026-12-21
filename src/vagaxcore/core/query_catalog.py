@@ -29,10 +29,19 @@ def queries_for_source(config: dict[str, Any], source: str) -> list[str]:
     source_config = config.get("sources", {}).get(source, {})
     tiers = source_config.get("query_tiers")
     if not tiers:
-        if search.get("only_internships") and "internship" in catalog:
-            tiers = ["internship", "core"]
+        selected_tracks = [str(t).strip().lower() for t in ((config.get("profile") or {}).get("selected_tracks") or [])]
+        security_only = selected_tracks == ["security"]
+        if search.get("only_internships"):
+            if security_only and "security_internship" in catalog:
+                tiers = ["security_internship"]
+            elif "internship" in catalog:
+                tiers = ["internship", "core"]
+            else:
+                tiers = list(catalog)
+        elif security_only and "security" in catalog:
+            tiers = ["security"]
         else:
-            tiers = list(catalog)
+            tiers = [t for t in catalog if t != "security_internship"] or list(catalog)
     languages = source_config.get("languages", ["pt", "en"])
     values = []
     seen = set()
@@ -128,6 +137,7 @@ def domain_evidence(job: dict[str, Any], config: dict[str, Any]) -> list[dict[st
 def ecosystem_gaps(evidence: list[dict[str, str]], config: dict[str, Any]) -> list[str]:
     """List matched ecosystem terms not supported by confirmed candidate skills."""
     confirmed = [_normalize(skill) for skill in config.get("candidate", {}).get("skills", [])]
+    synonyms = _synonyms(config)
     gaps: list[str] = []
     seen: set[str] = set()
     for match in evidence:
@@ -135,10 +145,12 @@ def ecosystem_gaps(evidence: list[dict[str, str]], config: dict[str, Any]) -> li
             continue
         term = str(match.get("term", ""))
         normalized_term = _normalize(term)
+        variants = synonyms.get(normalized_term, {normalized_term})
         is_confirmed = any(
-            normalized_term == skill or normalized_term in skill or skill in normalized_term
+            variant == skill or variant in skill or skill in variant
+            for variant in variants
             for skill in confirmed
-            if skill
+            if skill and variant
         )
         if normalized_term and not is_confirmed and normalized_term not in seen:
             seen.add(normalized_term)
