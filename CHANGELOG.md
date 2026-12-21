@@ -6,21 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
 ### Added
 
-- Step-by-step mobile access guide (`Acessar pelo celular (Wi-Fi local ou Tailscale)` / `Access from your phone (local Wi-Fi or Tailscale)`) in `README.md` and `README.en.md`.
-- Flexible job preferences in Web Setup (`/configurar`), CLI onboarding (`vcore init`), `pipeline.filter_jobs()`, and `scoring/fit_engine.py`: multi-select seniority levels (`Estágio`, `Trainee`, `Júnior`, `Pleno`, `Sênior`, including dedicated `senior` Fit mode), work model preferences (`Remoto`, `Híbrido`, `Presencial`, or `Tanto faz`), and contract type preferences (`Estágio`, `Trainee`, `CLT`, `PJ`, or `Tanto faz`).
-- Dedicated Information Security / Cybersecurity search tiers (`security` and `security_internship` in `packs/tech-br.yml`), expanded PT/EN synonyms and exclusions for non-IT physical/occupational safety roles, automatic security-focused query routing in `wizard.py` and `query_catalog.py`, and a complete fictional cybersecurity persona (`examples/tech-seguranca/`).
-- Plain-language ATS (*Applicant Tracking System*) definition, verified studies, meta-analyses, and real-world Brazilian/global ATS platform guides in `docs/ATS.md`, `docs/ATS.en.md`, `README.md`, and `README.en.md`.
-- Local Web Setup & Preferences screen (`/configurar`, `POST /api/setup`, `POST /api/setup/parse-cv`) with automatic first-run redirect from `/` when `data/config.yml` is missing, local `.pdf`/`.txt`/`.md` CV parsing, and ongoing browser editing of profile, cities, tracks, skills, exclusions, and sources.
-- Versioned public schemas (`schema_version: 1` for `config.yml`, `jobs.json`, and `search_status.json` in `core/schemas.py`, documented in `docs/SCHEMAS.md`).
-- Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`, `vagaxcore.pipeline_hooks`, `vagaxcore.web_extensions` in `core/plugins.py`).
-- Pipeline extension hooks (`post_dedup`, `post_filter`, `post_score` via `register_pipeline_hook()` or `run_pipeline(..., hooks=...)`) and Web UI extension hooks (`create_app(..., extra_blueprints=..., extra_tabs=...)`) without forking core modules.
-- README customization and fork tip in `README.md` and `README.en.md` explaining how to adapt search rules, filters, and scoring criteria.
-- Multi-city posting grouping (`pipeline.group_multicity`) collapsing duplicate company + title + modality listings across different cities onto the highest-Fit card while preserving tracked applications and showing `+N cidade(s)` badges in `Hoje` and `Vagas`.
-- Client-side sorting selector (`Ordenar por`: `Maior Fit`, `Prioridade de ação`, `Mais recentes`, `Prazo mais próximo`) powered by `job_priority.js` on the `Vagas` screen.
-- Automatic cached `fetch_detail()` enrichment pass (`pipeline.enrich_details`) for Gupy, Sólides, and Catho using domain-allowlisted URLs and persistent `data/cache/job_details_cache.json`.
-- Prompt-injection and hidden-text sanitization (`core/posting_guard.py`) stripping hidden HTML via DOM parsing, invisible/obfuscation Unicode characters, and explicit LLM injection directives before scoring and rendering.
+- Local Web Setup & Preferences screen (`/configurar`, `POST /api/setup`, `POST /api/setup/parse-cv`) with automatic first-run redirect from `/` when `data/config.yml` is missing, local `.pdf`/`.txt`/`.md` CV parsing, and ongoing browser editing of profile, cities, tracks, skills, exclusions, and sources (PR #14).
+- Flexible job preferences in Web Setup (`/configurar`), CLI onboarding (`vcore init`), `pipeline.filter_jobs()`, and `scoring/fit_engine.py`: multi-select seniority levels (`Estágio`, `Trainee`, `Júnior`, `Pleno`, `Sênior`, including dedicated `senior` Fit mode), work model preferences (`Remoto`, `Híbrido`, `Presencial`, or `Tanto faz`), and contract type preferences (`Estágio`, `Trainee`, `CLT`, `PJ`, or `Tanto faz`) (PR #17).
+- Dedicated Information Security / Cybersecurity search tiers (`security` and `security_internship` in `packs/tech-br.yml`), expanded PT/EN synonyms and exclusions for non-IT physical/occupational safety roles, automatic security-focused query routing in `wizard.py` and `query_catalog.py`, and a complete fictional cybersecurity persona (`examples/tech-seguranca/`) (PR #16).
+- Plain-language ATS (*Applicant Tracking System*) definition, verified studies, meta-analyses, and real-world Brazilian/global ATS platform guides in `docs/ATS.md`, `docs/ATS.en.md`, `README.md`, and `README.en.md` (PR #15).
+- Step-by-step mobile access guide (`Acessar pelo celular (Wi-Fi local ou Tailscale)` / `Access from your phone (local Wi-Fi or Tailscale)`) in `README.md` and `README.en.md` (PR #18).
+- Versioned public schemas (`schema_version: 1` for `config.yml`, `jobs.json`, and `search_status.json` in `core/schemas.py`, documented in `docs/SCHEMAS.md`) (PR #13).
+- Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`, `vagaxcore.pipeline_hooks`, `vagaxcore.web_extensions` in `core/plugins.py`) (PR #13).
+- Pipeline extension hooks (`post_dedup`, `post_filter`, `post_score` via `register_pipeline_hook()` or `run_pipeline(..., hooks=...)`) and Web UI extension hooks (`create_app(..., extra_blueprints=..., extra_tabs=...)`) without forking core modules, plus README customization and fork tip (PR #13).
+- Multi-city posting grouping (`pipeline.group_multicity`) collapsing duplicate company + title + modality listings across different cities onto the highest-Fit card while preserving tracked applications and showing `+N cidade(s)` badges in `Hoje` and `Vagas` (PR #12).
+- Client-side sorting selector (`Ordenar por`: `Maior Fit`, `Prioridade de ação`, `Mais recentes`, `Prazo mais próximo`) powered by `job_priority.js` on the `Vagas` screen (PR #12).
+- Automatic cached `fetch_detail()` enrichment pass (`pipeline.enrich_details`) for Gupy, Sólides, and Catho using domain-allowlisted URLs and persistent `data/cache/job_details_cache.json` (PR #11).
+- Prompt-injection and hidden-text sanitization (`core/posting_guard.py`) stripping hidden HTML via DOM parsing, invisible/obfuscation Unicode characters, and explicit LLM injection directives before scoring and rendering (PR #11).
+
+### Fixed
+
+- Made `query_catalog.ecosystem_gaps()` synonym-aware so canonicalized CV skills do not trigger false gaps against pack synonyms (PR #16).
 
 ## [0.2.1] - 2026-12-20
 
