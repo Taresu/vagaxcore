@@ -11,12 +11,12 @@
  ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗
   ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
                                    ╚═╝     ╚═╝                                  
-X-Ray · Vaga Score + Vagas Core · Local-First
+                   Local-First · No Login · Open Source (MIT)
 </pre>
 
 </div>
 
-**VagaXcore** (**Vaga Score** + **Vagas Core**, with local **X-Ray** job triage): transparent, evidence-based job aggregator and fit engine.
+**VagaXcore** (*Vaga Score* + *Vagas Core*): local-first job aggregator with transparent, evidence-based triage.
 
 [![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
