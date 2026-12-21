@@ -284,6 +284,43 @@ docker compose build --no-cache && docker compose up -d
 
 </details>
 
+<details>
+<summary><strong>Acessar pelo celular (Wi-Fi local ou Tailscale)</strong></summary>
+
+Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no seu computador). Quando quiser consultar vagas, acompanhar o Kanban ou editar preferências pelo celular, existem duas opções seguras:
+
+#### Opção 1: Mesmo Wi-Fi (rede local)
+
+1. Descubra o IP local do computador na sua rede:
+   - **Linux / macOS:** `hostname -I` (use o primeiro IP da sua rede, ex.: `192.168.x.x`)
+   - **Windows (PowerShell):** `ipconfig` (campo `Endereço IPv4` do adaptador Wi-Fi/Ethernet)
+2. Inicie o servidor escutando na rede local (sem alterar permanentemente o `data/config.yml`):
+   ```bash
+   uv run vcore serve --host 0.0.0.0 --port 7433
+   ```
+3. No navegador do celular (no mesmo Wi-Fi), abra `http://<IP-DO-COMPUTADOR>:7433`.
+4. **Se o celular não conectar:** confira se o firewall do sistema (`ufw` no Linux ou Firewall do Windows) está bloqueando a porta `7433` na rede local. Ao terminar, encerre o servidor com `Ctrl+C`.
+
+> **Wi-Fi compartilhado:** para exigir chave de acesso mesmo dentro da rede local, gere uma chave com `uv run vcore serve --new-key`, adicione `require_key_on_lan: true` em `server:` no seu `data/config.yml` e abra `http://<IP>:7433/?k=<CHAVE>` uma única vez no celular (o servidor grava um cookie `HttpOnly` assinado por HMAC válido por 90 dias). Rotas exclusivas de desktop (como abrir o editor local) continuam bloqueadas fora do computador.
+
+#### Opção 2: Tailscale Serve (recomendado para uso contínuo e fora de casa, com HTTPS)
+
+1. Mantenha o VagaXcore no padrão local (`127.0.0.1:7433`), sem expor na rede Wi-Fi:
+   ```bash
+   uv run vcore serve
+   ```
+2. Em outro terminal, exponha privadamente apenas para seus dispositivos autenticados via [Tailscale Serve](https://tailscale.com/kb/1312/serve):
+   ```bash
+   tailscale serve --bg 7433
+   ```
+3. Abra a URL HTTPS privada exibida (`https://<sua-maquina>.<sua-tailnet>.ts.net`) no celular com o app do Tailscale ativo.
+4. Para desativar a exposição depois:
+   ```bash
+   tailscale serve reset
+   ```
+
+</details>
+
 ---
 
 ## Como o sistema funciona

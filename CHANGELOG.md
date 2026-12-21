@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Step-by-step mobile access guide (`Acessar pelo celular (Wi-Fi local ou Tailscale)` / `Access from your phone (local Wi-Fi or Tailscale)`) in `README.md` and `README.en.md`.
 - Flexible job preferences in Web Setup (`/configurar`), CLI onboarding (`vcore init`), `pipeline.filter_jobs()`, and `scoring/fit_engine.py`: multi-select seniority levels (`Estágio`, `Trainee`, `Júnior`, `Pleno`, `Sênior`, including dedicated `senior` Fit mode), work model preferences (`Remoto`, `Híbrido`, `Presencial`, or `Tanto faz`), and contract type preferences (`Estágio`, `Trainee`, `CLT`, `PJ`, or `Tanto faz`).
 - Dedicated Information Security / Cybersecurity search tiers (`security` and `security_internship` in `packs/tech-br.yml`), expanded PT/EN synonyms and exclusions for non-IT physical/occupational safety roles, automatic security-focused query routing in `wizard.py` and `query_catalog.py`, and a complete fictional cybersecurity persona (`examples/tech-seguranca/`).
 - Plain-language ATS (*Applicant Tracking System*) definition, verified studies, meta-analyses, and real-world Brazilian/global ATS platform guides in `docs/ATS.md`, `docs/ATS.en.md`, `README.md`, and `README.en.md`.
