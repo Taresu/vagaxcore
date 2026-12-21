@@ -1,33 +1,47 @@
 import { detectSystem } from './system.js';
 
 const NAMES = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
-const tabs = [...document.querySelectorAll('[role="tab"]')];
 const button = document.getElementById('download');
 const note = document.getElementById('download-note');
 
-function choose(system, focus = false) {
-  for (const tab of tabs) {
-    const active = tab.id === `tab-${system}`;
-    tab.setAttribute('aria-selected', String(active));
-    tab.tabIndex = active ? 0 : -1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
-    if (active && focus) tab.focus();
+// Each tab list shows one of its panels at a time.
+function setupTabs(list) {
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  function choose(chosen, focus = false) {
+    for (const tab of tabs) {
+      const active = tab === chosen;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    }
+    if (focus) chosen.focus();
   }
-}
-
-tabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => choose(tab.id.slice(4)));
-  tab.addEventListener('keydown', (event) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    choose(tabs[(index + step + tabs.length) % tabs.length].id.slice(4), true);
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => choose(tab));
+    tab.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      choose(tabs[(index + step + tabs.length) % tabs.length], true);
+    });
   });
-});
+  choose(tabs[0]);
+  return choose;
+}
 
 document.documentElement.classList.add('js');
 const system = detectSystem(navigator);
-choose(NAMES[system] ? system : 'windows');
+for (const list of document.querySelectorAll('[role="tablist"]')) {
+  const choose = setupTabs(list);
+  const own = list.querySelector(`#tab-${system}`);
+  if (own) choose(own);
+}
+
+// The enlarged image follows the theme of the one on screen.
+for (const shot of document.querySelectorAll('.shot')) {
+  shot.addEventListener('click', () => { shot.href = shot.querySelector('img').currentSrc; });
+}
+
 if (NAMES[system]) button.textContent = `Baixar para ${NAMES[system]}`;
 if (system === 'phone') {
   note.textContent = 'O VagaXcore roda no computador. Abra esta página nele para baixar: vagaxcore.thales-salata.dev';
@@ -58,29 +72,19 @@ fetch('https://api.github.com/repos/Taresu/vagaxcore/releases/latest')
   })
   .catch(() => {});
 
-// The title changes its verb. Screen readers always get the fixed text.
-const VERBS = ['Encontre', 'Compare', 'Priorize', 'Organize', 'Acompanhe'];
+// The title goes through its verbs once and stops, in under 5 seconds (WCAG 2.2.2), so it needs no
+// pause button. Screen readers always get the fixed text.
+const VERBS = ['Compare', 'Priorize', 'Organize', 'Acompanhe', 'Encontre'];
 const verb = document.getElementById('verb');
-const verbToggle = document.getElementById('verb-toggle');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = false;
-let current = 0;
 
-async function nextVerb() {
-  if (paused || calm.matches || document.hidden) return;
-  const timing = { duration: 260, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
-  await verb.animate({ transform: ['none', 'translateY(-115%)'] }, timing).finished;
-  current = (current + 1) % VERBS.length;
-  verb.textContent = VERBS[current];
-  verb.animate({ transform: ['translateY(115%)', 'none'] }, timing);
+async function showVerbs() {
+  const timing = { duration: 240, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
+  for (const next of VERBS) {
+    await new Promise((resolve) => { setTimeout(resolve, 520); });
+    await verb.animate({ transform: ['none', 'translateY(-115%)'] }, timing).finished;
+    verb.textContent = next;
+    await verb.animate({ transform: ['translateY(115%)', 'none'] }, timing).finished;
+  }
 }
 
-const showToggle = () => { verbToggle.hidden = calm.matches; };
-showToggle();
-calm.addEventListener('change', showToggle);
-verbToggle.addEventListener('click', () => {
-  paused = !paused;
-  verbToggle.classList.toggle('paused', paused);
-  verbToggle.setAttribute('aria-label', `${paused ? 'Retomar' : 'Pausar'} a troca de palavras no título`);
-});
-setInterval(nextVerb, 2400);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(showVerbs, 500);
