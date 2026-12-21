@@ -6,20 +6,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Added
-
-- Optional hardened Docker support (`Dockerfile`, `docker-compose.yml`, `.dockerignore`) running as non-root with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`, and localhost-only `127.0.0.1:7433` binding, plus automated Ubuntu CI Docker smoke testing.
-
-### Changed
-
-- Migrated GitHub Actions workflow to Node.js 24 runtimes (`actions/checkout@v7`, `astral-sh/setup-uv@v10.4.2`, `gitleaks/gitleaks-action@v3`) with explicit least-privilege `permissions: contents: read`.
-
-### Fixed
-
-- Resolved all 5 GitHub CodeQL Code Scanning alerts: replaced HTML comment regex filtering in `sources/linkedin_public.py` with BeautifulSoup `Comment` DOM parsing, returned a static 400 validation error in `web/server.py` instead of exposing exception messages, and declared explicit `contents: read` token permissions in `.github/workflows/ci.yml`.
-- Decode HTML entities before shortening job summaries so non-breaking spaces from real listings do not appear literally or cause horizontal overflow on mobile.
-- Reject unreadable, empty, or unrecognized CV imports before replacing existing candidate data; scanned PDFs now explain the lack of built-in OCR instead of receiving default skills.
-
 ### Planned for 0.3.0
 
 - Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`).
@@ -28,6 +14,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Versioned public schemas for `jobs.json` and `config.yml`.
 - Automatic cached `fetch_detail()` enrichment pass for Gupy, Sólides, and Catho.
 - Prompt-injection / hidden-text sanitization (`posting_guard`), multi-city posting grouping, and client-side action-priority sorting toggle.
+
+## [0.2.1] - 2026-12-20
+
+### Added
+
+- Optional hardened Docker support (`Dockerfile`, `docker-compose.yml`, `.dockerignore`) running as non-root with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`, and localhost-only `127.0.0.1:7433` binding, plus automated Ubuntu CI Docker smoke testing (PR #7).
+
+### Changed
+
+- Migrated GitHub Actions workflow to Node.js 24 runtimes (`actions/checkout@v7`, `astral-sh/setup-uv@v10.4.2`, `gitleaks/gitleaks-action@v3`) with explicit least-privilege `permissions: contents: read` (PR #9).
+
+### Fixed
+
+- Resolved all 5 GitHub CodeQL Code Scanning alerts: replaced HTML comment regex filtering in `sources/linkedin_public.py` with BeautifulSoup `Comment` DOM parsing, returned a static 400 validation error in `web/server.py` instead of exposing exception messages, and declared explicit `contents: read` token permissions in `.github/workflows/ci.yml` (PR #9).
+- Decode HTML entities before shortening job summaries so non-breaking spaces from real listings do not appear literally or cause horizontal overflow on mobile (PR #8).
+- Reject unreadable, empty, or unrecognized CV imports before replacing existing candidate data; scanned PDFs now explain the lack of built-in OCR instead of receiving default skills (PR #8).
 
 ## [0.2.0] - 2026-12-20
 

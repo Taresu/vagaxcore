@@ -38,4 +38,4 @@ body:
     id: python_version
     attributes:
       label: Python & VagaXcore version
-      placeholder: Python 3.12 / v0.2.0
+      placeholder: Python 3.12 / v0.2.1
