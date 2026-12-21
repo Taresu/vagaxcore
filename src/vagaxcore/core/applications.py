@@ -70,3 +70,12 @@ class ApplicationStore:
             entries[job_id] = record
             write_json(self.path, entries)
             return record
+
+    def remove(self, job_id: str) -> bool:
+        """Delete one tracked application. Return whether it existed."""
+        with locked(self.path):
+            entries = self.all()
+            if entries.pop(job_id, None) is None:
+                return False
+            write_json(self.path, entries)
+            return True

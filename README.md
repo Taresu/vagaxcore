@@ -389,7 +389,7 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 
 - **Fontes públicas sem login:** API do portal Gupy, [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Enriquecimento com cache:** `fetch_detail()` busca detalhes adicionais em Gupy, Sólides e Catho (apenas domínios permitidos) e reutiliza cache persistente em `data/cache/job_details_cache.json`.
-- **`+ Analisar vaga avulsa` (vagas externas):** nas telas **Hoje** e **Vagas**, cole qualquer vaga recebida por WhatsApp, indicação ou LinkedIn para ver na hora o Fit (0 a 100), termos cobertos, gaps, `scope_alerts` e selos neutros, com opção de salvar em `data/manual_jobs.json` e no Kanban.
+- **`+ Analisar vaga avulsa` (vagas externas):** nas telas **Hoje** e **Vagas**, cole qualquer vaga recebida por WhatsApp, indicação ou LinkedIn para ver na hora o Fit (0 a 100), termos cobertos, gaps, `scope_alerts` e selos neutros, com opção de salvar em `data/manual_jobs.json` e no Kanban. Para tirar uma vaga avulsa da lista, use **Excluir** na tela **Vagas**.
 - **Descoberta opcional BYOK (`.env`):** publicações públicas no LinkedIn (`linkedin_posts`) usando sua própria chave Tavily, Serper ou Brave.
 - **4 personas fictícias prontas para teste:**
   - **Formado / Júnior** (`examples/tech-junior/`): backend/fullstack júnior em São Paulo.

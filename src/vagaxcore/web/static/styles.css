@@ -556,6 +556,16 @@ textarea:focus-visible {
   border-color: var(--accent-hover);
 }
 
+.btn-danger {
+  border-color: var(--bad-border);
+  color: var(--bad-text);
+}
+
+.btn-danger:hover {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+}
+
 .btn-sm {
   padding: 5px 10px;
   font-size: 0.8rem;
@@ -835,6 +845,10 @@ th {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.check-pill[hidden] {
+  display: none;
 }
 
 .check-pill {

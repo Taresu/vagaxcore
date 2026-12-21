@@ -1224,6 +1224,7 @@ def render_static_pages(
 _PIPELINE_HOOK_STAGES = ("post_dedup", "post_filter", "post_score")
 _REGISTERED_HOOKS: dict[str, list[Any]] = {stage: [] for stage in _PIPELINE_HOOK_STAGES}
 MANUAL_JOBS_FILE = "manual_jobs.json"
+MANUAL_SOURCE = "Manual"
 
 
 def evaluate_single_job(raw_job: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
@@ -1332,6 +1333,11 @@ def run_pipeline(
             raw_jobs = schemas.extract_jobs_list(read_json(jobs_path, []))
             if raw_jobs:
                 write_json(raw_jobs_path, raw_jobs)
+        # Manual jobs come only from their own file, so deleted or edited ones do not return from here.
+        collected = [j for j in raw_jobs if j.get("source") != MANUAL_SOURCE]
+        if len(collected) != len(raw_jobs):
+            raw_jobs = collected
+            write_json(raw_jobs_path, raw_jobs)
         raw_health = []
     else:
         sources = get_sources(selected_sources)
