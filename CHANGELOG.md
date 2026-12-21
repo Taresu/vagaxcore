@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Multi-city posting grouping (`pipeline.group_multicity`) collapsing duplicate company + title + modality listings across different cities onto the highest-Fit card while preserving tracked applications and showing `+N cidade(s)` badges in `Hoje` and `Vagas`.
+- Client-side sorting selector (`Ordenar por`: `Maior Fit`, `Prioridade de ação`, `Mais recentes`, `Prazo mais próximo`) powered by `job_priority.js` on the `Vagas` screen.
 - Automatic cached `fetch_detail()` enrichment pass (`pipeline.enrich_details`) for Gupy, Sólides, and Catho using domain-allowlisted URLs and persistent `data/cache/job_details_cache.json`.
 - Prompt-injection and hidden-text sanitization (`core/posting_guard.py`) stripping hidden HTML via DOM parsing, invisible/obfuscation Unicode characters, and explicit LLM injection directives before scoring and rendering.
 
@@ -17,7 +19,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Pipeline extension hooks for custom filters, enrichment passes, and post-scoring annotations without forking `pipeline.py`.
 - Web UI extension hooks for mounting extra Flask Blueprints and navigation tabs via `create_app()`.
 - Versioned public schemas for `jobs.json` and `config.yml`.
-- Multi-city posting grouping and client-side action-priority sorting toggle.
 
 ## [0.2.1] - 2026-12-20
 

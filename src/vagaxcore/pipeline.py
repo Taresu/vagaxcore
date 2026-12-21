@@ -800,6 +800,73 @@ def _merge_detail(job: dict[str, Any], detail: dict[str, Any]) -> dict[str, Any]
     return merged
 
 
+_HIDDEN_COMPANIES = frozenset({"", "confidencial", "empresa confidencial", "nao informada", "sigilosa"})
+
+
+def group_multicity(
+    jobs: list[dict[str, Any]],
+    *,
+    protected_ids: set[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Collapse identical company+title+modality postings across multiple cities into one card.
+
+    Assumes ``jobs`` is already ordered by descending priority/Fit so the best-located
+    variant stays primary. Protected application IDs are never collapsed away.
+    """
+    protected = protected_ids or set()
+    grouped: list[dict[str, Any]] = []
+    by_key: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    for job in jobs:
+        company_norm = _norm(job.get("company") or "")
+        title_norm = _norm(job.get("title") or "")
+        mod_norm = _norm(job.get("modality_label") or job.get("modality") or "")
+        job_id = str(job.get("id") or "")
+
+        if company_norm in _HIDDEN_COMPANIES or not title_norm or job_id in protected:
+            grouped.append(dict(job))
+            continue
+
+        key = (company_norm, title_norm, mod_norm)
+        primary = by_key.get(key)
+        if primary is None:
+            copy_job = dict(job)
+            if copy_job.get("multi_city_locations"):
+                copy_job["multi_city_locations"] = list(dict.fromkeys(copy_job["multi_city_locations"]))
+            if copy_job.get("multi_city_variants"):
+                copy_job["multi_city_variants"] = list(copy_job["multi_city_variants"])
+            grouped.append(copy_job)
+            by_key[key] = copy_job
+            continue
+
+        loc = str(job.get("location") or "").strip()
+        primary_loc = str(primary.get("location") or "").strip()
+        existing_locs: list[str] = list(primary.get("multi_city_locations") or [])
+        seen_norms = {_norm(primary_loc)} | {_norm(x) for x in existing_locs}
+        if loc and _norm(loc) not in seen_norms:
+            existing_locs.append(loc)
+            primary["multi_city_locations"] = existing_locs
+
+        variants: list[dict[str, Any]] = list(primary.get("multi_city_variants") or [])
+        existing_variant_ids = {str(v.get("id") or "") for v in variants}
+        if job_id and job_id not in existing_variant_ids:
+            variants.append({
+                "id": job_id,
+                "location": loc,
+                "url": safe_http_url(job.get("url")),
+                "score": int(job.get("score") or 0),
+            })
+            primary["multi_city_variants"] = variants
+
+        if job_id:
+            also = list(primary.get("also_ids") or [])
+            if job_id not in also:
+                also.append(job_id)
+                primary["also_ids"] = also
+
+    return grouped
+
+
 def enrich_details(
     jobs: list[dict[str, Any]],
     cache_path: Path,
@@ -970,6 +1037,8 @@ def run_pipeline(
 
     freshness.annotate(filtered, resolved / "first_seen.observations.json")
     scored = score_all(filtered, config, dropped=dropped, protected_ids=protected_ids)
+    if search_cfg.get("group_multicity", True):
+        scored = group_multicity(scored, protected_ids=protected_ids)
 
     prev_health = source_health.load_source_health(output_dir / "source_health.json")
     health_report = source_health.build_source_health(
