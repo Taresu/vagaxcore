@@ -112,7 +112,7 @@ Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md).
 | Higieniza HTML oculto, caracteres invisíveis e *prompt injection* (`posting_guard`). | Não faz *keyword stuffing* desonesto nem inventa habilidades. |
 | Agrupa vagas idênticas em várias cidades no cartão de maior Fit (`+N cidade(s)`). | Não usa login ou cookies autenticados do LinkedIn (`li_at`). |
 | Avalia **a vaga para você** (0 a 100) com critérios abertos e preferências editáveis. | Não simula algoritmos proprietários fechados de ATS nem pontua candidatos. |
-| Lê PDF com texto selecionável, TXT e Markdown localmente. | Não possui OCR integrado para fotos ou PDFs escaneados. |
+| Lê PDF com texto selecionável, DOCX, TXT e Markdown localmente e checa legibilidade. | Não possui OCR integrado para fotos ou PDFs escaneados. |
 
 ---
 
@@ -124,7 +124,7 @@ Antes de começar, tenha instalado:
 - **[`uv`](https://docs.astral.sh/uv/) (recomendado):** gerenciador Python mantido pela Astral que isola dependências e baixa Python 3.12+ automaticamente ([guia oficial de instalação](https://docs.astral.sh/uv/getting-started/installation/)).
 - **Alternativa sem `uv`:** **[Python 3.12+](https://www.python.org/downloads/)** com [`venv`](https://docs.python.org/3/library/venv.html) e [`pip`](https://pip.pypa.io/en/stable/).
 
-**Currículo aceito:** PDF com texto extraível, TXT ou Markdown. PDFs escaneados como imagem, com senha ou corrompidos são rejeitados (e a importação é interrompida se nenhuma competência do pack for reconhecida, preservando seus dados existentes). Em PDFs com colunas ou fontes incomuns, revise as competências importadas em `data/candidate_profile.yml` ou na tela **Configurar**.
+**Currículo aceito:** PDF com texto extraível, **DOCX (Word)**, TXT ou Markdown. Ao importar na tela **Configurar**, o VagaXcore executa também um **checklist local de legibilidade** (texto selecionável, seções, contato/links, sinais de tabelas ou caixas de texto e evidências concretas) sem enviar o arquivo para nenhum servidor. PDFs escaneados como imagem, com senha ou corrompidos são rejeitados (e a importação é interrompida se nenhuma competência do pack for reconhecida, preservando seus dados existentes). Em PDFs com colunas ou fontes incomuns, revise as competências importadas em `data/candidate_profile.yml` ou na tela **Configurar**.
 
 **Caminho mais rápido (configuração pelo navegador):** após instalar as dependências (`uv sync`), basta executar `uv run vcore serve` e abrir **`http://127.0.0.1:7433`**. Na primeira execução, o VagaXcore redireciona automaticamente para **`/configurar`**, onde você pode importar seu currículo e escolher área (`tech-br` ou `design-br`), níveis, modalidade, contrato, trilhas, cidades e fontes sem usar YAML ou comandos extras.
 
@@ -469,6 +469,7 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 
 - **Fontes públicas sem login:** API do portal Gupy, [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Enriquecimento com cache:** `fetch_detail()` busca detalhes adicionais em Gupy, Sólides e Catho (apenas domínios permitidos) e reutiliza cache persistente em `data/cache/job_details_cache.json`.
+- **`+ Analisar vaga avulsa` (vagas externas):** nas telas **Hoje** e **Vagas**, cole qualquer vaga recebida por WhatsApp, indicação ou LinkedIn para ver na hora o Fit (0 a 100), termos cobertos, gaps, `scope_alerts` e selos neutros, com opção de salvar em `data/manual_jobs.json` e no Kanban.
 - **Descoberta opcional BYOK (`.env`):** publicações públicas no LinkedIn (`linkedin_posts`) usando sua própria chave Tavily, Serper ou Brave.
 - **4 personas fictícias prontas para teste:**
   - **Formado / Júnior** (`examples/tech-junior/`): backend/fullstack júnior em São Paulo.

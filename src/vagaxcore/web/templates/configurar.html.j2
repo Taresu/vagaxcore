@@ -32,7 +32,7 @@
 
     {% if first_run %}
     <div class="disclaimer">
-      <strong>Primeira execução detectada:</strong> ainda não existe <code>data/config.yml</code>. Preencha os campos abaixo (ou importe um currículo local em <code>.pdf</code>, <code>.txt</code> ou <code>.md</code>) e clique em <strong>Salvar preferências</strong>. Seus dados nunca saem da sua máquina.
+      <strong>Primeira execução detectada:</strong> ainda não existe <code>data/config.yml</code>. Preencha os campos abaixo (ou importe um currículo local em <code>.pdf</code>, <code>.docx</code>, <code>.txt</code> ou <code>.md</code>) e clique em <strong>Salvar preferências</strong>. Seus dados nunca saem da sua máquina.
     </div>
     {% endif %}
 
@@ -42,10 +42,11 @@
       <h2 style="margin-top:0">1. Importar currículo (opcional)</h2>
       <p class="subtitle">O arquivo é lido localmente em memória para sugerir competências, nível e trilhas. PDFs escaneados como imagem não possuem OCR integrado.</p>
       <div class="setup-upload-row">
-        <input type="file" id="cv-file" accept=".pdf,.txt,.md,.markdown" aria-label="Selecionar currículo (.pdf, .txt ou .md)">
+        <input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
         <button type="button" class="btn" id="btn-parse-cv">Analisar currículo</button>
       </div>
       <p class="subtitle" id="cv-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+      <div id="cv-audit" class="cv-audit" hidden aria-live="polite"></div>
     </section>
 
     <form id="setup-form" novalidate>
@@ -388,11 +389,43 @@
       });
     }
 
+    function renderCvAudit(audit) {
+      const box = document.getElementById('cv-audit');
+      if (!box) return;
+      if (!audit || !Array.isArray(audit.checks) || !audit.checks.length) {
+        box.hidden = true;
+        box.textContent = '';
+        return;
+      }
+      box.textContent = '';
+      const heading = document.createElement('strong');
+      heading.textContent = `Checklist local de legibilidade (${audit.ok_count}/${audit.total_count} ok):`;
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.style.margin = '4px 0 8px';
+      note.style.fontSize = '0.82rem';
+      note.textContent = 'Triagem local de estrutura e leitura do arquivo (não simula algoritmos proprietários de ATS).';
+      box.append(heading, note);
+
+      audit.checks.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = item.status === 'ok' ? 'cv-audit-item' : 'cv-audit-item cv-audit-warn';
+        const title = document.createElement('span');
+        title.className = 'cv-audit-label';
+        title.textContent = `${item.status === 'ok' ? '✓' : '⚠'} ${item.label || ''}`;
+        const detail = document.createElement('span');
+        detail.textContent = item.detail || '';
+        row.append(title, detail);
+        box.append(row);
+      });
+      box.hidden = false;
+    }
+
     document.getElementById('btn-parse-cv').addEventListener('click', async () => {
       const fileInput = document.getElementById('cv-file');
       const statusEl = document.getElementById('cv-status');
       if (!fileInput.files || !fileInput.files.length) {
-        statusEl.textContent = 'Selecione um arquivo .pdf, .txt ou .md primeiro.';
+        statusEl.textContent = 'Selecione um arquivo .pdf, .docx, .txt ou .md primeiro.';
         return;
       }
       const fd = new FormData();
@@ -402,6 +435,7 @@
       try {
         const res = await fetch('/api/setup/parse-cv', { method: 'POST', body: fd });
         const data = await res.json();
+        renderCvAudit(data.audit);
         if (!res.ok) {
           statusEl.textContent = data.error || 'Não foi possível ler este currículo.';
           return;

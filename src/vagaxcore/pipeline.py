@@ -1223,6 +1223,18 @@ def render_static_pages(
 
 _PIPELINE_HOOK_STAGES = ("post_dedup", "post_filter", "post_score")
 _REGISTERED_HOOKS: dict[str, list[Any]] = {stage: [] for stage in _PIPELINE_HOOK_STAGES}
+MANUAL_JOBS_FILE = "manual_jobs.json"
+
+
+def evaluate_single_job(raw_job: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
+    """Sanitize, detect modality, and score a single manually supplied job."""
+    job_id = str(raw_job.get("id") or "manual_preview")
+    prepared = dict(raw_job)
+    prepared["id"] = job_id
+    prepared.setdefault("source", "Manual")
+    prepared = posting_guard.sanitize_job(prepared)
+    prepared = modality.fill_modality(prepared)
+    return score_all([prepared], config, protected_ids={job_id})[0]
 
 
 def register_pipeline_hook(stage: str, fn: Any) -> None:
@@ -1301,6 +1313,11 @@ def run_pipeline(
     cache = SourceCache(cache_dir)
     app_store = ApplicationStore(resolved / "applications.json")
     protected_ids = set(app_store.all().keys())
+    manual_jobs_raw = read_json(resolved / MANUAL_JOBS_FILE, [])
+    manual_jobs = [j for j in manual_jobs_raw if isinstance(j, dict)] if isinstance(manual_jobs_raw, list) else []
+    for m_job in manual_jobs:
+        if m_job.get("id"):
+            protected_ids.add(str(m_job["id"]))
     manual_modalities = read_json(resolved / "job_modalities.json", {})
     jobs_path = output_dir / "jobs.json"
     raw_jobs_path = output_dir / "raw_jobs.json"
@@ -1320,6 +1337,12 @@ def run_pipeline(
         sources = get_sources(selected_sources)
         raw_jobs = collect_sources(config, sources, cache, refresh=refresh, decorate=False)
         raw_health = list(config.get("_source_health") or [])
+
+    if manual_jobs:
+        existing_ids = {str(j.get("id") or "") for j in raw_jobs if isinstance(j, dict)}
+        for m_job in manual_jobs:
+            if str(m_job.get("id") or "") not in existing_ids:
+                raw_jobs.append(m_job)
 
     deduped = deduplicate(raw_jobs)
     deduped = [posting_guard.sanitize_job(job) for job in deduped]

@@ -1,8 +1,10 @@
-"""Deterministic CV text/PDF extraction and matching against a domain pack."""
+"""Deterministic CV text/PDF/DOCX extraction, matching, and local readability audit."""
 from __future__ import annotations
 
 import re
 import unicodedata
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -11,14 +13,65 @@ from pypdf.errors import FileNotDecryptedError, PdfReadError
 
 from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
 
+_MAX_DOCX_XML_BYTES = 10 * 1024 * 1024
+_EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
+_METRIC_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|mil|k\b|x\b|dias?|meses|anos?|usuarios?|clientes?|projetos?|requisicoes|req/s)", re.I)
+
 
 def _fold(text: str) -> str:
     folded = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode("ascii")
     return " ".join(folded.lower().split())
 
 
+def _local_tag(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1] if "}" in tag else tag
+
+
+def _extract_docx_data(path: Path) -> tuple[str, bool, bool]:
+    """Extract paragraph text plus table/textbox indicators from a ``.docx`` file."""
+    try:
+        with zipfile.ZipFile(path, "r") as zf:
+            try:
+                info = zf.getinfo("word/document.xml")
+            except KeyError as exc:
+                raise ValueError("Arquivo .docx inválido: conteúdo principal ausente.") from exc
+            if info.file_size > _MAX_DOCX_XML_BYTES:
+                raise ValueError("Arquivo .docx excede o limite seguro de leitura.")
+            raw_xml = zf.read(info)
+    except zipfile.BadZipFile as exc:
+        raise ValueError("Arquivo .docx inválido ou corrompido. Salve novamente pelo Word ou LibreOffice.") from exc
+
+    if len(raw_xml) > _MAX_DOCX_XML_BYTES:
+        raise ValueError("Arquivo .docx excede o limite seguro de leitura.")
+    lowered_xml = raw_xml.lower()
+    if b"<!doctype" in lowered_xml or b"<!entity" in lowered_xml:
+        raise ValueError("Arquivo .docx rejeitado por conter declarações XML não permitidas.")
+
+    try:
+        root = ET.fromstring(raw_xml)  # noqa: S314
+    except ET.ParseError as exc:
+        raise ValueError("Conteúdo XML do .docx inválido ou corrompido.") from exc
+
+    has_tables = False
+    has_textboxes = False
+    paragraphs: list[str] = []
+    for elem in root.iter():
+        tag = _local_tag(elem.tag)
+        if tag == "tbl":
+            has_tables = True
+        elif tag == "txbxContent":
+            has_textboxes = True
+        elif tag == "p":
+            chunks = [child.text for child in elem.iter() if _local_tag(child.tag) == "t" and child.text]
+            line = "".join(chunks).strip()
+            if line:
+                paragraphs.append(line)
+
+    return "\n".join(paragraphs).strip(), has_tables, has_textboxes
+
+
 def extract_cv_text(path: Path) -> str:
-    """Extract plain text from a ``.txt``, ``.md``, or ``.pdf`` resume file."""
+    """Extract plain text from a ``.pdf``, ``.docx``, ``.txt``, or ``.md`` resume file."""
     target = Path(path)
     if not target.exists():
         raise FileNotFoundError(f"CV file not found: {target}")
@@ -32,15 +85,17 @@ def extract_cv_text(path: Path) -> str:
         except PdfReadError as exc:
             raise ValueError("PDF inválido ou corrompido. Exporte novamente o currículo.") from exc
         text = "\n".join(pages).strip()
+    elif suffix == ".docx":
+        text, _has_tables, _has_textboxes = _extract_docx_data(target)
     elif suffix in (".txt", ".md", ".markdown"):
         text = target.read_text(encoding="utf-8", errors="replace").strip()
     else:
-        raise ValueError(f"Formato de currículo não suportado: {suffix!r}. Use .pdf, .txt ou .md.")
+        raise ValueError(f"Formato de currículo não suportado: {suffix!r}. Use .pdf, .docx, .txt ou .md.")
     if not text:
         raise ValueError(
             "Nenhum texto extraível no currículo. O VagaXcore não possui OCR; "
             "para PDF digitalizado ou imagem, aplique OCR localmente e revise o texto, "
-            "ou forneça um PDF com texto, TXT ou Markdown não vazio."
+            "ou forneça um PDF com texto, DOCX, TXT ou Markdown não vazio."
         )
     return text
 
@@ -137,3 +192,183 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
         "concepts": concepts,
         "detected_level": detected_level,
     }
+
+
+def audit_cv_readability(
+    cv_text: str,
+    *,
+    pack: dict[str, Any] | None = None,
+    file_format: str = "",
+    has_tables: bool = False,
+    has_textboxes: bool = False,
+) -> dict[str, Any]:
+    """Run a transparent local readability checklist (not an ATS simulator)."""
+    folded = _fold(cv_text)
+    words = re.findall(r"\S+", cv_text or "")
+    word_count = len(words)
+    non_empty_lines = [line.strip() for line in (cv_text or "").splitlines() if line.strip()]
+    fmt = file_format.lower().lstrip(".")
+    pack_name = str((pack or {}).get("name") or "").strip().lower()
+
+    checks: list[dict[str, str]] = []
+
+    # 1. Text extraction
+    if word_count >= 80:
+        checks.append({
+            "key": "text_extraction",
+            "status": "ok",
+            "label": "Texto selecionável",
+            "detail": f"{word_count} palavras extraídas localmente.",
+        })
+    else:
+        checks.append({
+            "key": "text_extraction",
+            "status": "warn",
+            "label": "Pouco texto extraído",
+            "detail": (
+                f"Apenas {word_count} palavra(s) lida(s). Se o arquivo foi exportado do Canva "
+                "ou escaneado como imagem, reexporte com texto selecionável."
+            ),
+        })
+
+    # 2. Core sections
+    section_hits = []
+    if any(k in folded for k in ("experiencia", "experience", "historico profissional", "projetos", "projects")):
+        section_hits.append("experiência/projetos")
+    if any(k in folded for k in ("formacao", "educacao", "education", "graduacao", "bacharelado", "curso")):
+        section_hits.append("formação")
+    if any(k in folded for k in ("competencia", "habilidade", "skills", "tecnologia", "ferramenta")):
+        section_hits.append("competências")
+
+    if len(section_hits) >= 2:
+        checks.append({
+            "key": "sections",
+            "status": "ok",
+            "label": "Estrutura de seções",
+            "detail": f"Seções identificadas: {', '.join(section_hits)}.",
+        })
+    else:
+        checks.append({
+            "key": "sections",
+            "status": "warn",
+            "label": "Estrutura de seções",
+            "detail": "Inclua cabeçalhos simples como Experiência, Formação e Competências para facilitar a leitura.",
+        })
+
+    # 3. Contact & portfolio/repo links
+    has_email = bool(_EMAIL_RE.search(cv_text or ""))
+    has_linkedin = "linkedin.com" in folded
+    is_design = pack_name == "design-br"
+    if is_design:
+        has_work_link = any(k in folded for k in ("behance", "dribbble", "portfolio", "figma.com/@"))
+        work_label = "portfólio (Behance, Dribbble ou site)"
+    else:
+        has_work_link = any(k in folded for k in ("github.com", "gitlab.com", "portfolio", "behance"))
+        work_label = "GitHub, GitLab ou portfólio"
+
+    if has_email and (has_linkedin or has_work_link):
+        found_items = [
+            label
+            for flag, label in ((has_email, "e-mail"), (has_linkedin, "LinkedIn"), (has_work_link, work_label))
+            if flag
+        ]
+        checks.append({
+            "key": "contact_links",
+            "status": "ok",
+            "label": "Contato e links",
+            "detail": f"Encontrado no texto: {', '.join(found_items)}.",
+        })
+    else:
+        missing = []
+        if not has_email:
+            missing.append("e-mail")
+        if not has_linkedin:
+            missing.append("LinkedIn")
+        if not has_work_link:
+            missing.append(work_label)
+        checks.append({
+            "key": "contact_links",
+            "status": "warn",
+            "label": "Contato e links",
+            "detail": f"Considere incluir no corpo do texto (fora de cabeçalho/rodapé): {', '.join(missing)}.",
+        })
+
+    # 4. Formatting risks (tables, textboxes, fragmented multi-column PDF)
+    short_lines = sum(1 for line in non_empty_lines if len(line.split()) <= 2)
+    fragmented_pdf = fmt == "pdf" and len(non_empty_lines) >= 15 and (short_lines / len(non_empty_lines)) > 0.45
+    if has_tables or has_textboxes or fragmented_pdf:
+        reasons = []
+        if has_tables:
+            reasons.append("tabelas no .docx")
+        if has_textboxes:
+            reasons.append("caixas de texto no .docx")
+        if fragmented_pdf:
+            reasons.append("muitas linhas curtas (possível layout em colunas no PDF)")
+        checks.append({
+            "key": "formatting",
+            "status": "warn",
+            "label": "Atenção à formatação",
+            "detail": (
+                f"Detectado: {', '.join(reasons)}. Coluna única sem tabelas ou caixas de texto "
+                "costuma ser lida com mais fidelidade por sistemas ATS."
+            ),
+        })
+    else:
+        checks.append({
+            "key": "formatting",
+            "status": "ok",
+            "label": "Formatação linear",
+            "detail": "Sem sinais fortes de tabelas, caixas de texto ou colunas fragmentadas.",
+        })
+
+    # 5. Concrete evidence / measurable outcomes
+    if _METRIC_RE.search(folded):
+        checks.append({
+            "key": "concrete_evidence",
+            "status": "ok",
+            "label": "Evidências concretas",
+            "detail": "O texto contém números, prazos ou resultados mensuráveis.",
+        })
+    else:
+        checks.append({
+            "key": "concrete_evidence",
+            "status": "warn",
+            "label": "Evidências concretas",
+            "detail": "Quando for verdade na sua experiência, cite resultados concretos (ex.: número de projetos, prazos ou impacto).",
+        })
+
+    ok_count = sum(1 for item in checks if item["status"] == "ok")
+    return {
+        "checks": checks,
+        "ok_count": ok_count,
+        "total_count": len(checks),
+        "word_count": word_count,
+        "has_tables": has_tables,
+        "has_textboxes": has_textboxes,
+    }
+
+
+def inspect_cv_file(path: Path, pack: dict[str, Any]) -> dict[str, Any]:
+    """Extract text, match pack skills, and run the local readability audit."""
+    target = Path(path)
+    suffix = target.suffix.lower()
+    has_tables = False
+    has_textboxes = False
+    if suffix == ".docx":
+        text, has_tables, has_textboxes = _extract_docx_data(target)
+        if not text:
+            raise ValueError(
+                "Nenhum texto extraível no arquivo .docx. Verifique se o conteúdo não está em imagens."
+            )
+    else:
+        text = extract_cv_text(target)
+
+    match = match_cv_against_pack(text, pack)
+    audit = audit_cv_readability(
+        text,
+        pack=pack,
+        file_format=suffix,
+        has_tables=has_tables,
+        has_textboxes=has_textboxes,
+    )
+    return {"text": text, "match": match, "audit": audit}

@@ -112,7 +112,7 @@ Read the full guide and research table in [docs/ATS.en.md](docs/ATS.en.md).
 | Strips hidden HTML, invisible characters, and prompt-injection text (`posting_guard`). | No dishonest keyword stuffing or fabricated resume skills. |
 | Groups identical multi-city postings onto the highest-Fit card (`+N cidade(s)`). | No logged-in LinkedIn cookie scraping (`li_at`). |
 | Evaluates **the job for you** (0 to 100) with open rules and editable preferences. | Does not simulate proprietary ATS algorithms or score candidates punitively. |
-| Parses selectable-text PDF, TXT, and Markdown resumes locally. | No built-in OCR for photos or scanned PDFs. |
+| Parses selectable-text PDF, DOCX, TXT, and Markdown resumes locally with a readability check. | No built-in OCR for photos or scanned PDFs. |
 
 ---
 
@@ -124,7 +124,7 @@ You only need two tools installed:
 - **[`uv`](https://docs.astral.sh/uv/) (recommended):** Python package and environment manager by Astral that isolates dependencies and downloads Python 3.12+ automatically ([official installation docs](https://docs.astral.sh/uv/getting-started/installation/)).
 - **Alternative without `uv`:** **[Python 3.12+](https://www.python.org/downloads/)** with [`venv`](https://docs.python.org/3/library/venv.html) and [`pip`](https://pip.pypa.io/en/stable/).
 
-**Supported resumes:** PDF with extractable text, TXT, or Markdown. Scanned, password-protected, or corrupt PDFs are rejected (and import stops without overwriting existing data if no pack-recognized skills are found). For multi-column or unusual PDF layouts, review imported skills in `data/candidate_profile.yml` or inside the **Configurar** screen.
+**Supported resumes:** PDF with extractable text, **DOCX (Word)**, TXT, or Markdown. Importing on **Configurar** also runs a **local readability checklist** (selectable text, sections, contact/links, table or textbox warnings, and concrete evidence) without uploading your file anywhere. Scanned, password-protected, or corrupt PDFs are rejected (and import stops without overwriting existing data if no pack-recognized skills are found). For multi-column or unusual PDF layouts, review imported skills in `data/candidate_profile.yml` or inside the **Configurar** screen.
 
 **Fastest path (browser-first setup):** after installing dependencies (`uv sync`), simply run `uv run vcore serve` and open **`http://127.0.0.1:7433`**. On first launch, VagaXcore redirects automatically to **`/configurar`**, where you can upload your resume and configure domain pack (`tech-br` or `design-br`), seniority levels, work model, contract type, tracks, cities, and sources with zero manual YAML editing.
 
@@ -469,6 +469,7 @@ You can also filter by **preferred work model** (`remote`, `hybrid`, `on-site`, 
 
 - **Public no-login sources:** Gupy portal API, [Sólides official public candidate MCP](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (incremental sitemap and JSON-LD), LinkedIn public guest search, Catho, Indeed BR and Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co, and MeuHome. Technical notes live in [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Cached detail enrichment:** `fetch_detail()` fetches extra details from Gupy, Sólides, and Catho (allowlisted domains only) and persists them in `data/cache/job_details_cache.json`.
+- **`+ Analisar vaga avulsa` (external jobs):** on **Hoje** and **Vagas**, paste any posting from WhatsApp, referrals, or LinkedIn to inspect its Fit (0 to 100), covered terms, gaps, `scope_alerts`, and neutral badges locally, optionally saving it to `data/manual_jobs.json` and the Kanban board.
 - **Optional BYOK discovery (`.env`):** public LinkedIn hiring posts (`linkedin_posts`) using your own Tavily, Serper, or Brave API key.
 - **4 fictional sample personas ready to test:**
   - **Graduated / Junior** (`examples/tech-junior/`): backend/fullstack junior in São Paulo.

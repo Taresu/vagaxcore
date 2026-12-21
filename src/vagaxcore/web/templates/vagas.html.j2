@@ -17,6 +17,9 @@
         <h1>Vagas triadas ({{ jobs | length }})</h1>
         <p class="subtitle">Filtre por trilha, modalidade, fonte, frescor e faixa de Fit.</p>
       </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="btn-open-manual-job">+ Analisar vaga avulsa</button>
+      </div>
     </header>
 
     <div class="disclaimer">
@@ -163,6 +166,55 @@
     <form method="dialog" style="text-align:right;margin-top:10px">
       <button class="btn btn-primary" value="close">Fechar</button>
     </form>
+  </dialog>
+
+  <dialog class="fit-dialog" id="manual-job-dialog" aria-labelledby="manual-job-title">
+    <h2 id="manual-job-title" style="margin-top:0">Analisar ou adicionar vaga avulsa</h2>
+    <p class="subtitle" style="margin-bottom:12px">Cole uma vaga recebida fora da busca (WhatsApp, indicação ou LinkedIn) para ver o Raio-X local, desvios de função e opcionalmente salvar no Kanban.</p>
+    <form id="manual-job-form">
+      <div class="manual-form-grid">
+        <label class="setup-field">
+          <span>Cargo / Título *</span>
+          <input type="text" id="mj-title" required maxlength="200" placeholder="Ex.: UX/UI Designer Júnior">
+        </label>
+        <label class="setup-field">
+          <span>Empresa</span>
+          <input type="text" id="mj-company" maxlength="120" placeholder="Ex.: Estúdio Exemplo">
+        </label>
+        <label class="setup-field">
+          <span>Cidade / Local</span>
+          <input type="text" id="mj-location" maxlength="120" placeholder="Ex.: Remoto ou São Paulo, SP">
+        </label>
+        <label class="setup-field">
+          <span>Modalidade</span>
+          <select id="mj-modality">
+            <option value="">Não informada</option>
+            <option value="remoto">Remota</option>
+            <option value="hibrido">Híbrida</option>
+            <option value="presencial">Presencial</option>
+          </select>
+        </label>
+      </div>
+      <label class="setup-field" style="margin-top:10px">
+        <span>Link da vaga (opcional)</span>
+        <input type="url" id="mj-url" placeholder="https://...">
+      </label>
+      <label class="setup-field" style="margin-top:10px">
+        <span>Descrição completa da vaga *</span>
+        <textarea id="mj-desc" rows="6" required maxlength="25000" placeholder="Cole aqui os requisitos e responsabilidades da vaga..."></textarea>
+      </label>
+      <label class="check-pill" style="margin-top:10px">
+        <input type="checkbox" id="mj-kanban" checked>
+        <span>Já salvar no Kanban (status: Salva)</span>
+      </label>
+      <p class="subtitle" id="mj-msg" role="status" aria-live="polite" style="margin-top:8px"></p>
+      <div class="job-actions" style="margin-top:10px">
+        <button type="button" class="btn btn-primary" id="btn-mj-analyze">Analisar Fit agora</button>
+        <button type="button" class="btn" id="btn-mj-save">Salvar nas minhas vagas</button>
+        <button type="button" class="btn" id="btn-mj-close">Fechar</button>
+      </div>
+    </form>
+    <div id="manual-job-result" hidden style="margin-top:14px"></div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -325,6 +377,139 @@
         showToast('Erro ao atualizar. Verifique se o servidor local está ativo.');
       }
     }
+
+    (function wireManualJobAnalyzer() {
+      const dialog = document.getElementById('manual-job-dialog');
+      const openBtn = document.getElementById('btn-open-manual-job');
+      const closeBtn = document.getElementById('btn-mj-close');
+      const analyzeBtn = document.getElementById('btn-mj-analyze');
+      const saveBtn = document.getElementById('btn-mj-save');
+      const msgEl = document.getElementById('mj-msg');
+      const resultEl = document.getElementById('manual-job-result');
+      if (!dialog || !openBtn) return;
+
+      function payload() {
+        return {
+          title: document.getElementById('mj-title').value.trim(),
+          company: document.getElementById('mj-company').value.trim(),
+          location: document.getElementById('mj-location').value.trim(),
+          modality: document.getElementById('mj-modality').value,
+          url: document.getElementById('mj-url').value.trim(),
+          description: document.getElementById('mj-desc').value.trim(),
+          add_to_kanban: document.getElementById('mj-kanban').checked,
+        };
+      }
+
+      function renderResult(job, saved) {
+        resultEl.textContent = '';
+        const head = document.createElement('div');
+        head.className = 'dim-head';
+        const title = document.createElement('span');
+        title.textContent = `${saved ? 'Vaga salva' : 'Prévia local'}: ${job.title || ''}`;
+        const pill = document.createElement('span');
+        pill.textContent = `Fit ${job.score || 0}/100`;
+        head.append(title, pill);
+        resultEl.append(head);
+
+        const dims = [
+          ['Requisitos', `${job.technical || 0}/45`, job.technical_detail],
+          ['Área / Trilha', `${job.role || 0}/20`, job.role_detail],
+          ['Localização', `${job.location_score || 0}/20`, job.location_detail],
+          ['Nível / Senioridade', `${job.seniority || 0}/15`, job.seniority_detail],
+        ];
+        dims.forEach(([label, score, detail]) => {
+          const box = document.createElement('div');
+          box.className = 'dim-box';
+          const dh = document.createElement('div');
+          dh.className = 'dim-head';
+          const ls = document.createElement('span');
+          ls.textContent = label;
+          const ss = document.createElement('span');
+          ss.textContent = score;
+          dh.append(ls, ss);
+          const p = document.createElement('p');
+          p.style.margin = '4px 0 0';
+          p.style.whiteSpace = 'pre-line';
+          p.textContent = detail || '';
+          box.append(dh, p);
+          resultEl.append(box);
+        });
+
+        (job.scope_alerts || []).forEach((sa) => {
+          const box = document.createElement('div');
+          box.className = 'dim-box dim-box-warn';
+          const dh = document.createElement('div');
+          dh.className = 'dim-head';
+          const ls = document.createElement('span');
+          ls.textContent = `⚠ ${sa.label || 'Ponto de atenção'}`;
+          dh.append(ls);
+          const p = document.createElement('p');
+          p.style.margin = '4px 0 0';
+          p.textContent = `${sa.detail || ''}${Array.isArray(sa.matches) && sa.matches.length ? ` (${sa.matches.join(', ')})` : ''}`;
+          box.append(dh, p);
+          resultEl.append(box);
+        });
+
+        (job.info_badges || []).forEach((ib) => {
+          const box = document.createElement('div');
+          box.className = 'dim-box';
+          const dh = document.createElement('div');
+          dh.className = 'dim-head';
+          const ls = document.createElement('span');
+          ls.textContent = ib.label || 'Informação';
+          dh.append(ls);
+          const p = document.createElement('p');
+          p.style.margin = '4px 0 0';
+          p.textContent = ib.detail || '';
+          box.append(dh, p);
+          resultEl.append(box);
+        });
+
+        resultEl.hidden = false;
+      }
+
+      async function submit(endpoint, isSave) {
+        const body = payload();
+        if (!body.title || !body.description) {
+          msgEl.textContent = 'Preencha pelo menos o cargo e a descrição da vaga.';
+          return;
+        }
+        msgEl.textContent = isSave ? 'Salvando vaga localmente...' : 'Calculando Fit local...';
+        analyzeBtn.disabled = true;
+        saveBtn.disabled = true;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            msgEl.textContent = data.error || 'Não foi possível processar esta vaga.';
+            return;
+          }
+          renderResult(data.job || {}, isSave);
+          msgEl.textContent = isSave
+            ? 'Vaga salva! Ela aparecerá na lista ao recarregar a página.'
+            : 'Análise pronta (nenhum arquivo foi alterado ainda).';
+          if (isSave) showToast('Vaga avulsa salva em data/manual_jobs.json.');
+        } catch (_err) {
+          msgEl.textContent = 'Erro ao comunicar com o servidor local.';
+        } finally {
+          analyzeBtn.disabled = false;
+          saveBtn.disabled = false;
+        }
+      }
+
+      openBtn.addEventListener('click', () => dialog.showModal());
+      closeBtn.addEventListener('click', () => dialog.close());
+      analyzeBtn.addEventListener('click', () => submit('/api/jobs/analyze', false));
+      saveBtn.addEventListener('click', () => submit('/api/jobs/manual', true));
+
+      if (new URLSearchParams(window.location.search).get('analisar') === '1') {
+        dialog.showModal();
+      }
+    })();
   </script>
 </body>
 </html>

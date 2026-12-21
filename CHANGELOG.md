@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Local `.docx` (Word) resume extraction (pure stdlib `zipfile` + XML parser with size limit and `<!DOCTYPE`/`<!ENTITY` rejection) and a deterministic local readability checklist (`audit_cv_readability()` / `inspect_cv_file()`) displayed inside `/configurar` after upload.
+- External job analyzer and saver (`+ Analisar vaga avulsa`): `POST /api/jobs/analyze`, `POST /api/jobs/manual`, `pipeline.evaluate_single_job()`, and persistent `data/manual_jobs.json` protected from filter drops across `--rerender` runs, with modal UI on `Vagas` and quick shortcut on `Hoje`.
+- Practical ATS formatting checklist (Canva, Word, multi-column PDFs, and Gupy form fields) in `docs/ATS.md` and `docs/ATS.en.md`.
 - Expanded `packs/tech-br.yml` to 500+ skills (550+ with certifications) covering AWS, Microsoft Azure, GCP, and Oracle/OCI services, AI/AI Agents/MCP/RAG/vector DBs, Microsoft Office/Excel/Power Platform, backend/frontend/mobile/data frameworks and docs, `ambiguous_terms` disambiguation, Tech/Cybersecurity `scope_alerts` (`it_general_support`, `tech_sales_marketing`, `tech_admin_drift`), and neutral `info_signals` (`oncall_shift`, `technical_test`, `travel_cnh`).
 - Pack-driven scope-creep alerts (`scope_alerts`), neutral informational badges (`info_signals`, including `Pede portfólio`), and track-scoped gap evaluation in `pipeline.py`, `Hoje`, and `Vagas` (with Raio-X details) so out-of-scope requirements (copywriting, scripts, video editing, Google Analytics, social media metrics, portfolio) flag attention points without penalizing a candidate's Fit score.
 - Design domain pack (`packs/design-br.yml`) and fictional persona (`examples/design-ux-ui/`) covering UX/UI & Product Design, Graphic & Visual Design, Branding, Motion/3D, Social Media, and UX Research, with Brazilian false-positive exclusions and pack-agnostic onboarding in `wizard.py` and `/configurar`.
