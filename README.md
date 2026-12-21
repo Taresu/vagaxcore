@@ -175,13 +175,16 @@ vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
 vcore doctor && vcore run && vcore serve
 ```
 
-### Agendamento diário no Linux (`systemd --user`)
+### Agendamento automático no Linux (`systemd --user`)
 
-Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html):
+Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) (também configurável na seção **5. Agendamento automático** da tela `/configurar` no computador local):
 
 ```bash
-uv run vcore schedule install --time 08:30
+# Frequências disponíveis: daily, weekdays, every_12h, every_6h ou weekly (com --weekday mon..sun)
+uv run vcore schedule install --frequency daily --time 08:30
+uv run vcore schedule install --frequency every_12h --time 08:30 --dry-run
 uv run vcore schedule status
+uv run vcore schedule remove
 ```
 
 </details>
@@ -233,13 +236,16 @@ vcore run
 vcore serve
 ```
 
-### Agendamento diário no Windows (Task Scheduler)
+### Agendamento automático no Windows (Task Scheduler)
 
-Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page):
+Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page) (também configurável na seção **5. Agendamento automático** da tela `/configurar` no computador local):
 
 ```powershell
-uv run vcore schedule install --time 08:30
+# Frequências disponíveis: daily, weekdays, every_12h, every_6h ou weekly (com --weekday mon..sun)
+uv run vcore schedule install --frequency daily --time 08:30
+uv run vcore schedule install --frequency weekdays --time 08:30 --dry-run
 uv run vcore schedule status
+uv run vcore schedule remove
 ```
 
 </details>
@@ -333,6 +339,38 @@ Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computado
    ```
 3. Adicione o domínio exibido em `server.allowed_hosts` no `data/config.yml` (ex.: `allowed_hosts: ["sua-maquina.sua-tailnet.ts.net"]`) e reinicie o servidor (hosts desconhecidos são bloqueados por padrão contra *DNS rebinding*).
 4. Abra a URL HTTPS exibida no celular com o Tailscale ativo. Para desativar: `tailscale serve reset`.
+
+</details>
+
+<details>
+<summary><strong>Como atualizar para uma nova versão</strong></summary>
+
+O VagaXcore consulta a API pública de Releases do GitHub **no máximo 1 vez a cada 24 horas** (cache local em `data/cache/update_check.json`) e exibe um aviso discreto:
+
+- **Na interface web:** faixa no topo das telas **Hoje** e **Configurar** com botão para as notas da versão e opção de ocultar.
+- **No terminal:** mensagem automática em `vcore doctor`, `vcore run` e `vcore serve`.
+
+### Atualizar (Git + `uv`)
+
+```bash
+git pull --ff-only && uv sync
+```
+
+Se estiver usando Docker:
+
+```bash
+git pull --ff-only
+docker compose build && docker compose up -d
+```
+
+### Desativar a verificação automática
+
+Defina `check_updates: false` no `data/config.yml` ou exporte `VAGAXCORE_NO_UPDATE_CHECK=1` no ambiente antes de rodar o `vcore`.
+
+### Receber avisos pelo GitHub ou leitor RSS
+
+- No repositório, clique em **Watch > Custom > Releases** para receber e-mail ou notificação apenas em novas versões.
+- Ou assine o feed Atom oficial: `https://github.com/Taresu/vagaxcore/releases.atom`.
 
 </details>
 

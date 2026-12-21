@@ -11,30 +11,178 @@ from typing import Any
 from xml.sax.saxutils import escape as xml_escape
 
 from vagaxcore.core.platform_utils import atomic_write_text
+from vagaxcore.core.storage import locked, read_json, write_json
 
 UNIT_NAME = "vagaxcore-scout"
 WINDOWS_TASK_NAME = "VagaXcoreJobScout"
+SCHEDULE_META_FILE = "schedule.json"
 _TIME_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+
+FREQUENCIES: dict[str, str] = {
+    "daily": "Diariamente",
+    "weekdays": "Dias úteis (seg a sex)",
+    "every_12h": "A cada 12 horas",
+    "every_6h": "A cada 6 horas",
+    "weekly": "Semanalmente",
+}
+
+WEEKDAYS: dict[str, dict[str, str]] = {
+    "mon": {"label": "Segunda-feira", "systemd": "Mon", "xml": "Monday"},
+    "tue": {"label": "Terça-feira", "systemd": "Tue", "xml": "Tuesday"},
+    "wed": {"label": "Quarta-feira", "systemd": "Wed", "xml": "Wednesday"},
+    "thu": {"label": "Quinta-feira", "systemd": "Thu", "xml": "Thursday"},
+    "fri": {"label": "Sexta-feira", "systemd": "Fri", "xml": "Friday"},
+    "sat": {"label": "Sábado", "systemd": "Sat", "xml": "Saturday"},
+    "sun": {"label": "Domingo", "systemd": "Sun", "xml": "Sunday"},
+}
 
 
 def _validate_time(run_time: str) -> str:
-    cleaned = run_time.strip()
+    cleaned = str(run_time or "").strip()
     if not _TIME_RE.match(cleaned):
         raise ValueError(f"Invalid time format {run_time!r}; expected HH:MM (24h)")
     return cleaned
+
+
+def _validate_frequency(frequency: str) -> str:
+    cleaned = str(frequency or "daily").strip().lower()
+    if cleaned not in FREQUENCIES:
+        allowed = ", ".join(FREQUENCIES)
+        raise ValueError(f"Invalid frequency {frequency!r}; expected one of: {allowed}")
+    return cleaned
+
+
+def _validate_weekday(weekday: str) -> str:
+    cleaned = str(weekday or "mon").strip().lower()
+    if cleaned not in WEEKDAYS:
+        allowed = ", ".join(WEEKDAYS)
+        raise ValueError(f"Invalid weekday {weekday!r}; expected one of: {allowed}")
+    return cleaned
+
+
+def _shifted_times(hhmm: str, step_hours: int) -> list[str]:
+    hour_str, minute_str = hhmm.split(":", 1)
+    hour = int(hour_str)
+    hours = sorted({(hour + offset) % 24 for offset in range(0, 24, step_hours)})
+    return [f"{h:02d}:{minute_str}" for h in hours]
+
+
+def _systemd_on_calendar(frequency: str, hhmm: str, weekday: str) -> list[str]:
+    if frequency == "daily":
+        return [f"*-*-* {hhmm}:00"]
+    if frequency == "weekdays":
+        return [f"Mon..Fri *-*-* {hhmm}:00"]
+    if frequency == "every_12h":
+        return [f"*-*-* {t}:00" for t in _shifted_times(hhmm, 12)]
+    if frequency == "every_6h":
+        return [f"*-*-* {t}:00" for t in _shifted_times(hhmm, 6)]
+    if frequency == "weekly":
+        return [f"{WEEKDAYS[weekday]['systemd']} *-*-* {hhmm}:00"]
+    raise ValueError(f"Unsupported frequency {frequency!r}")
+
+
+def _windows_trigger_xml(frequency: str, hhmm: str, weekday: str) -> str:
+    repetition = ""
+    if frequency in ("every_12h", "every_6h"):
+        interval = "PT12H" if frequency == "every_12h" else "PT6H"
+        repetition = (
+            "      <Repetition>\n"
+            f"        <Interval>{interval}</Interval>\n"
+            "        <Duration>P1D</Duration>\n"
+            "        <StopAtDurationEnd>false</StopAtDurationEnd>\n"
+            "      </Repetition>\n"
+        )
+    if frequency == "weekdays":
+        schedule_block = (
+            "      <ScheduleByWeek>\n"
+            "        <DaysOfWeek>\n"
+            "          <Monday />\n"
+            "          <Tuesday />\n"
+            "          <Wednesday />\n"
+            "          <Thursday />\n"
+            "          <Friday />\n"
+            "        </DaysOfWeek>\n"
+            "        <WeeksInterval>1</WeeksInterval>\n"
+            "      </ScheduleByWeek>\n"
+        )
+    elif frequency == "weekly":
+        xml_day = WEEKDAYS[weekday]["xml"]
+        schedule_block = (
+            "      <ScheduleByWeek>\n"
+            "        <DaysOfWeek>\n"
+            f"          <{xml_day} />\n"
+            "        </DaysOfWeek>\n"
+            "        <WeeksInterval>1</WeeksInterval>\n"
+            "      </ScheduleByWeek>\n"
+        )
+    else:
+        schedule_block = (
+            "      <ScheduleByDay>\n"
+            "        <DaysInterval>1</DaysInterval>\n"
+            "      </ScheduleByDay>\n"
+        )
+    return (
+        "    <CalendarTrigger>\n"
+        f"{repetition}"
+        f"      <StartBoundary>2026-01-01T{hhmm}:00</StartBoundary>\n"
+        "      <Enabled>true</Enabled>\n"
+        f"{schedule_block}"
+        "    </CalendarTrigger>\n"
+    )
+
+
+def _host_command(frequency: str, hhmm: str, weekday: str) -> str:
+    cmd = f"uv run vcore schedule install --frequency {frequency} --time {hhmm}"
+    if frequency == "weekly":
+        cmd += f" --weekday {weekday}"
+    return cmd
+
+
+def _in_container() -> bool:
+    return Path("/.dockerenv").exists()
+
+
+def _read_schedule_meta(data_dir: Path | None) -> dict[str, str]:
+    defaults = {"frequency": "daily", "run_time": "08:30", "weekday": "mon"}
+    if data_dir is None:
+        return defaults
+    raw = read_json(Path(data_dir).resolve() / SCHEDULE_META_FILE, {})
+    if not isinstance(raw, dict):
+        return defaults
+    try:
+        freq = _validate_frequency(str(raw.get("frequency") or "daily"))
+    except ValueError:
+        freq = "daily"
+    try:
+        run_time = _validate_time(str(raw.get("run_time") or "08:30"))
+    except ValueError:
+        run_time = "08:30"
+    try:
+        weekday = _validate_weekday(str(raw.get("weekday") or "mon"))
+    except ValueError:
+        weekday = "mon"
+    return {"frequency": freq, "run_time": run_time, "weekday": weekday}
 
 
 def render_systemd_units(
     python_exe: str,
     data_dir: Path,
     run_time: str = "08:30",
+    *,
+    frequency: str = "daily",
+    weekday: str = "mon",
 ) -> tuple[str, str]:
-    """Render ``systemd --user`` service and persistent daily timer unit contents."""
+    """Render ``systemd --user`` service and persistent timer unit contents."""
     hhmm = _validate_time(run_time)
+    freq = _validate_frequency(frequency)
+    day = _validate_weekday(weekday)
     resolved_data = str(Path(data_dir).resolve())
+    on_calendar_lines = "\n".join(
+        f"OnCalendar={expr}" for expr in _systemd_on_calendar(freq, hhmm, day)
+    )
     service = (
         "[Unit]\n"
-        "Description=VagaXcore: Local-First Job Scout daily run\n"
+        "Description=VagaXcore: Local-First Job Scout run\n"
         "After=network-online.target\n"
         "\n"
         "[Service]\n"
@@ -45,10 +193,10 @@ def render_systemd_units(
     )
     timer = (
         "[Unit]\n"
-        "Description=VagaXcore: Daily job scout timer\n"
+        f"Description=VagaXcore: Job scout timer ({freq})\n"
         "\n"
         "[Timer]\n"
-        f"OnCalendar=*-*-* {hhmm}:00\n"
+        f"{on_calendar_lines}\n"
         "Persistent=true\n"
         "AccuracySec=1min\n"
         "\n"
@@ -62,25 +210,25 @@ def render_windows_task_xml(
     python_exe: str,
     data_dir: Path,
     run_time: str = "08:30",
+    *,
+    frequency: str = "daily",
+    weekday: str = "mon",
 ) -> str:
     """Render a Windows Task Scheduler XML definition with StartWhenAvailable=true."""
     hhmm = _validate_time(run_time)
+    freq = _validate_frequency(frequency)
+    day = _validate_weekday(weekday)
     resolved_data = str(Path(data_dir).resolve())
     arguments = f'-m vagaxcore.cli run --no-open --data-dir "{resolved_data}"'
+    trigger_xml = _windows_trigger_xml(freq, hhmm, day)
     return (
         '<?xml version="1.0" encoding="UTF-16"?>\n'
         '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">\n'
         "  <RegistrationInfo>\n"
-        "    <Description>VagaXcore: Local-First Job Scout daily run</Description>\n"
+        f"    <Description>VagaXcore: Local-First Job Scout run ({freq})</Description>\n"
         "  </RegistrationInfo>\n"
         "  <Triggers>\n"
-        "    <CalendarTrigger>\n"
-        f"      <StartBoundary>2026-01-01T{hhmm}:00</StartBoundary>\n"
-        "      <Enabled>true</Enabled>\n"
-        "      <ScheduleByDay>\n"
-        "        <DaysInterval>1</DaysInterval>\n"
-        "      </ScheduleByDay>\n"
-        "    </CalendarTrigger>\n"
+        f"{trigger_xml}"
         "  </Triggers>\n"
         "  <Settings>\n"
         "    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>\n"
@@ -93,7 +241,7 @@ def render_windows_task_xml(
         "    <Enabled>true</Enabled>\n"
         "    <Hidden>false</Hidden>\n"
         "  </Settings>\n"
-        "  <Actions Context=\"Author\">\n"
+        '  <Actions Context="Author">\n'
         "    <Exec>\n"
         f"      <Command>{xml_escape(python_exe)}</Command>\n"
         f"      <Arguments>{xml_escape(arguments)}</Arguments>\n"
@@ -108,21 +256,32 @@ def install_schedule(
     data_dir: Path,
     run_time: str = "08:30",
     *,
+    frequency: str = "daily",
+    weekday: str = "mon",
     dry_run: bool = False,
     platform_override: str | None = None,
     python_exe: str | None = None,
 ) -> dict[str, Any]:
-    """Install or preview the daily schedule for the current OS."""
+    """Install or preview the schedule for the current OS."""
     plat = sys.platform if platform_override is None else platform_override
     py_exe = python_exe or sys.executable
     hhmm = _validate_time(run_time)
+    freq = _validate_frequency(frequency)
+    day = _validate_weekday(weekday)
+    resolved_dir = Path(data_dir).resolve()
+    host_cmd = _host_command(freq, hhmm, day)
 
     if plat == "win32":
-        xml_content = render_windows_task_xml(py_exe, data_dir, run_time=hhmm)
+        xml_content = render_windows_task_xml(
+            py_exe, resolved_dir, run_time=hhmm, frequency=freq, weekday=day
+        )
         result: dict[str, Any] = {
             "platform": "windows",
             "task_name": WINDOWS_TASK_NAME,
+            "frequency": freq,
             "run_time": hhmm,
+            "weekday": day,
+            "host_command": host_cmd,
             "xml": xml_content,
             "installed": False,
         }
@@ -147,16 +306,25 @@ def install_schedule(
         finally:
             if xml_path.exists():
                 xml_path.unlink()
+        meta_path = resolved_dir / SCHEDULE_META_FILE
+        meta_path.parent.mkdir(parents=True, exist_ok=True)
+        with locked(meta_path):
+            write_json(meta_path, {"frequency": freq, "run_time": hhmm, "weekday": day})
         return result
 
-    service_content, timer_content = render_systemd_units(py_exe, data_dir, run_time=hhmm)
+    service_content, timer_content = render_systemd_units(
+        py_exe, resolved_dir, run_time=hhmm, frequency=freq, weekday=day
+    )
     unit_dir = Path.home() / ".config" / "systemd" / "user"
     service_path = unit_dir / f"{UNIT_NAME}.service"
     timer_path = unit_dir / f"{UNIT_NAME}.timer"
     result = {
         "platform": "linux",
         "unit_name": UNIT_NAME,
+        "frequency": freq,
         "run_time": hhmm,
+        "weekday": day,
+        "host_command": host_cmd,
         "service_path": str(service_path),
         "timer_path": str(timer_path),
         "service": service_content,
@@ -172,17 +340,45 @@ def install_schedule(
     atomic_write_text(timer_path, timer_content)
     subprocess.run([systemctl, "--user", "daemon-reload"], check=True)  # noqa: S603
     subprocess.run([systemctl, "--user", "enable", "--now", f"{UNIT_NAME}.timer"], check=True)  # noqa: S603
+    meta_path = resolved_dir / SCHEDULE_META_FILE
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    with locked(meta_path):
+        write_json(meta_path, {"frequency": freq, "run_time": hhmm, "weekday": day})
     result["installed"] = True
     return result
 
 
-def schedule_status(platform_override: str | None = None) -> dict[str, Any]:
+def schedule_status(
+    platform_override: str | None = None,
+    *,
+    data_dir: Path | None = None,
+) -> dict[str, Any]:
     """Query status of the installed schedule without mutating system state."""
     plat = sys.platform if platform_override is None else platform_override
+    meta = _read_schedule_meta(data_dir)
+    host_cmd = _host_command(meta["frequency"], meta["run_time"], meta["weekday"])
+    in_container = _in_container()
+    platform_label = "windows" if plat == "win32" else "linux"
+    if in_container:
+        return {
+            "platform": platform_label,
+            "available": False,
+            "installed": False,
+            "in_container": True,
+            "host_command": host_cmd,
+            **meta,
+        }
     if plat == "win32":
         schtasks = shutil.which("schtasks")
         if not schtasks:
-            return {"platform": "windows", "available": False, "installed": False}
+            return {
+                "platform": "windows",
+                "available": False,
+                "installed": False,
+                "in_container": False,
+                "host_command": host_cmd,
+                **meta,
+            }
         proc = subprocess.run(  # noqa: S603
             [schtasks, "/Query", "/TN", WINDOWS_TASK_NAME],
             capture_output=True,
@@ -193,11 +389,21 @@ def schedule_status(platform_override: str | None = None) -> dict[str, Any]:
             "platform": "windows",
             "available": True,
             "installed": proc.returncode == 0,
+            "in_container": False,
+            "host_command": host_cmd,
             "output": (proc.stdout or proc.stderr).strip(),
+            **meta,
         }
     systemctl = shutil.which("systemctl")
     if not systemctl:
-        return {"platform": "linux", "available": False, "installed": False}
+        return {
+            "platform": "linux",
+            "available": False,
+            "installed": False,
+            "in_container": False,
+            "host_command": host_cmd,
+            **meta,
+        }
     proc = subprocess.run(  # noqa: S603
         [systemctl, "--user", "is-enabled", f"{UNIT_NAME}.timer"],
         capture_output=True,
@@ -208,12 +414,19 @@ def schedule_status(platform_override: str | None = None) -> dict[str, Any]:
         "platform": "linux",
         "available": True,
         "installed": proc.returncode == 0,
+        "in_container": False,
+        "host_command": host_cmd,
         "output": (proc.stdout or proc.stderr).strip(),
+        **meta,
     }
 
 
-def remove_schedule(platform_override: str | None = None) -> dict[str, Any]:
-    """Disable and remove the installed daily schedule."""
+def remove_schedule(
+    platform_override: str | None = None,
+    *,
+    data_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Disable and remove the installed schedule."""
     plat = sys.platform if platform_override is None else platform_override
     if plat == "win32":
         schtasks = shutil.which("schtasks")
@@ -225,20 +438,27 @@ def remove_schedule(platform_override: str | None = None) -> dict[str, Any]:
             capture_output=True,
             text=True,
         )
-        return {"platform": "windows", "removed": True}
-    unit_dir = Path.home() / ".config" / "systemd" / "user"
-    systemctl = shutil.which("systemctl")
-    if systemctl:
-        subprocess.run(  # noqa: S603
-            [systemctl, "--user", "disable", "--now", f"{UNIT_NAME}.timer"],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-    for ext in (".service", ".timer"):
-        path = unit_dir / f"{UNIT_NAME}{ext}"
-        if path.exists():
-            path.unlink()
-    if systemctl:
-        subprocess.run([systemctl, "--user", "daemon-reload"], check=False)  # noqa: S603
-    return {"platform": "linux", "removed": True}
+        platform_label = "windows"
+    else:
+        unit_dir = Path.home() / ".config" / "systemd" / "user"
+        systemctl = shutil.which("systemctl")
+        if systemctl:
+            subprocess.run(  # noqa: S603
+                [systemctl, "--user", "disable", "--now", f"{UNIT_NAME}.timer"],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+        for ext in (".service", ".timer"):
+            path = unit_dir / f"{UNIT_NAME}{ext}"
+            if path.exists():
+                path.unlink()
+        if systemctl:
+            subprocess.run([systemctl, "--user", "daemon-reload"], check=False)  # noqa: S603
+        platform_label = "linux"
+
+    if data_dir is not None:
+        meta_path = Path(data_dir).resolve() / SCHEDULE_META_FILE
+        if meta_path.exists():
+            meta_path.unlink()
+    return {"platform": platform_label, "removed": True}

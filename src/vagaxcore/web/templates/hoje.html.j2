@@ -17,7 +17,7 @@
         <h1>Hoje: prioridades de triagem</h1>
         <p class="subtitle">
           Perfil: <strong>{{ profile.display_name or 'Candidato(a)' }}</strong> ·
-          Modo: <strong>{% if seniority_mode == 'internship' %}Estágio{% elif seniority_mode == 'mid' %}Pleno{% else %}Formado / Júnior{% endif %}</strong> ·
+          Modo: <strong>{% if seniority_mode == 'internship' %}Estágio{% elif seniority_mode == 'mid' %}Pleno{% elif seniority_mode == 'senior' %}Sênior{% else %}Formado / Júnior{% endif %}</strong> ·
           Atualizado em {{ generated_at or 'sem coleta ainda' }}
         </p>
       </div>
@@ -29,6 +29,8 @@
     <div class="disclaimer">
       <strong>Triagem transparente ATS-aware:</strong> o Fit (0–100) avalia a compatibilidade da <em>vaga para o seu perfil</em> com base em evidências locais. Ele <em>não</em> simula algoritmos proprietários de ATS nem funciona como score punitivo de candidatos. Sem auto-apply, sem spam.
     </div>
+
+    <section id="update-banner" class="update-banner" hidden aria-live="polite"></section>
 
     {% if health and health.alerts %}
     <section class="alert-banner" aria-label="Alertas de saúde das fontes">
@@ -143,6 +145,58 @@
         showToast('Inicie o servidor (vcore serve) para salvar alterações.');
       }
     }
+
+    (async function checkReleaseUpdate() {
+      const banner = document.getElementById('update-banner');
+      if (!banner) return;
+      try {
+        const res = await fetch('/api/update-check');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.update_available || !data.latest_version) return;
+        const dismissedKey = 'vagaxcore_dismissed_update';
+        try {
+          if (window.localStorage && localStorage.getItem(dismissedKey) === data.latest_version) return;
+        } catch (_err) { /* ignore storage errors */ }
+
+        const msg = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `Nova versão disponível: v${data.latest_version}`;
+        const detail = document.createElement('span');
+        detail.textContent = ` (você está na v${data.current_version}). Atualize com: `;
+        const cmd = document.createElement('code');
+        cmd.textContent = data.update_command || 'git pull --ff-only && uv sync';
+        msg.append(strong, detail, cmd);
+
+        const actions = document.createElement('div');
+        actions.className = 'update-banner-actions';
+        const releaseUrl = String(data.release_url || '');
+        if (releaseUrl.startsWith('https://github.com/Taresu/vagaxcore/releases')) {
+          const link = document.createElement('a');
+          link.className = 'btn btn-sm btn-primary';
+          link.href = releaseUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Ver notas da versão';
+          actions.append(link);
+        }
+        const dismiss = document.createElement('button');
+        dismiss.type = 'button';
+        dismiss.className = 'btn btn-sm';
+        dismiss.textContent = 'Ocultar';
+        dismiss.addEventListener('click', () => {
+          banner.hidden = true;
+          try {
+            if (window.localStorage) localStorage.setItem(dismissedKey, data.latest_version);
+          } catch (_err) { /* ignore storage errors */ }
+        });
+        actions.append(dismiss);
+
+        banner.textContent = '';
+        banner.append(msg, actions);
+        banner.hidden = false;
+      } catch (_err) { /* offline or static snapshot */ }
+    })();
   </script>
 </body>
 </html>

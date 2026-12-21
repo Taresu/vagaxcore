@@ -9,6 +9,7 @@ import ipaddress
 import json
 import os
 import secrets
+import subprocess
 import sys
 import tempfile
 import threading
@@ -21,7 +22,7 @@ from urllib.parse import urlparse
 import yaml
 from flask import Flask, Response, jsonify, redirect, render_template, request
 
-from vagaxcore.core import funnel_calibration, plugins, schemas, source_health
+from vagaxcore.core import funnel_calibration, plugins, scheduler, schemas, source_health, update_check
 from vagaxcore.core.applications import STATUSES, ApplicationStore
 from vagaxcore.core.config import assemble_config, list_packs, load_config, load_pack, validate_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
@@ -45,7 +46,7 @@ _INTERNAL_NETS = (
     ipaddress.ip_network("fc00::/7"),
 )
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
-_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config"})
+_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config", "/api/schedule"})
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
@@ -558,6 +559,13 @@ def create_app(
             "extra_exclusions": ", ".join(extra_exclusions),
             "affirmative_groups": affirmative_groups,
         }
+        schedule_info = scheduler.schedule_status(data_dir=resolved_dir)
+        schedule_frequencies = [
+            {"key": key, "label": label} for key, label in scheduler.FREQUENCIES.items()
+        ]
+        schedule_weekdays = [
+            {"key": key, "label": meta["label"]} for key, meta in scheduler.WEEKDAYS.items()
+        ]
         return render_template(
             "configurar.html.j2",
             **_common_ctx("configurar"),
@@ -570,6 +578,10 @@ def create_app(
             contract_options=_CONTRACT_OPTIONS,
             affirmative_options=_AFFIRMATIVE_OPTIONS,
             available_sources=available_sources,
+            is_local_desktop=_is_local_desktop(),
+            schedule_info=schedule_info,
+            schedule_frequencies=schedule_frequencies,
+            schedule_weekdays=schedule_weekdays,
         )
 
     @app.route("/vagas")
@@ -934,6 +946,68 @@ def create_app(
             "skills_count": len(profile["candidate"]["skills"]),
             "rerendered": rerendered,
         })
+
+    @app.route("/api/update-check", methods=["GET"])
+    def api_update_check():
+        force = request.args.get("force") == "1" and _is_local_desktop()
+        try:
+            cfg = _cfg()
+        except Exception:
+            cfg = {}
+        return jsonify(update_check.check_for_update(resolved_dir, config=cfg, force=force))
+
+    @app.route("/api/schedule", methods=["GET"])
+    def api_schedule_status():
+        return jsonify({
+            **scheduler.schedule_status(data_dir=resolved_dir),
+            "is_local_desktop": _is_local_desktop(),
+        })
+
+    @app.route("/api/schedule", methods=["POST"])
+    def api_schedule_install():
+        payload = request.get_json(silent=True) or {}
+        if not isinstance(payload, dict):
+            return jsonify({"error": "Payload inválido."}), 400
+        frequency = str(payload.get("frequency") or "daily").strip().lower()
+        run_time = str(payload.get("run_time") or "08:30").strip()
+        weekday = str(payload.get("weekday") or "mon").strip().lower()
+        dry_run = bool(payload.get("dry_run", False))
+        try:
+            result = scheduler.install_schedule(
+                resolved_dir,
+                run_time=run_time,
+                frequency=frequency,
+                weekday=weekday,
+                dry_run=dry_run,
+            )
+        except ValueError:
+            return jsonify({"error": "Frequência, horário ou dia da semana inválido."}), 400
+        except (RuntimeError, OSError, subprocess.CalledProcessError):
+            return jsonify({"error": "Não foi possível configurar o agendamento neste sistema."}), 500
+        preview = (
+            result.get("xml")
+            if result.get("platform") == "windows"
+            else f"--- service ---\n{result.get('service', '')}\n--- timer ---\n{result.get('timer', '')}"
+        )
+        return jsonify({
+            "ok": True,
+            "platform": result["platform"],
+            "frequency": result["frequency"],
+            "run_time": result["run_time"],
+            "weekday": result["weekday"],
+            "installed": result["installed"],
+            "dry_run": dry_run,
+            "host_command": result["host_command"],
+            "preview": preview,
+        })
+
+    @app.route("/api/schedule", methods=["DELETE"])
+    def api_schedule_remove():
+        try:
+            result = scheduler.remove_schedule(data_dir=resolved_dir)
+        except (RuntimeError, OSError, subprocess.CalledProcessError):
+            return jsonify({"error": "Não foi possível remover o agendamento neste sistema."}), 500
+        return jsonify({"ok": True, **result})
 
     @app.route("/api/open-config", methods=["POST"])
     def api_open_config():
