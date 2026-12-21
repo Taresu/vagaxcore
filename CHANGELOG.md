@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
 ### Added
 
 - **Excluir** button for external jobs on `Vagas` (`DELETE /api/jobs/manual/<id>`). It asks for confirmation and lets the user choose whether the job also leaves `Candidaturas`.

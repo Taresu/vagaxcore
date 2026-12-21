@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vagaxcore"
-version = "0.5.0"
+version = "0.6.0"
 description = "VagaXcore (Vaga Score + Vagas Core): Local-First, ATS-Aware Job Scout & X-Ray Triage Engine"
 readme = "README.md"
 license = { text = "MIT" }
