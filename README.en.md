@@ -300,7 +300,6 @@ An **ATS** (*Applicant Tracking System*) is the software HR teams and recruiting
 Peer-reviewed studies, read in full:
 
 - **People follow biased AI ([Wilson, Sim, Gueorguieva & Caliskan, 2025](https://doi.org/10.1609/aies.v8i3.36749), *AAAI/ACM AIES*):** in an experiment with **528 people**, those given suggestions from an AI with a racial preference followed it up to **90%** of the time. Without AI, their choices were equal across groups.
-- **AI prefers its own writing ([Xu, Li & Jiang, 2025](https://doi.org/10.1609/aies.v8i3.36755), *AAAI/ACM AIES*):** in simulations across 24 occupations, people who wrote their resume with the same model as the evaluator were **23% to 60%** more likely to be shortlisted, with the same qualifications.
 - **Language-model screening bias ([Wilson & Caliskan, 2024](https://doi.org/10.1609/aies.v7i1.31748), *AAAI/ACM AIES*):** across more than **3 million resume-to-job comparisons**, text embedding models favored White-associated names in **85.1%** of cases, with pronounced intersectional disparities for Black males.
 - **Little transparency from vendors ([Raghavan, Barocas, Kleinberg & Levy, 2020](https://doi.org/10.1145/3351095.3372828), *ACM FAT\**):** reviewing **18 vendors** of algorithmic pre-employment assessments, the authors found little public information on how the tools are validated and tested for bias.
 - **ATS platforms in Brazil:** [Gupy](https://www.gupy.io) (absorbed Kenoby), [Sólides](https://solides.com.br/), and [Quickin](https://www.quickin.io/) (all collected via public endpoints by VagaXcore).
