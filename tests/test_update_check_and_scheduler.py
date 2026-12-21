@@ -1,6 +1,7 @@
 """Tests for cached update notifications and flexible cross-platform scheduling."""
 from __future__ import annotations
 
+import sys
 import urllib.error
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
@@ -280,3 +281,23 @@ def test_api_update_check_and_schedule_security(
         headers={"X-Forwarded-For": "100.64.0.10"},
     )
     assert proxied_del.status_code == 403
+
+
+def test_windows_status_survives_output_that_is_not_utf8(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Portuguese Windows answers in its console code page, while Python 3.15 reads UTF-8 by default."""
+    message = "ERRO: O sistema não pode encontrar o arquivo especificado."
+    script = f"import sys; sys.stderr.buffer.write({message.encode('cp850')!r}); sys.exit(1)"
+    real_run = scheduler.subprocess.run
+    monkeypatch.setattr(
+        scheduler.subprocess, "run",
+        lambda _command, **kwargs: real_run([sys.executable, "-c", script], **{"encoding": "utf-8", **kwargs}),
+    )
+    monkeypatch.setattr(scheduler.shutil, "which", lambda name: name)
+    monkeypatch.setattr(scheduler, "_in_container", lambda: False)
+
+    status = scheduler.schedule_status(platform_override="win32", data_dir=tmp_path)
+
+    assert status["available"] is True
+    assert status["installed"] is False
+    assert "arquivo especificado" in status["output"]
+    assert scheduler.remove_schedule(platform_override="win32", data_dir=tmp_path)["removed"] is True

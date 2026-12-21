@@ -11,10 +11,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Expanded `packs/tech-br.yml` with Pesquisa Código Fonte 2026 Brazilian stacks and AI coding assistants: `ADVPL`/`TOTVS Protheus`, `Salesforce`/`Apex`/`Lightning`/`LWC`, `Clojure`, `CodeIgniter`, `VB.NET`, `Automation Anywhere`, `Blue Prism`, `Claude Code`, `GitHub Copilot`, `Cursor`, `Codex CLI`, `Microsoft Copilot`, `Gemini Code Assist`, `Amazon Q Developer`, and `Devin`, with `skill_families` and `ambiguous_terms` guards (`apex`, `lwc`, `cursor`, `copilot`).
 - Added optional `origin` and `referred_by` ("Origem / Indicação") tracking to `ApplicationStore`, `POST /api/jobs/manual`, the external job modal on `Vagas`, and the Kanban cards and summary on `Candidaturas`.
 
+## [0.6.1] - 2026-12-21
+
 ### Changed
 
 - The website, the `README` and `docs/ATS` cite only peer-reviewed studies that were read in full. Company surveys, preprints and working papers moved to a separate table in `docs/ATS`, labeled as such.
 - The website keeps the focused element out from under the fixed menu, follows the reader's default font size, and links the example terms to a published count (`docs/TERMOS_DO_SITE.md`).
+
+### Fixed
+
+- **Configurar** opens again on Windows in Portuguese with Python 3.15. The answer from the Windows Task Scheduler has accents in an older encoding, which made the page fail with an error 500.
 
 ## [0.6.0] - 2026-12-21
 
