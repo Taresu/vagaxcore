@@ -18,12 +18,12 @@ export const AREAS = {
     "IA generativa": ["Python", "SQL", "RAG", "Azure", "Embeddings", "LangChain"],
     "MLOps": ["Python", "Docker", "Linux", "CI/CD", "Azure", "AWS"]
   },
-  "Programação": {
-    "Backend": ["Java", "Git", "SQL", "AWS", "CI/CD", "Docker"],
-    "Frontend": ["React", "Git", "TypeScript", "CI/CD", "JavaScript", "CSS"],
-    "Fullstack": ["Git", "React", "Java", "AWS", "CI/CD", "TypeScript"],
-    "Mobile": ["Android", "Git", "iOS", "Kotlin", "CI/CD", "Swift"],
-    "SAP": ["SAP", "ABAP", "ITIL", "SQL", "Excel", "Power BI"]
+  "Design": {
+    "UX/UI": ["Figma", "Usabilidade", "Sketch", "Adobe XD", "HTML", "CSS"],
+    "Gráfico": ["Photoshop", "Illustrator", "InDesign", "Figma", "Tipografia", "Premiere"],
+    "Marca": ["Branding", "Photoshop", "InDesign", "Figma", "Storytelling", "Copywriting"],
+    "Vídeo e 3D": ["Premiere", "After Effects", "Photoshop", "3D", "Illustrator", "Blender"],
+    "Redes sociais": ["Canva", "Storytelling", "Copywriting", "Branding", "Photoshop", "Premiere"]
   },
   "Infra e cloud": {
     "DevOps": ["CI/CD", "Kubernetes", "Terraform", "AWS", "Python", "Docker"],
@@ -33,6 +33,17 @@ export const AREAS = {
     "Servidores": ["Windows", "Linux", "Azure", "DNS", "VMware", "DHCP"],
     "DevSecOps": ["CI/CD", "IAM", "SAST", "Python", "Kubernetes", "OWASP"]
   },
+  "Programação": {
+    "Backend": ["Java", "Git", "SQL", "AWS", "CI/CD", "Docker"],
+    "Frontend": ["React", "Git", "TypeScript", "CI/CD", "JavaScript", "CSS"],
+    "Fullstack": ["Git", "React", "Java", "AWS", "CI/CD", "TypeScript"],
+    "Mobile": ["Android", "Git", "iOS", "Kotlin", "CI/CD", "Swift"],
+    "SAP": ["SAP", "ABAP", "ITIL", "SQL", "Excel", "Power BI"]
+  },
+  "QA": {
+    "Geral": ["SQL", "Postman", "CI/CD", "Java", "Jenkins", "Git"],
+    "Automação": ["Java", "Selenium", "Appium", "Jira", "Cucumber", "BDD"]
+  },
   "Segurança": {
     "AppSec": ["OWASP", "CI/CD", "SAST", "DAST", "Python", "JWT"],
     "Blue Team": ["SIEM", "SOC", "EDR", "NIST", "WAF", "SOAR"],
@@ -40,16 +51,5 @@ export const AREAS = {
     "GRC": ["LGPD", "NIST", "COBIT", "ISO 22301", "Excel", "Power BI"],
     "Identidade": ["IAM", "PAM", "Python", "LGPD", "Entra ID", "MFA"],
     "DevSecOps": ["CI/CD", "IAM", "SAST", "Python", "Kubernetes", "OWASP"]
-  },
-  "QA": {
-    "Geral": ["SQL", "Postman", "CI/CD", "Java", "Jenkins", "Git"],
-    "Automação": ["Java", "Selenium", "Appium", "Jira", "Cucumber", "BDD"]
-  },
-  "Design": {
-    "UX/UI": ["Figma", "Usabilidade", "Sketch", "Adobe XD", "HTML", "CSS"],
-    "Gráfico": ["Photoshop", "Illustrator", "InDesign", "Figma", "Tipografia", "Premiere"],
-    "Marca": ["Branding", "Photoshop", "InDesign", "Figma", "Storytelling", "Copywriting"],
-    "Vídeo e 3D": ["Premiere", "After Effects", "Photoshop", "3D", "Illustrator", "Blender"],
-    "Redes sociais": ["Canva", "Storytelling", "Copywriting", "Branding", "Photoshop", "Premiere"]
   }
 };

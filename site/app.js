@@ -177,7 +177,7 @@ function setupXray() {
     xray.style.setProperty('--known', matches / SHOWN);
     xray.classList.toggle('blank', !matches);
     if (announce) {
-      document.getElementById('xray-status').textContent = !matches ? 'Nenhuma habilidade marcada.' : `${matches} de ${SHOWN} requisitos, nota ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
+      document.getElementById('xray-status').textContent = !matches ? 'Nenhuma habilidade marcada.' : `${matches} de ${SHOWN} requisitos, Fit ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
     }
   }
 

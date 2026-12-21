@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VagaXcore: encontre vagas que combinam com o seu currículo</title>
-  <meta name="description" content="Lê vagas públicas, compara com o que você sabe e mostra a conta da nota. Sem login, de graça, no seu computador. Windows, macOS e Linux.">
+  <meta name="description" content="Lê vagas públicas, compara com o que você sabe e mostra quanto cada uma combina com você, de 0 a 100. Sem login, de graça, no seu computador. Windows, macOS e Linux.">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://vagaxcore.thales-salata.dev/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://vagaxcore.thales-salata.dev/">
   <meta property="og:title" content="VagaXcore: encontre vagas que combinam com o seu currículo">
-  <meta property="og:description" content="Lê vagas públicas, compara com o que você sabe e mostra a conta da nota. De graça, sem login, no seu computador.">
+  <meta property="og:description" content="Lê vagas públicas, compara com o que você sabe e mostra quanto cada uma combina com você, de 0 a 100. De graça, sem login, no seu computador.">
   <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +37,7 @@
     <section class="hero wrap">
       <div>
         <h1><span class="sr">Encontre</span> <span class="verb" aria-hidden="true"><span id="verb">Encontre</span></span> as vagas que combinam com o seu currículo</h1>
-        <p class="lead">Tem vaga júnior que pede anos de experiência e cargo que junta três funções. O VagaXcore tenta pôr ordem nesse caos: lê vagas públicas de tecnologia e design, compara com o que você sabe, mostra a conta da nota e avisa quando o anúncio não fecha. De graça, sem login, no seu computador.</p>
+        <p class="lead">Tem vaga júnior que pede anos de experiência e cargo que junta três funções. O VagaXcore tenta pôr ordem nesse caos: lê vagas públicas de tecnologia e design, calcula o <strong>Fit</strong> (quanto cada uma combina com você, de 0 a 100) e avisa quando o anúncio não fecha. <strong>De graça, sem login, no seu computador.</strong></p>
         <p class="actions">
           <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
           <a href="#instalar">Ver como instalar</a>
@@ -72,7 +72,7 @@
           <p class="xray-title">Você sabe</p>
           <ul id="xray-you"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li>ETL</li></ul>
         </div>
-        <p class="xray-sum"><span>Requisitos <b id="xray-points">?</b> + Área <b>20</b> + Cidade <b>20</b> + Nível <b>15</b></span> <span class="xray-total">= nota <b id="xray-score">?</b> de 100</span></p>
+        <p class="xray-sum"><span>Requisitos <b id="xray-points">?</b> + Área <b>20</b> + Cidade <b>20</b> + Nível <b>15</b></span> <span class="xray-total">= Fit <b id="xray-score">?</b> de 100</span></p>
         <figcaption id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</figcaption>
       </figure>
       <p class="sr" id="xray-status" role="status"></p>
@@ -96,26 +96,26 @@
 
       <div class="panel" role="tabpanel" id="tela-hoje" aria-labelledby="tab-tela-hoje">
         <h3 class="panel-name">Hoje</h3>
-        <p>As maiores notas primeiro. Prazo e data de publicação à vista.</p>
+        <p>As vagas com maior Fit primeiro. Prazo e data de publicação à vista.</p>
         <a class="shot" href="./telas/hoje.webp" aria-label="Ampliar a tela Hoje">
           <picture>
             <source srcset="./telas/hoje-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
             <source srcset="./telas/hoje-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/hoje-escuro.webp" media="(prefers-color-scheme: dark)">
-            <img src="./telas/hoje.webp" width="1280" height="820" loading="lazy" alt="Tela Hoje, com as vagas do dia ordenadas pela nota.">
+            <img src="./telas/hoje.webp" width="1280" height="820" loading="lazy" alt="Tela Hoje, com as vagas do dia ordenadas pelo Fit.">
           </picture>
         </a>
       </div>
 
       <div class="panel" role="tabpanel" id="tela-raio-x" aria-labelledby="tab-tela-raio-x">
         <h3 class="panel-name">Raio-X</h3>
-        <p>De onde veio a nota, o que falta e se estão pedindo dois cargos em um. Vaga do WhatsApp? Cole o texto.</p>
+        <p>De onde veio o Fit, o que falta e se estão pedindo dois cargos em um. Vaga do WhatsApp? Cole o texto.</p>
         <a class="shot" href="./telas/raio-x.webp" aria-label="Ampliar a tela Raio-X">
           <picture>
             <source srcset="./telas/raio-x-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
             <source srcset="./telas/raio-x-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/raio-x-escuro.webp" media="(prefers-color-scheme: dark)">
-            <img src="./telas/raio-x.webp" width="1280" height="820" loading="lazy" alt="Raio-X de uma vaga com nota 90 de 100, os quatro critérios e um alerta de acúmulo de função com suporte de TI.">
+            <img src="./telas/raio-x.webp" width="1280" height="820" loading="lazy" alt="Raio-X de uma vaga com Fit 90 de 100, os quatro critérios e um alerta de acúmulo de função com suporte de TI.">
           </picture>
         </a>
       </div>
@@ -194,7 +194,7 @@
 
     <section class="wrap" id="agentes" aria-labelledby="agentes-titulo">
       <h2 id="agentes-titulo">Agora a IA também entrevista</h2>
-      <p class="intro">Um agente de IA não só responde perguntas: ele executa tarefas. Procura candidatos, manda mensagem, conduz entrevista por voz. Em setembro de 2026, o LinkedIn <a href="https://economiasp.com/2026/09/16/ia-ganha-espaco-no-recrutamento-e-linkedin-lanca-agente-para-selecao-de-talentos-em-portugues/">lançou o dele em português</a> para recrutadores.</p>
+      <p class="intro">Um agente de IA não só responde perguntas: <strong>ele executa tarefas</strong>. Procura candidatos, manda mensagem, conduz entrevista por voz. Em setembro de 2026, o LinkedIn <a href="https://economiasp.com/2026/09/16/ia-ganha-espaco-no-recrutamento-e-linkedin-lanca-agente-para-selecao-de-talentos-em-portugues/">lançou o dele em português</a> para recrutadores.</p>
 
       <div class="evidence">
         <div>
@@ -211,7 +211,7 @@
         </div>
       </div>
 
-      <p>O VagaXcore nasceu para organizar esse caos do lado de quem procura. Não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este, mas não envia candidaturas, não escreve currículos e não deixa uma IA dar a nota. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
+      <p>O VagaXcore nasceu para organizar esse caos do lado de quem procura. Não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este, mas <strong>não envia candidaturas, não escreve currículos e não deixa uma IA calcular o Fit</strong>. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
 
       <details><summary>De onde vêm esses números</summary>
         <p>Os 63% e os 70% são de uma pesquisa com 1.200 pessoas, feita por uma empresa que vende entrevistas com IA. Os 12% são de um experimento com cerca de 70 mil candidaturas reais, mas só para atendimento ao cliente nas Filipinas. Os 75% são de vagas júnior de tecnologia, e parte dos autores trabalha na plataforma estudada. Os dois estudos ainda não passaram por revisão de outros cientistas, até onde verificamos.</p>
@@ -223,22 +223,23 @@
     </section>
 
     <section class="wrap" id="como-funciona" aria-labelledby="como-titulo">
-      <h2 id="como-titulo">Do anúncio à nota, com a conta à mostra</h2>
+      <h2 id="como-titulo">Do anúncio ao Fit, com cada ponto explicado</h2>
       <div class="columns">
         <ol class="steps">
           <li><strong>Busca.</strong> Lê vagas públicas nas fontes que você escolheu. Não usa a sua conta em site nenhum.</li>
           <li><strong>Limpa.</strong> Corta texto escondido no anúncio e junta a mesma vaga publicada em vários lugares.</li>
           <li><strong>Filtra.</strong> Fica só o nível, a modalidade e o contrato que você aceita.</li>
-          <li><strong>Avalia.</strong> Nota de 0 a 100, com o motivo. É conta, não IA.</li>
+          <li><strong>Avalia.</strong> Soma o Fit, de 0 a 100, e mostra o motivo. É conta, não IA.</li>
         </ol>
         <div>
-          <h3>O que entra na nota</h3>
+          <h3>O que entra no Fit</h3>
           <dl class="weights">
             <div><dt>Requisitos</dt><dd>até 45</dd><dd class="why">Quanto do que a vaga pede você já tem.</dd></div>
             <div><dt>Área</dt><dd>até 20</dd><dd class="why">Se o cargo é do tipo que você procura.</dd></div>
             <div><dt>Localização</dt><dd>até 20</dd><dd class="why">Se fica perto de você ou é remota.</dd></div>
             <div><dt>Nível</dt><dd>até 15</dd><dd class="why">Se é o nível que você marcou. Vaga júnior que pede 3 anos ou mais perde pontos.</dd></div>
           </dl>
+          <p><a href="./fit/">Ver todas as regras, um exemplo e onde ele erra</a></p>
         </div>
       </div>
     </section>
@@ -286,7 +287,7 @@
         </ol>
       </div>
 
-      <p>Deixe a janela que abriu aberta enquanto usa. Nos outros dias, repita só o segundo passo.</p>
+      <p><strong>Deixe a janela que abriu aberta</strong> enquanto usa. Nos outros dias, repita só o segundo passo.</p>
 
       <details><summary>Prefere Git, Docker ou pacote Python?</summary>
         <h3>Git</h3>
@@ -314,7 +315,7 @@ docker compose up -d --build</code></pre>
         </div>
         <div>
           <h3>Como atualizar</h3>
-          <p>Clique em <b>Atualizar agora</b>. O VagaXcore guarda uma cópia dos seus dados, instala e reabre sozinho. Se algo falhar, ele volta para a versão anterior.</p>
+          <p>Clique em <b>Atualizar agora</b>. O VagaXcore <strong>guarda uma cópia dos seus dados</strong>, instala e reabre sozinho. Se algo falhar, ele volta para a versão anterior.</p>
           <p>No terminal, o comando é <code>uv run vxcore update</code>. No Docker, <code>git pull --ff-only &amp;&amp; docker compose up -d --build</code>.</p>
         </div>
       </div>
@@ -324,16 +325,17 @@ docker compose up -d --build</code></pre>
 
     <section class="wrap" id="duvidas" aria-labelledby="duvidas-titulo">
       <h2 id="duvidas-titulo">Dúvidas comuns</h2>
-      <details><summary>Meu currículo vai para algum servidor?</summary><p>Não. O currículo, as vagas e as candidaturas ficam na pasta <code>data</code>, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova.</p></details>
+      <details><summary>Meu currículo vai para algum servidor?</summary><p><strong>Não</strong>. O currículo, as vagas e as candidaturas ficam na pasta <code>data</code>, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova.</p></details>
       <details><summary>Quais currículos funcionam?</summary><p>PDF com texto selecionável, Word (<code>.docx</code>), TXT ou Markdown. PDF escaneado como imagem ou com senha não funciona. Depois de enviar, confira as competências encontradas em <b>Configurar</b>.</p></details>
-      <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p>Sim. Em <b>Configurar</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
-      <details><summary>Posso ver as vagas no celular?</summary><p>Sim, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a> explica como, em <b>Acessar pelo celular</b>.</p></details>
-      <details><summary>Ele usa IA?</summary><p>Para dar a nota, não. Ela é uma soma com os mesmos pesos para todas as vagas, e você vê cada parcela no Raio-X. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança.</p></details>
-      <details><summary>Ele se candidata por mim?</summary><p>Não. Já tem robô demais fazendo isso. Ele ajuda a escolher, e a candidatura é sua, no site da vaga.</p></details>
+      <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p><strong>Sim</strong>. Em <b>Configurar</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
+      <details><summary>Posso ver as vagas no celular?</summary><p><strong>Sim</strong>, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a> explica como, em <b>Acessar pelo celular</b>.</p></details>
+      <details><summary>Ele usa IA?</summary><p>Para calcular o Fit, não. Ele é uma soma com os mesmos pesos para todas as vagas, e você vê cada parte no Raio-X. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança.</p></details>
+      <details><summary>Ele se candidata por mim?</summary><p><strong>Não</strong>. Já tem robô demais fazendo isso. Ele ajuda a escolher, e a candidatura é sua, no site da vaga.</p></details>
       <details><summary>E se eu atuo em mais de uma área?</summary><p>Em <b>Configurar</b>, você pode marcar várias. Quem é de DevSecOps, por exemplo, marca <b>Cloud / DevOps / SRE</b> e <b>Segurança da Informação</b>. Suas habilidades formam uma lista só, então Linux ou Git contam em qualquer vaga que peça. Tecnologia e Design são conjuntos separados: escolha um por vez.</p></details>
+      <details><summary>Sou de programação e quero ir para UX/UI. Como faço?</summary><p>Em <b>Configurar</b>, escolha <b>Design</b> e a especialidade <b>UX/UI</b>. HTML, CSS e React que estiverem no seu currículo também contam nas vagas de design, e vagas de <i>design engineer</i>, que juntam as duas coisas, entram na busca. Disciplinas como Interação Humano-Computador valem: escreva no currículo o que você fez nelas, como protótipos, testes de usabilidade e acessibilidade.</p></details>
       <details><summary>O que é um ATS?</summary><p>É o sistema que as empresas usam para receber currículos, fazer perguntas eliminatórias e filtrar candidatos, como Gupy, Sólides e Quickin. Há dicas para o seu currículo ser lido direito no <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md#5-checklist-prático-de-formatação-canva-word-e-gupy">guia sobre ATS</a>.</p></details>
-      <details><summary>A nota é a mesma que a empresa vê?</summary><p>Não. Ninguém de fora vê a nota da empresa. A daqui avalia a vaga para você, e não imita o sistema de ninguém.</p></details>
-      <details><summary>Serve para a minha área?</summary><p>Hoje ele reconhece os termos de tecnologia (programação, dados, testes, infraestrutura e segurança) e de design (UX, gráfico, marca, vídeo e redes sociais). Em outras áreas, não confie na nota.</p></details>
+      <details><summary>O Fit é a nota que a empresa vê?</summary><p><strong>Não</strong>. Ninguém de fora vê a nota da empresa. O Fit avalia a vaga para você, e não imita o sistema de ninguém.</p></details>
+      <details><summary>Serve para a minha área?</summary><p>Hoje ele reconhece os termos de tecnologia (programação, dados, testes, infraestrutura e segurança) e de design (UX, gráfico, marca, vídeo e redes sociais). Em outras áreas, não confie no Fit. Quem programa pode criar a lista de outra profissão e <a href="https://github.com/Taresu/vagaxcore/blob/main/CONTRIBUTING.md">contribuir</a>.</p></details>
       <details><summary>Em quais sistemas foi testado?</summary><p>O uso diário é no Linux Mint. A instalação e a atualização passam por testes automáticos em Windows, macOS e Ubuntu a cada mudança. Encontrou um problema? <a href="https://github.com/Taresu/vagaxcore/issues">Conte no GitHub</a>.</p></details>
       <details><summary>Como remover?</summary><p>Se agendou buscas, desative o agendamento em <b>Configurar</b>. Depois feche a janela do VagaXcore e apague a pasta <code>vagaxcore</code>. Seus dados estão dentro dela.</p></details>
     </section>
@@ -341,7 +343,7 @@ docker compose up -d --build</code></pre>
 
   <footer class="wrap">
     <p>Projeto aberto, com licença MIT, feito por <a href="https://thales-salata.dev/">Thales Salata</a>.</p>
-    <p><a href="https://github.com/Taresu/vagaxcore/releases/latest">Novidades da versão</a> <a href="https://github.com/Taresu/vagaxcore/releases/latest/download/SHA256SUMS.txt">Conferir o arquivo (SHA-256)</a></p>
+    <p><a href="./fit/">Como o Fit é calculado</a> <a href="https://github.com/Taresu/vagaxcore/releases/latest">Novidades da versão</a> <a href="https://github.com/Taresu/vagaxcore/releases/latest/download/SHA256SUMS.txt">Conferir o arquivo (SHA-256)</a></p>
   </footer>
 </body>
 </html>

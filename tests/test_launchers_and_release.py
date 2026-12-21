@@ -129,6 +129,39 @@ def test_website_example_uses_the_real_score() -> None:
 
 
 
+def test_website_explains_the_real_fit_rules() -> None:
+    import re
+
+    from vagaxcore.core.location_tiers import DEFAULT_SCORES
+    from vagaxcore.scoring import fit_engine
+
+    page = (REPO_ROOT / "site" / "fit" / "index.html").read_text(encoding="utf-8")
+
+    def numbers(table_id: str) -> list[tuple[int, ...]]:
+        table = page.split(f'id="{table_id}"', 1)[1].split("</table>", 1)[0]
+        rows = [re.findall(r"<td>(\d+)</td>", row) for row in table.split("<tr>")]
+        return [tuple(map(int, row)) for row in rows if row]
+
+    tiers = ("region", "remote", "state", "country", "unknown", "international")
+    assert numbers("tabela-local") == [(DEFAULT_SCORES[tier],) for tier in tiers]
+    levels = ("junior", "mid", "unspecified", "misleading_junior", "senior", "internship", "specialist")
+    rules = [fit_engine.SENIORITY_PROFILES["junior"][level] for level in levels]
+    assert numbers("tabela-nivel") == [(points, cap or 85 + points) for points, cap, _ in rules]
+
+    terms = [f"term {index}" for index in range(6)]
+    assert fit_engine.requirements_part([], [])[0] == fit_engine.requirements_part(terms[:3], terms[3:])[0] == 22
+    assert (fit_engine.AREA_MAX, fit_engine.AREA_BODY_ONLY, fit_engine.FEW_TERMS) == (20, 5, 6)
+    job = {"title": "Analista de Dados Júnior", "location": "Recife, PE", "description": " ".join(terms)}
+    config = {
+        "target_roles": ["analista de dados"],
+        "profile": {"target_levels": ["junior"]},
+        "search": {"location_priority": {"region_cities": ["Curitiba"], "state_code": "pr"}},
+    }
+    parts = {"highlights": terms[:4], "canon": {}, "gaps": terms[4:], "evidence_terms": terms[:4]}
+    assert fit_engine.fit(job, config, **parts)["score"] == 73
+    assert fit_engine.fit({**job, "modality": "Remoto"}, config, **parts)["score"] == 85
+
+
 def test_website_example_uses_only_terms_the_packs_know() -> None:
     import json
 

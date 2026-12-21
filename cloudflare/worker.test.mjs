@@ -7,7 +7,10 @@ import { detectSystem } from '../site/system.js';
 import { requirementPoints } from '../site/score.js';
 
 const site = new URL('../site/', import.meta.url);
-const html = readFileSync(new URL('index.html', site), 'utf8');
+const pages = ['index.html', 'fit/index.html'].map((name) => ({
+  base: new URL(name, site),
+  html: readFileSync(new URL(name, site), 'utf8'),
+}));
 const env = { ASSETS: { fetch: async () => new Response('ok', { headers: { ETag: '"x"' } }) } };
 
 test('adds the response headers and keeps the ones from the asset', async () => {
@@ -22,14 +25,21 @@ test('accepts only reads', async () => {
   assert.equal(response.status, 405);
 });
 
-test('the page works under its own content policy', () => {
-  assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|<script(?![^>]*\bsrc=)/);
-  for (const [, path] of html.matchAll(/(?:src|href)="\.\/([^"#]+)"/g)) assert.ok(existsSync(new URL(path, site)), path);
+test('the pages work under their own content policy', () => {
+  for (const { base, html } of pages) {
+    assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|<script(?![^>]*\bsrc=)/);
+    for (const [, path] of html.matchAll(/(?:src|href)="(\.\.?\/[^"#]*)/g)) assert.ok(existsSync(new URL(path, base)), path);
+  }
 });
 
 test('every internal link has a target and every tab has a panel', () => {
-  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
-  for (const [, id] of html.matchAll(/(?:href="#|aria-controls="|aria-labelledby=")([^"]+)"/g)) assert.ok(ids.has(id), id);
+  const [home, ...others] = pages.map(({ html }) => ({ html, ids: new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1])) }));
+  for (const { html, ids } of [home, ...others]) {
+    for (const [, id] of html.matchAll(/(?:href="#|aria-controls="|aria-labelledby=")([^"]+)"/g)) assert.ok(ids.has(id), id);
+  }
+  for (const { html } of others) {
+    for (const [, id] of html.matchAll(/href="\.\.\/#([^"]+)"/g)) assert.ok(home.ids.has(id), id);
+  }
 });
 
 test('recognizes each system, including phones that look like computers', () => {
