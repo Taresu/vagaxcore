@@ -16,16 +16,23 @@
 
 </div>
 
-**VagaXcore** (*Vaga Score* + *Vagas Core*) é um **agregador local de vagas open source** para o Brasil com **triagem transparente (ATS-aware)**, foco em **Tecnologia e Cibersegurança**, painel **Kanban** de candidaturas e execução 100% na sua máquina (`http://127.0.0.1:7433`), sem login obrigatório e sem bots de envio em massa.
+**VagaXcore** (*Vaga Score* + *Vagas Core*) é um **agregador local de vagas**, gratuito e open source, para o Brasil. Ele reúne vagas de várias plataformas, mostra quanto cada uma combina com o seu currículo e organiza suas candidaturas em um **Kanban**. Tudo roda no seu computador, sem login obrigatório e sem envio automático de currículos.
 
-[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
-[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
+<div align="center">
 
-**[Baixar e instalar em 3 passos](https://vagaxcore.thales-salata.dev/)** (Windows, macOS e Linux, sem precisar programar)
+[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
-[English version](README.en.md) · [Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Como funciona](#como-funciona) · [Arquitetura](#estrutura-e-arquitetura-do-projeto) · [ATS](#o-que-é-um-ats-e-por-que-isso-importa) · [FAQ](#perguntas-frequentes-faq) · [Segurança](#segurança-e-privacidade)
+### [Baixar e instalar](https://vagaxcore.thales-salata.dev/)
+
+Windows, macOS e Linux, sem precisar programar
+
+---
+
+[Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Por que usar](#por-que-usar-o-vagaxcore) · [Como funciona](#como-funciona) · [Segurança](#segurança-e-privacidade) · [FAQ](#perguntas-frequentes-faq)
+
+[Read in English](README.en.md)
+
+</div>
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"git0": "#0f766e", "gitBranchLabel0": "#ffffff", "cScale1": "#0e7490", "cScaleLabel1": "#ffffff", "cScaleInv1": "#0e7490", "cScale2": "#1d5fa8", "cScaleLabel2": "#ffffff", "cScaleInv2": "#1d5fa8", "cScale3": "#526277", "cScaleLabel3": "#ffffff", "cScaleInv3": "#526277", "cScale4": "#4c5aa8", "cScaleLabel4": "#ffffff", "cScaleInv4": "#4c5aa8"}}}%%
@@ -53,7 +60,7 @@ mindmap
 
 Buscar emprego ou estágio já exige tempo, planejamento e energia demais. Na era dos agentes de IA, esse desgaste aumentou: empresas filtram grandes volumes com sistemas **ATS**, enquanto plataformas ficam saturadas por candidaturas automáticas em massa.
 
-O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ruído: coleta vagas públicas de plataformas como **Gupy, Sólides, Quickin, LinkedIn público, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co e MeuHome**, higieniza texto oculto e tentativas de *prompt injection*, compara os requisitos reais com o seu currículo e organiza suas candidaturas localmente.
+O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ruído: coleta vagas públicas de plataformas como **Gupy, Sólides, Quickin, LinkedIn público, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co e MeuHome**, remove texto escondido nos anúncios, compara os requisitos com o seu currículo e organiza suas candidaturas.
 
 ![Tela Hoje do VagaXcore: agregador local de vagas com pontuação de Fit (0 a 100), filtros, atalhos para Gupy e LinkedIn e prioridades do dia](docs/screenshots/hoje.png)
 
@@ -62,7 +69,7 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 | Tela | O que resolve na prática |
 | --- | --- |
 | <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Prioridades diárias de leitura, alertas de saúde das fontes e atalhos diretos para busca manual. |
-| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, selo `+N cidade(s)` para anúncios multi-cidade, ordenação por **Prioridade de ação** e painel **Raio-X do Fit**. |
+| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, selo `+N cidade(s)` para anúncios multi-cidade, ordenação por **Prioridade de ação** e painel **Raio-X do Fit**. O botão **+ Analisar vaga avulsa** avalia uma vaga recebida por WhatsApp ou indicação. |
 | <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
 | <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
 | <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Configuração inicial pelo navegador (redireciona automaticamente na primeira vez) e edição posterior de currículo (`.pdf`/`.docx`/`.txt`/`.md`), níveis (estágio, trainee, júnior, pleno, sênior), modalidade (remoto, híbrido, presencial ou tanto faz), contrato (estágio, trainee, CLT, PJ ou tanto faz), trilhas, cidades e fontes. |
@@ -91,52 +98,6 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 > **Dados das capturas:** todas as imagens exibem dados 100% fictícios (`Alex Silva`, empresas e URLs ilustrativas).
 >
 > **Compatibilidade:** testado continuamente em uso real no **Linux Mint 22.3** (com ou sem Docker). No **Ubuntu 24.04**, no **Windows** e no **macOS**, a suíte automatizada, a instalação e a atualização rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux também tendem a funcionar.
-
----
-
-## Por que usar o VagaXcore
-
-### Comparação prática
-
-| Critério | VagaXcore | Bots de auto-apply | Planilhas manuais | ATS corporativos (Gupy, Workday) |
-| --- | --- | --- | --- | --- |
-| **Execução local e privacidade** | Sim (100% na sua máquina) | Geralmente em nuvem | Sim | Não (dados no servidor da empresa) |
-| **Envio automático em massa** | Não (decisão sempre humana) | Sim (alto ruído e risco) | Não | Não se aplica |
-| **Pede login / cookie do LinkedIn** | Não (zero `li_at`) | Frequentemente sim | Não | Conta obrigatória por plataforma |
-| **Transparência do critério** | Total (`Raio-X do Fit` aberto) | Baixa ou inexistente | Manual | Algoritmo proprietário fechado |
-| **Custo e licença** | Gratuito (MIT, open source) | Em geral pago | Gratuito | Gratuito para candidato |
-
-### O que é um ATS e por que isso importa
-
-**ATS** (*Applicant Tracking System*, ou **Sistema de Rastreamento de Candidatos**) é o software usado por departamentos de RH e consultorias para receber currículos, extrair texto, aplicar perguntas eliminatórias, filtrar perfis por critérios ou palavras-chave e organizar processos seletivos em grande volume.
-
-<details>
-<summary><strong>Ver estudos sobre triagem automática e plataformas ATS no Brasil e no mundo</strong></summary>
-
-Evidências públicas verificadas mostram por que depender apenas do envio em massa prejudica quem procura emprego:
-
-- **Adoção quase universal ([Jobscan](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/)):** cerca de **97% a 99%** das empresas da Fortune 500 usam algum ATS (como Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS e Greenhouse).
-- **Perda de candidatos qualificados ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682)):** **88% dos empregadores** concordam que sistemas automatizados filtram candidatos qualificados em alta especialização (e **94%** em qualificação intermediária) por não casarem exatamente com os termos cadastrados.
-- **Impacto na percepção de justiça ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** meta-análise de **30 estudos** (**10.601 participantes**, **591 tamanhos de efeito**) indica menor percepção de justiça, confiança e atratividade em triagens algorítmicas frente à avaliação humana.
-
-- **Viés em triagem por modelos de linguagem ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** em mais de **3 milhões de comparações currículo-vaga**, modelos de embeddings favoreceram nomes associados a pessoas brancas em **85,1%** dos casos e nomes femininos em **11,1%**, com desvantagem interseccional acentuada para homens negros.
-- **Opacidade e governança ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), revisão sistemática de 51 artigos; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** destacam a natureza de "caixa-preta" de algoritmos comerciais e defendem auditoria independente e supervisão humana.
-- **Plataformas ATS no Brasil:** [Gupy](https://www.gupy.io) (incorporou a Kenoby), [Sólides](https://solides.com.br/) e [Quickin](https://www.quickin.io/) (todas coletadas via rotas públicas pelo VagaXcore).
-- **Plataformas ATS globais e remotas:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/) e SAP SuccessFactors.
-
-Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md).
-
-</details>
-
-### O que o VagaXcore faz e o que não faz
-
-| O que faz | O que não faz |
-| --- | --- |
-| Coleta pública sem login e enriquece anúncios com cache local (`fetch_detail()`). | Não faz auto-apply nem envio em massa de currículos. |
-| Higieniza HTML oculto, caracteres invisíveis e *prompt injection* (`posting_guard`). | Não faz *keyword stuffing* desonesto nem inventa habilidades. |
-| Agrupa vagas idênticas em várias cidades no cartão de maior Fit (`+N cidade(s)`). | Não usa login ou cookies autenticados do LinkedIn (`li_at`). |
-| Avalia **a vaga para você** (0 a 100) com critérios abertos e preferências editáveis. | Não simula algoritmos proprietários fechados de ATS nem pontua candidatos. |
-| Lê PDF com texto selecionável, DOCX, TXT e Markdown localmente e checa legibilidade. | Não possui OCR integrado para fotos ou PDFs escaneados. |
 
 ---
 
@@ -336,12 +297,58 @@ Com o projeto instalado pelo Git:
 
 ---
 
+## Por que usar o VagaXcore
+
+### Comparação prática
+
+| Critério | VagaXcore | Bots de auto-apply | Planilhas manuais | ATS corporativos (Gupy, Workday) |
+| --- | --- | --- | --- | --- |
+| **Execução local e privacidade** | Sim (100% na sua máquina) | Geralmente em nuvem | Sim | Não (dados no servidor da empresa) |
+| **Envio automático em massa** | Não (decisão sempre humana) | Sim (alto ruído e risco) | Não | Não se aplica |
+| **Pede login / cookie do LinkedIn** | Não (zero `li_at`) | Frequentemente sim | Não | Conta obrigatória por plataforma |
+| **Transparência do critério** | Total (`Raio-X do Fit` aberto) | Baixa ou inexistente | Manual | Algoritmo proprietário fechado |
+| **Custo e licença** | Gratuito (MIT, open source) | Em geral pago | Gratuito | Gratuito para candidato |
+
+### O que é um ATS e por que isso importa
+
+**ATS** (*Applicant Tracking System*, ou **Sistema de Rastreamento de Candidatos**) é o software usado por departamentos de RH e consultorias para receber currículos, extrair texto, aplicar perguntas eliminatórias, filtrar perfis por critérios ou palavras-chave e organizar processos seletivos em grande volume.
+
+<details>
+<summary><strong>Ver estudos sobre triagem automática e plataformas ATS no Brasil e no mundo</strong></summary>
+
+Evidências públicas verificadas mostram por que depender apenas do envio em massa prejudica quem procura emprego:
+
+- **Adoção quase universal ([Jobscan](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/)):** cerca de **97% a 99%** das empresas da Fortune 500 usam algum ATS (como Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS e Greenhouse).
+- **Perda de candidatos qualificados ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682)):** **88% dos empregadores** concordam que sistemas automatizados filtram candidatos qualificados em alta especialização (e **94%** em qualificação intermediária) por não casarem exatamente com os termos cadastrados.
+- **Impacto na percepção de justiça ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** meta-análise de **30 estudos** (**10.601 participantes**, **591 tamanhos de efeito**) indica menor percepção de justiça, confiança e atratividade em triagens algorítmicas frente à avaliação humana.
+- **Viés em triagem por modelos de linguagem ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** em mais de **3 milhões de comparações currículo-vaga**, modelos de embeddings favoreceram nomes associados a pessoas brancas em **85,1%** dos casos e nomes femininos em **11,1%**, com desvantagem interseccional acentuada para homens negros.
+- **Opacidade e governança ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), revisão sistemática de 51 artigos; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** destacam a natureza de "caixa-preta" de algoritmos comerciais e defendem auditoria independente e supervisão humana.
+- **Plataformas ATS no Brasil:** [Gupy](https://www.gupy.io) (incorporou a Kenoby), [Sólides](https://solides.com.br/) e [Quickin](https://www.quickin.io/) (todas coletadas via rotas públicas pelo VagaXcore).
+- **Plataformas ATS globais e remotas:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/) e SAP SuccessFactors.
+
+Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md).
+
+</details>
+
+### O que o VagaXcore faz e o que não faz
+
+| O que faz | O que não faz |
+| --- | --- |
+| Coleta pública sem login e enriquece anúncios com cache local (`fetch_detail()`). | Não faz auto-apply nem envio em massa de currículos. |
+| Higieniza HTML oculto, caracteres invisíveis e *prompt injection* (`posting_guard`). | Não faz *keyword stuffing* desonesto nem inventa habilidades. |
+| Agrupa vagas idênticas em várias cidades no cartão de maior Fit (`+N cidade(s)`). | Não usa login ou cookies autenticados do LinkedIn (`li_at`). |
+| Avalia **a vaga para você** (0 a 100) com critérios abertos e preferências editáveis. | Não simula algoritmos proprietários fechados de ATS nem pontua candidatos. |
+| Lê PDF com texto selecionável, DOCX, TXT e Markdown localmente e checa legibilidade. | Não possui OCR integrado para fotos ou PDFs escaneados. |
+
+---
+
 ## Como funciona
 
-```text
-Fontes públicas -> posting_guard (sanitização) -> Deduplicação + agrupamento multi-cidade
--> Filtros (nível, modalidade, contrato, janela) -> Frescor -> Fit (0 a 100) -> Telas locais
-```
+1. **Coleta** vagas nas fontes públicas que você escolheu.
+2. **Limpa** o texto escondido nos anúncios e junta vagas repetidas, inclusive a mesma vaga em várias cidades.
+3. **Filtra** por nível, modalidade, contrato e data.
+4. **Avalia** cada vaga com o Fit, de 0 a 100, e explica a nota.
+5. **Mostra** o resultado nas telas do seu navegador.
 
 ### Estrutura e arquitetura do projeto
 

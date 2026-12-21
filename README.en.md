@@ -16,16 +16,23 @@
 
 </div>
 
-**VagaXcore** (*Vaga Score* + *Vagas Core*) is an **open-source, local-first job aggregator and ATS-aware triage tool** focused on Brazilian and remote tech & cybersecurity roles, with a local **Kanban** tracker running strictly on your machine (`http://127.0.0.1:7433`), with no mandatory login and no mass auto-apply bots.
+**VagaXcore** (*Vaga Score* + *Vagas Core*) is a free, **open-source, local-first job aggregator** for Brazil. It gathers postings from several job boards, shows how well each one matches your resume, and tracks your applications on a **Kanban** board. Everything runs on your computer, with no mandatory login and no automatic applications.
 
-[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
-[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
+<div align="center">
 
-**[Download and install in 3 steps](https://vagaxcore.thales-salata.dev/)** (Windows, macOS, and Linux, no coding needed; page in Portuguese)
+[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
-[Leia em Português](README.md) · [Overview](#overview) · [Install](#getting-started) · [How it works](#how-it-works) · [Architecture](#project-structure-and-architecture) · [ATS](#what-is-an-ats-and-why-it-matters) · [FAQ](#frequently-asked-questions-faq) · [Security](#security-and-privacy)
+### [Download and install](https://vagaxcore.thales-salata.dev/)
+
+Windows, macOS, and Linux, no coding needed (page in Portuguese)
+
+---
+
+[Overview](#overview) · [Install](#getting-started) · [Why use it](#why-use-vagaxcore) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [FAQ](#frequently-asked-questions-faq)
+
+[Leia em português](README.md)
+
+</div>
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"git0": "#0f766e", "gitBranchLabel0": "#ffffff", "cScale1": "#0e7490", "cScaleLabel1": "#ffffff", "cScaleInv1": "#0e7490", "cScale2": "#1d5fa8", "cScaleLabel2": "#ffffff", "cScaleInv2": "#1d5fa8", "cScale3": "#526277", "cScaleLabel3": "#ffffff", "cScaleInv3": "#526277", "cScale4": "#4c5aa8", "cScaleLabel4": "#ffffff", "cScaleInv4": "#4c5aa8"}}}%%
@@ -53,7 +60,7 @@ mindmap
 
 Searching for a job or internship already demands enough time, planning, and energy. In the era of AI agents, that friction escalated sharply: employers filter high volumes through **ATS** software, while job boards fill up with mass-generated automated applications.
 
-**VagaXcore** helps you **separate signal from noise** without adding to the spam: it gathers public listings from **Gupy, Sólides, Quickin, LinkedIn public guest search, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co, and MeuHome**, sanitizes hidden text and prompt-injection payloads, compares real requirements against your resume, and keeps your applications organized locally.
+**VagaXcore** helps you **separate signal from noise** without adding to the spam: it gathers public listings from **Gupy, Sólides, Quickin, LinkedIn public guest search, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co, and MeuHome**, removes text hidden in postings, compares the requirements with your resume, and keeps your applications organized.
 
 ![VagaXcore Hoje screen: local-first job aggregator with Fit scores (0 to 100), filters, Gupy and LinkedIn shortcuts, and daily priorities](docs/screenshots/hoje.png)
 
@@ -62,7 +69,7 @@ Searching for a job or internship already demands enough time, planning, and ene
 | Screen | What it provides |
 | --- | --- |
 | <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
-| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, `+N cidade(s)` multi-city grouping badges, **Prioridade de ação** sorting, and the **Raio-X do Fit** modal. |
+| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, `+N cidade(s)` multi-city grouping badges, **Prioridade de ação** sorting, and the **Raio-X do Fit** modal. The **+ Analisar vaga avulsa** button evaluates a posting you got by message or referral. |
 | <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
 | <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
 | <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Browser-based first-run setup (auto-redirects when `data/config.yml` is absent) and ongoing editing of resume upload (`.pdf`/`.docx`/`.txt`/`.md`), seniority levels (internship, trainee, junior, mid, senior), work model (remote, hybrid, on-site, or any), contract type (internship, trainee, CLT, PJ, or any), tracks, cities, and sources. |
@@ -91,52 +98,6 @@ Searching for a job or internship already demands enough time, planning, and ene
 > **Screenshot data:** every screenshot uses 100% fictional demo data (`Alex Silva`, illustrative companies and URLs).
 >
 > **Compatibility:** continuously tested in real-world use on **Linux Mint 22.3** (with or without Docker). On **Ubuntu 24.04**, **Windows**, and **macOS**, the test suite, installation, and updates run in CI (not yet manually verified on a physical machine). Other Linux distributions are expected to work as well.
-
----
-
-## Why use VagaXcore
-
-### Side-by-side comparison
-
-| Criterion | VagaXcore | Auto-apply bots | Manual spreadsheets | Corporate ATS (Gupy, Workday) |
-| --- | --- | --- | --- | --- |
-| **Local-first & private** | Yes (100% on your machine) | Usually cloud-hosted | Yes | No (stored on employer servers) |
-| **Mass auto-apply** | No (human decisions only) | Yes (high noise and risk) | No | N/A |
-| **Requires LinkedIn login / cookie** | No (zero `li_at`) | Often yes | No | Account required per board |
-| **Transparent scoring criteria** | Full (`Raio-X do Fit` breakdown) | Low or opaque | Manual | Closed proprietary algorithm |
-| **Cost & license** | Free (MIT, open source) | Usually paid | Free | Free for candidates |
-
-### What is an ATS and why it matters
-
-An **ATS** (*Applicant Tracking System*) is the software HR teams and recruiting agencies use to collect resumes, extract text, apply knockout questions, filter profiles by criteria or keywords, and manage high-volume hiring pipelines.
-
-<details>
-<summary><strong>Show research on automated screening and ATS platforms in Brazil and worldwide</strong></summary>
-
-Verifiable public research explains why answering noise with more automated spam hurts candidates:
-
-- **Near-universal enterprise adoption ([Jobscan](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/)):** roughly **97% to 99%** of Fortune 500 companies rely on an ATS (such as Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS, and Greenhouse).
-- **Qualified talent screened out ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682)):** **88% of employers** agree automated tools vet out qualified high-skills candidates (and **94%** for middle-skills roles) when resumes do not match exact job criteria.
-- **Perceived fairness impact ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** a meta-analysis of **30 studies** (**10,601 participants**, **591 effect sizes**) finds algorithmic hiring reduces perceived procedural justice, trust, and employer attractiveness relative to human evaluation.
-
-- **Language-model screening bias ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** across more than **3 million resume-to-job comparisons**, text embedding models favored White-associated names in **85.1%** of cases and female-associated names in **11.1%**, with pronounced intersectional disparities for Black males.
-- **Opacity and governance ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), systematic review of 51 papers; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** highlight the "black-box" opacity of commercial screening tools and recommend independent auditing and human oversight.
-- **ATS platforms in Brazil:** [Gupy](https://www.gupy.io) (absorbed Kenoby), [Sólides](https://solides.com.br/), and [Quickin](https://www.quickin.io/) (all collected via public endpoints by VagaXcore).
-- **Global and remote tech ATS platforms:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/), and SAP SuccessFactors.
-
-Read the full guide and research table in [docs/ATS.en.md](docs/ATS.en.md).
-
-</details>
-
-### What VagaXcore does and does not do
-
-| What it does | What it does not do |
-| --- | --- |
-| Collects public no-login listings and enriches details with local cache (`fetch_detail()`). | No mass auto-apply or automated application submission. |
-| Strips hidden HTML, invisible characters, and prompt-injection text (`posting_guard`). | No dishonest keyword stuffing or fabricated resume skills. |
-| Groups identical multi-city postings onto the highest-Fit card (`+N cidade(s)`). | No logged-in LinkedIn cookie scraping (`li_at`). |
-| Evaluates **the job for you** (0 to 100) with open rules and editable preferences. | Does not simulate proprietary ATS algorithms or score candidates punitively. |
-| Parses selectable-text PDF, DOCX, TXT, and Markdown resumes locally with a readability check. | No built-in OCR for photos or scanned PDFs. |
 
 ---
 
@@ -336,12 +297,58 @@ With the project installed through Git:
 
 ---
 
+## Why use VagaXcore
+
+### Side-by-side comparison
+
+| Criterion | VagaXcore | Auto-apply bots | Manual spreadsheets | Corporate ATS (Gupy, Workday) |
+| --- | --- | --- | --- | --- |
+| **Local-first & private** | Yes (100% on your machine) | Usually cloud-hosted | Yes | No (stored on employer servers) |
+| **Mass auto-apply** | No (human decisions only) | Yes (high noise and risk) | No | N/A |
+| **Requires LinkedIn login / cookie** | No (zero `li_at`) | Often yes | No | Account required per board |
+| **Transparent scoring criteria** | Full (`Raio-X do Fit` breakdown) | Low or opaque | Manual | Closed proprietary algorithm |
+| **Cost & license** | Free (MIT, open source) | Usually paid | Free | Free for candidates |
+
+### What is an ATS and why it matters
+
+An **ATS** (*Applicant Tracking System*) is the software HR teams and recruiting agencies use to collect resumes, extract text, apply knockout questions, filter profiles by criteria or keywords, and manage high-volume hiring pipelines.
+
+<details>
+<summary><strong>Show research on automated screening and ATS platforms in Brazil and worldwide</strong></summary>
+
+Verifiable public research explains why answering noise with more automated spam hurts candidates:
+
+- **Near-universal enterprise adoption ([Jobscan](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/)):** roughly **97% to 99%** of Fortune 500 companies rely on an ATS (such as Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS, and Greenhouse).
+- **Qualified talent screened out ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682)):** **88% of employers** agree automated tools vet out qualified high-skills candidates (and **94%** for middle-skills roles) when resumes do not match exact job criteria.
+- **Perceived fairness impact ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** a meta-analysis of **30 studies** (**10,601 participants**, **591 effect sizes**) finds algorithmic hiring reduces perceived procedural justice, trust, and employer attractiveness relative to human evaluation.
+- **Language-model screening bias ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** across more than **3 million resume-to-job comparisons**, text embedding models favored White-associated names in **85.1%** of cases and female-associated names in **11.1%**, with pronounced intersectional disparities for Black males.
+- **Opacity and governance ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), systematic review of 51 papers; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** highlight the "black-box" opacity of commercial screening tools and recommend independent auditing and human oversight.
+- **ATS platforms in Brazil:** [Gupy](https://www.gupy.io) (absorbed Kenoby), [Sólides](https://solides.com.br/), and [Quickin](https://www.quickin.io/) (all collected via public endpoints by VagaXcore).
+- **Global and remote tech ATS platforms:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/), and SAP SuccessFactors.
+
+Read the full guide and research table in [docs/ATS.en.md](docs/ATS.en.md).
+
+</details>
+
+### What VagaXcore does and does not do
+
+| What it does | What it does not do |
+| --- | --- |
+| Collects public no-login listings and enriches details with local cache (`fetch_detail()`). | No mass auto-apply or automated application submission. |
+| Strips hidden HTML, invisible characters, and prompt-injection text (`posting_guard`). | No dishonest keyword stuffing or fabricated resume skills. |
+| Groups identical multi-city postings onto the highest-Fit card (`+N cidade(s)`). | No logged-in LinkedIn cookie scraping (`li_at`). |
+| Evaluates **the job for you** (0 to 100) with open rules and editable preferences. | Does not simulate proprietary ATS algorithms or score candidates punitively. |
+| Parses selectable-text PDF, DOCX, TXT, and Markdown resumes locally with a readability check. | No built-in OCR for photos or scanned PDFs. |
+
+---
+
 ## How it works
 
-```text
-Public sources -> posting_guard (sanitization) -> Deduplication + multi-city grouping
--> Filters (level, work model, contract, age window) -> Freshness -> Fit (0 to 100) -> Local UI
-```
+1. **Collects** postings from the public sources you chose.
+2. **Cleans** text hidden in postings and merges repeated ones, including the same job in several cities.
+3. **Filters** by level, work model, contract, and date.
+4. **Evaluates** each job with the Fit, from 0 to 100, and explains the score.
+5. **Shows** the result on local screens in your browser.
 
 ### Project structure and architecture
 
