@@ -23,7 +23,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
-[Leia em Português](README.md) · [Overview](#overview) · [Install](#getting-started) · [How it works](#how-it-works) · [ATS](#what-is-an-ats-and-why-it-matters) · [FAQ](#frequently-asked-questions-faq) · [Security](#security-and-privacy)
+[Leia em Português](README.md) · [Overview](#overview) · [Install](#getting-started) · [How it works](#how-it-works) · [Architecture](#project-structure-and-architecture) · [ATS](#what-is-an-ats-and-why-it-matters) · [FAQ](#frequently-asked-questions-faq) · [Security](#security-and-privacy)
 
 ## Overview
 
@@ -37,11 +37,11 @@ Searching for a job or internship already demands enough time, planning, and ene
 
 | Screen | What it provides |
 | --- | --- |
-| **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
-| **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, `+N cidade(s)` multi-city grouping badges, **Prioridade de ação** sorting, and the **Raio-X do Fit** modal. |
-| **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
-| **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
-| **Configurar** | Browser-based first-run setup (auto-redirects when `data/config.yml` is absent) and ongoing editing of resume upload (`.pdf`/`.txt`/`.md`), seniority levels (internship, trainee, junior, mid, senior), work model (remote, hybrid, on-site, or any), contract type (internship, trainee, CLT, PJ, or any), tracks, cities, and sources. |
+| <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
+| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, `+N cidade(s)` multi-city grouping badges, **Prioridade de ação** sorting, and the **Raio-X do Fit** modal. |
+| <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
+| <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
+| <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Browser-based first-run setup (auto-redirects when `data/config.yml` is absent) and ongoing editing of resume upload (`.pdf`/`.txt`/`.md`), seniority levels (internship, trainee, junior, mid, senior), work model (remote, hybrid, on-site, or any), contract type (internship, trainee, CLT, PJ, or any), tracks, cities, and sources. |
 
 <details>
 <summary><strong>View more screens (Raio-X do Fit, Applications Kanban, Market, and Configurar)</strong></summary>
@@ -343,6 +343,57 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
 ```text
 Public sources -> posting_guard (sanitization) -> Deduplication + multi-city grouping
 -> Filters (level, work model, contract, age window) -> Freshness -> Fit (0 to 100) -> Local UI
+```
+
+### System mind map
+
+```mermaid
+mindmap
+  root((VagaXcore))
+    Public sources
+      Gupy and Sólides MCP
+      Quickin and Catho
+      LinkedIn guest search
+      Indeed and Glassdoor
+      ProgramaThor and MeuHome
+    Local engine
+      posting_guard
+      Deduplication and multi-city
+      Work model and freshness
+      Fit 0 to 100
+    5 local screens
+      Hoje
+      Vagas and Raio-X
+      Candidaturas Kanban
+      Mercado and Gaps
+      Configurar
+    Privacy and control
+      100% local in data/
+      No mandatory login
+      No auto-apply
+      Plugins and schemas v1
+```
+
+### Project structure and architecture
+
+```text
+vagaxcore/
+├── src/vagaxcore/
+│   ├── cli.py           # vagaxcore / vcore CLI: init, doctor, run, serve, and schedule
+│   ├── pipeline.py      # Orchestration: collect, posting_guard, dedup, filter, Fit, and render
+│   ├── core/            # Config, cache, filelock, posting_guard, freshness, health, plugins, scheduler
+│   ├── sources/         # No-login public collectors, BYOK linkedin_posts, modality, employer_page
+│   ├── scoring/         # Level-parameterized Fit engine (0 to 100), scorer.py, and semantic.py
+│   ├── onboarding/      # Local CV parser (.pdf/.txt/.md) and vcore init wizard
+│   └── web/             # Hardened Flask server, static CSS/JS, and 5 screen templates
+├── packs/
+│   └── tech-br.yml      # Curated PT/EN Technology and Cybersecurity pack
+├── examples/            # Fictional personas: tech-junior, tech-estagio, and tech-seguranca
+├── docs/                # ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, icons, and screenshots
+├── tests/               # pytest suite: scoring, security, sources, setup, and plugins
+├── Dockerfile           # Optional isolated image (non-root, read_only)
+├── docker-compose.yml   # Local container execution bound to 127.0.0.1:7433
+└── data/                # Created at runtime (gitignored): profile, jobs, and applications
 ```
 
 ### Transparent Fit breakdown (0 to 100)
