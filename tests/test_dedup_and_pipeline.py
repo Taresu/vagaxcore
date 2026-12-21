@@ -283,3 +283,71 @@ def test_group_multicity_collapses_cities_and_keeps_protected_ids() -> None:
     assert grouped[0]["multi_city_locations"] == ["Campinas, SP"]
     assert grouped[0]["multi_city_variants"][0]["id"] == "g_cps"
     assert "g_cps" in grouped[0]["also_ids"]
+
+
+def test_rerender_restores_filtered_jobs_and_applies_manual_modality_override(tmp_path: Path) -> None:
+    import yaml
+
+    from vagaxcore.core.storage import read_json, write_json
+
+    data_dir = tmp_path / "data"
+    out_dir = data_dir / "output"
+    out_dir.mkdir(parents=True)
+    base_cfg = yaml.safe_load((REPO_ROOT / "examples" / "tech-junior" / "config.yml").read_text(encoding="utf-8"))
+    base_cfg["search"]["enrich_details"] = False
+    (data_dir / "config.yml").write_text(yaml.safe_dump(base_cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    (data_dir / "candidate_profile.yml").write_text(
+        (REPO_ROOT / "examples" / "tech-junior" / "candidate_profile.yml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    write_json(
+        out_dir / "jobs.json",
+        [
+            {
+                "id": "job_remote",
+                "source": "Gupy",
+                "title": "Desenvolvedor Backend Python Júnior",
+                "company": "NuvemSul",
+                "location": "Remoto",
+                "modality": "remoto",
+                "description": "Python, FastAPI, SQL e Docker.",
+                "url": "https://example.com/r1",
+            },
+            {
+                "id": "job_onsite",
+                "source": "Gupy",
+                "title": "Desenvolvedor Backend Python Júnior",
+                "company": "FabricaTech",
+                "location": "Recife, PE",
+                "modality": "presencial",
+                "description": "Python, FastAPI, SQL e Docker.",
+                "url": "https://example.com/p1",
+            },
+        ],
+    )
+
+    # 1. Restrict to remote only -> onsite job is dropped, raw_jobs.json preserves both.
+    base_cfg["search"]["preferred_modalities"] = ["remoto"]
+    (data_dir / "config.yml").write_text(yaml.safe_dump(base_cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    run_pipeline(data_dir, rerender=True, open_browser=False)
+    jobs_after_remote = read_json(out_dir / "jobs.json", [])
+    assert [j["id"] for j in jobs_after_remote] == ["job_remote"]
+    assert (out_dir / "raw_jobs.json").exists()
+
+    # 2. Switch back to "Tanto faz" ([]) -> onsite job reappears without rescraping!
+    base_cfg["search"]["preferred_modalities"] = []
+    (data_dir / "config.yml").write_text(yaml.safe_dump(base_cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    run_pipeline(data_dir, rerender=True, open_browser=False)
+    jobs_after_any = read_json(out_dir / "jobs.json", [])
+    assert {j["id"] for j in jobs_after_any} == {"job_remote", "job_onsite"}
+
+    # 3. Override onsite job modality manually to "remoto" and filter remote-only -> both kept with score updated.
+    write_json(data_dir / "job_modalities.json", {"job_onsite": "remoto"})
+    base_cfg["search"]["preferred_modalities"] = ["remoto"]
+    (data_dir / "config.yml").write_text(yaml.safe_dump(base_cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    run_pipeline(data_dir, rerender=True, open_browser=False)
+    jobs_after_override = {j["id"]: j for j in read_json(out_dir / "jobs.json", [])}
+    assert set(jobs_after_override) == {"job_remote", "job_onsite"}
+    assert jobs_after_override["job_onsite"]["modality"] == "remoto"
+    assert jobs_after_override["job_onsite"]["modality_source"] == "manual"
+    assert jobs_after_override["job_onsite"]["location_score"] == 20

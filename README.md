@@ -331,7 +331,8 @@ Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computado
    ```bash
    tailscale serve --bg 7433
    ```
-3. Abra a URL HTTPS exibida no celular com o Tailscale ativo. Para desativar: `tailscale serve reset`.
+3. Adicione o domínio exibido em `server.allowed_hosts` no `data/config.yml` (ex.: `allowed_hosts: ["sua-maquina.sua-tailnet.ts.net"]`) e reinicie o servidor (hosts desconhecidos são bloqueados por padrão contra *DNS rebinding*).
+4. Abra a URL HTTPS exibida no celular com o Tailscale ativo. Para desativar: `tailscale serve reset`.
 
 </details>
 

@@ -23,7 +23,7 @@ from flask import Flask, Response, jsonify, redirect, render_template, request
 
 from vagaxcore.core import funnel_calibration, plugins, schemas, source_health
 from vagaxcore.core.applications import STATUSES, ApplicationStore
-from vagaxcore.core.config import list_packs, load_config, load_pack, validate_config
+from vagaxcore.core.config import assemble_config, list_packs, load_config, load_pack, validate_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.onboarding import wizard
@@ -46,6 +46,8 @@ _INTERNAL_NETS = (
 )
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
 _DESKTOP_ONLY_PATHS = frozenset({"/api/open-config"})
+_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+_ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
 _MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024
 _AFFIRMATIVE_OPTIONS = (
@@ -150,6 +152,7 @@ def create_app(
     data_dir: Path | str,
     *,
     auto_reload_templates: bool = True,
+    allow_lan_ips: bool = False,
     extra_blueprints: list[Any] | None = None,
     extra_tabs: list[dict[str, str]] | None = None,
     include_entry_points: bool = True,
@@ -290,16 +293,21 @@ def create_app(
     def _security_guard():
         scfg = _server_cfg()
         allowed_hosts = {str(h).lower() for h in (scfg.get("allowed_hosts") or []) if str(h).strip()}
+        try:
+            host = (urlparse(f"//{request.host}").hostname or "").lower()
+        except ValueError:
+            host = ""
         if allowed_hosts:
-            try:
-                host = (urlparse(f"//{request.host}").hostname or "").lower()
-            except ValueError:
-                host = ""
-            local_ok = _is_local_desktop() and host in ("localhost", "127.0.0.1", "::1")
-            if host not in allowed_hosts and not local_ok:
-                if request.path.startswith("/api/"):
-                    return jsonify({"error": "Host não permitido."}), 403
-                return "Acesso negado.", 403
+            host_ok = host in allowed_hosts or (_is_local_desktop() and host in _LOOPBACK_HOSTS)
+        else:
+            lan_enabled = bool(allow_lan_ips or scfg.get("allow_lan", False))
+            host_ok = host in _LOOPBACK_HOSTS or (
+                lan_enabled and not _is_public_request() and _is_internal_ip(host)
+            )
+        if not host_ok:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Host não permitido."}), 403
+            return "Acesso negado.", 403
 
         if scfg.get("internal_only") and (request.headers.get("Cf-Connecting-Ip") or not _is_internal_ip(_client_ip())):
             if request.path.startswith("/api/"):
@@ -819,18 +827,33 @@ def create_app(
             if isinstance(payload.get("preferred_modalities"), list)
             else []
         )
+        if any(m not in wizard.MODALITY_PREF_MAP and m not in _ANY_PREFERENCE_TOKENS for m in preferred_modalities):
+            return jsonify({"error": "Modalidade preferida inválida."}), 400
         preferred_contracts = (
             [str(c).strip().lower() for c in payload["preferred_contracts"] if str(c).strip()][:5]
             if isinstance(payload.get("preferred_contracts"), list)
             else []
         )
+        if any(c not in wizard.CONTRACT_PREF_MAP and c not in _ANY_PREFERENCE_TOKENS for c in preferred_contracts):
+            return jsonify({"error": "Tipo de contrato preferido inválido."}), 400
 
         display_name = str(payload.get("display_name") or "Candidato(a)").strip()[:120] or "Candidato(a)"
         city = str(payload.get("city") or "São Paulo").strip()[:80] or "São Paulo"
         state_code = str(payload.get("state_code") or "SP").strip()[:4] or "SP"
         metro_cities = [str(c).strip()[:80] for c in (payload.get("metro_cities") or []) if str(c).strip()][:20]
         raw_tracks = [str(t).strip() for t in (payload.get("tracks") or []) if str(t).strip()][:12]
-        tracks = wizard._normalize_tracks(raw_tracks) if raw_tracks else ["backend", "fullstack"]
+        valid_track_keys = {
+            str(t.get("key") or "").strip().lower()
+            for t in (pack.get("tracks") or [])
+            if isinstance(t, dict) and t.get("key")
+        }
+        if raw_tracks:
+            tracks = wizard._normalize_tracks(raw_tracks)
+            invalid_tracks = [t for t in tracks if t not in valid_track_keys]
+            if invalid_tracks:
+                return jsonify({"error": "Trilha inválida para o pack selecionado."}), 400
+        else:
+            tracks = ["backend", "fullstack"]
         skills = list(dict.fromkeys(str(s).strip()[:80] for s in (payload.get("skills") or []) if str(s).strip()))[:100]
         extra_exclusions = [str(e).strip()[:80] for e in (payload.get("extra_exclusions") or []) if str(e).strip()][:40]
         affirmative_groups = [str(a).strip().lower()[:30] for a in (payload.get("affirmative_groups") or []) if str(a).strip()][:10]
@@ -883,18 +906,22 @@ def create_app(
             if existing_profile.get("concepts"):
                 profile["concepts"] = existing_profile["concepts"]
 
+        # Validate the assembled config BEFORE writing anything to disk.
+        try:
+            assembled = assemble_config(config, profile, data_dir=resolved_dir, pack_data=pack)
+        except ValueError:
+            return jsonify({"error": "Configuração inválida. Nenhum arquivo foi alterado."}), 400
+        errors = validate_config(assembled)
+        if errors:
+            return jsonify({"error": "Configuração inválida. Nenhum arquivo foi alterado."}), 400
+
         config_path = resolved_dir / "config.yml"
         profile_path = resolved_dir / "candidate_profile.yml"
         atomic_write_text(config_path, yaml.safe_dump(config, allow_unicode=True, sort_keys=False))
         atomic_write_text(profile_path, yaml.safe_dump(profile, allow_unicode=True, sort_keys=False))
 
-        loaded = load_config(resolved_dir)
-        errors = validate_config(loaded)
-        if errors:
-            return jsonify({"error": "Configuração inválida após salvar. Revise os campos informados."}), 400
-
         rerendered = False
-        if _load_jobs():
+        if _load_jobs() or (output_dir / "raw_jobs.json").exists():
             try:
                 run_pipeline(resolved_dir, rerender=True, open_browser=False)
                 rerendered = True
@@ -993,6 +1020,7 @@ def run_server(
             daemon=True,
         ).start()
 
-    app = create_app(resolved, auto_reload_templates=reload_watch)
+    allow_lan_ips = bind_host in ("0.0.0.0", "::") or bool(scfg.get("allow_lan", False))  # noqa: S104
+    app = create_app(resolved, auto_reload_templates=reload_watch, allow_lan_ips=allow_lan_ips)
     print(f"VagaXcore server -> http://{bind_host}:{bind_port}")
     app.run(host=bind_host, port=bind_port, debug=False)

@@ -239,3 +239,55 @@ def test_vagas_renders_priority_sort_controls_and_multicity_badge(tmp_path: Path
     assert "/static/job_priority.js" in html
     assert "+2 cidade(s)" in html
     assert "Campinas, SP" in html
+
+
+def test_dns_rebinding_host_header_blocked_by_default(tmp_path: Path) -> None:
+    data_dir = _seed_data_dir(tmp_path)
+    app = create_app(data_dir)
+    client = app.test_client()
+
+    # Unknown Host headers are blocked by default on both reads and mutations.
+    for bad_host in ("evil.attacker.example:7433", "127.0.0.1.nip.io:7433"):
+        assert client.get("/", headers={"Host": bad_host}).status_code == 403
+        assert client.get("/api/jobs", headers={"Host": bad_host}).status_code == 403
+        assert (
+            client.put(
+                "/api/applications/gupy_1",
+                json={"status": "saved"},
+                headers={"Host": bad_host},
+            ).status_code
+            == 403
+        )
+
+    # Loopback hosts remain allowed.
+    for good_host in ("localhost:7433", "127.0.0.1:7433", "[::1]:7433"):
+        assert client.get("/api/jobs", headers={"Host": good_host}).status_code == 200
+
+    # Numeric private LAN IPs are allowed only when allow_lan_ips=True, while DNS names stay blocked.
+    lan_app = create_app(data_dir, allow_lan_ips=True)
+    lan_client = lan_app.test_client()
+    assert lan_client.get("/api/jobs", headers={"Host": "192.168.15.13:7435"}).status_code == 200
+    assert lan_client.get("/api/jobs", headers={"Host": "evil.attacker.example:7435"}).status_code == 403
+    assert (
+        lan_client.get(
+            "/api/jobs",
+            headers={"Host": "192.168.15.13:7435", "Cf-Connecting-Ip": "203.0.113.10"},
+        ).status_code
+        == 403
+    )
+
+    # Explicit server.allowed_hosts allows that exact hostname and blocks others.
+    cfg_path = data_dir / "config.yml"
+    cfg_text = cfg_path.read_text(encoding="utf-8")
+    cfg_path.write_text(
+        cfg_text.replace("  allow_lan: false", '  allow_lan: false\n  allowed_hosts:\n    - "mybox.tailnet.ts.net"'),
+        encoding="utf-8",
+    )
+    tail_app = create_app(data_dir)
+    tail_client = tail_app.test_client()
+    assert (
+        tail_client.get("/health", headers={"Host": "mybox.tailnet.ts.net"}).status_code == 200
+    )
+    assert (
+        tail_client.get("/health", headers={"Host": "other.tailnet.ts.net"}).status_code == 403
+    )

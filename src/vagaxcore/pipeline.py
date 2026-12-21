@@ -1077,6 +1077,27 @@ def _collect_hooks(
     return merged
 
 
+def _apply_manual_modalities(jobs: list[dict[str, Any]], overrides: Any) -> list[dict[str, Any]]:
+    """Apply user-saved manual modality overrides from ``job_modalities.json``."""
+    if not isinstance(overrides, dict) or not overrides:
+        return jobs
+    valid = {"remoto", "hibrido", "presencial"}
+    updated: list[dict[str, Any]] = []
+    for job in jobs:
+        job_id = str(job.get("id") or "")
+        raw_override = str(overrides.get(job_id) or "").strip().lower()
+        if raw_override in valid:
+            updated.append({
+                **job,
+                "modality": raw_override,
+                "modality_source": "manual",
+                "modality_confidence": "high",
+            })
+        else:
+            updated.append(job)
+    return updated
+
+
 def run_pipeline(
     data_dir: Path,
     *,
@@ -1100,14 +1121,20 @@ def run_pipeline(
     cache = SourceCache(cache_dir)
     app_store = ApplicationStore(resolved / "applications.json")
     protected_ids = set(app_store.all().keys())
+    manual_modalities = read_json(resolved / "job_modalities.json", {})
     jobs_path = output_dir / "jobs.json"
+    raw_jobs_path = output_dir / "raw_jobs.json"
     active_hooks = _collect_hooks(hooks)
 
     raw_jobs: list[dict[str, Any]]
     raw_health: list[dict[str, Any]]
     if rerender:
-        prior = read_json(jobs_path, [])
-        raw_jobs = schemas.extract_jobs_list(prior)
+        if raw_jobs_path.exists():
+            raw_jobs = schemas.extract_jobs_list(read_json(raw_jobs_path, []))
+        else:
+            raw_jobs = schemas.extract_jobs_list(read_json(jobs_path, []))
+            if raw_jobs:
+                write_json(raw_jobs_path, raw_jobs)
         raw_health = []
     else:
         sources = get_sources(selected_sources)
@@ -1116,6 +1143,8 @@ def run_pipeline(
 
     deduped = deduplicate(raw_jobs)
     deduped = [posting_guard.sanitize_job(job) for job in deduped]
+    if not rerender:
+        write_json(raw_jobs_path, deduped)
     deduped = [modality.fill_modality(job) for job in deduped]
     if resolve_employer and deduped:
         deduped, _ = employer_page.fill_from_employer(
@@ -1124,6 +1153,7 @@ def run_pipeline(
             cache_path=cache_dir / "employer_modality.json",
         )
         deduped = [modality.fill_modality(job) for job in deduped]
+    deduped = _apply_manual_modalities(deduped, manual_modalities)
 
     for hook in active_hooks["post_dedup"]:
         deduped = list(hook(deduped, config))
@@ -1144,6 +1174,7 @@ def run_pipeline(
             max_fetch=max_detail_fetch,
         )
         filtered = [modality.fill_modality(posting_guard.sanitize_job(job)) for job in filtered]
+        filtered = _apply_manual_modalities(filtered, manual_modalities)
 
     freshness.annotate(filtered, resolved / "first_seen.observations.json")
     scored = score_all(filtered, config, dropped=dropped, protected_ids=protected_ids)

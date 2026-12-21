@@ -331,7 +331,8 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
    ```bash
    tailscale serve --bg 7433
    ```
-3. Open the private HTTPS URL on your phone with Tailscale active. To turn it off: `tailscale serve reset`.
+3. Add the printed hostname to `server.allowed_hosts` in `data/config.yml` (for example `allowed_hosts: ["your-machine.your-tailnet.ts.net"]`) and restart the server (unknown `Host` headers are rejected by default against DNS rebinding).
+4. Open the private HTTPS URL on your phone with Tailscale active. To turn it off: `tailscale serve reset`.
 
 </details>
 
