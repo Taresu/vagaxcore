@@ -21,10 +21,14 @@
           Atualizado em {{ generated_at or 'sem coleta ainda' }}
         </p>
       </div>
-      <div>
+      <div class="header-actions">
+        {% if is_local_desktop %}
+        <button type="button" class="btn" id="btn-run-now">Buscar vagas agora</button>
+        {% endif %}
         <a class="btn btn-primary" href="/vagas">Explorar todas as vagas ({{ jobs_count }})</a>
       </div>
     </header>
+    <p id="run-status-msg" class="subtitle" role="status" aria-live="polite" hidden style="margin-bottom:14px"></p>
 
     <div class="disclaimer">
       <strong>Triagem transparente ATS-aware:</strong> o Fit (0–100) avalia a compatibilidade da <em>vaga para o seu perfil</em> com base em evidências locais. Ele <em>não</em> simula algoritmos proprietários de ATS nem funciona como score punitivo de candidatos. Sem auto-apply, sem spam.
@@ -114,7 +118,12 @@
       {% else %}
         <div class="empty-state">
           <p><strong>Nenhuma vaga triada ainda.</strong></p>
+          {% if is_local_desktop %}
+          <p>Clique no botão abaixo para buscar vagas nas fontes públicas configuradas (100% local, sem login).</p>
+          <p style="margin-top:12px"><button type="button" class="btn btn-primary" id="btn-run-empty">Buscar vagas agora</button></p>
+          {% else %}
           <p>Execute <code>vcore run</code> no terminal para coletar vagas nas fontes configuradas (100% local, sem login).</p>
+          {% endif %}
         </div>
       {% endif %}
     </section>
@@ -145,6 +154,56 @@
         showToast('Inicie o servidor (vcore serve) para salvar alterações.');
       }
     }
+
+    async function triggerRun(btn) {
+      const statusEl = document.getElementById('run-status-msg');
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.textContent = 'Iniciando coleta local de vagas...';
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/run', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok && res.status !== 409) {
+          statusEl.textContent = data.error || 'Não foi possível iniciar a coleta.';
+          if (btn) btn.disabled = false;
+          return;
+        }
+        statusEl.textContent = 'Coletando e avaliando vagas nas fontes públicas. A página será atualizada ao concluir...';
+        const poll = async () => {
+          try {
+            const stRes = await fetch('/api/run/status');
+            if (!stRes.ok) {
+              if (btn) btn.disabled = false;
+              return;
+            }
+            const st = await stRes.json();
+            if (st.running) {
+              setTimeout(poll, 2000);
+              return;
+            }
+            if (btn) btn.disabled = false;
+            if (st.ok) {
+              statusEl.textContent = `Coleta concluída: ${st.kept} vagas mantidas (${st.recommended} com Fit >= 75). Atualizando...`;
+              window.location.reload();
+            } else {
+              statusEl.textContent = st.error || 'Falha ao executar a coleta.';
+            }
+          } catch (_err) {
+            if (btn) btn.disabled = false;
+            statusEl.textContent = 'Erro ao acompanhar o status da coleta.';
+          }
+        };
+        setTimeout(poll, 1500);
+      } catch (_err) {
+        if (btn) btn.disabled = false;
+        statusEl.textContent = 'Erro ao comunicar com o servidor local.';
+      }
+    }
+    ['btn-run-now', 'btn-run-empty'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => triggerRun(el));
+    });
 
     (async function checkReleaseUpdate() {
       const banner = document.getElementById('update-banner');
