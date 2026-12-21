@@ -136,3 +136,25 @@ def test_linkedin_posts_skips_cleanly_without_byok_key() -> None:
     jobs = linkedin_posts.fetch({"sources": {"linkedin_posts": {"enabled": True}}}, env={})
     assert jobs == []
     assert linkedin_posts.LAST_STATS["status"] == "skipped"
+
+
+def test_linkedin_public_extract_apply_url_parses_comments_without_regex() -> None:
+    from bs4 import BeautifulSoup
+
+    standard = BeautifulSoup(
+        '<code id="applyUrl"><!--"https://empresa.gupy.io/job/123"--></code>',
+        "html.parser",
+    )
+    assert linkedin_public.extract_apply_url(standard) == "https://empresa.gupy.io/job/123"
+
+    bang_close = BeautifulSoup(
+        '<code id="applyUrl"><!--"https://empresa.gupy.io/job/456"--!></code>',
+        "html.parser",
+    )
+    assert linkedin_public.extract_apply_url(bang_close) == "https://empresa.gupy.io/job/456"
+
+    plain = BeautifulSoup(
+        '<code id="applyUrl">"https://empresa.gupy.io/job/789"</code>',
+        "html.parser",
+    )
+    assert linkedin_public.extract_apply_url(plain) == "https://empresa.gupy.io/job/789"

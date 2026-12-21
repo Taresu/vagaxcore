@@ -10,7 +10,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 
 from vagaxcore.core.query_catalog import or_groups, queries_for_source
 from vagaxcore.core.storage import read_json, write_json
@@ -191,7 +191,8 @@ def _unwrap_external_url(raw: str) -> str:
 def extract_apply_url(soup: BeautifulSoup) -> str:
     code_el = soup.select_one("code#applyUrl")
     if code_el is not None:
-        raw = re.sub(r"^<!--\s*|\s*-->$", "", code_el.decode_contents().strip())
+        comment = code_el.find(string=lambda text: isinstance(text, Comment))
+        raw = str(comment).strip() if comment is not None else code_el.get_text(" ", strip=True)
         resolved = _unwrap_external_url(raw)
         if resolved:
             return resolved

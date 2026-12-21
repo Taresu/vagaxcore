@@ -415,8 +415,8 @@ def create_app(data_dir: Path | str, *, auto_reload_templates: bool = True) -> F
                 payload["priority_evidence"] = evidence
         try:
             record = app_store.update(job_id, payload)
-        except ValueError as exc:
-            return jsonify({"error": str(exc)}), 400
+        except ValueError:
+            return jsonify({"error": "Dados de candidatura inválidos."}), 400
         _log_activity({
             "action": "status",
             "job_id": job_id,

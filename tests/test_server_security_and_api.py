@@ -186,3 +186,15 @@ def test_template_auto_reload_respects_flag(tmp_path: Path) -> None:
     app_disabled = create_app(data_dir, auto_reload_templates=False)
     assert app_disabled.config["TEMPLATES_AUTO_RELOAD"] is False
     assert app_disabled.jinja_env.auto_reload is False
+
+
+def test_application_update_validation_error_uses_static_message(tmp_path: Path) -> None:
+    data_dir = _seed_data_dir(tmp_path)
+    app = create_app(data_dir)
+    client = app.test_client()
+    resp = client.put(
+        "/api/applications/gupy_1",
+        json={"status": "saved", "note": 12345},
+    )
+    assert resp.status_code == 400
+    assert resp.get_json() == {"error": "Dados de candidatura inválidos."}
