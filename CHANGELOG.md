@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Overhauled `README.md` and `README.en.md` for SEO, GEO, and AEO while preserving the centered ASCII art banner: fixed heading hierarchy, added Release badge and anchor ToC, moved the first screenshot above the fold, surfaced a comparison table and key ATS research metrics outside collapsed toggles, documented `posting_guard`, `fetch_detail()`, multi-city grouping, `senior` mode, and `examples/tech-seguranca/`, prioritized browser-first `/configurar` setup, added a direct FAQ section, and updated GitHub repository topics to 20 high-intent tags.
+
 ## [0.3.1] - 2026-12-21
 
 ### Changed
