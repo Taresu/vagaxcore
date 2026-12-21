@@ -9,7 +9,7 @@ from typing import Any
 from pypdf import PdfReader
 from pypdf.errors import FileNotDecryptedError, PdfReadError
 
-from vagaxcore.core.query_catalog import SkillMatcher, skill_vocabulary
+from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
 
 
 def _fold(text: str) -> str:
@@ -78,7 +78,7 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
     # Record only skills the CV names; umbrella skills are derived when scoring.
     matcher = SkillMatcher(pack)
     skill_scores: dict[str, int] = {}
-    for kw in skill_vocabulary(pack):
+    for kw in resume_vocabulary(pack):
         canonical = canonical_map.get(_fold(kw), kw)
         variants = groups.get(canonical, [kw])
         hits = sum(matcher.count(folded, v) for v in variants)

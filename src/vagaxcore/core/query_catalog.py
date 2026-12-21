@@ -122,6 +122,15 @@ def skill_vocabulary(config: dict[str, Any]) -> list[str]:
     return values
 
 
+def resume_vocabulary(config: dict[str, Any]) -> list[str]:
+    """Return what a resume can evidence: every skill plus the known certifications."""
+    values: list[str] = []
+    seen: set[str] = set()
+    for term in (*skill_vocabulary(config), *(config.get("certifications") or [])):
+        _append_unique(values, seen, term)
+    return values
+
+
 def with_umbrella_skills(skills: list[str], config: dict[str, Any]) -> list[str]:
     """Add the umbrella skills evidenced by ``skills`` (Wazuh evidences SIEM, not QRadar)."""
     synonyms = _synonyms(config)
@@ -144,7 +153,7 @@ class SkillMatcher:
     def __init__(self, config: dict[str, Any]) -> None:
         self._config = config
         self._synonyms = _synonyms(config)
-        self._names = {_normalize(term) for term in skill_vocabulary(config)} | set(self._synonyms)
+        self._names = {_normalize(term) for term in resume_vocabulary(config)} | set(self._synonyms)
         self._context = {
             _normalize(term): [_normalize(hint) for hint in hints or []]
             for term, hints in (config.get("ambiguous_terms") or {}).items()

@@ -117,3 +117,62 @@ def test_specific_technology_covers_its_base(skill: str, requested: str) -> None
 
 def test_base_skill_named_inside_a_member_of_its_family_still_counts() -> None:
     assert _score(["sql"], "Exigimos SQL Server.")["covered_terms"] == ["sql"]
+
+
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [
+        ("ISO/IEC 27001", "iso 27001"),
+        ("PCI DSS", "pci-dss"),
+        ("IPS/IDS", "ids/ips"),
+        ("OAuth 2.0", "oauth2"),
+        ("OpenID Connect", "oidc"),
+        ("análise forense", "dfir"),
+        ("firewalls NGFW", "firewall"),
+        ("testes de intrusão", "pentest"),
+        ("inteligência de ameaças", "threat intelligence"),
+        ("desenvolvimento seguro", "secure coding"),
+        ("Data Loss Prevention", "dlp"),
+        ("análise de logs", "análise de logs"),
+        ("playbooks e runbooks", "playbooks"),
+        ("regras de detecção", "engenharia de detecção"),
+        ("correlação de eventos", "correlação de eventos"),
+        ("indicadores de comprometimento", "ioc"),
+        ("Cyber Kill Chain", "cyber kill chain"),
+        ("análise de malware", "análise de malware"),
+        ("princípio do menor privilégio", "menor privilégio"),
+        ("programas de conscientização em segurança", "conscientização em segurança"),
+        ("criptografia", "criptografia"),
+        ("certificados digitais", "pki"),
+        ("API Security", "api security"),
+        ("SGSI", "sgsi"),
+        ("Microsoft Purview", "microsoft purview"),
+        ("Conditional Access", "conditional access"),
+        ("servidores Windows", "windows"),
+    ],
+)
+def test_cv_import_recognizes_security_requirements(written: str, expected: str) -> None:
+    assert expected in _cv_skills(f"Experiência com {written}.")
+
+
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [("CompTIA Security+", "comptia security+"), ("CISSP", "cissp"), ("SC-200", "sc-200"), ("OSCP", "oscp")],
+)
+def test_cv_import_recognizes_certifications(written: str, expected: str) -> None:
+    assert expected in _cv_skills(f"Certificação {written}.")
+
+
+def test_certification_counts_as_evidence_when_the_profile_has_it() -> None:
+    assert _score(["cissp"], "Desejável CISSP.")["covered_terms"] == ["cissp"]
+
+
+def test_missing_certification_is_not_a_gap() -> None:
+    job = _score(["siem"], "Exigimos SIEM. Desejável CISSP, CEH e CompTIA Security+.")
+    assert job["covered_terms"] == ["siem"]
+    assert job["gaps"] == []
+
+
+@pytest.mark.parametrize(("written", "expected"), [("ITIL Foundation", "itil"), ("Burp", "burp suite")])
+def test_common_short_forms_are_recognized(written: str, expected: str) -> None:
+    assert expected in _cv_skills(f"Experiência com {written}.")
