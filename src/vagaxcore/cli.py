@@ -181,7 +181,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--pack", default="tech-br", help="Pack de área (padrão: tech-br)")
     p_init.add_argument("--cv", help="Caminho opcional de currículo (.pdf, .txt ou .md)")
     p_init.add_argument("--name", help="Nome ou apelido do perfil")
-    p_init.add_argument("--level", help="Nível alvo: estagio, junior ou pleno")
+    p_init.add_argument("--level", help="Nível alvo: estagio, trainee, junior, pleno ou senior")
     p_init.add_argument("--city", help="Cidade principal")
     p_init.add_argument("--state", help="Sigla do estado (UF)")
     p_init.add_argument("--tracks", help="Trilhas separadas por vírgula (ex: backend,data_ai)")

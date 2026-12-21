@@ -3,8 +3,10 @@ from __future__ import annotations
 import io
 from pathlib import Path
 
+from vagaxcore import pipeline
 from vagaxcore.core.config import load_config
 from vagaxcore.core.storage import write_json
+from vagaxcore.scoring import fit_engine
 from vagaxcore.web.server import create_app
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -129,3 +131,82 @@ def test_web_setup_saves_preferences_preserves_applications_and_blocks_csrf(tmp_
     assert "Preferências locais" in revisit
     assert "Marina Costa" in revisit
     assert "Curitiba" in revisit
+
+
+def test_web_setup_preferences_levels_modalities_and_contracts(tmp_path: Path) -> None:
+    data_dir = tmp_path / "prefs_data"
+    app = create_app(data_dir, include_entry_points=False)
+    client = app.test_client()
+
+    # Multi-level (junior + mid), remote/hybrid only, CLT only.
+    resp = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "display_name": "Diego Ferreira",
+            "target_levels": ["junior", "mid"],
+            "preferred_modalities": ["remoto", "hibrido"],
+            "preferred_contracts": ["clt"],
+            "city": "Curitiba",
+            "state_code": "PR",
+            "tracks": ["backend"],
+            "skills": ["Python", "SQL", "Docker", "Git"],
+        },
+    )
+    assert resp.status_code == 200
+    cfg = load_config(data_dir)
+    assert cfg["profile"]["target_levels"] == ["junior", "mid"]
+    assert cfg["search"]["preferred_modalities"] == ["remoto", "hibrido"]
+    assert cfg["search"]["preferred_contracts"] == ["clt"]
+
+    # Pipeline filters explicit mismatches while preserving unknown modality/contract.
+    dropped: list[dict[str, object]] = []
+    kept = pipeline.filter_jobs(
+        [
+            {"id": "ok_remoto_clt", "title": "Desenvolvedor Python Júnior", "modality": "Remoto", "job_type": "vacancy_type_effective"},
+            {"id": "ok_unknown", "title": "Desenvolvedor Python Pleno", "modality": "", "job_type": ""},
+            {"id": "drop_presencial", "title": "Desenvolvedor Python Júnior", "modality": "Presencial", "job_type": "vacancy_type_effective"},
+            {"id": "drop_pj", "title": "Desenvolvedor Python Pleno", "modality": "Remoto", "job_type": "vacancy_legal_entity"},
+        ],
+        cfg,
+        dropped=dropped,
+    )
+    assert [j["id"] for j in kept] == ["ok_remoto_clt", "ok_unknown"]
+    reasons = {item["id"]: item["reason"] for item in dropped}
+    assert reasons["drop_presencial"] == pipeline.DROP_MODALITY_MISMATCH
+    assert reasons["drop_pj"] == pipeline.DROP_CONTRACT_MISMATCH
+
+    # Both junior and mid earn full 15/15 seniority points when both are selected.
+    jr_pts, jr_cap, _ = fit_engine.level_part({"title": "Desenvolvedor Python Júnior"}, cfg)
+    mid_pts, mid_cap, _ = fit_engine.level_part({"title": "Desenvolvedor Python Pleno"}, cfg)
+    assert (jr_pts, jr_cap) == (15, None)
+    assert (mid_pts, mid_cap) == (15, None)
+
+    # Switching preferences to senior-only activates senior Fit mode and resets to "Tanto faz" ([]).
+    resp_sr = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "display_name": "Diego Ferreira",
+            "target_levels": ["senior"],
+            "preferred_modalities": [],
+            "preferred_contracts": [],
+            "city": "Curitiba",
+            "state_code": "PR",
+            "tracks": ["backend"],
+            "skills": ["Python", "SQL", "Docker", "Git"],
+        },
+    )
+    assert resp_sr.status_code == 200
+    cfg_sr = load_config(data_dir)
+    assert fit_engine.resolve_seniority_mode(cfg_sr) == "senior"
+    assert cfg_sr["search"]["exclude_senior"] is False
+    sr_pts, sr_cap, _ = fit_engine.level_part({"title": "Desenvolvedor Python Sênior"}, cfg_sr)
+    jr_sr_pts, jr_sr_cap, _ = fit_engine.level_part({"title": "Desenvolvedor Python Júnior"}, cfg_sr)
+    assert (sr_pts, sr_cap) == (15, None)
+    assert jr_sr_pts < 10 and jr_sr_cap == 60
+
+    html = client.get("/configurar").get_data(as_text=True)
+    assert 'id="mod-any"' in html
+    assert 'id="contract-any"' in html
+    assert 'value="senior" checked' in html

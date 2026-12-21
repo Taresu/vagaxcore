@@ -57,7 +57,7 @@ Veja a análise completa, tabela de estudos e referências em [docs/ATS.md](docs
 | **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, ordenação por **Prioridade de ação** e o painel **Raio-X do Fit** em cada cartão. |
 | **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
 | **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
-| **Configurar** | Configuração inicial pelo navegador (redireciona automaticamente na primeira vez) e edição posterior de perfil, currículo (`.pdf`/`.txt`/`.md`), trilhas, cidades e fontes sem editar YAML manualmente. |
+| **Configurar** | Configuração inicial pelo navegador (redireciona automaticamente na primeira vez) e edição posterior de perfil, currículo (`.pdf`/`.txt`/`.md`), níveis desejados (estágio, trainee, júnior, pleno, sênior), modalidade (remoto, híbrido, presencial ou tanto faz), contrato (estágio, trainee, CLT, PJ ou tanto faz), trilhas, cidades e fontes sem editar YAML manualmente. |
 
 ## Capturas de tela
 

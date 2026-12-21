@@ -58,6 +58,15 @@ SENIORITY_PROFILES: dict[str, dict[str, tuple[int, int | None, str]]] = {
         "specialist": (5, 65, "Especialista ou liderança: acima do nível pleno."),
         "internship": (2, 45, "Estágio: fora do nível alvo pleno."),
     },
+    "senior": {
+        "senior": (15, None, "Sênior: nível alinhado com o seu objetivo."),
+        "specialist": (13, None, "Especialista ou liderança técnica: próximo do seu nível alvo."),
+        "mid": (10, None, "Pleno: um nível abaixo do alvo sênior; avalie escopo e remuneração."),
+        "unspecified": (9, None, "O título não especifica o nível; confira escopo e requisitos."),
+        "misleading_junior": (8, None, "Título júnior com escopo mais exigente; confira o nível real."),
+        "junior": (4, 60, "Júnior: abaixo do nível alvo sênior."),
+        "internship": (2, 45, "Estágio: fora do nível alvo sênior."),
+    },
 }
 
 DEFAULT_GENERIC_HIGHLIGHT_TERMS = frozenset({
@@ -85,7 +94,7 @@ def _in_text(term: str, text: str) -> bool:
 
 
 def resolve_seniority_mode(config: dict[str, Any]) -> str:
-    """Resolve ``internship``, ``junior``, or ``mid`` mode from config."""
+    """Resolve ``internship``, ``junior``, ``mid``, or ``senior`` mode from config."""
     search = config.get("search") or {}
     if search.get("only_internships"):
         return "internship"
@@ -95,6 +104,8 @@ def resolve_seniority_mode(config: dict[str, Any]) -> str:
     }
     if levels and levels == {"internship"}:
         return "internship"
+    if "senior" in levels and not (levels & {"junior", "trainee", "mid", "internship"}):
+        return "senior"
     if "mid" in levels and "junior" not in levels and "trainee" not in levels:
         return "mid"
     return "junior"
@@ -217,6 +228,21 @@ def level_part(
         seniority_level,
         SENIORITY_PROFILES[mode]["unspecified"],
     )
+    target_levels = {
+        _norm(level)
+        for level in (config.get("profile") or {}).get("target_levels") or []
+    }
+    detected_matches_target = (
+        (seniority_level == "internship" and "internship" in target_levels)
+        or (seniority_level == "junior" and bool(target_levels & {"junior", "trainee"}))
+        or (seniority_level == "mid" and "mid" in target_levels)
+        or (seniority_level == "senior" and "senior" in target_levels)
+    )
+    if detected_matches_target and points < LEVEL_MAX:
+        points = LEVEL_MAX
+        cap = None
+        reason = "Nível alinhado com uma das senioridades selecionadas nas suas preferências."
+
     if seniority_level == "misleading_junior" and mismatch_evidence:
         reason += f" Pontos de atenção: {'; '.join(mismatch_evidence[:3])}."
 
