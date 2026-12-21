@@ -30,6 +30,9 @@ def test_first_run_redirects_home_to_configurar(tmp_path: Path) -> None:
     assert 'class="tab tab-settings active"' in body
     assert 'aria-label="Configurar"' in body
     assert '<span>Configurar</span>' not in body
+    assert 'theme-icon-sun' in body
+    assert 'theme-icon-moon' in body
+    assert '>Tema claro<' not in body
 
 
 def test_parse_cv_upload_accepts_markdown_and_rejects_bad_files(tmp_path: Path) -> None:
