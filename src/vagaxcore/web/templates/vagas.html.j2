@@ -14,7 +14,7 @@
   <main class="container">
     <header class="page-header">
       <div>
-        <h1>Vagas triadas ({{ jobs | length }})</h1>
+        <h1>Vagas triadas (<span id="jobs-total">{{ jobs | length }}</span>)</h1>
         <p class="subtitle">Filtre por trilha, modalidade, fonte, frescor e faixa de Fit.</p>
       </div>
       <div class="header-actions">
@@ -145,6 +145,7 @@
             <option value="rejected">Recusada</option>
             <option value="archived">Arquivada</option>
           </select>
+          {% if job.source == 'Manual' %}<button type="button" class="btn btn-sm btn-danger" data-delete-job="{{ job.id }}" data-title="{{ job.title or '' }}" aria-label="Excluir vaga {{ job.title or '' }}">Excluir</button>{% endif %}
         </div>
 
         <div class="job-desc-box" id="desc-{{ loop.index }}" hidden>
@@ -215,6 +216,20 @@
       </div>
     </form>
     <div id="manual-job-result" hidden style="margin-top:14px"></div>
+  </dialog>
+
+  <dialog class="fit-dialog" id="delete-job-dialog" aria-labelledby="delete-job-title">
+    <h2 id="delete-job-title" style="margin-top:0">Excluir esta vaga avulsa?</h2>
+    <p><strong id="delete-job-name"></strong> sai da sua lista de vagas. Não dá para desfazer.</p>
+    <label class="check-pill" id="delete-job-application" hidden>
+      <input type="checkbox" id="delete-job-remove-application">
+      <span id="delete-job-application-label"></span>
+    </label>
+    <p class="subtitle" id="delete-job-msg" role="alert" style="margin-top:8px"></p>
+    <div class="job-actions" style="justify-content:flex-end">
+      <button type="button" class="btn" id="delete-job-cancel" autofocus>Cancelar</button>
+      <button type="button" class="btn btn-danger" id="delete-job-confirm">Excluir vaga</button>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -377,6 +392,70 @@
         showToast('Erro ao atualizar. Verifique se o servidor local está ativo.');
       }
     }
+
+    (function wireManualJobDeletion() {
+      const byId = (id) => document.getElementById(id);
+      const dialog = byId('delete-job-dialog');
+      const confirmBtn = byId('delete-job-confirm');
+      const alsoApplication = byId('delete-job-remove-application');
+      const STATUS_LABELS = { saved: 'Salvas', shortlisted: 'Prioridade', applied: 'Candidatada', interview: 'Entrevista', offer: 'Proposta', rejected: 'Recusada', archived: 'Arquivada' };
+      let target = null;
+
+      async function ask(button) {
+        target = button;
+        byId('delete-job-name').textContent = button.dataset.title;
+        byId('delete-job-msg').textContent = '';
+        byId('delete-job-application').hidden = true;
+        alsoApplication.checked = false;
+        try {
+          const res = await fetch('/api/applications');
+          if (!res.ok) throw new Error('erro');
+          const application = (await res.json())[button.dataset.deleteJob];
+          if (application) {
+            // Past "Salvas" there may be history worth keeping, so removing it is the user's choice.
+            alsoApplication.checked = application.status === 'saved';
+            byId('delete-job-application-label').textContent = `Tirar também de Candidaturas, com notas e histórico (coluna: ${STATUS_LABELS[application.status] || application.status})`;
+            byId('delete-job-application').hidden = false;
+          }
+        } catch (_err) {
+          showToast('Erro ao consultar as candidaturas. Verifique se o servidor local está ativo.');
+          return;
+        }
+        dialog.showModal();
+      }
+
+      async function remove() {
+        const msg = byId('delete-job-msg');
+        msg.textContent = '';
+        confirmBtn.disabled = true;
+        try {
+          const res = await fetch('/api/jobs/manual/' + encodeURIComponent(target.dataset.deleteJob), {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ remove_application: alsoApplication.checked }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            msg.textContent = data.error || 'Não foi possível excluir a vaga.';
+            return;
+          }
+          target.closest('.job-item').remove();
+          byId('jobs-total').textContent = String(document.querySelectorAll('.job-item').length);
+          applyFilters();
+          dialog.close();
+          byId('btn-open-manual-job').focus();
+          showToast(data.rerendered ? 'Vaga excluída.' : 'Vaga excluída. As outras telas mudam na próxima busca de vagas.');
+        } catch (_err) {
+          msg.textContent = 'Erro ao excluir. Verifique se o servidor local está ativo.';
+        } finally {
+          confirmBtn.disabled = false;
+        }
+      }
+
+      document.querySelectorAll('[data-delete-job]').forEach((button) => button.addEventListener('click', () => ask(button)));
+      byId('delete-job-cancel').addEventListener('click', () => dialog.close());
+      confirmBtn.addEventListener('click', remove);
+    })();
 
     (function wireManualJobAnalyzer() {
       const dialog = document.getElementById('manual-job-dialog');

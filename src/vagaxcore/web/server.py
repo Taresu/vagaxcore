@@ -40,6 +40,7 @@ from vagaxcore.onboarding import wizard
 from vagaxcore.onboarding.cv_parser import inspect_cv_file
 from vagaxcore.pipeline import (
     MANUAL_JOBS_FILE,
+    MANUAL_SOURCE,
     build_market_context,
     evaluate_single_job,
     run_pipeline,
@@ -177,7 +178,7 @@ def _build_manual_job_record(payload: dict[str, Any]) -> tuple[dict[str, Any] | 
     job_id = "manual_" + hashlib.sha256(digest_src.encode("utf-8")).hexdigest()[:12]
     record: dict[str, Any] = {
         "id": job_id,
-        "source": "Manual",
+        "source": MANUAL_SOURCE,
         "title": title,
         "company": company,
         "location": location,
@@ -910,6 +911,29 @@ def create_app(
 
         scored = evaluate_single_job(record, _cfg())
         return jsonify({"ok": True, "job": scored, "rerendered": rerendered}), 201
+
+    @app.route("/api/jobs/manual/<job_id>", methods=["DELETE"])
+    def api_jobs_manual_delete(job_id: str):
+        with run_lock:
+            if run_state["running"]:  # The collection already read this job and would write it back.
+                return jsonify({"error": "Espere a busca de vagas terminar para excluir."}), 409
+        with locked(manual_jobs_path):
+            items = read_json(manual_jobs_path, [])
+            items = items if isinstance(items, list) else []
+            kept = [item for item in items if not (isinstance(item, dict) and item.get("id") == job_id)]
+            if len(kept) == len(items):
+                return jsonify({"error": "Vaga avulsa não encontrada."}), 404
+            write_json(manual_jobs_path, kept)
+
+        payload = request.get_json(silent=True)
+        remove_application = isinstance(payload, dict) and payload.get("remove_application") is True
+        application_removed = remove_application and app_store.remove(job_id)
+        try:
+            run_pipeline(resolved_dir, rerender=True, open_browser=False)
+            rerendered = True
+        except Exception:
+            rerendered = False
+        return jsonify({"deleted": job_id, "application_removed": application_removed, "rerendered": rerendered})
 
     @app.route("/api/setup/parse-cv", methods=["POST"])
     def api_setup_parse_cv():
