@@ -299,3 +299,40 @@ def test_brazil_2026_languages_and_track_queries() -> None:
     assert "governança de dados" in _cv_skills("Projetos de Data Governance e Big Data.")
     assert "ai security" in _cv_skills("Foco em AI/ML Security e prevenção a fraudes.")
     assert "prevenção a fraudes" in _cv_skills("Foco em AI/ML Security e prevenção a fraudes.")
+
+
+def test_pesquisa_2026_brazil_stacks_and_ai_assistants() -> None:
+    cv_text = (
+        "Atuação com TOTVS Protheus (ADVPL), Salesforce CRM, Apex, Lightning Web Components (LWC), "
+        "Clojure, CodeIgniter, VB.NET, Automation Anywhere, Blue Prism, Claude Code, GitHub Copilot, "
+        "Cursor AI, Codex CLI, Gemini Code Assist e Amazon Q Developer."
+    )
+    found = set(_cv_skills(cv_text))
+    assert {
+        "advpl",
+        "salesforce",
+        "apex",
+        "salesforce lightning",
+        "clojure",
+        "codeigniter",
+        "vb.net",
+        "automation anywhere",
+        "blue prism",
+        "claude code",
+        "github copilot",
+        "cursor",
+        "codex cli",
+        "gemini code assist",
+        "amazon q developer",
+    }.issubset(found)
+
+    # Disambiguation: Oracle APEX != Salesforce apex; SQL cursor != Cursor AI
+    assert "apex" not in _cv_skills("Desenvolvimento com Oracle APEX e PL/SQL.")
+    assert "cursor" not in _cv_skills("Declaração de cursor em SQL Server.")
+    assert "copilot" not in _cv_skills("Atuação como copilot de projetos.")
+
+    # Skill family coverage
+    assert "rpa" in _score(["automation anywhere"], "Exigimos RPA.")["covered_terms"]
+    assert "salesforce" in _score(["lwc"], "Exigimos Salesforce.")["covered_terms"]
+    assert "php" in _score(["codeigniter"], "Exigimos PHP.")["covered_terms"]
+    assert "assistentes de ia" in _score(["claude code"], "Desejável assistentes de IA.")["covered_terms"]

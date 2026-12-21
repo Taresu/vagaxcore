@@ -257,6 +257,23 @@ synonyms:
   - ["lead implementer", "27001 lead implementer", "iso 27001 lead implementer"]
   - ["lead auditor", "27001 lead auditor", "iso 27001 lead auditor"]
   - ["aws security specialty", "aws certified security", "aws certified security specialty"]
+  - ["advpl", "totvs protheus", "protheus", "tlpp"]
+  - ["salesforce", "salesforce crm"]
+  - ["apex", "salesforce apex"]
+  - ["salesforce lightning", "lwc", "lightning web components"]
+  - ["clojure"]
+  - ["codeigniter"]
+  - ["vb.net", "visual basic .net"]
+  - ["automation anywhere"]
+  - ["blue prism"]
+  - ["claude code"]
+  - ["github copilot"]
+  - ["cursor", "cursor ai"]
+  - ["codex cli", "openai codex"]
+  - ["microsoft copilot", "copilot"]
+  - ["gemini code assist"]
+  - ["amazon q developer", "amazon q"]
+  - ["devin"]
 
 # Umbrella skill -> specific tools. Knowing a tool is evidence of its umbrella, never of a sibling tool.
 skill_families:
@@ -270,7 +287,7 @@ skill_families:
   "css": ["tailwind"]
   "java": ["spring boot", "hibernate"]
   "c#": [".net"]
-  "php": ["laravel", "symfony"]
+  "php": ["laravel", "symfony", "codeigniter"]
   "ruby": ["rails"]
   "graphql": ["apollo"]
   "sql": ["postgresql", "mysql", "mariadb", "sqlite", "oracle", "sql server", "t-sql", "pl/sql"]
@@ -318,7 +335,9 @@ skill_families:
   "power platform": ["power bi", "power automate", "power apps", "copilot studio"]
   "excel": ["vba", "power query"]
   "power bi": ["dax", "power query"]
-  "rpa": ["uipath"]
+  "rpa": ["uipath", "automation anywhere", "blue prism"]
+  "salesforce": ["apex", "salesforce lightning"]
+  "assistentes de ia": ["claude code", "github copilot", "cursor", "codex cli", "microsoft copilot", "gemini code assist", "amazon q developer", "devin"]
   "automação de workflows": ["n8n", "make", "zapier", "power automate"]
   "firewall": ["fortinet", "palo alto", "check point", "sonicwall", "pfsense"]
   "vpn": ["openvpn", "wireguard", "ipsec"]
@@ -352,6 +371,7 @@ related_terms:
   - ["resposta a incidentes", "threat hunting", "threat intelligence", "mitre att&ck"]
   - ["gestão de vulnerabilidades", "nuclei", "cve", "cvss"]
   - ["segurança de redes", "wireshark", "tcp/ip", "vpn", "hardening", "pki", "tls"]
+  - ["c#", ".net", "vb.net"]
 
 # Names that are also common words. They count only when one of the hints appears in the same text.
 ambiguous_terms:
@@ -408,6 +428,10 @@ ambiguous_terms:
   "notion": ["jira", "confluence", "trello", "documentação", "documentacao", "kanban"]
   "x86": ["assembly", "engenharia reversa", "malware", "c++", "binários", "binarios", "linux"]
   "unity": ["c#", ".net", "jogos", "games", "3d", "shader"]
+  "apex": ["salesforce", "lightning", "lwc", "crm", "soql", "visualforce"]
+  "lwc": ["salesforce", "apex", "lightning", "crm"]
+  "cursor": ["ia", "ai", "copilot", "ide", "claude", "llm", "vscode", "vs code"]
+  "copilot": ["github", "microsoft", "ia", "ai", "m365", "vscode", "studio"]
 
 # Phrases that contain a skill name but never mean the skill (GO is also the state of Goiás).
 ignored_phrases: ["go-live", "go live", "go-to-market", "go to market", "goiânia/go", "goiânia - go", "goiânia, go", "goiânia (go)", "goiânia go", "anápolis/go", "anápolis - go", "anápolis, go", "e aí"]
@@ -470,12 +494,12 @@ category_signals:
   security: ["seguranca da informacao", "seguranca de aplicacoes", "seguranca ofensiva", "seguranca em nuvem", "seguranca de redes", "ciberseguranca", "cyber", "security", "infosec", "appsec", "devsecops", "soc", "pentest", "pentester", "siem", "soar", "edr", "xdr", "red team", "blue team", "purple team", "grc", "owasp", "iam", "csirt", "dfir", "threat hunting", "threat intelligence", "vulnerabilidades", "iso 27001", "lgpd", "zero trust"]
 
 keywords:
-  backend: ["python", "java", "node.js", "go", "c#", ".net", "unity", "php", "sql", "postgresql", "mysql", "redis", "rest api", "graphql", "grpc", "websocket", "openapi", "json schema", "asyncapi", "docker", "git", "linux", "pytest", "spring boot", "quarkus", "micronaut", "fastapi", "django", "flask", "sqlalchemy", "pydantic", "celery", "nestjs", "typeorm", "sequelize", "entity framework", "blazor", "gin", "fiber", "elixir", "delphi", "abap", "sap", "cobol", "kafka", "rabbitmq", "mongodb", "sql server", "oracle", "microsserviços", "clean architecture", "arquitetura orientada a eventos", "arquitetura hexagonal", "design patterns", "solid", "ddd", "tdd", "jwt", "kotlin", "rust", "c++", "c/c++", "assembly", "scala", "ruby", "elasticsearch", "opensearch", "postman", "insomnia", "jira", "confluence", "markdown"]
+  backend: ["python", "java", "node.js", "go", "c#", ".net", "vb.net", "unity", "php", "codeigniter", "clojure", "advpl", "salesforce", "rpa", "sql", "postgresql", "mysql", "redis", "rest api", "graphql", "grpc", "websocket", "openapi", "json schema", "asyncapi", "docker", "git", "linux", "pytest", "spring boot", "quarkus", "micronaut", "fastapi", "django", "flask", "sqlalchemy", "pydantic", "celery", "nestjs", "typeorm", "sequelize", "entity framework", "blazor", "gin", "fiber", "elixir", "delphi", "abap", "sap", "cobol", "kafka", "rabbitmq", "mongodb", "sql server", "oracle", "microsserviços", "clean architecture", "arquitetura orientada a eventos", "arquitetura hexagonal", "design patterns", "solid", "ddd", "tdd", "jwt", "kotlin", "rust", "c++", "c/c++", "assembly", "scala", "ruby", "elasticsearch", "opensearch", "postman", "insomnia", "jira", "confluence", "markdown"]
   frontend: ["javascript", "typescript", "react", "next.js", "vue", "nuxt.js", "svelte", "angular", "html", "css", "sass", "tailwind", "bootstrap", "redux", "zustand", "vite", "webpack", "storybook", "shadcn/ui", "material ui", "wordpress", "git", "rest api", "jest", "vitest", "cypress", "jira", "confluence"]
   fullstack: ["javascript", "typescript", "react", "node.js", "python", "sql", "postgresql", "docker", "git", "rest api", "openapi", "html", "css", "ci/cd", "jira", "confluence"]
   mobile: ["flutter", "dart", "react native", "kotlin", "android", "jetpack compose", "swift", "ios", "maui", "git", "rest api", "firebase"]
   cloud_devops: ["linux", "docker", "kubernetes", "terraform", "aws", "gcp", "azure", "oracle", "oci", "ci/cd", "github actions", "azure devops", "python", "bash", "prometheus", "grafana", "git", "ansible", "vagrant", "molecule", "openshift", "argo cd", "jenkins", "hashicorp vault", "powershell", "openvpn", "windows server", "vmware", "zabbix", "datadog", "dns", "dhcp", "tcp/ip", "nginx", "jira", "confluence", "markdown"]
-  data_ai: ["python", "sql", "pandas", "polars", "numpy", "scipy", "matplotlib", "plotly", "streamlit", "gradio", "opencv", "xgboost", "lightgbm", "mlflow", "apache iceberg", "delta lake", "power bi", "power query", "dax", "excel", "vba", "pacote office", "power automate", "power apps", "power platform", "copilot studio", "sharepoint", "google sheets", "google workspace", "tableau", "etl", "pipelines de dados", "governança de dados", "big data", "airflow", "dbt", "spark", "machine learning", "scikit-learn", "postgresql", "git", "databricks", "snowflake", "bigquery", "looker", "kafka", "llm", "ia generativa", "agentes de ia", "orquestração multiagente", "langchain", "llamaindex", "crewai", "autogen", "pydantic ai", "rag", "mcp", "tool calling", "prompt engineering", "anthropic api", "openai api", "gemini api", "ollama", "hugging face", "vector database", "embeddings", "mlops", "llmops", "evals", "langsmith", "langfuse", "guardrails", "fine-tuning", "n8n", "make", "tensorflow", "pytorch", "ia", "business intelligence", "oracle", "azure data factory", "azure synapse", "microsoft fabric"]
+  data_ai: ["python", "sql", "pandas", "polars", "numpy", "scipy", "matplotlib", "plotly", "streamlit", "gradio", "opencv", "xgboost", "lightgbm", "mlflow", "apache iceberg", "delta lake", "power bi", "power query", "dax", "excel", "vba", "pacote office", "power automate", "power apps", "power platform", "copilot studio", "sharepoint", "google sheets", "google workspace", "tableau", "etl", "pipelines de dados", "governança de dados", "big data", "airflow", "dbt", "spark", "machine learning", "scikit-learn", "postgresql", "git", "databricks", "snowflake", "bigquery", "looker", "kafka", "llm", "ia generativa", "agentes de ia", "orquestração multiagente", "langchain", "llamaindex", "crewai", "autogen", "pydantic ai", "rag", "mcp", "tool calling", "prompt engineering", "anthropic api", "openai api", "gemini api", "ollama", "hugging face", "vector database", "embeddings", "mlops", "llmops", "evals", "langsmith", "langfuse", "guardrails", "fine-tuning", "n8n", "make", "rpa", "tensorflow", "pytorch", "ia", "business intelligence", "oracle", "azure data factory", "azure synapse", "microsoft fabric"]
   qa: ["qa", "testes automatizados", "playwright", "cypress", "selenium", "pytest", "jest", "sql", "rest api", "openapi", "git", "ci/cd", "postman", "insomnia", "junit", "cucumber", "bdd", "tdd", "appium", "jmeter", "k6", "jira", "confluence"]
   security: ["segurança da informação", "appsec", "owasp", "pentest", "soc", "siem", "devsecops", "cloud security", "iam", "grc", "resposta a incidentes", "gestão de vulnerabilidades", "segurança de redes", "ai security", "prevenção a fraudes", "wireshark", "nmap", "kali linux", "mitre att&ck", "threat intelligence", "threat hunting", "lgpd", "vpn", "hardening", "linux", "python", "sql", "go", "rust", "c/c++", "assembly", "docker", "git", "nist", "cis controls", "edr", "firewall", "waf", "dlp", "ids/ips", "active directory", "entra id", "gestão de riscos", "continuidade de negócios", "zero trust", "tcp/ip", "dns", "proxy", "aws", "azure", "gcp", "powershell", "bash", "kql", "soar", "sast", "dast", "pam", "mfa", "sase", "ztna", "zscaler", "fortinet", "cvss", "trellix", "axur", "shodan", "netcat", "phishing", "engenharia social", "cobit", "itil", "pci-dss", "sigma", "yara", "análise de logs", "playbooks", "engenharia de detecção", "correlação de eventos", "ioc", "cyber kill chain", "análise de malware", "engenharia reversa", "menor privilégio", "segregação de funções", "conscientização em segurança", "criptografia", "pki", "tls", "gestão de segredos", "api security", "arquitetura de segurança", "superfície de ataque", "sgsi", "privacidade de dados", "microsoft purview", "microsoft 365", "conditional access", "swg", "mdr", "ndr", "windows", "ransomware", "ddos", "akamai", "cloudflare", "forcepoint", "imperva", "trend micro", "sophos", "microsoft defender", "secure coding", "modelagem de ameaças", "dfir", "csirt", "iso 27002", "iso 22301", "cisco", "bloodhound", "nuclei", "snort", "suricata", "zeek"]
 

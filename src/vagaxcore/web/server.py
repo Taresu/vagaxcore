@@ -897,6 +897,8 @@ def create_app(
                         "title": record["title"],
                         "company": record["company"],
                         "url": record["url"],
+                        "origin": str(payload.get("origin") or "").strip()[:40],
+                        "referred_by": str(payload.get("referred_by") or "").strip()[:120],
                     },
                 )
             except ValueError:
