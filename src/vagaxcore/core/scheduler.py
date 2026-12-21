@@ -187,7 +187,7 @@ def render_systemd_units(
         "\n"
         "[Service]\n"
         "Type=oneshot\n"
-        f'ExecStart="{python_exe}" -m vagaxcore.cli run --no-open --data-dir "{resolved_data}"\n'
+        f'ExecStart="{python_exe}" -m vagaxcore.cli run --no-open --scheduled --data-dir "{resolved_data}"\n'
         "TimeoutStartSec=30min\n"
         "Nice=10\n"
     )
@@ -219,7 +219,7 @@ def render_windows_task_xml(
     freq = _validate_frequency(frequency)
     day = _validate_weekday(weekday)
     resolved_data = str(Path(data_dir).resolve())
-    arguments = f'-m vagaxcore.cli run --no-open --data-dir "{resolved_data}"'
+    arguments = f'-m vagaxcore.cli run --no-open --scheduled --data-dir "{resolved_data}"'
     trigger_xml = _windows_trigger_xml(freq, hhmm, day)
     return (
         '<?xml version="1.0" encoding="UTF-16"?>\n'

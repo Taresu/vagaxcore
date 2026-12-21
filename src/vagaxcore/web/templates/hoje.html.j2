@@ -207,57 +207,6 @@
       if (el) el.addEventListener('click', () => triggerRun(el));
     });
 
-    (async function checkReleaseUpdate() {
-      const banner = document.getElementById('update-banner');
-      if (!banner) return;
-      try {
-        const res = await fetch('/api/update-check');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.update_available || !data.latest_version) return;
-        const dismissedKey = 'vagaxcore_dismissed_update';
-        try {
-          if (window.localStorage && localStorage.getItem(dismissedKey) === data.latest_version) return;
-        } catch (_err) { /* ignore storage errors */ }
-
-        const msg = document.createElement('div');
-        const strong = document.createElement('strong');
-        strong.textContent = `Nova versão disponível: v${data.latest_version}`;
-        const detail = document.createElement('span');
-        detail.textContent = ` (você está na v${data.current_version}). Atualize com: `;
-        const cmd = document.createElement('code');
-        cmd.textContent = data.update_command || 'git pull --ff-only && uv sync';
-        msg.append(strong, detail, cmd);
-
-        const actions = document.createElement('div');
-        actions.className = 'update-banner-actions';
-        const releaseUrl = String(data.release_url || '');
-        if (releaseUrl.startsWith('https://github.com/Taresu/vagaxcore/releases')) {
-          const link = document.createElement('a');
-          link.className = 'btn btn-sm btn-primary';
-          link.href = releaseUrl;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = 'Ver notas da versão';
-          actions.append(link);
-        }
-        const dismiss = document.createElement('button');
-        dismiss.type = 'button';
-        dismiss.className = 'btn btn-sm';
-        dismiss.textContent = 'Ocultar';
-        dismiss.addEventListener('click', () => {
-          banner.hidden = true;
-          try {
-            if (window.localStorage) localStorage.setItem(dismissedKey, data.latest_version);
-          } catch (_err) { /* ignore storage errors */ }
-        });
-        actions.append(dismiss);
-
-        banner.textContent = '';
-        banner.append(msg, actions);
-        banner.hidden = false;
-      } catch (_err) { /* offline or static snapshot */ }
-    })();
   </script>
 </body>
 </html>

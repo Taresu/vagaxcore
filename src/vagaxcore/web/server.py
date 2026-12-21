@@ -22,7 +22,16 @@ from urllib.parse import urlparse
 import yaml
 from flask import Flask, Response, jsonify, redirect, render_template, request
 
-from vagaxcore.core import funnel_calibration, plugins, scheduler, schemas, source_health, update_check
+from vagaxcore import __version__
+from vagaxcore.core import (
+    funnel_calibration,
+    plugins,
+    scheduler,
+    schemas,
+    source_health,
+    update_check,
+    updater,
+)
 from vagaxcore.core.applications import STATUSES, ApplicationStore
 from vagaxcore.core.config import assemble_config, list_packs, load_config, load_pack, validate_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
@@ -35,6 +44,7 @@ from vagaxcore.scoring import fit_engine
 ACCESS_COOKIE = "vagaxcore_access"
 ACCESS_DAYS = 90
 KEY_RATE_LIMIT_MAX = 10
+RESTART_DELAY = 2.0  # Lets the page read the last status before the server restarts.
 KEY_RATE_LIMIT_WINDOW = 600
 _INTERNAL_NETS = (
     ipaddress.ip_network("127.0.0.0/8"),
@@ -46,7 +56,7 @@ _INTERNAL_NETS = (
     ipaddress.ip_network("fc00::/7"),
 )
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
-_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config", "/api/schedule", "/api/run", "/api/run/status"})
+_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config", "/api/schedule", "/api/run", "/api/run/status", "/api/update", "/api/update/status"})
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
@@ -157,6 +167,7 @@ def create_app(
     extra_blueprints: list[Any] | None = None,
     extra_tabs: list[dict[str, str]] | None = None,
     include_entry_points: bool = True,
+    restart_args: list[str] | None = None,
 ) -> Flask:
     """Create and configure a Flask application bound to ``data_dir``."""
     resolved_dir = Path(data_dir).resolve()
@@ -233,6 +244,9 @@ def create_app(
         "dropped": 0,
         "error": None,
     }
+
+    update_lock = threading.Lock()
+    update_state: dict[str, Any] = {"state": "idle", "error": None}
 
     def _cfg() -> dict[str, Any]:
         return load_config(resolved_dir)
@@ -476,7 +490,7 @@ def create_app(
 
     @app.route("/health")
     def health_route():
-        return jsonify({"status": "ok", "app": "vagaxcore"})
+        return jsonify({"status": "ok", "app": "vagaxcore", "version": __version__})
 
     @app.route("/")
     def hoje_page():
@@ -991,7 +1005,45 @@ def create_app(
             cfg = _cfg()
         except Exception:
             cfg = {}
-        return jsonify(update_check.check_for_update(resolved_dir, config=cfg, force=force))
+        info = update_check.check_for_update(resolved_dir, config=cfg, force=force, ignore_opt_out=force)
+        can_update = bool(info.get("can_update") and restart_args and _is_local_desktop())
+        return jsonify({**info, "can_update": can_update})
+
+    @app.route("/api/update/status", methods=["GET"])
+    def api_update_status():
+        with update_lock:
+            return jsonify({**update_state, "version": __version__, "last_result": updater.last_result(resolved_dir)})
+
+    @app.route("/api/update", methods=["POST"])
+    def api_update_start():
+        if not restart_args or not updater.detect_install().can_apply:
+            return jsonify({"error": f"Atualize pelo terminal: {updater.detect_install().command}"}), 400
+        with run_lock:
+            if run_state["running"]:
+                return jsonify({"error": "Espere a coleta de vagas terminar antes de atualizar."}), 409
+        with update_lock:
+            if update_state["state"] in ("preparing", "restarting"):
+                return jsonify({"error": "A atualização já está em andamento."}), 409
+            update_state.update({"state": "preparing", "error": None})
+
+        def _worker() -> None:
+            try:
+                job = updater.prepare_update(resolved_dir)
+                with update_lock:
+                    update_state["state"] = "restarting"
+                time.sleep(RESTART_DELAY)
+                updater.hand_over(job, restart_args)
+            except Exception as exc:
+                print(f"[VagaXcore] erro na atualização: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+                expected = isinstance(exc, updater.UpdateError)
+                with update_lock:
+                    update_state.update({
+                        "state": "error",
+                        "error": str(exc) if expected else "Falha ao atualizar. Nada foi alterado; veja o terminal.",
+                    })
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return jsonify({"ok": True}), 202
 
     @app.route("/api/schedule", methods=["GET"])
     def api_schedule_status():
@@ -1058,6 +1110,8 @@ def create_app(
         with run_lock:
             if run_state["running"]:
                 return jsonify({"error": "Uma coleta já está em andamento.", **dict(run_state)}), 409
+            if update_state["state"] in ("preparing", "restarting"):
+                return jsonify({"error": "Espere a atualização terminar."}), 400
             run_state.update({
                 "running": True,
                 "started_at": datetime.now().isoformat(timespec="seconds"),
@@ -1161,26 +1215,30 @@ def run_server(
     bind_host = host or str(scfg.get("host") or "127.0.0.1")
     bind_port = int(port or scfg.get("port") or 7433)
 
+    restart_args = [
+        sys.executable,
+        "-m",
+        "vagaxcore.cli",
+        "serve",
+        "--data-dir",
+        str(resolved),
+        "--host",
+        bind_host,
+        "--port",
+        str(bind_port),
+    ]
     if reload_watch:
-        restart_args = [
-            sys.executable,
-            "-m",
-            "vagaxcore.cli",
-            "serve",
-            "--data-dir",
-            str(resolved),
-            "--host",
-            bind_host,
-            "--port",
-            str(bind_port),
-        ]
         threading.Thread(
             target=_watch_for_changes,
             args=(resolved, restart_args),
             daemon=True,
         ).start()
+    else:
+        restart_args.append("--no-reload")
 
     allow_lan_ips = bind_host in ("0.0.0.0", "::") or bool(scfg.get("allow_lan", False))  # noqa: S104
-    app = create_app(resolved, auto_reload_templates=reload_watch, allow_lan_ips=allow_lan_ips)
+    app = create_app(
+        resolved, auto_reload_templates=reload_watch, allow_lan_ips=allow_lan_ips, restart_args=restart_args
+    )
     print(f"VagaXcore server -> http://{bind_host}:{bind_port}")
     app.run(host=bind_host, port=bind_port, debug=False)

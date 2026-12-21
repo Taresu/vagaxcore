@@ -12,14 +12,15 @@ from pathlib import Path
 from typing import Any
 
 from vagaxcore import __version__
+from vagaxcore.core import updater
 from vagaxcore.core.storage import locked, read_json, write_json
 
 RELEASES_API_URL = "https://api.github.com/repos/Taresu/vagaxcore/releases/latest"
 RELEASES_PAGE_URL = "https://github.com/Taresu/vagaxcore/releases/latest"
 RELEASES_ALLOWED_PREFIX = "https://github.com/Taresu/vagaxcore/releases"
 CACHE_FILENAME = "update_check.json"
+NOTICE_FILENAME = "update_notice.json"
 DEFAULT_TTL_HOURS = 24
-UPDATE_COMMAND = "git pull --ff-only && uv sync"
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 _OPT_OUT_ENV = "VAGAXCORE_NO_UPDATE_CHECK"
 _FALSY_ENV = frozenset({"1", "true", "yes"})
@@ -122,13 +123,16 @@ def _build_result(
 ) -> dict[str, Any]:
     norm_current = _normalize_version(current_version) or str(current_version).strip().lstrip("vV")
     norm_latest = _normalize_version(latest_version)
+    install = updater.detect_install()
     return {
         "enabled": enabled,
         "current_version": norm_current,
         "latest_version": norm_latest,
         "update_available": bool(enabled and norm_latest and is_newer(norm_latest, norm_current)),
         "release_url": _safe_release_url(release_url),
-        "update_command": UPDATE_COMMAND,
+        "install_kind": install.kind,
+        "can_update": install.can_apply,
+        "update_command": install.command,
         "checked_at": checked_at,
         "cached": cached,
         "source": source,
@@ -142,6 +146,7 @@ def check_for_update(
     config: dict[str, Any] | None = None,
     ttl_hours: int = DEFAULT_TTL_HOURS,
     force: bool = False,
+    ignore_opt_out: bool = False,
     allow_network: bool = True,
     fetcher: Callable[[], dict[str, Any]] | None = None,
     now: datetime | None = None,
@@ -151,7 +156,7 @@ def check_for_update(
     Never raises on network/offline errors and always recomputes
     ``update_available`` against ``current_version``.
     """
-    enabled = is_update_check_enabled(config)
+    enabled = ignore_opt_out or is_update_check_enabled(config)
     if not enabled:
         return _build_result(
             enabled=False,
@@ -251,3 +256,21 @@ def check_for_update(
             cached=False,
             source="offline",
         )
+
+
+def should_notify(data_dir: Path | str, version: str, channel: str, *, now: datetime | None = None) -> bool:
+    """Whether ``channel`` may show ``version`` now, recording it when it may.
+
+    The terminal repeats at most once a day; the desktop notification appears once per version.
+    """
+    path = Path(data_dir).resolve() / "cache" / NOTICE_FILENAME
+    today = (now or datetime.now()).strftime("%Y-%m-%d")
+    stamp = version if channel == "desktop" else f"{version} {today}"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with locked(path):
+        shown = read_json(path, {})
+        shown = shown if isinstance(shown, dict) else {}
+        if shown.get(channel) == stamp:
+            return False
+        write_json(path, {**shown, channel: stamp})
+    return True

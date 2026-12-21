@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
 from vagaxcore import __version__
-from vagaxcore.core import scheduler, update_check
+from vagaxcore.core import scheduler, update_check, updater
 from vagaxcore.core.config import list_packs, load_config, load_env_vars, resolve_data_dir, validate_config
+from vagaxcore.core.platform_utils import notify
 from vagaxcore.onboarding.wizard import run_init
 from vagaxcore.pipeline import run_pipeline
 from vagaxcore.web.server import run_server
@@ -41,7 +43,9 @@ def _print_update_notice(
     config: dict | None = None,
     allow_network: bool = True,
     verbose: bool = False,
+    scheduled: bool = False,
 ) -> None:
+    """Show one update notice: always in ``doctor``, once a day in ``run``, on the desktop when scheduled."""
     cfg = config
     if cfg is None:
         try:
@@ -53,7 +57,14 @@ def _print_update_notice(
         config=cfg,
         allow_network=allow_network,
     )
-    if info["update_available"] and info.get("latest_version"):
+    latest = info.get("latest_version")
+    if info["update_available"] and latest:
+        if scheduled:
+            if update_check.should_notify(data_dir, latest, "desktop"):
+                notify(f"VagaXcore v{latest} disponível", "Abra o VagaXcore e clique em Atualizar agora.")
+            return
+        if not verbose and not update_check.should_notify(data_dir, latest, "terminal"):
+            return
         print(
             f"\nNova versão disponível: v{info['latest_version']} "
             f"(atual: v{info['current_version']})."
@@ -115,14 +126,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
         f"Concluído ({status['mode']}): {status['kept']} vagas mantidas "
         f"({status['recommended']} com Fit >= 75), {status['dropped']} descartadas."
     )
-    _print_update_notice(data_dir, allow_network=not bool(args.rerender))
+    # systemd sets INVOCATION_ID, which also covers schedules installed before --scheduled existed.
+    scheduled = bool(args.scheduled or (args.no_open and os.environ.get("INVOCATION_ID")))
+    _print_update_notice(data_dir, allow_network=not bool(args.rerender), scheduled=scheduled)
     return 0
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
     data_dir = resolve_data_dir(args.data_dir)
-    if not args.new_key:
-        _print_update_notice(data_dir, allow_network=True)
     run_server(
         data_dir,
         host=args.host,
@@ -170,6 +181,33 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
 
     print("  Validação: OK")
     _print_update_notice(data_dir, config=cfg, allow_network=True, verbose=True)
+    return 0
+
+
+def _cmd_update(args: argparse.Namespace) -> int:
+    data_dir = resolve_data_dir(args.data_dir)
+    info = update_check.check_for_update(data_dir, force=True, ignore_opt_out=True)
+    latest = info.get("latest_version")
+    if info["source"] != "network" or not latest:
+        print("Não foi possível consultar o GitHub agora. Verifique a conexão e tente de novo.", file=sys.stderr)
+        return 1
+    if not info["update_available"]:
+        print(f"Você já está na versão mais recente (v{info['current_version']}).")
+        return 0
+    print(f"Nova versão disponível: v{latest} (atual: v{info['current_version']}).")
+    print(f"  Notas: {info['release_url']}")
+    if args.check or not info["can_update"]:
+        print(f"  Atualizar: {info['update_command']}")
+        return 0
+    if not args.yes:
+        try:
+            answer = input("Atualizar agora? Seus dados serão preservados. [S/n] ").strip().lower()
+        except EOFError:
+            answer = "n"
+        if answer not in ("", "s", "sim", "y", "yes"):
+            return 0
+    print("Baixando e verificando...")
+    updater.hand_over(updater.prepare_update(data_dir))
     return 0
 
 
@@ -246,6 +284,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--playwright", action="store_true", help="Ativa Playwright opcional em fontes JS")
     p_run.add_argument("--resolve-employer", action="store_true", help="Abre páginas do empregador para confirmar modalidade/data")
     p_run.add_argument("--no-open", action="store_true", help="Não abre o navegador ao concluir")
+    p_run.add_argument("--scheduled", action="store_true", help=argparse.SUPPRESS)
     p_run.add_argument("--data-dir", help="Diretório de dados local (padrão: ./data)")
     p_run.set_defaults(func=_cmd_run)
 
@@ -260,6 +299,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_doctor = sub.add_parser("doctor", help="Verifica Python, dependências opcionais, pack e config")
     p_doctor.add_argument("--data-dir", help="Diretório de dados local (padrão: ./data)")
     p_doctor.set_defaults(func=_cmd_doctor)
+
+    p_update = sub.add_parser("update", help="Verifica e instala a versão mais recente")
+    p_update.add_argument("--check", action="store_true", help="Apenas verifica, sem instalar")
+    p_update.add_argument("--yes", "-y", action="store_true", help="Atualiza sem perguntar")
+    p_update.add_argument("--data-dir", help="Diretório de dados local (padrão: ./data)")
+    p_update.set_defaults(func=_cmd_update)
 
     p_sched = sub.add_parser("schedule", help="Gerencia agendamento automático (systemd --user / Task Scheduler)")
     sched_sub = p_sched.add_subparsers(dest="schedule_action", required=True)

@@ -78,24 +78,51 @@ def open_path(target: Path | str) -> bool:
         return False
 
 
+_WINDOWS_TOAST = (
+    "$x=[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime]"
+    "::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+    "$t=$x.GetElementsByTagName('text');"
+    "$null=$t.Item(0).AppendChild($x.CreateTextNode($env:VAGAXCORE_NOTICE_TITLE));"
+    "$null=$t.Item(1).AppendChild($x.CreateTextNode($env:VAGAXCORE_NOTICE_BODY));"
+    "$id='{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe';"
+    "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($id)"
+    ".Show([Windows.UI.Notifications.ToastNotification]::new($x))"
+)
+_MAC_SCRIPT = "on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run"
+
+
 def notify(title: str, body: str) -> bool:
-    """Send an optional desktop notification; silently no-ops when unavailable."""
+    """Send an optional desktop notification; silently no-ops when unavailable.
+
+    The text always travels as an argument or environment variable, never as script code.
+    """
+    options: dict[str, Any] = {}
     if sys.platform.startswith("linux"):
         binary = shutil.which("notify-send")
-        if not binary:
-            return False
-        try:
-            subprocess.run(  # noqa: S603
-                [binary, str(title), str(body)],
-                check=False,
-                timeout=5,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            return True
-        except (OSError, subprocess.SubprocessError):
-            return False
-    return False
+        arguments = [str(title), str(body)]
+    elif sys.platform == "darwin":
+        binary = shutil.which("osascript")
+        arguments = ["-e", _MAC_SCRIPT, str(title), str(body)]
+    elif sys.platform == "win32":
+        binary = shutil.which("powershell")
+        arguments = ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", _WINDOWS_TOAST]
+        options["env"] = {**os.environ, "VAGAXCORE_NOTICE_TITLE": str(title), "VAGAXCORE_NOTICE_BODY": str(body)}
+    else:
+        return False
+    if not binary:
+        return False
+    try:
+        subprocess.run(  # noqa: S603
+            [binary, *arguments],
+            check=False,
+            timeout=15,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            **options,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return True
 
 
 def build_respawn_command(

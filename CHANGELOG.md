@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Update from the program itself:** an "Atualizar agora" button on `Hoje` and `/configurar`, and the `vcore update` command (`--check` only checks, `--yes` skips the question). It works for `.zip`, Git and Python package installs: downloads come only from GitHub Releases and must match the published SHA-256, the files in `data/` are copied to `data/backups` first, and the previous version returns if the new one does not start. Docker shows the right command to run on the computer.
+- Section **6. Atualizações** on `/configurar`, with the installed version and "Verificar agora", and a small badge on the other pages.
+- Desktop notification of a new version after a scheduled collection, once per version, on Linux, Windows and macOS.
+- `scripts/build_release.py` builds the files attached to a release.
 - Pack-driven scope-creep alerts (`scope_alerts`), neutral informational badges (`info_signals`, including `Pede portfólio`), and track-scoped gap evaluation in `pipeline.py`, `Hoje`, and `Vagas` (with Raio-X details) so out-of-scope requirements (copywriting, scripts, video editing, Google Analytics, social media metrics, portfolio) flag attention points without penalizing a candidate's Fit score.
 - Design domain pack (`packs/design-br.yml`) and fictional persona (`examples/design-ux-ui/`) covering UX/UI & Product Design, Graphic & Visual Design, Branding, Motion/3D, Social Media, and UX Research, with Brazilian false-positive exclusions and pack-agnostic onboarding in `wizard.py` and `/configurar`.
 - Desktop-only one-click local collection endpoints (`POST /api/run`, `GET /api/run/status`) and **"Buscar vagas agora"** buttons on `Hoje` and `/configurar`.
@@ -22,6 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- README (PT and EN): a short mind map at the top, and the long sections and the FAQ are now collapsible.
+- One update notice per moment: the banner appears only on `Hoje`, `vcore run` repeats it at most once a day and `vcore serve` leaves it to the page.
 - Fit now lists a tool requested by the job as a gap unless the profile names that tool, so scores can be lower than in 0.3.2 for the same profile. Re-import the resume or review the skills in **Configurar** to refresh profiles created earlier.
 
 ### Fixed

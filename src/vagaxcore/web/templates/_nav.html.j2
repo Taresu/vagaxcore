@@ -64,6 +64,7 @@
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
       </svg>
     </button>
+    <a href="/configurar#atualizacoes" class="update-badge" id="update-badge" hidden>Atualizar</a>
     <a href="/configurar" class="tab tab-settings{% if active_tab == 'configurar' %} active{% endif %}" aria-label="Configurar" title="Configurar"{% if active_tab == 'configurar' %} aria-current="page"{% endif %}>
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3"/>
@@ -72,3 +73,4 @@
     </a>
   </div>
 </nav>
+<script src="/static/update.js"></script>
