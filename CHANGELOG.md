@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Added the published Köchling & Wehner (2020) review and Wilson et al. (FAccT 2026) reanalysis to the website, both READMEs and both ATS guides after full-text verification, with page references and limitations. The 2026 paper reuses the 2025 sample; its viewing-time comparison is confounded by task order.
 - The website, the `README` and `docs/ATS` cite only peer-reviewed studies that were read in full. Company surveys, preprints and working papers moved to a separate table in `docs/ATS`, labeled as such.
 - The website keeps the focused element out from under the fixed menu, follows the reader's default font size, and links the example terms to a published count (`docs/TERMOS_DO_SITE.md`).
 
