@@ -1,0 +1,119 @@
+"""Vocabulary coverage of the tech-br pack and disambiguation of overlapping names."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from vagaxcore import pipeline
+from vagaxcore.core.config import load_config, load_pack
+from vagaxcore.onboarding.cv_parser import match_cv_against_pack
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _cv_skills(text: str) -> list[str]:
+    return match_cv_against_pack(text, load_pack("tech-br", packs_dir=REPO_ROOT / "packs"))["skills"]
+
+
+def _score(skills: list[str], description: str) -> dict:
+    cfg = load_config(REPO_ROOT / "examples" / "tech-junior", packs_dir=REPO_ROOT / "packs")
+    cfg["candidate"]["skills"] = skills
+    job = {
+        "id": "j1",
+        "title": "Desenvolvedor Backend Júnior",
+        "description": description,
+        "location": "São Paulo, SP",
+    }
+    return pipeline.score_all([job], cfg)[0]
+
+
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [
+        ("Shodan", "shodan"),
+        ("Netcat", "netcat"),
+        ("Axur", "axur"),
+        ("Prisma Cloud", "prisma cloud"),
+        ("CVSS", "cvss"),
+        ("Trellix", "trellix"),
+        ("Ansible", "ansible"),
+        ("Vagrant", "vagrant"),
+        ("Molecule", "molecule"),
+        ("CloudFront", "cloudfront"),
+        ("AWS S3", "s3"),
+        ("HashiCorp Vault", "hashicorp vault"),
+        ("OpenVPN", "openvpn"),
+        ("PowerShell", "powershell"),
+        ("n8n", "n8n"),
+        ("n8n e Make", "make"),
+        ("NestJS", "nestjs"),
+        ("Flask", "flask"),
+        ("RabbitMQ", "rabbitmq"),
+        ("Arquitetura Limpa", "clean architecture"),
+        ("Model Context Protocol", "mcp"),
+        ("LLMs", "llm"),
+        ("Tool Calling", "tool calling"),
+        ("Orquestração Multiagente", "orquestração multiagente"),
+        ("LangChain", "langchain"),
+        ("NIST CSF", "nist"),
+        ("CIS Benchmarks", "cis controls"),
+        ("Microsoft Entra ID", "entra id"),
+        ("FortiGate", "fortinet"),
+        ("Zscaler", "zscaler"),
+        ("KQL", "kql"),
+        ("C++", "c++"),
+        ("Kafka", "kafka"),
+    ],
+)
+def test_cv_import_recognizes_common_market_skills(written: str, expected: str) -> None:
+    assert expected in _cv_skills(f"Experiência com {written}.")
+
+
+@pytest.mark.parametrize(
+    ("written", "not_a_skill"),
+    [
+        ("Anthropic API", "rest api"),
+        ("React Native", "react"),
+        ("SOC 2", "soc"),
+        ("Azure AD", "azure"),
+        ("Azure Key Vault", "hashicorp vault"),
+        ("Prisma Cloud", "prisma orm"),
+        ("solutions that make a real impact", "make"),
+    ],
+)
+def test_longer_or_ambiguous_names_are_not_mistaken(written: str, not_a_skill: str) -> None:
+    assert not_a_skill not in _cv_skills(f"Experiência com {written}.")
+
+
+def test_short_name_still_counts_when_also_written_alone() -> None:
+    assert {"react", "react native"} <= set(_cv_skills("React e React Native."))
+
+
+def test_job_requesting_react_native_does_not_cover_react() -> None:
+    job = _score(["react"], "Exigimos React Native.")
+    assert job["covered_terms"] == []
+    assert job["gaps"] == ["react native"]
+
+
+@pytest.mark.parametrize(("alias", "gap"), [("Postgres", "postgresql"), ("K8s", "kubernetes"), ("Mongo", "mongodb")])
+def test_gap_is_found_when_job_uses_an_alias(alias: str, gap: str) -> None:
+    assert _score(["figma"], f"Exigimos {alias}.")["gaps"] == [gap]
+
+
+def test_common_english_words_do_not_become_gaps() -> None:
+    assert _score(["figma"], "We make great products and go the extra mile.")["gaps"] == []
+
+
+@pytest.mark.parametrize(
+    ("skill", "requested"),
+    [("flask", "python"), ("aws ec2", "aws"), ("openvpn", "vpn"), ("fortinet", "firewall"), ("sql server", "sql")],
+)
+def test_specific_technology_covers_its_base(skill: str, requested: str) -> None:
+    job = _score([skill], f"Exigimos {requested}.")
+    assert job["covered_terms"] == [requested]
+    assert job["gaps"] == []
+
+
+def test_base_skill_named_inside_a_member_of_its_family_still_counts() -> None:
+    assert _score(["sql"], "Exigimos SQL Server.")["covered_terms"] == ["sql"]

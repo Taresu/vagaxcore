@@ -100,6 +100,7 @@ def _merge_pack_defaults(config: dict[str, Any], pack: dict[str, Any]) -> None:
         "synonyms",
         "skill_families",
         "related_terms",
+        "ambiguous_terms",
         "category_signals",
         "category_labels",
         "keywords",

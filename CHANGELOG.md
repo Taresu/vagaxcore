@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Domain packs accept `skill_families` (umbrella skill to specific tools) and `related_terms` (same area, used only for relevance), documented in `docs/SCHEMAS.md`.
+- The `tech-br` pack recognizes about 300 skills, adding security tools and frameworks (NIST, CIS Controls, EDR, WAF, Entra ID, Zscaler, Fortinet), infrastructure (Ansible, PowerShell, HashiCorp Vault, OpenVPN), backend and data (NestJS, Flask, Kafka, RabbitMQ, Databricks) and applied AI (LLM, RAG, MCP, LangChain, AI agents).
+- Domain packs accept `ambiguous_terms` for names that are also common words, such as `Make` and `Go`.
 
 ### Changed
 
@@ -17,7 +19,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - Resume import records the skills written in the resume (`Pytest` stays `pytest`, `PostgreSQL` stays `postgresql`) instead of the first name of a related group.
-- Gaps only list terms that appear in the job posting.
+- Gaps only list terms that appear in the job posting, including when it uses another name for the skill (`Mongo` for `mongodb`).
+- Overlapping names are told apart: `React Native` no longer counts as `react`, `Anthropic API` as `rest api`, `Azure AD` as `azure` or `SOC 2` as `soc`.
 - `hoje.html`, `vagas.html` and `mercado.html` in `data/output/` open directly from disk with styles, scripts and working links between pages.
 
 ## [0.3.2] - 2026-12-21
