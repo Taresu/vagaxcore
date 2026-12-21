@@ -63,14 +63,6 @@
             <input type="text" id="s-name" name="display_name" value="{{ form.display_name }}" placeholder="Ex.: Alex Silva" maxlength="120">
           </label>
           <label class="setup-field">
-            <span>Nível alvo</span>
-            <select id="s-level" name="level">
-              <option value="estagio"{% if form.level == 'estagio' %} selected{% endif %}>Estágio (somente vagas de estágio)</option>
-              <option value="junior"{% if form.level == 'junior' %} selected{% endif %}>Formado / Júnior e Trainee</option>
-              <option value="pleno"{% if form.level == 'pleno' %} selected{% endif %}>Pleno</option>
-            </select>
-          </label>
-          <label class="setup-field">
             <span>Cidade principal</span>
             <input type="text" id="s-city" name="city" value="{{ form.city }}" placeholder="Ex.: São Paulo" maxlength="80">
           </label>
@@ -82,6 +74,52 @@
             <span>Cidades vizinhas / região metropolitana (opcional)</span>
             <input type="text" id="s-metro" name="metro_cities" value="{{ form.metro_cities }}" placeholder="Ex.: Osasco, Barueri, Campinas">
           </label>
+        </div>
+
+        <div class="setup-field" style="margin-top:14px">
+          <span>Níveis / cargos que você busca (marque um ou mais)</span>
+          <div class="check-grid" style="margin-top:4px" id="levels-grid">
+            {% for lv in level_options %}
+            <label class="check-pill">
+              <input type="checkbox" name="target_levels" value="{{ lv.key }}"{% if lv.key in form.target_levels %} checked{% endif %}>
+              <span>{{ lv.label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="setup-grid" style="margin-top:14px">
+          <div class="setup-field">
+            <span>Modalidade preferida</span>
+            <div class="check-grid" style="margin-top:4px" id="modalities-grid">
+              <label class="check-pill">
+                <input type="checkbox" id="mod-any" value="any"{% if not form.preferred_modalities %} checked{% endif %}>
+                <span>Tanto faz</span>
+              </label>
+              {% for mod in modality_options %}
+              <label class="check-pill">
+                <input type="checkbox" name="preferred_modalities" value="{{ mod.key }}"{% if mod.key in form.preferred_modalities %} checked{% endif %}>
+                <span>{{ mod.label }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="setup-field">
+            <span>Tipo de contrato / vínculo</span>
+            <div class="check-grid" style="margin-top:4px" id="contracts-grid">
+              <label class="check-pill">
+                <input type="checkbox" id="contract-any" value="any"{% if not form.preferred_contracts %} checked{% endif %}>
+                <span>Tanto faz</span>
+              </label>
+              {% for ct in contract_options %}
+              <label class="check-pill">
+                <input type="checkbox" name="preferred_contracts" value="{{ ct.key }}"{% if ct.key in form.preferred_contracts %} checked{% endif %}>
+                <span>{{ ct.label }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -160,6 +198,30 @@
         .filter(Boolean);
     }
 
+    function wireAnyToggle(anyId, inputName) {
+      const anyBox = document.getElementById(anyId);
+      const specificBoxes = Array.from(document.querySelectorAll(`input[name="${inputName}"]`));
+      if (!anyBox) return;
+      anyBox.addEventListener('change', () => {
+        if (anyBox.checked) {
+          specificBoxes.forEach((cb) => { cb.checked = false; });
+        } else if (!specificBoxes.some((cb) => cb.checked)) {
+          anyBox.checked = true;
+        }
+      });
+      specificBoxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) {
+            anyBox.checked = false;
+          } else if (!specificBoxes.some((item) => item.checked)) {
+            anyBox.checked = true;
+          }
+        });
+      });
+    }
+    wireAnyToggle('mod-any', 'preferred_modalities');
+    wireAnyToggle('contract-any', 'preferred_contracts');
+
     document.getElementById('btn-parse-cv').addEventListener('click', async () => {
       const fileInput = document.getElementById('cv-file');
       const statusEl = document.getElementById('cv-status');
@@ -182,8 +244,12 @@
           document.getElementById('s-skills').value = data.skills.join(', ');
         }
         if (data.detected_level) {
-          const levelMap = { internship: 'estagio', junior: 'junior', mid: 'pleno' };
-          document.getElementById('s-level').value = levelMap[data.detected_level] || 'junior';
+          const detectedSet = data.detected_level === 'junior'
+            ? new Set(['junior', 'trainee'])
+            : new Set([data.detected_level]);
+          document.querySelectorAll('input[name="target_levels"]').forEach((cb) => {
+            cb.checked = detectedSet.has(cb.value);
+          });
         }
         if (Array.isArray(data.detected_tracks) && data.detected_tracks.length) {
           const picked = new Set(data.detected_tracks);
@@ -202,14 +268,23 @@
       ev.preventDefault();
       const btn = document.getElementById('btn-save-setup');
       const resultBox = document.getElementById('setup-result');
+      const targetLevels = Array.from(document.querySelectorAll('input[name="target_levels"]:checked')).map((el) => el.value);
+      if (!targetLevels.length) {
+        showToast('Selecione pelo menos um nível de vaga.');
+        return;
+      }
       btn.disabled = true;
       const tracks = Array.from(document.querySelectorAll('input[name="tracks"]:checked')).map((el) => el.value);
+      const preferredModalities = Array.from(document.querySelectorAll('input[name="preferred_modalities"]:checked')).map((el) => el.value);
+      const preferredContracts = Array.from(document.querySelectorAll('input[name="preferred_contracts"]:checked')).map((el) => el.value);
       const affirmative = Array.from(document.querySelectorAll('input[name="affirmative_groups"]:checked')).map((el) => el.value);
       const enabledSources = Array.from(document.querySelectorAll('input[name="enabled_sources"]:checked')).map((el) => el.value);
       const payload = {
         pack: document.getElementById('s-pack').value || 'tech-br',
         display_name: document.getElementById('s-name').value.trim(),
-        level: document.getElementById('s-level').value,
+        target_levels: targetLevels,
+        preferred_modalities: preferredModalities,
+        preferred_contracts: preferredContracts,
         city: document.getElementById('s-city').value.trim(),
         state_code: document.getElementById('s-state').value.trim(),
         metro_cities: splitCsvOrLines(document.getElementById('s-metro').value),

@@ -39,6 +39,8 @@ DROP_SENIOR = "Cargo sênior excluído pela configuração"
 DROP_MANAGEMENT = "Cargo de gestão excluído pela configuração"
 DROP_INTERNSHIP = "Estágio excluído (perfil formado/júnior)"
 DROP_NOT_INTERNSHIP = "Não é estágio (modo apenas estágio)"
+DROP_MODALITY_MISMATCH = "Modalidade fora da preferência"
+DROP_CONTRACT_MISMATCH = "Tipo de contrato fora da preferência"
 DROP_EXPIRED_DATE = "Fora da janela de dias configurada"
 
 CONTRACT_LABELS = {
@@ -301,6 +303,42 @@ def _deadline_days(job: dict[str, Any], today: datetime) -> int | None:
     return (dt - today.date()).days
 
 
+def _detect_modality_kind(job: dict[str, Any]) -> str:
+    """Return canonical modality ('remoto', 'hibrido', 'presencial') or '' when unknown."""
+    mod = _norm(job.get("modality") or "")
+    if "hibrid" in mod or "hybrid" in mod:
+        return "hibrido"
+    if any(t in mod for t in ("remot", "home office", "home-office", "anywhere", "teletrabalho")):
+        return "remoto"
+    if any(t in mod for t in ("presencial", "on-site", "onsite", "on site")):
+        return "presencial"
+    return ""
+
+
+def _detect_contract_kind(job: dict[str, Any]) -> str:
+    """Return canonical contract type ('estagio', 'trainee', 'clt', 'pj') or '' when unknown."""
+    if is_internship(job):
+        return "estagio"
+    job_type = str(job.get("job_type") or job.get("employment_type") or "").strip().lower()
+    if job_type in ("vacancy_type_trainee", "trainee"):
+        return "trainee"
+    title_norm = _norm(job.get("title") or "")
+    if re.search(r"\btrainee\b", title_norm):
+        return "trainee"
+    if job_type in ("vacancy_type_effective", "clt"):
+        return "clt"
+    if job_type in ("vacancy_legal_entity", "vacancy_type_freelancer", "pj"):
+        return "pj"
+    combined = f"{title_norm} {_norm(job.get('description') or '')}"
+    has_clt = bool(re.search(r"\b(?:regime\s+clt|contrato\s+clt|efetivo\s+clt|clt)\b", combined))
+    has_pj = bool(re.search(r"\b(?:regime\s+pj|contrato\s+pj|pessoa\s+juridica|pj)\b", combined))
+    if has_clt and not has_pj:
+        return "clt"
+    if has_pj and not has_clt:
+        return "pj"
+    return ""
+
+
 def filter_jobs(
     jobs: list[dict[str, Any]],
     config: dict[str, Any],
@@ -309,7 +347,7 @@ def filter_jobs(
     dropped: list[dict[str, Any]] | None = None,
     now: datetime | None = None,
 ) -> list[dict[str, Any]]:
-    """Apply pack exclusions, seniority mode filters, and date window."""
+    """Apply pack exclusions, seniority mode filters, preferences, and date window."""
     search = config.get("search") or {}
     protected = protected_ids or set()
     max_days = int(search.get("max_days") or 0)
@@ -317,6 +355,16 @@ def filter_jobs(
     exclude_mgmt = bool(search.get("exclude_management", False))
     exclude_internships = bool(search.get("exclude_internships", False))
     only_internships = bool(search.get("only_internships", False))
+    preferred_modalities = {
+        _norm(m)
+        for m in (search.get("preferred_modalities") or [])
+        if _norm(m) in {"remoto", "hibrido", "presencial"}
+    }
+    preferred_contracts = {
+        _norm(c)
+        for c in (search.get("preferred_contracts") or [])
+        if _norm(c) in {"estagio", "trainee", "clt", "pj"}
+    }
     today = now or datetime.now(UTC)
 
     kept: list[dict[str, Any]] = []
@@ -337,7 +385,17 @@ def filter_jobs(
             reason = DROP_SENIOR
         elif exclude_mgmt and _is_management_title(title):
             reason = DROP_MANAGEMENT
-        elif max_days > 0:
+        elif preferred_modalities:
+            detected_mod = _detect_modality_kind(job)
+            if detected_mod and detected_mod not in preferred_modalities:
+                reason = DROP_MODALITY_MISMATCH
+        if reason is None and preferred_contracts:
+            detected_contract = _detect_contract_kind(job)
+            if preferred_contracts == {"estagio"} and detected_contract != "estagio":
+                reason = DROP_NOT_INTERNSHIP
+            elif detected_contract and detected_contract not in preferred_contracts:
+                reason = DROP_CONTRACT_MISMATCH
+        if reason is None and max_days > 0:
             days = _parse_date_days(job.get("posted_at") or job.get("freshness_date"), today)
             if days is not None and days > max_days:
                 reason = DROP_EXPIRED_DATE

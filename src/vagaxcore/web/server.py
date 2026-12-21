@@ -55,6 +55,24 @@ _AFFIRMATIVE_OPTIONS = (
     {"key": "lgbtqia+", "label": "LGBTQIA+"},
     {"key": "50+", "label": "50+"},
 )
+_LEVEL_OPTIONS = (
+    {"key": "internship", "label": "Estágio"},
+    {"key": "trainee", "label": "Trainee"},
+    {"key": "junior", "label": "Júnior"},
+    {"key": "mid", "label": "Pleno"},
+    {"key": "senior", "label": "Sênior"},
+)
+_MODALITY_OPTIONS = (
+    {"key": "remoto", "label": "Remoto"},
+    {"key": "hibrido", "label": "Híbrido"},
+    {"key": "presencial", "label": "Presencial"},
+)
+_CONTRACT_OPTIONS = (
+    {"key": "estagio", "label": "Estágio"},
+    {"key": "trainee", "label": "Trainee"},
+    {"key": "clt", "label": "CLT"},
+    {"key": "pj", "label": "PJ"},
+)
 _SETUP_SOURCES = (
     ("gupy", "Gupy", None),
     ("solides", "Sólides", None),
@@ -468,8 +486,25 @@ def create_app(
         state_code = str(loc_cfg.get("state_code") or "SP").upper()
 
         mode = fit_engine.resolve_seniority_mode(cfg)
-        level_map = {"internship": "estagio", "mid": "pleno", "junior": "junior"}
+        level_map = {"internship": "estagio", "mid": "pleno", "senior": "senior", "junior": "junior"}
         level_val = level_map.get(mode, "junior")
+        saved_levels = [
+            str(lv).strip().lower()
+            for lv in ((cfg.get("profile") or {}).get("target_levels") or [])
+            if str(lv).strip()
+        ]
+        if not saved_levels:
+            saved_levels = ["junior", "trainee"]
+        saved_modalities = [
+            str(m).strip().lower()
+            for m in (search_cfg.get("preferred_modalities") or [])
+            if str(m).strip().lower() in ("remoto", "hibrido", "presencial")
+        ]
+        saved_contracts = [
+            str(c).strip().lower()
+            for c in (search_cfg.get("preferred_contracts") or [])
+            if str(c).strip().lower() in ("estagio", "trainee", "clt", "pj")
+        ]
 
         available_tracks = [
             {"key": str(t.get("key") or ""), "label": str(t.get("label") or t.get("key") or "")}
@@ -504,6 +539,9 @@ def create_app(
             "pack": pack_name,
             "display_name": "" if first_run else str((cfg.get("profile") or {}).get("display_name") or ""),
             "level": level_val,
+            "target_levels": saved_levels,
+            "preferred_modalities": saved_modalities,
+            "preferred_contracts": saved_contracts,
             "city": city_display,
             "state_code": state_code,
             "metro_cities": metro_display,
@@ -519,6 +557,9 @@ def create_app(
             packs=packs,
             form=form,
             available_tracks=available_tracks,
+            level_options=_LEVEL_OPTIONS,
+            modality_options=_MODALITY_OPTIONS,
+            contract_options=_CONTRACT_OPTIONS,
             affirmative_options=_AFFIRMATIVE_OPTIONS,
             available_sources=available_sources,
         )
@@ -763,8 +804,26 @@ def create_app(
             return jsonify({"error": "Pack de área não encontrado."}), 400
 
         level = str(payload.get("level") or "junior").strip().lower()
-        if level not in ("estagio", "estágio", "internship", "junior", "júnior", "pleno", "mid"):
+        raw_levels = payload.get("target_levels")
+        target_levels = (
+            [str(lv).strip().lower() for lv in raw_levels if str(lv).strip()][:5]
+            if isinstance(raw_levels, list) and raw_levels
+            else None
+        )
+        if not target_levels and level not in (
+            "estagio", "estágio", "internship", "trainee", "junior", "júnior", "pleno", "mid", "senior", "sênior"
+        ):
             return jsonify({"error": "Nível alvo inválido."}), 400
+        preferred_modalities = (
+            [str(m).strip().lower() for m in payload["preferred_modalities"] if str(m).strip()][:4]
+            if isinstance(payload.get("preferred_modalities"), list)
+            else []
+        )
+        preferred_contracts = (
+            [str(c).strip().lower() for c in payload["preferred_contracts"] if str(c).strip()][:5]
+            if isinstance(payload.get("preferred_contracts"), list)
+            else []
+        )
 
         display_name = str(payload.get("display_name") or "Candidato(a)").strip()[:120] or "Candidato(a)"
         city = str(payload.get("city") or "São Paulo").strip()[:80] or "São Paulo"
@@ -788,6 +847,9 @@ def create_app(
                 pack=pack,
                 display_name=display_name,
                 level=level,
+                target_levels=target_levels,
+                preferred_modalities=preferred_modalities,
+                preferred_contracts=preferred_contracts,
                 city=city,
                 state_code=state_code,
                 metro_cities=metro_cities,

@@ -20,12 +20,59 @@ LEVEL_ALIASES: dict[str, tuple[list[str], bool, bool]] = {
     "estágio": (["internship"], True, False),
     "internship": (["internship"], True, False),
     "intern": (["internship"], True, False),
+    "trainee": (["trainee"], False, True),
     "junior": (["junior", "trainee"], False, True),
     "júnior": (["junior", "trainee"], False, True),
     "jr": (["junior", "trainee"], False, True),
     "formado": (["junior", "trainee"], False, True),
     "pleno": (["mid"], False, True),
     "mid": (["mid"], False, True),
+    "senior": (["senior"], False, True),
+    "sênior": (["senior"], False, True),
+    "sr": (["senior"], False, True),
+}
+
+SINGLE_LEVEL_MAP: dict[str, str] = {
+    "estagio": "internship",
+    "estágio": "internship",
+    "internship": "internship",
+    "intern": "internship",
+    "trainee": "trainee",
+    "junior": "junior",
+    "júnior": "junior",
+    "jr": "junior",
+    "pleno": "mid",
+    "mid": "mid",
+    "senior": "senior",
+    "sênior": "senior",
+    "sr": "senior",
+}
+
+MODALITY_PREF_MAP: dict[str, str] = {
+    "remoto": "remoto",
+    "remota": "remoto",
+    "remote": "remoto",
+    "home office": "remoto",
+    "hibrido": "hibrido",
+    "híbrido": "hibrido",
+    "hibrida": "hibrido",
+    "híbrida": "hibrido",
+    "hybrid": "hibrido",
+    "presencial": "presencial",
+    "onsite": "presencial",
+    "on-site": "presencial",
+}
+
+CONTRACT_PREF_MAP: dict[str, str] = {
+    "estagio": "estagio",
+    "estágio": "estagio",
+    "internship": "estagio",
+    "trainee": "trainee",
+    "clt": "clt",
+    "efetivo": "clt",
+    "pj": "pj",
+    "pessoa juridica": "pj",
+    "pessoa jurídica": "pj",
 }
 
 DEFAULT_ROLES_BY_TRACK: dict[str, list[str]] = {
@@ -154,6 +201,50 @@ def _normalize_tracks(raw_tracks: list[str]) -> list[str]:
     return normalized
 
 
+def _normalize_target_levels(raw_levels: list[str] | None) -> list[str]:
+    if not raw_levels:
+        return []
+    normalized: list[str] = []
+    for item in raw_levels:
+        cleaned = item.strip().lower()
+        if not cleaned or cleaned in ("tanto faz", "todos", "all", "any"):
+            continue
+        mapped = SINGLE_LEVEL_MAP.get(cleaned)
+        if mapped is None:
+            raise ValueError(f"Unsupported target level {item!r}")
+        if mapped not in normalized:
+            normalized.append(mapped)
+    return normalized
+
+
+def _normalize_modalities(raw_modalities: list[str] | None) -> list[str]:
+    if not raw_modalities:
+        return []
+    normalized: list[str] = []
+    for item in raw_modalities:
+        cleaned = item.strip().lower()
+        if not cleaned or cleaned in ("tanto faz", "todas", "todos", "all", "any"):
+            return []
+        mapped = MODALITY_PREF_MAP.get(cleaned)
+        if mapped and mapped not in normalized:
+            normalized.append(mapped)
+    return normalized
+
+
+def _normalize_contracts(raw_contracts: list[str] | None) -> list[str]:
+    if not raw_contracts:
+        return []
+    normalized: list[str] = []
+    for item in raw_contracts:
+        cleaned = item.strip().lower()
+        if not cleaned or cleaned in ("tanto faz", "todos", "todas", "all", "any"):
+            return []
+        mapped = CONTRACT_PREF_MAP.get(cleaned)
+        if mapped and mapped not in normalized:
+            normalized.append(mapped)
+    return normalized
+
+
 INTERNSHIP_ROLES_BY_TRACK: dict[str, list[str]] = {
     "backend": ["estágio backend", "estagio backend", "backend intern"],
     "frontend": ["estágio frontend", "estagio frontend", "frontend intern"],
@@ -230,14 +321,33 @@ def build_initial_files(
     tracks: list[str] | None = None,
     extra_exclusions: list[str] | None = None,
     affirmative_groups: list[str] | None = None,
+    target_levels: list[str] | None = None,
+    preferred_modalities: list[str] | None = None,
+    preferred_contracts: list[str] | None = None,
     cv_match: dict[str, Any] | None = None,
     port: int = 7433,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Construct validated config and candidate profile dictionaries."""
-    level_key = level.strip().lower()
-    if level_key not in LEVEL_ALIASES:
-        raise ValueError(f"Unsupported level {level!r}; choose estagio, junior, or pleno")
-    target_levels, only_internships, exclude_internships = LEVEL_ALIASES[level_key]
+    explicit_levels = _normalize_target_levels(target_levels)
+    if explicit_levels:
+        resolved_levels = explicit_levels
+        only_internships = resolved_levels == ["internship"]
+        exclude_internships = "internship" not in resolved_levels
+    else:
+        level_key = level.strip().lower()
+        if level_key not in LEVEL_ALIASES:
+            raise ValueError(f"Unsupported level {level!r}; choose estagio, trainee, junior, pleno, or senior")
+        resolved_levels, only_internships, exclude_internships = LEVEL_ALIASES[level_key]
+
+    norm_modalities = _normalize_modalities(preferred_modalities)
+    norm_contracts = _normalize_contracts(preferred_contracts)
+    if norm_contracts == ["estagio"]:
+        only_internships = True
+        exclude_internships = False
+        if "internship" not in resolved_levels:
+            resolved_levels = ["internship"]
+    elif "estagio" in norm_contracts:
+        exclude_internships = False
 
     uf = state_code.strip().lower()
     state_name = UF_NAMES.get(uf, uf.upper())
@@ -251,6 +361,8 @@ def build_initial_files(
 
     selected_tracks = list(dict.fromkeys(tracks or (cv_match or {}).get("detected_tracks") or ["backend", "fullstack"]))
     target_roles = _build_target_roles(selected_tracks, only_internships)
+    if not only_internships and "internship" in resolved_levels:
+        target_roles = list(dict.fromkeys(target_roles + _build_target_roles(selected_tracks, True)))
 
     matched_skills = list((cv_match or {}).get("skills") or [])
     if cv_match is not None and not matched_skills:
@@ -277,6 +389,17 @@ def build_initial_files(
             if security_only
             else (["internship", "security_internship"] if has_security else ["internship"])
         )
+    elif "internship" in resolved_levels:
+        gupy_tiers = (
+            ["security", "security_internship"]
+            if security_only
+            else (["core", "tracks", "internship", "security", "security_internship"] if has_security else ["core", "tracks", "internship"])
+        )
+        board_tiers = (
+            ["security", "security_internship"]
+            if security_only
+            else (["core", "internship", "security"] if has_security else ["core", "internship"])
+        )
     else:
         gupy_tiers = (
             ["security"]
@@ -295,7 +418,7 @@ def build_initial_files(
         "query_tiers": gupy_tiers,
         "languages": ["pt", "en"] if has_security else ["pt"],
     }
-    if only_internships:
+    if only_internships or "internship" in resolved_levels:
         gupy_cfg["type_sweeps"] = ["vacancy_type_internship"]
 
     has_jobspy = importlib.util.find_spec("jobspy") is not None
@@ -303,10 +426,12 @@ def build_initial_files(
     search_cfg: dict[str, Any] = {
         "max_days": 30,
         "min_score": 30 if only_internships else 35,
-        "exclude_senior": only_internships,
+        "exclude_senior": only_internships and "senior" not in resolved_levels,
         "exclude_management": True,
         "exclude_internships": exclude_internships,
         "only_internships": only_internships,
+        "preferred_modalities": norm_modalities,
+        "preferred_contracts": norm_contracts,
         "location_priority": {
             "region_label": region_label,
             "region_cities": [c for c in region_cities if c],
@@ -335,7 +460,7 @@ def build_initial_files(
             "id": _slug(display_name),
             "display_name": display_name.strip() or "Candidato(a)",
             "language": "pt-BR",
-            "target_levels": target_levels,
+            "target_levels": resolved_levels,
             "selected_tracks": selected_tracks,
             "affirmative_groups": list(affirmative_groups or []),
         },
@@ -428,6 +553,9 @@ def run_init(
     if non_interactive:
         final_name = display_name or "Candidato(a)"
         final_level = level or (cv_match or {}).get("detected_level") or "junior"
+        final_target_levels: list[str] | None = None
+        final_modalities: list[str] = []
+        final_contracts: list[str] = []
         final_city = city or "São Paulo"
         final_state = state_code or "SP"
         final_tracks = tracks or (cv_match or {}).get("detected_tracks") or ["backend", "fullstack"]
@@ -439,7 +567,27 @@ def run_init(
         print("Dica: pressione Enter para aceitar o valor entre [colchetes] ou pular campos opcionais.\n")
         final_name = display_name or _prompt("Seu nome ou apelido", "Candidato(a)")
         default_level = level or (cv_match or {}).get("detected_level") or "junior"
-        final_level = _prompt("Nível alvo (estagio / junior / pleno)", default_level)
+        levels_raw = _prompt(
+            "Níveis alvo (estagio, trainee, junior, pleno, senior; separados por vírgula)",
+            default_level,
+        )
+        level_parts = [p.strip() for p in levels_raw.split(",") if p.strip()]
+        if len(level_parts) > 1:
+            final_level = level_parts[0]
+            final_target_levels = level_parts
+        else:
+            final_level = level_parts[0] if level_parts else default_level
+            final_target_levels = None
+        mod_raw = _prompt(
+            "Modalidade preferida (remoto, hibrido, presencial; vírgula ou Enter para tanto faz)",
+            optional=True,
+        )
+        final_modalities = [m.strip() for m in mod_raw.split(",") if m.strip()]
+        contract_raw = _prompt(
+            "Tipo de contrato (estagio, trainee, clt, pj; vírgula ou Enter para tanto faz)",
+            optional=True,
+        )
+        final_contracts = [c.strip() for c in contract_raw.split(",") if c.strip()]
         final_city = city or _prompt("Sua cidade principal", "São Paulo")
         final_state = state_code or _prompt("Sigla do estado (UF)", "SP")
         metro_raw = _prompt("Outras cidades onde você aceitaria trabalhar presencial/híbrido (separadas por vírgula)", optional=True)
@@ -447,7 +595,7 @@ def run_init(
         default_tracks = ",".join(tracks or (cv_match or {}).get("detected_tracks") or ["backend", "fullstack"])
         tracks_raw = _prompt("Trilhas Tech (ex: backend,frontend,fullstack,data_ai,qa,cloud_devops,mobile,security)", default_tracks)
         final_tracks = _normalize_tracks([t.strip() for t in tracks_raw.split(",") if t.strip()])
-        excl_raw = _prompt("Palavras para ignorar no título da vaga (ex: suporte, comercial, vendas; separadas por vírgula)", optional=True)
+        excl_raw = _prompt("Palavras para ignorar no título (ex: suporte, comercial, vendas; separadas por vírgula)", optional=True)
         extra_exclusions = [e.strip() for e in excl_raw.split(",") if e.strip()]
         aff_raw = _prompt("Destacar vagas afirmativas de algum grupo? (ex: mulheres, pcd, negros, lgbtqia+, 50+)", optional=True)
         affirmative_groups = [a.strip() for a in aff_raw.split(",") if a.strip()]
@@ -457,6 +605,9 @@ def run_init(
         pack=pack,
         display_name=final_name,
         level=final_level,
+        target_levels=final_target_levels,
+        preferred_modalities=final_modalities,
+        preferred_contracts=final_contracts,
         city=final_city,
         state_code=final_state,
         metro_cities=metro_cities,

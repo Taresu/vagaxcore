@@ -57,7 +57,7 @@ Read the full guide, research summary, and platform breakdown in [docs/ATS.en.md
 | **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, **Prioridade de ação** sorting, and the **Raio-X do Fit** modal on each card. |
 | **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
 | **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
-| **Configurar** | Browser-based first-run setup (auto-redirects when `data/config.yml` does not exist yet) and ongoing preference editing for resume upload (`.pdf`/`.txt`/`.md`), tracks, cities, skills, and sources without manually editing YAML. |
+| **Configurar** | Browser-based first-run setup (auto-redirects when `data/config.yml` does not exist yet) and ongoing preference editing for resume upload (`.pdf`/`.txt`/`.md`), target seniority levels (internship, trainee, junior, mid, senior), work model (remote, hybrid, on-site, or any), contract type (internship, trainee, CLT, PJ, or any), tracks, cities, skills, and sources without manually editing YAML. |
 
 ## Screenshots
 
