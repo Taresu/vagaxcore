@@ -19,6 +19,7 @@ from vagaxcore.core.cache import SourceCache
 from vagaxcore.core.config import load_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path
 from vagaxcore.core.query_catalog import (
+    SkillMatcher,
     domain_evidence,
     ecosystem_gaps,
     skill_vocabulary,
@@ -468,29 +469,16 @@ def _gap_terms(
     config: dict[str, Any],
     highlights: list[str],
     eco_gaps: list[str],
+    matcher: SkillMatcher,
 ) -> list[str]:
     text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
     confirmed = {_norm(h) for h in highlights}
     canon = _synonym_canon(config)
     confirmed_groups = {_norm(canon.get(h, h)) for h in confirmed}
     # Catalog evidence also matches related terms; a gap must be named by the job itself.
-    aliases: dict[str, set[str]] = {}
-    for alias, head in canon.items():
-        aliases.setdefault(_norm(head), {_norm(head)}).add(alias)
-    gaps: list[str] = [
-        gap
-        for gap in eco_gaps
-        if any(
-            re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", text)
-            for name in aliases.get(_norm(canon.get(_norm(gap), gap)), {_norm(gap)})
-        )
-    ]
+    gaps: list[str] = [gap for gap in eco_gaps if matcher.names(text, gap)]
     for kw in skill_vocabulary(config):
-        norm_kw = _norm(kw)
-        group = _norm(canon.get(norm_kw, norm_kw))
-        if group in confirmed_groups:
-            continue
-        if re.search(rf"(?<![a-z0-9]){re.escape(norm_kw)}(?![a-z0-9])", text):
+        if _norm(canon.get(_norm(kw), kw)) not in confirmed_groups and matcher.names(text, kw):
             gaps.append(kw)
     return fit_engine.unique_gaps(gaps, canon)[:8]
 
@@ -621,6 +609,7 @@ def score_all(
     """Score filtered jobs using transparent ATS-aware Fit breakdown."""
     highlights = _highlight_terms(config)
     canon = _synonym_canon(config)
+    matcher = SkillMatcher(config)
     protected = protected_ids or set()
     today = now or datetime.now(UTC)
     has_catalog = bool((config.get("search") or {}).get("query_pairs"))
@@ -646,7 +635,7 @@ def score_all(
             continue
 
         eco_gaps = ecosystem_gaps(evidence, config)
-        gaps = _gap_terms(raw, config, highlights, eco_gaps)
+        gaps = _gap_terms(raw, config, highlights, eco_gaps, matcher)
         parts = fit_engine.fit(
             raw,
             config,
@@ -656,6 +645,7 @@ def score_all(
             evidence_terms=[m["term"] for m in evidence],
             seniority_level=result.seniority_level,
             mismatch_evidence=result.seniority_mismatch_evidence,
+            in_text=lambda term, text: matcher.count(text, term) > 0,
         )
         total = int(parts["score"])
         if not is_protected and not evidence and total < min_score:

@@ -81,10 +81,20 @@ def all_domain_terms(config: dict[str, Any]) -> list[str]:
     return values
 
 
-def _normalize(value: object) -> str:
-    normalized = unicodedata.normalize("NFKD", str(value or ""))
+def _fold(text: str) -> str:
+    normalized = unicodedata.normalize("NFKD", text)
     normalized = normalized.encode("ascii", "ignore").decode("ascii")
     return " ".join(normalized.casefold().split())
+
+
+_fold_term = functools.lru_cache(maxsize=8192)(_fold)
+_fold_document = functools.lru_cache(maxsize=16)(_fold)
+
+
+def _normalize(value: object) -> str:
+    """Fold case and accents, caching the short terms and the last few job texts."""
+    text = str(value or "")
+    return _fold_term(text) if len(text) <= 100 else _fold_document(text)
 
 
 @functools.lru_cache(maxsize=4096)
@@ -122,6 +132,15 @@ def skill_vocabulary(config: dict[str, Any]) -> list[str]:
     return values
 
 
+def resume_vocabulary(config: dict[str, Any]) -> list[str]:
+    """Return what a resume can evidence: every skill plus the known certifications."""
+    values: list[str] = []
+    seen: set[str] = set()
+    for term in (*skill_vocabulary(config), *(config.get("certifications") or [])):
+        _append_unique(values, seen, term)
+    return values
+
+
 def with_umbrella_skills(skills: list[str], config: dict[str, Any]) -> list[str]:
     """Add the umbrella skills evidenced by ``skills`` (Wazuh evidences SIEM, not QRadar)."""
     synonyms = _synonyms(config)
@@ -136,6 +155,57 @@ def with_umbrella_skills(skills: list[str], config: dict[str, Any]) -> list[str]
                 result.append(str(umbrella))
                 known |= synonyms.get(_normalize(umbrella), {_normalize(umbrella)})
     return result
+
+
+class SkillMatcher:
+    """Find skills named in a text, telling apart names that overlap or are common words."""
+
+    def __init__(self, config: dict[str, Any]) -> None:
+        self._config = config
+        self._synonyms = _synonyms(config)
+        self._names = {_normalize(term) for term in resume_vocabulary(config)} | set(self._synonyms)
+        self._names |= {_normalize(phrase) for phrase in config.get("ignored_phrases") or []}
+        self._context = {
+            _normalize(term): [_normalize(hint) for hint in hints or []]
+            for term, hints in (config.get("ambiguous_terms") or {}).items()
+        }
+        self._longer: dict[str, list[str]] = {}
+
+    def _longer_names(self, name: str) -> list[str]:
+        """Longer names that contain ``name`` but are a different skill (React Native vs React)."""
+        if name not in self._longer:
+            own = self._synonyms.get(name, {name})
+            self._longer[name] = sorted(
+                (
+                    other
+                    for other in self._names - own
+                    if _contains(other, name)
+                    and not own & {_normalize(term) for term in with_umbrella_skills([other], self._config)}
+                ),
+                key=len,
+                reverse=True,
+            )
+        return self._longer[name]
+
+    def count(self, text: str, term: str) -> int:
+        """Count mentions of exactly ``term`` in ``text``."""
+        name, pattern = _term_pattern(term)
+        folded = _normalize(text)
+        if pattern is None or name not in folded:
+            return 0
+        hints = self._context.get(name)
+        if hints and not any(_contains(folded, hint) for hint in hints):
+            return 0
+        for other in self._longer_names(name):
+            _, other_pattern = _term_pattern(other)
+            if other_pattern is not None and other in folded:
+                folded = other_pattern.sub(" ", folded)
+        return len(pattern.findall(folded))
+
+    def names(self, text: str, term: str) -> bool:
+        """Whether ``text`` names ``term`` or one of its synonyms."""
+        name = _normalize(term)
+        return any(self.count(text, alias) for alias in self._synonyms.get(name, {name}))
 
 
 def relevance_groups(config: dict[str, Any]) -> list[list[str]]:

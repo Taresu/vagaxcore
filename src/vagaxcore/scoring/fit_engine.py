@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Callable
 from typing import Any
 
 from vagaxcore.core import location_tiers
@@ -121,7 +122,12 @@ def role_title(job: dict[str, Any], config: dict[str, Any] | None = None) -> str
     return stripped.strip() or title
 
 
-def covered_terms(job: dict[str, Any], highlights: list[str], canon: dict[str, str]) -> list[str]:
+def covered_terms(
+    job: dict[str, Any],
+    highlights: list[str],
+    canon: dict[str, str],
+    in_text: Callable[[str, str], bool] = _in_text,
+) -> list[str]:
     """Candidate terms found in the job text, deduplicated by synonym group."""
     text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
     seen: set[str] = set()
@@ -134,7 +140,7 @@ def covered_terms(job: dict[str, Any], highlights: list[str], canon: dict[str, s
         normalized = _norm(term)
         group = _norm(canon.get(normalized, normalized))
         aliases = aliases_by_group.get(group, [])
-        if group in seen or not any(_in_text(alias, text) for alias in (term, *aliases)):
+        if group in seen or not any(in_text(alias, text) for alias in (term, *aliases)):
             continue
         if any(_in_text(term, _norm(other)) for other in found):
             continue
@@ -264,10 +270,11 @@ def fit(
     evidence_terms: list[str],
     seniority_level: str | None = None,
     mismatch_evidence: list[str] | None = None,
+    in_text: Callable[[str, str], bool] = _in_text,
 ) -> dict[str, Any]:
     """Return transparent 0-100 triage Fit breakdown without inflation bonuses."""
     area, area_text = area_part(job, config, evidence_terms)
-    covered = covered_terms(job, highlights, canon)
+    covered = covered_terms(job, highlights, canon, in_text)
     gaps_unique = unique_gaps(gaps, canon)
 
     search_cfg = config.get("search") or {}
