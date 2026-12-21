@@ -23,7 +23,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
-[English version](README.en.md) · [Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Como funciona](#como-funciona) · [ATS](#o-que-é-um-ats-e-por-que-isso-importa) · [FAQ](#perguntas-frequentes-faq) · [Segurança](#segurança-e-privacidade)
+[English version](README.en.md) · [Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Como funciona](#como-funciona) · [Arquitetura](#estrutura-e-arquitetura-do-projeto) · [ATS](#o-que-é-um-ats-e-por-que-isso-importa) · [FAQ](#perguntas-frequentes-faq) · [Segurança](#segurança-e-privacidade)
 
 ## Visão geral
 
@@ -37,11 +37,11 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 
 | Tela | O que resolve na prática |
 | --- | --- |
-| **Hoje** | Prioridades diárias de leitura, alertas de saúde das fontes e atalhos diretos para busca manual. |
-| **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, selo `+N cidade(s)` para anúncios multi-cidade, ordenação por **Prioridade de ação** e painel **Raio-X do Fit**. |
-| **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
-| **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
-| **Configurar** | Configuração inicial pelo navegador (redireciona automaticamente na primeira vez) e edição posterior de currículo (`.pdf`/`.txt`/`.md`), níveis (estágio, trainee, júnior, pleno, sênior), modalidade (remoto, híbrido, presencial ou tanto faz), contrato (estágio, trainee, CLT, PJ ou tanto faz), trilhas, cidades e fontes. |
+| <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Prioridades diárias de leitura, alertas de saúde das fontes e atalhos diretos para busca manual. |
+| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, selo `+N cidade(s)` para anúncios multi-cidade, ordenação por **Prioridade de ação** e painel **Raio-X do Fit**. |
+| <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
+| <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
+| <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Configuração inicial pelo navegador (redireciona automaticamente na primeira vez) e edição posterior de currículo (`.pdf`/`.txt`/`.md`), níveis (estágio, trainee, júnior, pleno, sênior), modalidade (remoto, híbrido, presencial ou tanto faz), contrato (estágio, trainee, CLT, PJ ou tanto faz), trilhas, cidades e fontes. |
 
 <details>
 <summary><strong>Ver mais telas (Raio-X do Fit, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
@@ -343,6 +343,57 @@ Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computado
 ```text
 Fontes públicas -> posting_guard (sanitização) -> Deduplicação + agrupamento multi-cidade
 -> Filtros (nível, modalidade, contrato, janela) -> Frescor -> Fit (0 a 100) -> Telas locais
+```
+
+### Mapa mental do sistema
+
+```mermaid
+mindmap
+  root((VagaXcore))
+    Fontes públicas
+      Gupy e Sólides MCP
+      Quickin e Catho
+      LinkedIn público
+      Indeed e Glassdoor
+      ProgramaThor e MeuHome
+    Motor local
+      posting_guard
+      Deduplicação e multi-cidade
+      Modalidade e frescor
+      Fit 0 a 100
+    5 telas locais
+      Hoje
+      Vagas e Raio-X
+      Candidaturas Kanban
+      Mercado e Lacunas
+      Configurar
+    Privacidade e controle
+      100% local em data/
+      Sem login obrigatório
+      Sem auto-apply
+      Plugins e schemas v1
+```
+
+### Estrutura e arquitetura do projeto
+
+```text
+vagaxcore/
+├── src/vagaxcore/
+│   ├── cli.py           # CLI vagaxcore / vcore: init, doctor, run, serve e schedule
+│   ├── pipeline.py      # Orquestração: coleta, posting_guard, dedup, filtros, Fit e saída
+│   ├── core/            # Config, cache, filelock, posting_guard, frescor, saúde, plugins e agendador
+│   ├── sources/         # Coletores públicos sem login, BYOK linkedin_posts, modalidade e employer_page
+│   ├── scoring/         # Motor de Fit 0 a 100 por nível, scorer.py e semantic.py
+│   ├── onboarding/      # Leitura local de CV (.pdf/.txt/.md) e assistente vcore init
+│   └── web/             # Servidor Flask endurecido, CSS/JS e templates das 5 telas
+├── packs/
+│   └── tech-br.yml      # Pack curado PT/EN de Tecnologia e Cibersegurança
+├── examples/            # Personas fictícias: tech-junior, tech-estagio e tech-seguranca
+├── docs/                # Guias ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, ícones e capturas
+├── tests/               # Suíte pytest: motor, segurança, fontes, setup e plugins
+├── Dockerfile           # Imagem isolada opcional (non-root, read_only)
+├── docker-compose.yml   # Execução local via container em 127.0.0.1:7433
+└── data/                # Criada em execução (ignorada pelo Git): perfil, vagas e candidaturas
 ```
 
 ### Composição transparente do Fit (0 a 100)

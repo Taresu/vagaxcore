@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Official SVG tab icons (`docs/icons/*.svg`), a Mermaid system mind map, and a documented project file-structure/architecture tree in `README.md` and `README.en.md`.
+
 ## [0.3.2] - 2026-12-21
 
 ### Security
