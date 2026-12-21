@@ -67,6 +67,8 @@ Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e
 
 ## Primeiros passos
 
+**Currículo aceito:** PDF com texto extraível, TXT ou Markdown. Não há OCR integrado: fotos, PNG/JPG e PDFs digitalizados precisam de OCR local com revisão do texto antes da importação. PDFs com senha ou corrompidos são rejeitados. A importação também é interrompida se não houver texto ou competências reconhecidas pelo pacote, preservando os arquivos existentes. Em PDFs com colunas, fontes incomuns ou páginas mistas, a extração pode ser parcial; confira as competências importadas em `data/candidate_profile.yml`.
+
 Antes de começar, você precisa apenas de duas ferramentas no computador:
 
 - **[`git`](https://git-scm.com/doc):** ferramenta de controle de versão usada para baixar o repositório (se preferir, também é possível baixar o arquivo `.zip` diretamente no GitHub).

@@ -201,6 +201,12 @@ def build_initial_files(
     target_roles = _build_target_roles(selected_tracks, only_internships)
 
     matched_skills = list((cv_match or {}).get("skills") or [])
+    if cv_match is not None and not matched_skills:
+        raise ValueError(
+            "Nenhuma das competências do pacote foi reconhecida no currículo. "
+            "Revise o texto extraído e escolha um pacote adequado ao seu perfil. "
+            "Nenhuma competência padrão será atribuída ao currículo importado."
+        )
     if not matched_skills:
         # Seed sensible pack defaults so config validates cleanly until refined.
         seed_track = selected_tracks[0]

@@ -10,6 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Optional hardened Docker support (`Dockerfile`, `docker-compose.yml`, `.dockerignore`) running as non-root with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`, and localhost-only `127.0.0.1:7433` binding, plus automated Ubuntu CI Docker smoke testing.
 
+### Fixed
+
+- Decode HTML entities before shortening job summaries so non-breaking spaces from real listings do not appear literally or cause horizontal overflow on mobile.
+- Reject unreadable, empty, or unrecognized CV imports before replacing existing candidate data; scanned PDFs now explain the lack of built-in OCR instead of receiving default skills.
+
 ### Planned for 0.3.0
 
 - Plugin discovery via Python `importlib.metadata.entry_points` (`vagaxcore.sources`, `vagaxcore.packs`).

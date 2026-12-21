@@ -67,6 +67,8 @@ Local interface captured with **100% fictional demo data** (`Alex Silva`, illust
 
 ## Getting started
 
+**Supported resumes:** PDF with extractable text, TXT, or Markdown. There is no built-in OCR: photos, PNG/JPG files, and scanned PDFs need local OCR and text review before import. Password-protected or corrupt PDFs are rejected. Import also stops when there is no text or no pack-recognized skill, preserving existing files. PDFs with columns, unusual fonts, or mixed page types can yield partial text; review imported skills in `data/candidate_profile.yml`.
+
 You only need two tools on your machine to run VagaXcore:
 
 - **[`git`](https://git-scm.com/doc):** version control tool used to clone the repository (alternatively, download the `.zip` archive from GitHub).

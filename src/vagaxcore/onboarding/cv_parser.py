@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from pypdf import PdfReader
+from pypdf.errors import FileNotDecryptedError, PdfReadError
 
 
 def _fold(text: str) -> str:
@@ -21,12 +22,25 @@ def extract_cv_text(path: Path) -> str:
         raise FileNotFoundError(f"CV file not found: {target}")
     suffix = target.suffix.lower()
     if suffix == ".pdf":
-        reader = PdfReader(str(target))
-        pages = [page.extract_text() or "" for page in reader.pages]
-        return "\n".join(pages).strip()
-    if suffix in (".txt", ".md", ".markdown"):
-        return target.read_text(encoding="utf-8", errors="replace").strip()
-    raise ValueError(f"Unsupported CV file format {suffix!r}; use .pdf, .txt, or .md")
+        try:
+            reader = PdfReader(str(target))
+            pages = [page.extract_text() or "" for page in reader.pages]
+        except FileNotDecryptedError as exc:
+            raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
+        except PdfReadError as exc:
+            raise ValueError("PDF inválido ou corrompido. Exporte novamente o currículo.") from exc
+        text = "\n".join(pages).strip()
+    elif suffix in (".txt", ".md", ".markdown"):
+        text = target.read_text(encoding="utf-8", errors="replace").strip()
+    else:
+        raise ValueError(f"Formato de currículo não suportado: {suffix!r}. Use .pdf, .txt ou .md.")
+    if not text:
+        raise ValueError(
+            "Nenhum texto extraível no currículo. O VagaXcore não possui OCR; "
+            "para PDF digitalizado ou imagem, aplique OCR localmente e revise o texto, "
+            "ou forneça um PDF com texto, TXT ou Markdown não vazio."
+        )
+    return text
 
 
 def _count_term(text_folded: str, term: str) -> int:

@@ -210,3 +210,14 @@ def test_truncate_summary_respects_word_boundary_with_ellipsis() -> None:
     assert truncated.endswith("…")
     assert "documentad…" not in truncated
     assert len(truncated) <= 73
+
+
+def test_summary_decodes_entities_before_normalizing_and_truncating() -> None:
+    raw = "<p>Python&nbsp;backend&#160;com\u00a0SQL &amp; Git.</p>"
+    assert _truncate_summary(raw) == "Python backend com SQL & Git."
+    long_text = "<p>" + "Tecnologia&nbsp;com&nbsp;Python&nbsp;e&nbsp;SQL.&nbsp;" * 20 + "</p>"
+    summary = _truncate_summary(long_text, limit=72)
+    assert "&nbsp;" not in summary
+    assert "\u00a0" not in summary
+    assert summary.endswith("…")
+    assert len(summary) <= 73
