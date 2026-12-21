@@ -266,12 +266,12 @@ def test_dns_rebinding_host_header_blocked_by_default(tmp_path: Path) -> None:
     # Numeric private LAN IPs are allowed only when allow_lan_ips=True, while DNS names stay blocked.
     lan_app = create_app(data_dir, allow_lan_ips=True)
     lan_client = lan_app.test_client()
-    assert lan_client.get("/api/jobs", headers={"Host": "192.168.15.13:7435"}).status_code == 200
+    assert lan_client.get("/api/jobs", headers={"Host": "192.168.1.50:7435"}).status_code == 200
     assert lan_client.get("/api/jobs", headers={"Host": "evil.attacker.example:7435"}).status_code == 403
     assert (
         lan_client.get(
             "/api/jobs",
-            headers={"Host": "192.168.15.13:7435", "Cf-Connecting-Ip": "203.0.113.10"},
+            headers={"Host": "192.168.1.50:7435", "Cf-Connecting-Ip": "203.0.113.10"},
         ).status_code
         == 403
     )
