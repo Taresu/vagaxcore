@@ -67,7 +67,7 @@ _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     ),
 )
 
-_HTML_HINT_RE = re.compile(r"<[a-zA-Z!/][^>]*>")
+_TAG_START_RE = re.compile(r"<[a-zA-Z!/]")
 
 
 def _is_hidden_tag(tag: Tag) -> bool:
@@ -81,8 +81,14 @@ def _is_hidden_tag(tag: Tag) -> bool:
     return bool(style and _HIDDEN_STYLE_RE.search(style))
 
 
+def _has_html_tag(raw: str) -> bool:
+    """Only the first tag start matters: when no ">" follows it, none follows a later one either."""
+    start = _TAG_START_RE.search(raw)
+    return start is not None and ">" in raw[start.end() :]
+
+
 def _strip_hidden_html(raw: str) -> tuple[str, bool]:
-    if not raw or not _HTML_HINT_RE.search(raw):
+    if not raw or not _has_html_tag(raw):
         return raw, False
     soup = BeautifulSoup(raw, "html.parser")
     removed = False

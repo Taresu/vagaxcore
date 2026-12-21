@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
+import pytest
+
+from vagaxcore.core import posting_guard
 from vagaxcore.sources import employer_page, modality
 
 
@@ -112,3 +116,19 @@ def test_fetch_blocks_non_public_dns_and_ssrf_redirects() -> None:
     body = employer_page._fetch("https://valid-redirect.example/start", resolver=private_dns, http_get=fake_get)
     assert body == "<html>ok</html>"
     assert calls == ["https://valid-redirect.example/start", "https://empresa.gupy.io/job/999"]
+
+
+def test_modality_ignores_links_and_tags_but_keeps_unfinished_ones() -> None:
+    assert modality.modality_from_description("<p>Modelo de trabalho: <b>híbrido</b></p>") == "hibrido"
+    assert modality.modality_from_description("Modalidade: [ver](https://example.com/remoto) presencial") == "presencial"
+    assert modality.modality_from_description("Salário < 5 mil\nModalidade: remoto") == "remoto"
+
+
+@pytest.mark.parametrize("piece", ["![", "![](", "<", "<p", "<a"])
+def test_unfinished_links_and_tags_do_not_slow_down_reading(piece: str) -> None:
+    text = piece * (200_000 // len(piece))
+    started = time.perf_counter()
+    modality.modality_from_description(text)
+    posting_guard.sanitize_text(text)
+    # Takes milliseconds; reading again from every piece took tens of seconds.
+    assert time.perf_counter() - started < 5

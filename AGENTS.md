@@ -41,4 +41,5 @@ uv run vxcore schedule install --dry-run --data-dir /tmp/vagaxcore-check
 - Never commit `data/`, `.env`, or any personal/candidate data.
 - Keep Jinja2 `autoescape=True` and escape raw job HTML before highlighting terms.
 - When assisting a user locally with their own `data/candidate_profile.yml`, only add skills/evidence truthfully supported by the user's real experience.
+- Versions follow SemVer. Before 1.0.0, a new feature or an incompatible change raises the middle number (0.6.1 to 0.7.0); a release with only fixes raises the last one (0.6.1 to 0.6.2).
 - Every commit created by an AI agent must include its `Co-authored-by:` trailer after a blank line.
