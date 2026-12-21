@@ -4,11 +4,13 @@ from __future__ import annotations
 import gzip
 import hashlib
 import hmac
+import importlib.util
 import ipaddress
 import json
 import os
 import secrets
 import sys
+import tempfile
 import threading
 import time
 from datetime import datetime
@@ -16,13 +18,16 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+import yaml
 from flask import Flask, Response, jsonify, redirect, render_template, request
 
 from vagaxcore.core import funnel_calibration, plugins, schemas, source_health
 from vagaxcore.core.applications import STATUSES, ApplicationStore
-from vagaxcore.core.config import load_config
+from vagaxcore.core.config import list_packs, load_config, load_pack, validate_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
+from vagaxcore.onboarding import wizard
+from vagaxcore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
 from vagaxcore.pipeline import build_market_context, run_pipeline, safe_http_url
 from vagaxcore.scoring import fit_engine
 
@@ -42,6 +47,27 @@ _INTERNAL_NETS = (
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
 _DESKTOP_ONLY_PATHS = frozenset({"/api/open-config"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
+_ALLOWED_CV_EXTENSIONS = frozenset({".pdf", ".txt", ".md", ".markdown"})
+_MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024
+_AFFIRMATIVE_OPTIONS = (
+    {"key": "mulheres", "label": "Mulheres"},
+    {"key": "pcd", "label": "PcD"},
+    {"key": "negros", "label": "Pessoas negras"},
+    {"key": "lgbtqia+", "label": "LGBTQIA+"},
+    {"key": "50+", "label": "50+"},
+)
+_SETUP_SOURCES = (
+    ("gupy", "Gupy", None),
+    ("solides", "Sólides", None),
+    ("quickin", "Quickin", None),
+    ("catho", "Catho", None),
+    ("linkedin_public", "LinkedIn público", None),
+    ("programathor", "ProgramaThor", None),
+    ("trampos", "Trampos.co", None),
+    ("meuhome", "MeuHome", None),
+    ("indeed", "Indeed BR", "requer extra boards"),
+    ("glassdoor", "Glassdoor", "requer extra boards"),
+)
 
 _NO_KEY_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -107,6 +133,7 @@ def create_app(
     app.jinja_env.autoescape = True
     app.config["TEMPLATES_AUTO_RELOAD"] = bool(auto_reload_templates)
     app.jinja_env.auto_reload = bool(auto_reload_templates)
+    app.config["MAX_CONTENT_LENGTH"] = _MAX_CV_UPLOAD_BYTES
 
     nav_extra_tabs: list[dict[str, str]] = []
     for tab in extra_tabs or []:
@@ -397,8 +424,86 @@ def create_app(
 
     @app.route("/")
     def hoje_page():
+        if not (resolved_dir / "config.yml").exists():
+            return redirect("/configurar")
         jobs = _load_jobs()
         return render_template("hoje.html.j2", **_common_ctx("hoje"), top_jobs=jobs[:25], jobs_json=jobs[:200])
+
+    @app.route("/configurar")
+    def configurar_page():
+        first_run = not (resolved_dir / "config.yml").exists()
+        cfg = _cfg()
+        packs = list_packs() or ["tech-br"]
+        pack_name = str(cfg.get("pack") or packs[0]).strip()
+        if pack_name not in packs:
+            pack_name = packs[0]
+        try:
+            pack = load_pack(pack_name)
+        except (FileNotFoundError, ValueError):
+            pack = {}
+
+        search_cfg = cfg.get("search") or {}
+        loc_cfg = search_cfg.get("location_priority") or {}
+        region_cities = [str(c).strip() for c in (loc_cfg.get("region_cities") or []) if str(c).strip()]
+        city_display = region_cities[0].title() if region_cities else "São Paulo"
+        metro_display = ", ".join(c.title() for c in region_cities[1:])
+        state_code = str(loc_cfg.get("state_code") or "SP").upper()
+
+        mode = fit_engine.resolve_seniority_mode(cfg)
+        level_map = {"internship": "estagio", "mid": "pleno", "junior": "junior"}
+        level_val = level_map.get(mode, "junior")
+
+        available_tracks = [
+            {"key": str(t.get("key") or ""), "label": str(t.get("label") or t.get("key") or "")}
+            for t in (pack.get("tracks") or [])
+            if isinstance(t, dict) and t.get("key")
+        ]
+        saved_tracks = [str(t) for t in ((cfg.get("profile") or {}).get("selected_tracks") or []) if str(t)]
+        if not saved_tracks:
+            saved_tracks = ["backend", "fullstack"]
+
+        skills = [str(s).strip() for s in ((cfg.get("candidate") or {}).get("skills") or []) if str(s).strip()]
+        pack_exclusions = {str(x).lower() for x in ((pack.get("search") or {}).get("exclude_title_terms") or [])}
+        extra_exclusions = [
+            str(x).strip()
+            for x in (search_cfg.get("exclude_title_terms") or [])
+            if str(x).strip() and str(x).strip().lower() not in pack_exclusions
+        ]
+        affirmative_groups = [str(g).strip().lower() for g in ((cfg.get("profile") or {}).get("affirmative_groups") or [])]
+
+        has_jobspy = importlib.util.find_spec("jobspy") is not None
+        src_cfg = cfg.get("sources") or {}
+        available_sources = []
+        for key, label, opt_note in _SETUP_SOURCES:
+            default_enabled = key in ("gupy", "solides", "catho", "linkedin_public", "programathor", "meuhome") or (
+                has_jobspy and key in ("indeed", "glassdoor")
+            )
+            enabled = bool((src_cfg.get(key) or {}).get("enabled", default_enabled)) if not first_run else default_enabled
+            note = None if (opt_note and has_jobspy) else opt_note
+            available_sources.append({"key": key, "label": label, "enabled": enabled, "optional_note": note})
+
+        form = {
+            "pack": pack_name,
+            "display_name": "" if first_run else str((cfg.get("profile") or {}).get("display_name") or ""),
+            "level": level_val,
+            "city": city_display,
+            "state_code": state_code,
+            "metro_cities": metro_display,
+            "tracks": saved_tracks,
+            "skills": ", ".join(skills),
+            "extra_exclusions": ", ".join(extra_exclusions),
+            "affirmative_groups": affirmative_groups,
+        }
+        return render_template(
+            "configurar.html.j2",
+            **_common_ctx("configurar"),
+            first_run=first_run,
+            packs=packs,
+            form=form,
+            available_tracks=available_tracks,
+            affirmative_options=_AFFIRMATIVE_OPTIONS,
+            available_sources=available_sources,
+        )
 
     @app.route("/vagas")
     def vagas_page():
@@ -580,6 +685,144 @@ def create_app(
             except ValueError:
                 continue
         return jsonify(rows)
+
+    @app.route("/api/setup/parse-cv", methods=["POST"])
+    def api_setup_parse_cv():
+        uploaded = request.files.get("cv")
+        if uploaded is None or not uploaded.filename:
+            return jsonify({"error": "Envie um arquivo de currículo (.pdf, .txt ou .md)."}), 400
+        ext = Path(uploaded.filename).suffix.lower()
+        if ext not in _ALLOWED_CV_EXTENSIONS:
+            return jsonify({"error": "Formato não suportado. Use .pdf, .txt ou .md."}), 400
+        pack_name = str(request.form.get("pack") or "tech-br").strip()
+        try:
+            pack = load_pack(pack_name)
+        except (FileNotFoundError, ValueError):
+            return jsonify({"error": "Pack de área inválido."}), 400
+
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                safe_path = Path(tmpdir) / f"resume{ext}"
+                uploaded.save(str(safe_path))
+                cv_text = extract_cv_text(safe_path)
+            match = match_cv_against_pack(cv_text, pack)
+        except ValueError:
+            return jsonify({
+                "error": (
+                    "Não foi possível extrair texto deste currículo. "
+                    "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
+                    "envie uma cópia com texto selecionável, .txt ou .md."
+                )
+            }), 400
+        except OSError:
+            return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
+
+        if not match.get("skills"):
+            return jsonify({
+                "error": "Nenhuma competência do pack foi reconhecida no texto do currículo. Preencha suas competências manualmente abaixo."
+            }), 400
+
+        return jsonify({
+            "skills": match["skills"],
+            "detected_level": match["detected_level"],
+            "detected_tracks": match["detected_tracks"],
+        })
+
+    @app.route("/api/setup", methods=["POST"])
+    def api_setup_save():
+        payload = request.get_json(silent=True) or {}
+        if not isinstance(payload, dict):
+            return jsonify({"error": "Payload inválido."}), 400
+
+        pack_name = str(payload.get("pack") or "tech-br").strip()
+        try:
+            pack = load_pack(pack_name)
+        except (FileNotFoundError, ValueError):
+            return jsonify({"error": "Pack de área não encontrado."}), 400
+
+        level = str(payload.get("level") or "junior").strip().lower()
+        if level not in ("estagio", "estágio", "internship", "junior", "júnior", "pleno", "mid"):
+            return jsonify({"error": "Nível alvo inválido."}), 400
+
+        display_name = str(payload.get("display_name") or "Candidato(a)").strip()[:120] or "Candidato(a)"
+        city = str(payload.get("city") or "São Paulo").strip()[:80] or "São Paulo"
+        state_code = str(payload.get("state_code") or "SP").strip()[:4] or "SP"
+        metro_cities = [str(c).strip()[:80] for c in (payload.get("metro_cities") or []) if str(c).strip()][:20]
+        raw_tracks = [str(t).strip() for t in (payload.get("tracks") or []) if str(t).strip()][:12]
+        tracks = wizard._normalize_tracks(raw_tracks) if raw_tracks else ["backend", "fullstack"]
+        skills = list(dict.fromkeys(str(s).strip()[:80] for s in (payload.get("skills") or []) if str(s).strip()))[:100]
+        extra_exclusions = [str(e).strip()[:80] for e in (payload.get("extra_exclusions") or []) if str(e).strip()][:40]
+        affirmative_groups = [str(a).strip().lower()[:30] for a in (payload.get("affirmative_groups") or []) if str(a).strip()][:10]
+
+        first_run = not (resolved_dir / "config.yml").exists()
+        existing_cfg = _cfg() if not first_run else {}
+        existing_profile = existing_cfg.get("_candidate_profile") if isinstance(existing_cfg.get("_candidate_profile"), dict) else {}
+        existing_server = dict(existing_cfg.get("server") or {}) if not first_run else {}
+
+        cv_match = {"skills": skills, "detected_tracks": tracks, "concepts": {}} if skills else None
+        try:
+            config, profile = wizard.build_initial_files(
+                pack_name=pack_name,
+                pack=pack,
+                display_name=display_name,
+                level=level,
+                city=city,
+                state_code=state_code,
+                metro_cities=metro_cities,
+                tracks=tracks,
+                extra_exclusions=extra_exclusions,
+                affirmative_groups=affirmative_groups,
+                cv_match=cv_match,
+                port=int(existing_server.get("port", 7433)),
+            )
+        except ValueError:
+            return jsonify({"error": "Dados de configuração inválidos. Revise nível, trilhas e competências."}), 400
+
+        config["profile"]["selected_tracks"] = tracks
+        if existing_server:
+            config["server"] = {**config.get("server", {}), **existing_server}
+
+        if isinstance(payload.get("enabled_sources"), list):
+            enabled_set = {str(s).strip().lower() for s in payload["enabled_sources"] if str(s).strip()}
+            for src_key, src_opts in (config.get("sources") or {}).items():
+                if isinstance(src_opts, dict):
+                    src_opts["enabled"] = src_key.lower() in enabled_set
+
+        # Preserve manual skill_bridges / concepts when updating an existing profile.
+        if existing_profile:
+            old_cand = existing_profile.get("candidate") or {}
+            if isinstance(old_cand, dict):
+                if old_cand.get("skill_bridges"):
+                    profile["candidate"]["skill_bridges"] = old_cand["skill_bridges"]
+                if old_cand.get("enterprise_gaps"):
+                    profile["candidate"]["enterprise_gaps"] = old_cand["enterprise_gaps"]
+            if existing_profile.get("concepts"):
+                profile["concepts"] = existing_profile["concepts"]
+
+        config_path = resolved_dir / "config.yml"
+        profile_path = resolved_dir / "candidate_profile.yml"
+        atomic_write_text(config_path, yaml.safe_dump(config, allow_unicode=True, sort_keys=False))
+        atomic_write_text(profile_path, yaml.safe_dump(profile, allow_unicode=True, sort_keys=False))
+
+        loaded = load_config(resolved_dir)
+        errors = validate_config(loaded)
+        if errors:
+            return jsonify({"error": "Configuração inválida após salvar. Revise os campos informados."}), 400
+
+        rerendered = False
+        if _load_jobs():
+            try:
+                run_pipeline(resolved_dir, rerender=True, open_browser=False)
+                rerendered = True
+            except Exception:
+                rerendered = False
+
+        return jsonify({
+            "ok": True,
+            "first_run": first_run,
+            "skills_count": len(profile["candidate"]["skills"]),
+            "rerendered": rerendered,
+        })
 
     @app.route("/api/open-config", methods=["POST"])
     def api_open_config():

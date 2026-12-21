@@ -28,14 +28,15 @@ Searching for a job or internship already takes enough time, planning, effort, a
 
 **VagaXcore** exists to help you **separate signal from noise** without adding to the spam. It gathers public openings into a local interface (`http://127.0.0.1:7433`), runs a **transparent X-ray** of real requirements against your resume, surfaces work model and publication evidence, and keeps your applications organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
 
-### Overview of the 4 local screens
+### Overview of the 5 local screens
 
 | Screen | What it provides |
 | --- | --- |
 | **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
-| **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, plus the **Raio-X do Fit** modal on each card. |
+| **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, **Prioridade de ação** sorting, and the **Raio-X do Fit** modal on each card. |
 | **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
 | **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
+| **Configurar** | Browser-based first-run setup (auto-redirects when `data/config.yml` does not exist yet) and ongoing preference editing for resume upload (`.pdf`/`.txt`/`.md`), tracks, cities, skills, and sources without manually editing YAML. |
 
 ## Screenshots
 
