@@ -128,3 +128,29 @@ def test_security_persona_cv_wizard_and_subdomains() -> None:
     scored = pipeline.score_all(kept, loaded_sec)
     assert all(j["track"] == "security" for j in scored)
     assert all(j["score"] >= 65 for j in scored)
+
+
+def test_tech_cyber_scope_alerts_and_info_badges() -> None:
+    cfg = load_config(REPO_ROOT / "examples" / "tech-seguranca", packs_dir=REPO_ROOT / "packs")
+    job = {
+        "id": "sec_drift_1",
+        "source": "Gupy",
+        "title": "Analista SOC Júnior",
+        "company": "Empresa Exemplo",
+        "location": "Remoto",
+        "modality": "remoto",
+        "description": (
+            "Monitoramento SIEM com Wazuh e resposta a incidentes. "
+            "Atividades extras: manutenção de impressoras, help desk, prospecção de clientes, "
+            "social media e emissão de nota fiscal. Regime 12x36 (plantão 24x7), "
+            "etapa com desafio técnico e exige CNH."
+        ),
+    }
+    scored = pipeline.score_all([job], cfg)[0]
+    alert_keys = {a["key"] for a in scored["scope_alerts"]}
+    assert alert_keys == {"it_general_support", "tech_sales_marketing", "tech_admin_drift"}
+    info_keys = {b["key"] for b in scored["info_badges"]}
+    assert info_keys == {"oncall_shift", "technical_test", "travel_cnh"}
+    lowered_gaps = {g.lower() for g in scored["gaps"]}
+    for noise in ("help desk", "social media", "cnh", "plantão", "nota fiscal"):
+        assert noise not in lowered_gaps
