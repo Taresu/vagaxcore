@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The website, the `README` and `docs/ATS` cite only peer-reviewed studies that were read in full. Company surveys, preprints and working papers moved to a separate table in `docs/ATS`, labeled as such.
 - The website keeps the focused element out from under the fixed menu, follows the reader's default font size, and links the example terms to a published count (`docs/TERMOS_DO_SITE.md`).
 
+### Fixed
+
+- **Configurar** opens again on Windows in Portuguese with Python 3.15. The answer from the Windows Task Scheduler has accents in an older encoding, which made the page fail with an error 500.
+
 ## [0.6.0] - 2026-12-21
 
 ### Added
