@@ -71,8 +71,8 @@ def test_only_git_installs_are_told_to_use_git(tmp_path: Path) -> None:
     zipped = updater.detect_install(_checkout(tmp_path / "z"), in_container=False)
     cloned = updater.detect_install(_checkout(tmp_path / "g", git=True), in_container=False)
     assert "git" not in zipped.command
-    assert "vcore update" in zipped.command
-    assert "vcore update" in cloned.command
+    assert "vxcore update" in zipped.command
+    assert "vxcore update" in cloned.command
 
 
 def test_zip_update_replaces_the_program_and_keeps_user_files(tmp_path: Path) -> None:

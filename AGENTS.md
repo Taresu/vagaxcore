@@ -14,7 +14,7 @@
 - `src/vagaxcore/core/`: cross-platform primitives (`platform_utils.py`, `_respawn.py`, `storage.py` with `filelock`, `config.py`, `cache.py`, `applications.py`, `location_tiers.py`, `runtime.py`, `freshness.py`, `source_health.py`, `funnel_calibration.py`, `query_catalog.py`, `scheduler.py`).
 - `src/vagaxcore/scoring/`: `semantic.py`, `scorer.py`, and level-parameterized `fit_engine.py` (`junior`, `internship`, `mid`).
 - `src/vagaxcore/sources/`: no-login public collectors (`gupy`, `solides`, `quickin`, `indeed`, `glassdoor`, `catho`, `linkedin_public`, `programathor`, `trampos`, `meuhome`, optional BYOK `linkedin_posts`), plus `modality.py` and `employer_page.py`.
-- `src/vagaxcore/onboarding/`: deterministic CV text/PDF parser and hybrid CLI wizard (`vcore init`).
+- `src/vagaxcore/onboarding/`: deterministic CV text/PDF parser and hybrid CLI wizard (`vxcore init`).
 - `src/vagaxcore/pipeline.py`: decoupled collect -> deduplicate -> modality -> filter -> freshness -> score -> health -> render pipeline.
 - `src/vagaxcore/web/`: hardened Flask server (`server.py`), static JS/CSS, and 4 autonomous PT-BR Jinja2 templates (`hoje`, `vagas`, `candidaturas`, `mercado`).
 - `packs/tech-br.yml`: curated PT/EN Tech pack (Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, Security).
@@ -26,10 +26,10 @@
 uv sync --extra dev
 uv run ruff check src tests
 uv run pytest -v
-uv run vcore init --pack tech-br --non-interactive --data-dir /tmp/vagaxcore-check
-uv run vcore doctor --data-dir /tmp/vagaxcore-check
-uv run vcore run --rerender --no-open --data-dir /tmp/vagaxcore-check
-uv run vcore schedule install --dry-run --data-dir /tmp/vagaxcore-check
+uv run vxcore init --pack tech-br --non-interactive --data-dir /tmp/vagaxcore-check
+uv run vxcore doctor --data-dir /tmp/vagaxcore-check
+uv run vxcore run --rerender --no-open --data-dir /tmp/vagaxcore-check
+uv run vxcore schedule install --dry-run --data-dir /tmp/vagaxcore-check
 ```
 
 ## Cross-Platform & Security Conventions

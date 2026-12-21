@@ -192,7 +192,7 @@
           <h2 style="margin:0">5. Agendamento automático</h2>
           <p class="subtitle">
             Execute coletas em segundo plano via
-            {% if schedule_info.platform == 'windows' %}<strong>Windows Task Scheduler</strong>{% else %}<strong>systemd --user</strong> (Linux){% endif %}.
+            {% if schedule_info.platform == 'windows' %}<strong>Windows Task Scheduler</strong>{% elif schedule_info.platform == 'macos' %}<strong>launchd</strong> (macOS){% else %}<strong>systemd --user</strong> (Linux){% endif %}.
           </p>
         </div>
         <span class="badge {% if schedule_info.installed %}badge-good{% endif %}" id="schedule-status-badge">
@@ -496,7 +496,7 @@
           ? `Perfil salvo (${data.skills_count} competências) e vagas locais reavaliadas com as novas preferências.`
           : IS_LOCAL_DESKTOP
             ? `Perfil salvo (${data.skills_count} competências). Clique em "Buscar vagas agora" para começar a coleta sem usar o terminal.`
-            : `Perfil salvo (${data.skills_count} competências). Execute "uv run vcore run" no computador para coletar as vagas.`;
+            : `Perfil salvo (${data.skills_count} competências). Execute "uv run vxcore run" no computador para coletar as vagas.`;
         const actions = document.createElement('div');
         actions.className = 'job-actions';
         if (IS_LOCAL_DESKTOP) {
@@ -542,7 +542,7 @@
         const runTime = timeEl.value || '08:30';
         const weekday = dayEl.value || 'mon';
         if (dayWrap) dayWrap.hidden = freq !== 'weekly';
-        let cmd = `uv run vcore schedule install --frequency ${freq} --time ${runTime}`;
+        let cmd = `uv run vxcore schedule install --frequency ${freq} --time ${runTime}`;
         if (freq === 'weekly') cmd += ` --weekday ${weekday}`;
         if (hostCmdEl) hostCmdEl.textContent = cmd;
         return { frequency: freq, run_time: runTime, weekday };

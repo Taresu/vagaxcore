@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vagaxcore"
-version = "0.3.2"
+version = "0.4.0"
 description = "VagaXcore (Vaga Score + Vagas Core): Local-First, ATS-Aware Job Scout & X-Ray Triage Engine"
 readme = "README.md"
 license = { text = "MIT" }
@@ -56,7 +56,8 @@ Changelog = "https://github.com/Taresu/vagaxcore/blob/main/CHANGELOG.md"
 
 [project.scripts]
 vagaxcore = "vagaxcore.cli:main"
-vcore = "vagaxcore.cli:main"
+vxcore = "vagaxcore.cli:main"
+vcore = "vagaxcore.cli:main"  # Name used before 0.4.0, kept so existing habits and scripts work.
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vagaxcore"]
