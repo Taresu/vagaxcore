@@ -37,7 +37,7 @@
     <section class="hero wrap">
       <div>
         <h1><span class="sr">Encontre</span> <span class="verb" aria-hidden="true"><span id="verb">Encontre</span></span> as vagas que combinam com o seu currículo</h1>
-        <p class="lead">Tem vaga júnior que pede anos de experiência e cargo que junta três funções. O VagaXcore tenta pôr ordem nesse caos: lê vagas públicas de tecnologia e design, calcula o <strong>Fit</strong> (quanto cada uma combina com você, de 0 a 100) e avisa quando o anúncio não fecha. <strong>De graça e sem login. Roda no seu computador e abre também no celular.</strong></p>
+        <p class="lead">Tem vaga júnior que pede anos de experiência e cargo que junta três funções. O VagaXcore tenta pôr ordem nesse caos: lê vagas públicas de tecnologia e design, calcula o <strong>Fit</strong> (quanto cada uma combina com você, de 0 a 100) e <em class="warn">avisa quando o anúncio não fecha</em>. <em class="good">De graça e sem login.</em> Roda no seu computador e abre também no celular.</p>
         <p class="actions">
           <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
           <a href="#instalar">Ver como instalar</a>
@@ -73,7 +73,7 @@
           <ul id="xray-you"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li>ETL</li></ul>
         </div>
         <p class="xray-sum"><span>Requisitos <b id="xray-points">?</b> + Área <b>20</b> + Cidade <b>20</b> + Nível <b>15</b></span> <span class="xray-total">= Fit <b id="xray-score">?</b> de 100</span></p>
-        <figcaption id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</figcaption>
+        <figcaption><span id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</span> <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/TERMOS_DO_SITE.md">Termos das vagas da Gupy em 21/12/2026</a>.</figcaption>
       </figure>
       <p class="sr" id="xray-status" role="status"></p>
     </section>
@@ -163,32 +163,22 @@
 
     <section class="wrap" id="realidade" aria-labelledby="realidade-titulo">
       <h2 id="realidade-titulo">A IA já pesa na contratação, e nem quem usa vê como</h2>
-      <p class="intro">Muita gente usa IA para escrever o currículo, e muitas empresas usam IA para ler, ordenar e filtrar o que chega. <a href="https://fortune.com/2026/09/30/linkedin-ceo-dan-shapero-says-job-seekers-sending-out-30-more-applications-pre-pandemic-harder-know-who-can-do-job/">Um uso alimenta o outro</a>. Os modelos carregam vieses, não mostram como chegaram ao resultado, e a pessoa mais adequada para a vaga pode passar sem ser vista.</p>
+      <p class="intro">Há quem use IA para escrever o currículo, e empresas que usam IA para ler, ordenar e filtrar o que chega. Os modelos carregam vieses e não mostram como chegaram ao resultado. A pessoa mais adequada para a vaga pode passar sem ser vista.</p>
 
       <div class="evidence">
         <div>
-          <h3>Quem se candidata</h3>
-          <p><strong>73%</strong> dos candidatos brasileiros já usam IA para adaptar o currículo. <a href="https://www.infomoney.com.br/carreira/todo-mundo-usa-ia-no-curriculo-e-o-rh-ja-nao-sabe-quem-e-quem/">Michael Page, 2026, no InfoMoney</a></p>
-          <p><strong>19%</strong> menos contratações para os mais capazes quando o texto deixa de mostrar quem é bom. É uma simulação. <a href="https://arxiv.org/abs/2511.08785">Galdin e Silbert, 2025</a></p>
-        </div>
-        <div>
           <h3>Quem contrata</h3>
-          <p><strong>88%</strong> dos empregadores admitem: gente qualificada para vagas especializadas fica de fora porque não bate exatamente com o anúncio. <a href="https://www.hbs.edu/ris/Publication%20Files/hiddenworkers09032021_Fuller_white_paper_33a2047f-41dd-47b1-9a8d-bd08cf3bfa94.pdf">Harvard e Accenture, 2021</a></p>
-          <p><strong>Até 90%</strong> das vezes, pessoas seguiram a preferência racial de uma IA enviesada ao escolher currículos. Sem IA, escolheram todos os grupos por igual. <a href="https://arxiv.org/abs/2509.04404">Wilson e outros, 2025</a></p>
+          <p><strong>Até 90%</strong> das vezes, pessoas seguiram a preferência racial de uma IA enviesada ao escolher currículos. Sem IA, escolheram todos os grupos por igual. Mesmo quem achou a sugestão ruim foi influenciado em parte dos casos. <a href="https://doi.org/10.1609/aies.v8i3.36749">Wilson e outros, 2025</a></p>
         </div>
         <div>
-          <h3>A própria IA</h3>
-          <p><strong>23% a 60%</strong> mais chance na triagem para quem escreveu com a mesma IA que avalia. Mesma qualificação, em simulações. <a href="https://arxiv.org/abs/2509.00462">Xu, Li e Jiang, 2025</a></p>
-          <p><strong>85%</strong> dos testes de 2024 favoreceram nomes associados a pessoas brancas. <a href="https://arxiv.org/abs/2407.20371">Wilson e Caliskan, 2024</a> Em outro estudo, com modelos mais novos, o viés sumiu ou mudou de lado. <a href="https://arxiv.org/abs/2606.28978">Gao, Jiang e Yan, 2026</a></p>
+          <h3>Os nomes</h3>
+          <p><strong>85%</strong> dos testes favoreceram currículos com nomes associados a pessoas brancas, em modelos que comparam currículo e vaga. Currículos idênticos, só o nome mudava. <a href="https://doi.org/10.1609/aies.v7i1.31748">Wilson e Caliskan, 2024</a></p>
         </div>
       </div>
 
-      <p>No experimento dos 90%, até quem achou a sugestão da IA ruim podia ser levado por ela. E quem se candidata sente: uma <a href="https://www.wi.uni-muenster.de/publication/194382169">meta-análise de 53 estudos</a>, com mais de 24 mil participantes, mostra que decisões de RH feitas por algoritmos são vistas como menos justas e menos confiáveis.</p>
-
       <details><summary>O que esses números não dizem</summary>
-        <p>Os 73% e os 88% são respostas a pesquisas de opinião. A primeira foi feita por uma empresa de recrutamento, e a segunda ouviu empregadores dos Estados Unidos, do Reino Unido e da Alemanha. Os outros vêm de simulações, testes e um experimento com 528 pessoas, não de processos seletivos reais.</p>
-        <p>Os estudos também discordam entre si. O viés depende do modelo, da versão e de como o teste foi feito. E <a href="https://arxiv.org/abs/2610.41866">um estudo de 2026</a> com cartas de apresentação encontrou uma preferência da IA pelo próprio texto mais fraca do que os 23% a 60% sugerem.</p>
-        <p>Também não é verdade que todo sistema de recrutamento descarta currículos sozinho: muitos só organizam e ordenam, e a decisão é de uma pessoa. As fontes completas estão em <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md">O que é um ATS</a>.</p>
+        <p>Os dois estudos passaram por revisão de outros pesquisadores e foram publicados na conferência AIES, da AAAI e da ACM. Vêm de experimentos e simulações feitos nos Estados Unidos, não de processos seletivos reais. No primeiro, quem escolhia eram pessoas recrutadas para a pesquisa, não recrutadores, e a IA era simulada. O viés muda com o modelo e com a forma do teste, e os modelos mudam rápido.</p>
+        <p>Também não é verdade que todo sistema de recrutamento descarta currículos sozinho: muitos só organizam e ordenam, e a decisão é de uma pessoa. As fontes, com o que já foi lido e o que ainda não, estão em <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md">O que é um ATS</a>.</p>
       </details>
     </section>
 
@@ -196,27 +186,9 @@
       <h2 id="agentes-titulo">Agora a IA também entrevista</h2>
       <p class="intro">Um agente de IA não só responde perguntas: <strong>ele executa tarefas</strong>. Procura candidatos, manda mensagem, conduz entrevista por voz. Em setembro de 2026, o LinkedIn <a href="https://economiasp.com/2026/09/16/ia-ganha-espaco-no-recrutamento-e-linkedin-lanca-agente-para-selecao-de-talentos-em-portugues/">lançou o dele em português</a> para recrutadores.</p>
 
-      <div class="evidence">
-        <div>
-          <h3>Já é comum</h3>
-          <p><strong>63%</strong> de quem procura emprego nos Estados Unidos já foi entrevistado por uma IA. E 70% dizem que ninguém avisou isso com clareza antes. <a href="https://www.greenhouse.com/newsroom/63-of-job-seekers-have-faced-an-ai-interview-most-havent-had-a-good-one-yet">Greenhouse, maio de 2026</a></p>
-        </div>
-        <div>
-          <h3>Pode funcionar</h3>
-          <p><strong>12%</strong> mais chance de receber proposta para quem foi entrevistado por um agente de voz. A decisão continuou com pessoas. <a href="https://arxiv.org/abs/2607.28222">Jabarian e Henkel, 2026</a></p>
-        </div>
-        <div>
-          <h3>O custo muda de lado</h3>
-          <p><strong>75%</strong> dos convidados para uma entrevista com IA não a concluíram. A triagem fica mais barata para a empresa e mais cara para quem se candidata. <a href="https://arxiv.org/abs/2507.08029">Aka e outros, 2026</a></p>
-        </div>
-      </div>
+      <p>Pesquisa revisada sobre agentes em processos seletivos ainda é pouca, e só citamos aqui o que lemos por inteiro. Por isso esta parte ainda não tem números.</p>
+      <p>O VagaXcore nasceu para organizar esse caos do lado de quem procura. Não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este, mas <em class="good">não envia candidaturas, não escreve currículos e não deixa uma IA calcular o Fit</em>. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
 
-      <p>O VagaXcore nasceu para organizar esse caos do lado de quem procura. Não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este, mas <strong>não envia candidaturas, não escreve currículos e não deixa uma IA calcular o Fit</strong>. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
-
-      <details><summary>De onde vêm esses números</summary>
-        <p>Os 63% e os 70% são de uma pesquisa com 1.200 pessoas, feita por uma empresa que vende entrevistas com IA. Os 12% são de um experimento com cerca de 70 mil candidaturas reais, mas só para atendimento ao cliente nas Filipinas. Os 75% são de vagas júnior de tecnologia, e parte dos autores trabalha na plataforma estudada. Os dois estudos ainda não passaram por revisão de outros cientistas, até onde verificamos.</p>
-        <p>Não encontramos um estudo confiável sobre agentes de IA em processos seletivos no Brasil, nem sobre robôs que se candidatam sozinhos. Por isso não há número sobre eles aqui.</p>
-      </details>
       <details><summary>Uma máquina me recusou. E agora?</summary>
         <p>Se a decisão foi tomada só por um sistema automático, a LGPD permite pedir a revisão dela e informações claras sobre os critérios usados. A lei não garante que a revisão seja feita por uma pessoa. Veja o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm#art20">artigo 20</a>.</p>
       </details>
@@ -291,12 +263,12 @@
 
       <details><summary>Prefere Git, Docker ou pacote Python?</summary>
         <h3>Git</h3>
-        <pre><code>git clone https://github.com/Taresu/vagaxcore.git
+        <pre tabindex="0"><code>git clone https://github.com/Taresu/vagaxcore.git
 cd vagaxcore
 uv sync
 uv run vxcore serve</code></pre>
         <h3>Docker</h3>
-        <pre><code>git clone https://github.com/Taresu/vagaxcore.git
+        <pre tabindex="0"><code>git clone https://github.com/Taresu/vagaxcore.git
 cd vagaxcore
 docker compose up -d --build</code></pre>
         <h3>Pacote Python</h3>

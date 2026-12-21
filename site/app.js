@@ -236,7 +236,7 @@ function setupXray() {
   });
   showSpecialties();
   you.setAttribute('aria-label', 'Marque o que você sabe');
-  document.getElementById('xray-note').textContent = 'Toque no que você sabe. No exemplo, área, cidade e nível já combinam. Termos frequentes em vagas da Gupy (dezembro de 2026).';
+  document.getElementById('xray-note').textContent = 'Toque no que você sabe. Área, cidade e nível já combinam.';
   show(false);
 }
 setupXray();

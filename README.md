@@ -297,13 +297,11 @@ O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pont
 <details>
 <summary><strong>Ver estudos sobre triagem automática e plataformas ATS no Brasil e no mundo</strong></summary>
 
-Evidências públicas verificadas mostram por que depender apenas do envio em massa prejudica quem procura emprego:
+Estudos revisados por pares, lidos por inteiro:
 
-- **Uso amplo de sistemas de recrutamento ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682)):** **63%** dos empregadores ouvidos nos Estados Unidos, no Reino Unido e na Alemanha usam um sistema de gestão de recrutamento (**75%** nos Estados Unidos). Entre os que usam, mais de **90%** o empregam para filtrar ou ordenar candidatos.
-- **Perda de candidatos qualificados ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682)):** **88% dos empregadores** concordam que sistemas automatizados filtram candidatos qualificados em alta especialização (e **94%** em qualificação intermediária) por não casarem exatamente com os termos cadastrados.
-- **Impacto na percepção de justiça ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** meta-análise de **53 estudos** (**24.578 participantes**, **365 tamanhos de efeito**) indica menor percepção de justiça, confiança e atratividade em triagens algorítmicas frente à avaliação humana.
-- **Viés em triagem por modelos de linguagem ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** em mais de **3 milhões de comparações currículo-vaga**, modelos de embeddings favoreceram nomes associados a pessoas brancas em **85,1%** dos casos, com desvantagem interseccional acentuada para homens negros.
-- **Opacidade e governança ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), revisão sistemática de 51 artigos; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** destacam a natureza de "caixa-preta" de algoritmos comerciais e defendem auditoria independente e supervisão humana.
+- **Pessoas seguem a IA enviesada ([Wilson, Sim, Gueorguieva & Caliskan, 2025](https://doi.org/10.1609/aies.v8i3.36749), *AAAI/ACM AIES*):** em um experimento com **528 pessoas**, quem recebeu sugestões de uma IA com preferência racial seguiu essa preferência em até **90%** das vezes. Sem IA, as escolhas foram iguais entre os grupos.
+- **Viés em triagem por modelos de linguagem ([Wilson & Caliskan, 2024](https://doi.org/10.1609/aies.v7i1.31748), *AAAI/ACM AIES*):** em mais de **3 milhões de comparações currículo-vaga**, modelos de embeddings favoreceram nomes associados a pessoas brancas em **85,1%** dos casos, com desvantagem interseccional acentuada para homens negros.
+- **Pouca transparência dos fornecedores ([Raghavan, Barocas, Kleinberg & Levy, 2020](https://doi.org/10.1145/3351095.3372828), *ACM FAT\**):** ao analisar **18 fornecedores** de avaliação algorítmica de candidatos, os autores encontraram pouca informação pública sobre como as ferramentas são validadas e testadas contra viés.
 - **Plataformas ATS no Brasil:** [Gupy](https://www.gupy.io) (incorporou a Kenoby), [Sólides](https://solides.com.br/) e [Quickin](https://www.quickin.io/) (todas coletadas via rotas públicas pelo VagaXcore).
 - **Plataformas ATS globais e remotas:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/) e SAP SuccessFactors.
 
@@ -351,7 +349,7 @@ vagaxcore/
 │   ├── tech-br.yml      # Pack curado PT/EN de Tecnologia e Cibersegurança
 │   └── design-br.yml    # Pack curado PT/EN de Design (UX/UI, Gráfico, Branding, Motion, Research)
 ├── examples/            # Personas fictícias: tech-junior, tech-estagio, tech-seguranca e design-ux-ui
-├── docs/                # Guias ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, ícones e capturas
+├── docs/                # Guias ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, ícones e capturas
 ├── tests/               # Suíte pytest: motor, segurança, fontes, setup e plugins
 ├── iniciar-windows.bat  # Atalho de duplo clique para quem baixou o .zip no Windows
 ├── iniciar-mac.command  # Atalho de duplo clique para macOS

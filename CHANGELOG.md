@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The website, the `README` and `docs/ATS` cite only peer-reviewed studies that were read in full. Company surveys, preprints and working papers moved to a separate table in `docs/ATS`, labeled as such.
+- The website keeps the focused element out from under the fixed menu, follows the reader's default font size, and links the example terms to a published count (`docs/TERMOS_DO_SITE.md`).
+
 ## [0.6.0] - 2026-12-21
 
 ### Added
