@@ -12,7 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Migrated GitHub Actions workflow to Node.js 24 runtimes (`actions/checkout@v7`, `astral-sh/setup-uv@v10`, `gitleaks/gitleaks-action@v3`) with explicit least-privilege `permissions: contents: read`.
+- Migrated GitHub Actions workflow to Node.js 24 runtimes (`actions/checkout@v7`, `astral-sh/setup-uv@v10.4.2`, `gitleaks/gitleaks-action@v3`) with explicit least-privilege `permissions: contents: read`.
 
 ### Fixed
 
