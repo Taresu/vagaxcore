@@ -23,6 +23,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
+**[Baixar e instalar em 3 passos](https://vagaxcore.thales-salata.dev/)** (Windows, macOS e Linux, sem precisar programar)
+
 [English version](README.en.md) · [Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Como funciona](#como-funciona) · [Arquitetura](#estrutura-e-arquitetura-do-projeto) · [ATS](#o-que-é-um-ats-e-por-que-isso-importa) · [FAQ](#perguntas-frequentes-faq) · [Segurança](#segurança-e-privacidade)
 
 ```mermaid
@@ -87,7 +89,7 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 
 > **Dados das capturas:** todas as imagens exibem dados 100% fictícios (`Alex Silva`, empresas e URLs ilustrativas).
 >
-> **Compatibilidade:** testado continuamente em uso real no **Linux Mint 22.3** (com ou sem Docker). No **Ubuntu 24.04** e no **Windows 11**, apenas a suíte automatizada roda no CI (ainda sem validação manual em máquina física). Outras distribuições Linux e macOS também tendem a funcionar.
+> **Compatibilidade:** testado continuamente em uso real no **Linux Mint 22.3** (com ou sem Docker). No **Ubuntu 24.04**, no **Windows** e no **macOS**, a suíte automatizada, a instalação e a atualização rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux também tendem a funcionar.
 
 ---
 
@@ -152,10 +154,11 @@ Antes de começar, tenha instalado:
 <details>
 <summary><strong>Baixei o <code>.zip</code> (sem Git e sem terminal)</strong></summary>
 
-1. **Extraia o arquivo `.zip`** para uma pasta simples (por exemplo, `Documentos\vagaxcore-main`).
+1. **Baixe o [`vagaxcore.zip`](https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip)** e extraia em um lugar fixo, porque seus dados ficam nessa pasta. A [página de instalação](https://vagaxcore.thales-salata.dev/) mostra o passo a passo do seu sistema.
 2. **Inicie com um clique:**
    - **Windows 11:** dê dois cliques em **`iniciar-windows.bat`**.
-   - **macOS ou Linux:** execute `./iniciar-mac-linux.sh` (ou dê dois cliques se o sistema permitir executar scripts).
+   - **macOS:** dê dois cliques em **`iniciar-mac.command`**.
+   - **Linux:** execute `./iniciar-mac-linux.sh` no terminal.
 3. Na primeira vez, o script instala o `uv` automaticamente (se não estiver instalado), baixa as dependências e abre **`http://127.0.0.1:7433`** no navegador.
 4. Na tela **Configurar**, escolha o pack da sua área (**Design (`design-br`)** ou **Tecnologia (`tech-br`)**), importe seu currículo (`.pdf`, `.txt` ou `.md`) ou preencha as preferências e clique em **Salvar preferências**.
 5. Clique em **Buscar vagas agora** na própria tela web (sem precisar digitar comandos). Mantenha a janela do script aberta enquanto usar o VagaXcore.
@@ -211,7 +214,7 @@ vxcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
 vxcore doctor && vxcore run && vxcore serve
 ```
 
-### Agendamento automático no Linux (`systemd --user`)
+### Agendamento automático no Linux (`systemd --user`) e no macOS (`launchd`)
 
 Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) (também configurável na seção **5. Agendamento automático** da tela `/configurar` no computador local):
 
@@ -443,7 +446,9 @@ vagaxcore/
 ├── docs/                # Guias ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, ícones e capturas
 ├── tests/               # Suíte pytest: motor, segurança, fontes, setup e plugins
 ├── iniciar-windows.bat  # Atalho de duplo clique para quem baixou o .zip no Windows
-├── iniciar-mac-linux.sh # Atalho de início rápido para macOS e Linux
+├── iniciar-mac.command  # Atalho de duplo clique para macOS
+├── iniciar-mac-linux.sh # Início rápido pelo terminal em macOS e Linux
+├── site/                # Página de download (publicada com cloudflare/ e wrangler.jsonc)
 ├── Dockerfile           # Imagem isolada opcional (non-root, read_only)
 ├── docker-compose.yml   # Execução local via container em 127.0.0.1:7433
 └── data/                # Criada em execução (ignorada pelo Git): perfil, vagas e candidaturas

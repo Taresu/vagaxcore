@@ -23,6 +23,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
+**[Download and install in 3 steps](https://vagaxcore.thales-salata.dev/)** (Windows, macOS, and Linux, no coding needed; page in Portuguese)
+
 [Leia em Português](README.md) · [Overview](#overview) · [Install](#getting-started) · [How it works](#how-it-works) · [Architecture](#project-structure-and-architecture) · [ATS](#what-is-an-ats-and-why-it-matters) · [FAQ](#frequently-asked-questions-faq) · [Security](#security-and-privacy)
 
 ```mermaid
@@ -87,7 +89,7 @@ Searching for a job or internship already demands enough time, planning, and ene
 
 > **Screenshot data:** every screenshot uses 100% fictional demo data (`Alex Silva`, illustrative companies and URLs).
 >
-> **Compatibility:** continuously tested in real-world use on **Linux Mint 22.3** (with or without Docker). **Ubuntu 24.04** and **Windows 11** are currently covered by automated CI checks only (not yet manually verified on a physical machine). Other Linux distributions and macOS are expected to work as well.
+> **Compatibility:** continuously tested in real-world use on **Linux Mint 22.3** (with or without Docker). On **Ubuntu 24.04**, **Windows**, and **macOS**, the test suite, installation, and updates run in CI (not yet manually verified on a physical machine). Other Linux distributions are expected to work as well.
 
 ---
 
@@ -152,10 +154,11 @@ You only need two tools installed:
 <details>
 <summary><strong>Downloaded the <code>.zip</code> (no Git or terminal needed)</strong></summary>
 
-1. **Extract the `.zip` archive** to a simple folder (for example, `Documents\vagaxcore-main`).
+1. **Download [`vagaxcore.zip`](https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip)** and extract it somewhere permanent, because your data lives in that folder. The [install page](https://vagaxcore.thales-salata.dev/) shows the steps for your system.
 2. **Launch with one click:**
    - **Windows 11:** double-click **`iniciar-windows.bat`**.
-   - **macOS or Linux:** run `./iniciar-mac-linux.sh` (or double-click if your file manager allows launching scripts).
+   - **macOS:** double-click **`iniciar-mac.command`**.
+   - **Linux:** run `./iniciar-mac-linux.sh` in a terminal.
 3. On first run, the script installs `uv` automatically (if missing), syncs dependencies, and opens **`http://127.0.0.1:7433`** in your browser.
 4. On the **Configurar** screen, pick your field's pack (**Design (`design-br`)** or **Tech (`tech-br`)**), upload your resume (`.pdf`, `.txt`, or `.md`) or fill in your preferences, and click **Salvar preferências**.
 5. Click **Buscar vagas agora** directly inside the browser (no CLI commands needed). Keep the launcher window open while using VagaXcore.
@@ -211,7 +214,7 @@ vxcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
 vxcore doctor && vxcore run && vxcore serve
 ```
 
-### Automatic scheduling on Linux (`systemd --user`)
+### Automatic scheduling on Linux (`systemd --user`) and macOS (`launchd`)
 
 Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) (also configurable in section **5. Agendamento automático** on `/configurar` when using the local desktop):
 
@@ -443,7 +446,9 @@ vagaxcore/
 ├── docs/                # ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, icons, and screenshots
 ├── tests/               # pytest suite: scoring, security, sources, setup, and plugins
 ├── iniciar-windows.bat  # Double-click starter script for Windows .zip users
-├── iniciar-mac-linux.sh # Quick-start launcher script for macOS and Linux
+├── iniciar-mac.command  # Double-click launcher for macOS
+├── iniciar-mac-linux.sh # Terminal quick start for macOS and Linux
+├── site/                # Download page (published with cloudflare/ and wrangler.jsonc)
 ├── Dockerfile           # Optional isolated image (non-root, read_only)
 ├── docker-compose.yml   # Local container execution bound to 127.0.0.1:7433
 └── data/                # Created at runtime (gitignored): profile, jobs, and applications

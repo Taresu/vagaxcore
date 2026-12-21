@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VagaXcore: encontre vagas que combinam com o seu currículo</title>
+  <meta name="description" content="Programa gratuito que busca vagas em sites públicos, compara com o seu currículo e explica a nota de cada uma. Roda no seu computador, sem login. Windows, macOS e Linux.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://vagaxcore.thales-salata.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://vagaxcore.thales-salata.dev/">
+  <meta property="og:title" content="VagaXcore: encontre vagas que combinam com o seu currículo">
+  <meta property="og:description" content="Gratuito, sem login e no seu computador. Para Windows, macOS e Linux.">
+  <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preload" href="./fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top wrap">
+    <a class="brand" href="#conteudo"><img src="./favicon.svg" width="32" height="32" alt="">VagaXcore</a>
+    <nav aria-label="Seções">
+      <a href="#instalar">Instalar</a>
+      <a href="#atualizar">Atualizar</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a href="https://github.com/Taresu/vagaxcore">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero wrap">
+      <div>
+        <h1>Encontre as vagas que combinam com o seu currículo</h1>
+        <p class="lead">O VagaXcore busca vagas em sites públicos, compara cada uma com a sua experiência e mostra de onde veio a nota. É gratuito, não pede login e roda no seu computador.</p>
+        <p class="actions">
+          <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
+          <a href="#instalar">Ver como instalar</a>
+        </p>
+        <p class="small" id="download-note">O mesmo arquivo serve para Windows, macOS e Linux.</p>
+        <p class="small" id="version"></p>
+      </div>
+
+      <figure class="xray">
+        <svg viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="strand-job" d="M20 0 C150 90 185 130 185 170 C185 210 150 250 20 340"/>
+          <path class="strand-you" d="M380 0 C250 90 215 130 215 170 C215 210 250 250 380 340"/>
+        </svg>
+        <div class="xray-side">
+          <p class="xray-title">A vaga pede</p>
+          <ul><li>Python</li><li>SQL</li><li>Docker</li><li class="gap">Kafka</li></ul>
+        </div>
+        <p class="xray-fit"><strong>82</strong><span>de 100</span></p>
+        <div class="xray-side xray-you">
+          <p class="xray-title">Você tem</p>
+          <ul><li>Python</li><li>PostgreSQL</li><li>Docker</li><li class="gap">Falta estudar</li></ul>
+        </div>
+        <figcaption>Exemplo fictício do Raio-X, que abre em qualquer vaga.</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap" aria-labelledby="tela">
+      <h2 id="tela">Comece o dia pelas vagas que valem a leitura</h2>
+      <p class="intro">Gupy, Sólides, Quickin, LinkedIn público, Catho e outras fontes chegam em uma lista só, sem repetições. Você acompanha as candidaturas em um quadro e vê o que o mercado mais pede.</p>
+      <img class="shot" src="./hoje.png" width="1280" height="820" loading="lazy" alt="Tela Hoje do VagaXcore, com as vagas do dia ordenadas pela nota de compatibilidade. Os dados são fictícios.">
+    </section>
+
+    <section class="wrap" id="instalar" aria-labelledby="instalar-titulo">
+      <h2 id="instalar-titulo">Instalar leva três passos</h2>
+      <p class="intro">Você não precisa saber programar. Na primeira vez, o próprio VagaXcore baixa o que falta, o que pode levar alguns minutos e exige internet.</p>
+
+      <div class="tabs" role="tablist" aria-label="Seu sistema">
+        <button role="tab" type="button" id="tab-windows" aria-controls="passos-windows">Windows</button>
+        <button role="tab" type="button" id="tab-mac" aria-controls="passos-mac">macOS</button>
+        <button role="tab" type="button" id="tab-linux" aria-controls="passos-linux">Linux</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="passos-windows" aria-labelledby="tab-windows">
+        <h3 class="panel-name">Windows</h3>
+        <ol class="steps">
+          <li><strong>Baixe e extraia.</strong> Na pasta Downloads, clique com o botão direito em <code>vagaxcore.zip</code> e escolha <b>Extrair tudo</b>. Escolha um lugar fixo, como Documentos: seus dados ficarão nessa pasta.</li>
+          <li><strong>Abra.</strong> Na pasta <code>vagaxcore</code>, dê dois cliques em <code>iniciar-windows.bat</code>. O navegador abre sozinho quando estiver pronto.</li>
+          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+        </ol>
+        <details><summary>Apareceu “O Windows protegeu o computador”</summary><p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga. Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>.</p></details>
+      </div>
+
+      <div class="panel" role="tabpanel" id="passos-mac" aria-labelledby="tab-mac">
+        <h3 class="panel-name">macOS</h3>
+        <ol class="steps">
+          <li><strong>Baixe e extraia.</strong> Em Downloads, dê dois cliques em <code>vagaxcore.zip</code> (o Safari pode já ter extraído). Arraste a pasta <code>vagaxcore</code> para a sua pasta pessoal, a que tem o ícone de casa.</li>
+          <li><strong>Abra.</strong> Dentro dela, dê dois cliques em <code>iniciar-mac.command</code>. O navegador abre sozinho quando estiver pronto.</li>
+          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+        </ol>
+        <details><summary>O Mac não deixou abrir</summary>
+          <p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga da Apple. Vá em <b>Ajustes do Sistema</b>, <b>Privacidade e Segurança</b>, e clique em <b>Abrir Mesmo Assim</b>. Ou abra o Terminal e cole:</p>
+          <p class="command"><code id="cmd-mac">bash ~/vagaxcore/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-mac" hidden>Copiar</button></p>
+        </details>
+      </div>
+
+      <div class="panel" role="tabpanel" id="passos-linux" aria-labelledby="tab-linux">
+        <h3 class="panel-name">Linux</h3>
+        <ol class="steps">
+          <li><strong>Baixe e extraia.</strong> Extraia <code>vagaxcore.zip</code> na sua pasta pessoal. Seus dados ficarão nessa pasta.</li>
+          <li><strong>Abra.</strong> No terminal, rode o comando abaixo. O navegador abre sozinho quando estiver pronto.
+            <span class="command"><code id="cmd-linux">bash ~/vagaxcore/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-linux" hidden>Copiar</button></span></li>
+          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+        </ol>
+      </div>
+
+      <p>Deixe a janela que abriu aberta enquanto usa. Nos outros dias, repita só o segundo passo.</p>
+
+      <details><summary>Prefere Git, Docker ou pacote Python?</summary>
+        <h3>Git</h3>
+        <pre><code>git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
+uv sync
+uv run vxcore serve</code></pre>
+        <h3>Docker</h3>
+        <pre><code>git clone https://github.com/Taresu/vagaxcore.git
+cd vagaxcore
+docker compose up -d --build</code></pre>
+        <h3>Pacote Python</h3>
+        <p>Baixe o arquivo <code>.whl</code> na <a href="https://github.com/Taresu/vagaxcore/releases/latest">versão mais recente</a> e instale com <code>pip</code> ou <code>uv</code>, no Python 3.12 ou mais novo. Depois, rode <code>vxcore serve</code>.</p>
+        <p>Nos três casos, abra <code>http://127.0.0.1:7433</code> no navegador.</p>
+      </details>
+    </section>
+
+    <section class="wrap" id="atualizar" aria-labelledby="atualizar-titulo">
+      <h2 id="atualizar-titulo">Quando sai uma versão nova, um clique resolve</h2>
+      <div class="columns">
+        <div>
+          <h3>Como você fica sabendo</h3>
+          <p>O VagaXcore verifica uma vez por dia. O aviso aparece na tela <b>Hoje</b> e, se você agendou buscas, também como notificação do sistema.</p>
+          <p>Para conferir na hora, abra <b>Configurar</b>, <b>Atualizações</b> e clique em <b>Verificar agora</b>.</p>
+        </div>
+        <div>
+          <h3>Como atualizar</h3>
+          <p>Clique em <b>Atualizar agora</b>. O VagaXcore guarda uma cópia dos seus dados, instala e reabre sozinho. Se algo falhar, ele volta para a versão anterior.</p>
+          <p>No terminal, o comando é <code>uv run vxcore update</code>. No Docker, <code>git pull --ff-only &amp;&amp; docker compose up -d --build</code>.</p>
+        </div>
+      </div>
+      <details><summary>Minha versão é anterior à 0.4.0</summary><p>Ela ainda não tem o botão. Baixe o arquivo novo, extraia em outra pasta e copie a pasta <code>data</code> da versão antiga para dentro dela. Se instalou com Git, rode <code>git pull --ff-only</code> e <code>uv sync</code>. Só é preciso fazer isso uma vez.</p></details>
+      <p>Quer receber por e-mail? No <a href="https://github.com/Taresu/vagaxcore">GitHub</a>, clique em <b>Watch</b>, <b>Custom</b> e marque <b>Releases</b>.</p>
+    </section>
+
+    <section class="wrap" id="duvidas" aria-labelledby="duvidas-titulo">
+      <h2 id="duvidas-titulo">Dúvidas comuns</h2>
+      <details><summary>Meu currículo vai para algum servidor?</summary><p>Não. O currículo, as vagas e as candidaturas ficam na pasta <code>data</code>, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova.</p></details>
+      <details><summary>Ele se candidata por mim?</summary><p>Não. Ele ajuda a escolher, e a candidatura é sempre sua, no site da vaga.</p></details>
+      <details><summary>A nota é a mesma que a empresa vê?</summary><p>Não. A nota avalia a vaga para você: requisitos, área, localização e nível. Ela não imita o sistema de nenhuma empresa.</p></details>
+      <details><summary>Serve para a minha área?</summary><p>Hoje há vocabulário pronto para Tecnologia e Design. Outras áreas podem ser adicionadas, e o <a href="https://github.com/Taresu/vagaxcore#readme">README</a> explica como.</p></details>
+      <details><summary>Em quais sistemas foi testado?</summary><p>O uso diário é no Linux Mint. A instalação e a atualização passam por testes automáticos em Windows, macOS e Ubuntu a cada mudança. Encontrou um problema? <a href="https://github.com/Taresu/vagaxcore/issues">Conte no GitHub</a>.</p></details>
+      <details><summary>Como remover?</summary><p>Se agendou buscas, desative o agendamento em <b>Configurar</b>. Depois feche a janela do VagaXcore e apague a pasta <code>vagaxcore</code>. Seus dados estão dentro dela.</p></details>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Projeto aberto, com licença MIT, feito por <a href="https://thales-salata.dev/">Thales Salata</a>.</p>
+    <p><a href="https://github.com/Taresu/vagaxcore/releases/latest">Novidades da versão</a> <a href="https://github.com/Taresu/vagaxcore/releases/latest/download/SHA256SUMS.txt">Conferir o arquivo (SHA-256)</a></p>
+  </footer>
+</body>
+</html>
