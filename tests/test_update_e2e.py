@@ -184,6 +184,8 @@ def test_git_update_from_the_terminal(tmp_path: Path, good_release: Path) -> Non
     git("add", ".", cwd=origin)
     git("commit", "-m", "old", cwd=origin)
     git("clone", origin, clone, cwd=tmp_path)
+    # Python reuses compiled files when size and second match, and here both versions fit in one second.
+    os.utime(clone / "src" / "vagaxcore" / "__init__.py", (1_600_000_000, 1_600_000_000))
     _call(UV, "sync", cwd=clone)
     for name in ("pyproject.toml", "uv.lock", "src/vagaxcore/__init__.py"):
         shutil.copyfile(good_release / "src" / "vagaxcore" / name, origin / name)
