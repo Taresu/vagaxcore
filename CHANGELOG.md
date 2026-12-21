@@ -15,6 +15,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Non-intrusive release update checker (`core/update_check.py`) with 24-hour local cache (`data/cache/update_check.json`), opt-out (`check_updates: false` or `VAGAXCORE_NO_UPDATE_CHECK=1`), Web UI banners on `Hoje` and `/configurar` (`GET /api/update-check`), CLI notices in `doctor`/`run`/`serve`, and update guides in `README.md` / `README.en.md`.
 - Flexible-frequency cross-platform scheduling (`daily`, `weekdays`, `every_12h`, `every_6h`, `weekly` with `--weekday mon..sun`) for Linux `systemd --user` and Windows Task Scheduler in both CLI (`vcore schedule install`) and the desktop-only section **5. Agendamento automático** on `/configurar` (`/api/schedule`, with Docker host-command guidance).
 - Official SVG tab icons (`docs/icons/*.svg`), a Mermaid system mind map, and a documented project file-structure/architecture tree in `README.md` and `README.en.md`.
+- Domain packs accept `skill_families` (umbrella skill to specific tools) and `related_terms` (same area, used only for relevance), documented in `docs/SCHEMAS.md`.
+- The `tech-br` pack recognizes over 340 skills, adding security tools, practices and frameworks (NIST, CIS Controls, EDR, WAF, Entra ID, Zscaler, Fortinet, log analysis, playbooks, detection engineering, least privilege, encryption), infrastructure (Ansible, PowerShell, HashiCorp Vault, OpenVPN), backend and data (NestJS, Flask, Kafka, RabbitMQ, Databricks) and applied AI (LLM, RAG, MCP, LangChain, AI agents).
+- Domain packs accept `ambiguous_terms` for names that are also common words, such as `Make` and `Go`, and `ignored_phrases` for expressions such as `go-live`.
+- Domain packs accept `certifications` (CISSP, CompTIA Security+, SC-200, OSCP and others). A certification in the profile counts as evidence, and a missing one is never a gap.
+
+### Changed
+
+- Fit now lists a tool requested by the job as a gap unless the profile names that tool, so scores can be lower than in 0.3.2 for the same profile. Re-import the resume or review the skills in **Configurar** to refresh profiles created earlier.
+
+### Fixed
+
+- Resume import records the skills written in the resume (`Pytest` stays `pytest`, `PostgreSQL` stays `postgresql`) instead of the first name of a related group.
+- Gaps only list terms that appear in the job posting, including when it uses another name for the skill (`Mongo` for `mongodb`).
+- Overlapping names are told apart: `React Native` no longer counts as `react`, `Anthropic API` as `rest api`, `Azure AD` as `azure` or `SOC 2` as `soc`.
+- Common spellings are recognized as the same skill, such as `ISO/IEC 27001`, `PCI DSS`, `OAuth 2.0` and `IPS/IDS`.
+- `hoje.html`, `vagas.html` and `mercado.html` in `data/output/` open directly from disk with styles, scripts and working links between pages.
 
 ## [0.3.2] - 2026-12-21
 

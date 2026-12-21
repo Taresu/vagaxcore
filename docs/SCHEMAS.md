@@ -19,6 +19,15 @@ This document defines the versioned schemas (`schema_version: 1`) and official P
 - `jobs.json` keeps a top-level JSON array of scored job records for backward compatibility, while `vagaxcore.core.schemas.extract_jobs_list()` reads both flat arrays and versioned envelopes (`{"schema_version": 1, "jobs": [...]}`).
 - `search_status.json` includes `"schema_version": 1` alongside run counters (`collected`, `deduped`, `kept`, `recommended`, `dropped`, `source_health_alerts`).
 
+### Domain packs (`packs/<name>.yml`)
+
+- `synonyms` (`list[list[str]]`): interchangeable names of the **same** skill (`postgresql` / `postgres`). The first name is the one recorded when a resume is imported.
+- `skill_families` (`dict[str, list[str]]`, optional): umbrella skill mapped to its specific tools (`siem: [wazuh, splunk]`). Knowing a tool covers its umbrella, never a sibling tool.
+- `related_terms` (`list[list[str]]`, optional): terms of the same area. They only help decide whether a job is relevant and are never treated as evidence of a skill.
+- `ambiguous_terms` (`dict[str, list[str]]`, optional): names that are also common words, mapped to hints (`make: [n8n, zapier]`). The name counts only when a hint appears in the same text.
+- `ignored_phrases` (`list[str]`, optional): phrases that contain a skill name but never mean the skill (`go-live`, `goiânia/go`).
+- `certifications` (`list[str]`, optional): recognized in resumes and postings. A certification in the profile counts as evidence; a missing one is never a gap.
+
 ## 2. Plugin Discovery (`importlib.metadata.entry_points`)
 
 External Python packages can extend VagaXcore without forking core modules by declaring entry points in their `pyproject.toml`:

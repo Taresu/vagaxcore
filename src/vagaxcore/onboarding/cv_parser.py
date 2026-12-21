@@ -9,6 +9,8 @@ from typing import Any
 from pypdf import PdfReader
 from pypdf.errors import FileNotDecryptedError, PdfReadError
 
+from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
+
 
 def _fold(text: str) -> str:
     folded = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode("ascii")
@@ -73,16 +75,15 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
         for term in groups[canonical]:
             canonical_map[_fold(term)] = canonical
 
-    # Collect candidate skill vocabulary from pack keywords.
+    # Record only skills the CV names; umbrella skills are derived when scoring.
+    matcher = SkillMatcher(pack)
     skill_scores: dict[str, int] = {}
-    for kw_list in (pack.get("keywords") or {}).values():
-        for raw_kw in kw_list or []:
-            kw = str(raw_kw).strip()
-            canonical = canonical_map.get(_fold(kw), kw)
-            variants = groups.get(canonical, [kw])
-            hits = sum(_count_term(folded, v) for v in variants)
-            if hits > 0:
-                skill_scores[canonical] = max(skill_scores.get(canonical, 0), hits)
+    for kw in resume_vocabulary(pack):
+        canonical = canonical_map.get(_fold(kw), kw)
+        variants = groups.get(canonical, [kw])
+        hits = sum(matcher.count(folded, v) for v in variants)
+        if hits > 0:
+            skill_scores[canonical] = max(skill_scores.get(canonical, 0), hits)
 
     skills = [
         term
