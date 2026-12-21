@@ -493,6 +493,14 @@ def _classify_track(job: dict[str, Any], config: dict[str, Any]) -> str:
     tracks = config.get("tracks") or []
     title_norm = _norm(job.get("title") or "")
     body_norm = _norm(job.get("description") or "")
+
+    # An explicit Fullstack title always wins even when the body lists many backend/frontend tools.
+    for track in tracks:
+        if str(track.get("key") or "") == "fullstack":
+            if any(_contains_signal(title_norm, sig) for sig in (track.get("signals") or []) if _norm(sig)):
+                return "fullstack"
+            break
+
     best_key = "other"
     best_score = 0
     for track in tracks:
