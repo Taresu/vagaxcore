@@ -19,7 +19,7 @@
           {% if first_run %}
           Configure seu perfil 100% localmente em <code>data/</code> antes da primeira coleta. Você pode alterar tudo depois nesta mesma tela.
           {% else %}
-          Atualize nível, cidades, trilhas, competências reais e fontes ativas sem editar YAML manualmente.
+          Atualize área, especialidade, nível, cidades, competências reais e fontes ativas.
           {% endif %}
         </p>
       </div>
@@ -37,9 +37,42 @@
     {% endif %}
 
 
+    <section class="card" aria-labelledby="scope-title">
+      <h2 id="scope-title" style="margin-top:0">1. Sua área e o que mais interessa</h2>
+      <div class="setup-grid">
+        <label class="setup-field">
+          <span>Sua área</span>
+          <select id="s-area" name="area" form="setup-form" aria-describedby="scope-help" required>
+            <option value="">{% if first_run %}Escolha sua área{% else %}Manter áreas da configuração anterior{% endif %}</option>
+            {% for p in packs %}
+            {% for area in packs_meta[p].areas %}
+            <option value="{{ p }}:{{ area.key }}"{% if p == form.pack and area.key == form.area %} selected{% endif %}>{{ area.label }}</option>
+            {% endfor %}
+            {% if not packs_meta[p].areas %}
+            <option value="{{ p }}:"{% if p == form.pack %} selected{% endif %}>{{ packs_meta[p].label }}</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <label class="setup-field">
+          <span>Especialidade que mais interessa (opcional)</span>
+          <select id="s-specialty" name="specialty" form="setup-form" aria-describedby="scope-help"{% if not form.area %} disabled{% endif %}>
+            <option value="">Todas, sem preferência</option>
+            {% for area in packs_meta[form.pack].areas if area.key == form.area %}
+            {% for specialty in area.specialties %}
+            <option value="{{ specialty.key }}"{% if specialty.key == form.specialty %} selected{% endif %}>{{ specialty.label }}</option>
+            {% endfor %}
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <p class="subtitle" id="scope-help">A especialidade é a parte da área que mais interessa a você. Não precisa ter experiência nem dominar o assunto. Buscamos vagas de toda a área: as da especialidade escolhida recebem 20 pontos de área no Fit, e as outras recebem 10 e continuam na lista. Os demais filtros continuam valendo.</p>
+      {% if form.scope_suggested %}<p class="subtitle">Seleção sugerida a partir das suas preferências anteriores. Salve para aplicar a busca por essa área.</p>{% endif %}
+    </section>
+
     <section class="card" aria-label="Importar currículo opcional">
-      <h2 style="margin-top:0">1. Importar currículo (opcional)</h2>
-      <p class="subtitle">O arquivo é lido localmente em memória para sugerir competências, nível e trilhas. PDFs escaneados como imagem não possuem OCR integrado.</p>
+      <h2 style="margin-top:0">2. Importar currículo (opcional)</h2>
+      <p class="subtitle">O arquivo é lido localmente para sugerir competências e nível. Sua escolha de área e especialidade é mantida. PDFs escaneados como imagem não possuem OCR integrado.</p>
       <div class="setup-upload-row">
         <input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
         <button type="button" class="btn" id="btn-parse-cv">Analisar currículo</button>
@@ -50,13 +83,13 @@
 
     <form id="setup-form" novalidate>
       <section class="card" aria-label="Perfil e localização">
-        <h2 style="margin-top:0">2. Perfil e localização</h2>
+        <h2 style="margin-top:0">3. Perfil e localização</h2>
         <div class="setup-grid">
-          <label class="setup-field">
-            <span>Pack de área</span>
+          <label hidden>
+            <span>Pacote da área</span>
             <select id="s-pack" name="pack">
               {% for p in packs %}
-              <option value="{{ p }}"{% if p == form.pack %} selected{% endif %}>{{ packs_meta[p].label if packs_meta and p in packs_meta else p }} ({{ p }})</option>
+              <option value="{{ p }}"{% if p == form.pack %} selected{% endif %}>{{ packs_meta[p].label if packs_meta and p in packs_meta else p }}</option>
               {% endfor %}
             </select>
           </label>
@@ -125,9 +158,10 @@
         </div>
       </section>
 
-      <section class="card" aria-label="Trilhas e competências reais">
-        <h2 style="margin-top:0">3. Trilhas e competências reais</h2>
-        <p class="subtitle">Selecione as áreas de interesse e liste apenas competências realmente presentes na sua experiência.</p>
+      <section class="card" aria-label="Competências reais">
+        <h2 style="margin-top:0">4. Suas competências</h2>
+        <p class="subtitle">Liste apenas competências realmente presentes na sua experiência. Escolher uma especialidade não adiciona competências ao seu currículo.</p>
+        <div hidden>
         <div class="check-grid" id="tracks-grid">
           {% for tr in available_tracks %}
           <label class="check-pill">
@@ -136,14 +170,15 @@
           </label>
           {% endfor %}
         </div>
+        </div>
         <label class="setup-field" style="margin-top:14px">
           <span>Competências do perfil (separadas por vírgula ou uma por linha)</span>
-          <textarea id="s-skills" name="skills" rows="4" placeholder="Ex.: Python, SQL, PostgreSQL, Docker, Git, FastAPI, React">{{ form.skills }}</textarea>
+          <textarea id="s-skills" name="skills" rows="4" placeholder="{% if form.pack == 'design-br' %}Ex.: Figma, Usabilidade, Photoshop, Illustrator{% else %}Ex.: Python, SQL, Docker, Git, React{% endif %}">{{ form.skills }}</textarea>
         </label>
       </section>
 
       <section class="card" aria-label="Filtros extras e fontes públicas">
-        <h2 style="margin-top:0">4. Filtros e fontes públicas</h2>
+        <h2 style="margin-top:0">5. Filtros e fontes públicas</h2>
         <div class="setup-grid">
           <label class="setup-field">
             <span>Palavras para ignorar no título (opcional, vírgula)</span>
@@ -190,7 +225,7 @@
     <section class="card" id="schedule-section" aria-label="Agendamento automático de coletas">
       <div class="schedule-head">
         <div>
-          <h2 style="margin:0">5. Agendamento automático</h2>
+          <h2 style="margin:0">6. Agendamento automático</h2>
           <p class="subtitle">
             Execute coletas em segundo plano via
             {% if schedule_info.platform == 'windows' %}<strong>Windows Task Scheduler</strong>{% elif schedule_info.platform == 'macos' %}<strong>launchd</strong> (macOS){% else %}<strong>systemd --user</strong> (Linux){% endif %}.
@@ -251,7 +286,7 @@
     </section>
 
     <section class="card" id="atualizacoes" aria-label="Atualizações do VagaXcore">
-      <h2 style="margin-top:0">6. Atualizações</h2>
+        <h2 style="margin-top:0">7. Atualizações</h2>
       <p class="subtitle" id="update-summary" role="status" aria-live="polite">Consultando a versão instalada...</p>
       <p class="subtitle" id="update-manual" hidden>Para atualizar, use no computador: <code id="update-command"></code></p>
       <div class="setup-actions" style="margin-bottom:0">
@@ -274,6 +309,7 @@
       }
     })();
     const IS_LOCAL_DESKTOP = {{ 'true' if is_local_desktop else 'false' }};
+    const IS_FIRST_RUN = {{ 'true' if first_run else 'false' }};
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -347,6 +383,37 @@
     if (packSelect) {
       packSelect.addEventListener('change', () => rebuildTracksForPack(packSelect.value));
     }
+
+    const areaSelect = document.getElementById('s-area');
+    const specialtySelect = document.getElementById('s-specialty');
+    function selectedArea() {
+      const [packKey, areaKey] = areaSelect.value.split(':');
+      return {packKey, area: (PACKS_META[packKey]?.areas || []).find((item) => item.key === areaKey)};
+    }
+    function syncScopeTracks() {
+      const {area} = selectedArea();
+      if (!area) return;
+      const specialty = area.specialties.find((item) => item.key === specialtySelect.value);
+      const tracks = new Set(specialty ? specialty.tracks : area.specialties.flatMap((item) => item.tracks));
+      document.querySelectorAll('input[name="tracks"]').forEach((input) => { input.checked = tracks.has(input.value); });
+    }
+    areaSelect.addEventListener('change', () => {
+      const {packKey, area} = selectedArea();
+      specialtySelect.replaceChildren(new Option('Todas, sem preferência', ''));
+      specialtySelect.disabled = !area;
+      if (!packKey) return;
+      if (packSelect.value !== packKey) {
+        packSelect.value = packKey;
+        rebuildTracksForPack(packKey);
+      }
+      document.getElementById('s-skills').placeholder = packKey === 'design-br'
+        ? 'Ex.: Figma, Usabilidade, Photoshop, Illustrator'
+        : 'Ex.: Python, SQL, Docker, Git, React';
+      if (!area) return;
+      area.specialties.forEach((item) => specialtySelect.add(new Option(item.label, item.key)));
+      syncScopeTracks();
+    });
+    specialtySelect.addEventListener('change', syncScopeTracks);
 
     async function startLocalRun(triggerBtn, statusEl) {
       if (!statusEl) return;
@@ -462,7 +529,7 @@
             cb.checked = detectedSet.has(cb.value);
           });
         }
-        if (Array.isArray(data.detected_tracks) && data.detected_tracks.length) {
+        if (!areaSelect.value && Array.isArray(data.detected_tracks) && data.detected_tracks.length) {
           const picked = new Set(data.detected_tracks);
           document.querySelectorAll('input[name="tracks"]').forEach((cb) => {
             cb.checked = picked.has(cb.value);
@@ -480,6 +547,11 @@
       const btn = document.getElementById('btn-save-setup');
       const resultBox = document.getElementById('setup-result');
       const targetLevels = Array.from(document.querySelectorAll('input[name="target_levels"]:checked')).map((el) => el.value);
+      if (IS_FIRST_RUN && !areaSelect.value) {
+        showToast('Escolha sua área para definir a busca.');
+        areaSelect.focus();
+        return;
+      }
       if (!targetLevels.length) {
         showToast('Selecione pelo menos um nível de vaga.');
         return;
@@ -492,6 +564,8 @@
       const enabledSources = Array.from(document.querySelectorAll('input[name="enabled_sources"]:checked')).map((el) => el.value);
       const payload = {
         pack: document.getElementById('s-pack').value || 'tech-br',
+        area: selectedArea().area?.key || '',
+        specialty: specialtySelect.value,
         display_name: document.getElementById('s-name').value.trim(),
         target_levels: targetLevels,
         preferred_modalities: preferredModalities,

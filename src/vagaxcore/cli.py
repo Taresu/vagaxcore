@@ -102,6 +102,8 @@ def _cmd_init(args: argparse.Namespace) -> int:
         city=args.city,
         state_code=args.state,
         tracks=tracks,
+        area=args.area,
+        specialty=args.specialty,
         non_interactive=bool(args.non_interactive),
     )
     print(f"Configuração criada em: {summary['data_dir']}")
@@ -284,6 +286,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--city", help="Cidade principal")
     p_init.add_argument("--state", help="Sigla do estado (UF)")
     p_init.add_argument("--tracks", help="Trilhas separadas por vírgula (ex: backend,data_ai)")
+    p_init.add_argument("--area", help="Área de busca (ex: design, programming, security)")
+    p_init.add_argument("--specialty", help="Especialidade que mais interessa (não exige experiência); outras da mesma área continuam na busca")
     p_init.add_argument("--non-interactive", action="store_true", help="Não perguntar no terminal")
     p_init.add_argument("--data-dir", help="Diretório de dados local (padrão: ./data)")
     p_init.set_defaults(func=_cmd_init)

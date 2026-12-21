@@ -15,6 +15,7 @@ from jinja2 import Environment, FileSystemLoader
 
 from vagaxcore.core import freshness, location_tiers, plugins, posting_guard, schemas, source_health
 from vagaxcore.core.applications import ApplicationStore
+from vagaxcore.core.areas import active_area, area_evidence
 from vagaxcore.core.cache import SourceCache
 from vagaxcore.core.config import load_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path
@@ -263,7 +264,9 @@ def _is_senior_title(title: str) -> bool:
 
 
 def _is_management_title(title: str) -> bool:
-    return bool(re.search(r"\b(?:gerentes?|gerencias?|coordenador[a]?|head of|diretor[a]?)\b", _norm(title)))
+    # An art director is a design role, not a management one.
+    pattern = r"\b(?:gerentes?|gerencias?|coordenador[a]?|head of|diretor[a]?)\b(?!(?:\(a\)|/a)? de arte\b)"
+    return bool(re.search(pattern, _norm(title)))
 
 
 def _is_off_target_title(title: str, config: dict[str, Any]) -> bool:
@@ -373,6 +376,7 @@ def filter_jobs(
     }
     today = now or datetime.now(UTC)
 
+    area = active_area(config)
     kept: list[dict[str, Any]] = []
     for job in jobs:
         job_id = str(job.get("id") or "")
@@ -382,6 +386,8 @@ def filter_jobs(
         title = str(job.get("title") or "")
         reason: str | None = None
         if _is_off_target_title(title, config):
+            reason = DROP_OFF_TARGET
+        elif area and not area_evidence(job, area):
             reason = DROP_OFF_TARGET
         elif only_internships and not is_internship(job):
             reason = DROP_NOT_INTERNSHIP

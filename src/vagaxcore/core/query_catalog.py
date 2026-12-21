@@ -6,6 +6,8 @@ import re
 import unicodedata
 from typing import Any
 
+from vagaxcore.core.areas import active_area, query_catalog, title_evidence
+
 
 def _append_unique(values: list[str], seen: set[str], value: object) -> None:
     term = " ".join(str(value or "").split())
@@ -18,7 +20,8 @@ def _append_unique(values: list[str], seen: set[str], value: object) -> None:
 def queries_for_source(config: dict[str, Any], source: str) -> list[str]:
     """Return source-enabled PT/EN query terms, falling back to flat queries."""
     search = config.get("search", {})
-    catalog = search.get("query_pairs")
+    area = active_area(config)
+    catalog = query_catalog(area) if area else search.get("query_pairs")
     if not catalog:
         values: list[str] = []
         seen: set[str] = set()
@@ -223,6 +226,10 @@ def relevance_groups(config: dict[str, Any]) -> list[list[str]]:
 
 def domain_evidence(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, str]]:
     """Return catalog aliases evidenced in a job's title or description."""
+    area = active_area(config)
+    if area:
+        # Description-only matches stay subject to ``min_score``.
+        return [{"tier": "area", "term": term} for term in title_evidence(job, area)]
     catalog = config.get("search", {}).get("query_pairs") or {}
     text = _normalize(f"{job.get('title', '')} {job.get('description', '')}")
     synonyms = _synonyms({"synonyms": relevance_groups(config)})

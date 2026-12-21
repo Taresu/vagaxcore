@@ -9,6 +9,7 @@ from typing import Any
 
 import yaml
 
+from vagaxcore.core.areas import area_tracks, areas_for_pack, infer_selection, resolve_selection
 from vagaxcore.core.config import assemble_config, load_pack, validate_config
 from vagaxcore.core.location_tiers import UF_NAMES
 from vagaxcore.core.platform_utils import atomic_write_text
@@ -344,6 +345,8 @@ def build_initial_files(
     state_code: str,
     metro_cities: list[str] | None = None,
     tracks: list[str] | None = None,
+    area: str | None = None,
+    specialty: str | None = None,
     extra_exclusions: list[str] | None = None,
     affirmative_groups: list[str] | None = None,
     target_levels: list[str] | None = None,
@@ -387,6 +390,11 @@ def build_initial_files(
     selected_tracks = list(
         dict.fromkeys(tracks or (cv_match or {}).get("detected_tracks") or _default_tracks_for_pack(pack))
     )
+    if specialty and not area:
+        raise ValueError("Escolha uma área antes da especialidade.")
+    if area:
+        chosen_area, preferred = resolve_selection(pack, area, specialty or "")
+        selected_tracks = list(preferred["tracks"]) if preferred else area_tracks(chosen_area)
     target_roles = _build_target_roles(selected_tracks, only_internships, pack=pack)
     if not only_internships and "internship" in resolved_levels:
         target_roles = list(
@@ -400,12 +408,13 @@ def build_initial_files(
             "Revise o texto extraído e escolha um pacote adequado ao seu perfil. "
             "Nenhuma competência padrão será atribuída ao currículo importado."
         )
-    if not matched_skills:
+    if not matched_skills and not area:
         # Seed sensible pack defaults so config validates cleanly until refined.
         seed_track = selected_tracks[0]
         matched_skills = [str(k).title() for k in (pack.get("keywords", {}).get(seed_track) or [])[:6]]
 
-    security_only = selected_tracks == ["security"]
+    # Specialty changes ranking, never the area's collection breadth.
+    security_only = area == "security" or (not area and selected_tracks == ["security"])
     has_security = "security" in selected_tracks
     if only_internships:
         gupy_tiers = (
@@ -440,6 +449,13 @@ def build_initial_files(
             if security_only
             else (["core", "security"] if has_security else ["core"])
         )
+
+    if area:
+        gupy_tiers = ["internship", "core"] if only_internships else ["core"]
+        board_tiers = ["internship"] if only_internships else ["core"]
+        if not only_internships and "internship" in resolved_levels:
+            gupy_tiers.append("internship")
+            board_tiers.append("internship")
 
     gupy_cfg: dict[str, Any] = {
         "enabled": True,
@@ -546,6 +562,9 @@ def build_initial_files(
         },
         "server": {"port": port, "allow_lan": False},
     }
+    if area:
+        config["profile"]["selected_area"] = area
+        config["profile"]["selected_specialty"] = specialty or ""
     for src_name in default_disabled:
         if src_name in config["sources"] and isinstance(config["sources"][src_name], dict):
             config["sources"][src_name]["enabled"] = False
@@ -572,11 +591,23 @@ def run_init(
     city: str | None = None,
     state_code: str | None = None,
     tracks: list[str] | None = None,
+    area: str | None = None,
+    specialty: str | None = None,
     non_interactive: bool = False,
     packs_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Run hybrid onboarding and write validated files under ``data_dir``."""
     pack = load_pack(pack_name, packs_dir=packs_dir)
+    available_areas = areas_for_pack(pack)
+    if not non_interactive and available_areas:
+        suggested_area, _ = infer_selection(pack, tracks or _default_tracks_for_pack(pack))
+        options = ", ".join(f'{a["key"]} ({a["label"]})' for a in available_areas)
+        area = area or _prompt(f"Sua área: {options}", suggested_area or available_areas[0]["key"])
+        chosen_area, _ = resolve_selection(pack, area)
+        options = ", ".join(f'{s["key"]} ({s["label"]})' for s in chosen_area["specialties"])
+        specialty = specialty or _prompt(f"Especialidade que mais interessa, mesmo sem experiência: {options}; Enter para todas", optional=True)
+    if area or specialty:
+        resolve_selection(pack, area or "", specialty or "")
     cv_match: dict[str, Any] | None = None
 
     if cv_path is not None:
@@ -634,7 +665,7 @@ def run_init(
         ]
         default_tracks = ",".join(tracks or (cv_match or {}).get("detected_tracks") or _default_tracks_for_pack(pack))
         tracks_hint = ",".join(pack_track_keys) or default_tracks
-        tracks_raw = _prompt(f"Trilhas da área (ex: {tracks_hint})", default_tracks)
+        tracks_raw = default_tracks if area else _prompt(f"Trilhas da área (ex: {tracks_hint})", default_tracks)
         final_tracks = _normalize_tracks([t.strip() for t in tracks_raw.split(",") if t.strip()])
         excl_raw = _prompt("Palavras para ignorar no título (ex: suporte, comercial, vendas; separadas por vírgula)", optional=True)
         extra_exclusions = [e.strip() for e in excl_raw.split(",") if e.strip()]
@@ -653,6 +684,8 @@ def run_init(
         state_code=final_state,
         metro_cities=metro_cities,
         tracks=final_tracks,
+        area=area,
+        specialty=specialty,
         extra_exclusions=extra_exclusions,
         affirmative_groups=affirmative_groups,
         cv_match=cv_match,

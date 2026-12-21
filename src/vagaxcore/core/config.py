@@ -9,6 +9,7 @@ from typing import Any
 import yaml
 from dotenv import dotenv_values
 
+from vagaxcore.core.areas import resolve_selection
 from vagaxcore.core.plugins import discover_packs
 from vagaxcore.core.schemas import normalize_config_schema
 
@@ -107,6 +108,7 @@ def _merge_pack_defaults(config: dict[str, Any], pack: dict[str, Any]) -> None:
         "category_labels",
         "keywords",
         "tracks",
+        "areas",
         "search_shortcuts",
         "study_courses",
         "scope_alerts",
@@ -218,6 +220,12 @@ def validate_config(config: dict[str, Any]) -> list[str]:
         invalid = [str(lvl) for lvl in levels if str(lvl).lower() not in VALID_LEVELS]
         if invalid:
             errors.append(f"Invalid profile.target_levels entries: {', '.join(invalid)}")
+
+    if profile.get("selected_area") or profile.get("selected_specialty"):
+        try:
+            resolve_selection(config, str(profile.get("selected_area") or ""), str(profile.get("selected_specialty") or ""))
+        except ValueError:
+            errors.append("profile.selected_area and selected_specialty must belong to the configured pack")
 
     search = config.get("search") or {}
     if search.get("only_internships") and search.get("exclude_internships"):

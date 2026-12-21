@@ -33,6 +33,7 @@ from vagaxcore.core import (
     updater,
 )
 from vagaxcore.core.applications import STATUSES, ApplicationStore
+from vagaxcore.core.areas import area_tracks, areas_for_pack, infer_selection, resolve_selection
 from vagaxcore.core.config import assemble_config, list_packs, load_config, load_pack, validate_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
@@ -567,6 +568,7 @@ def create_app(
             loaded_packs[p_key] = p_data
             packs_meta[p_key] = {
                 "label": str(p_data.get("label") or p_key),
+                "areas": areas_for_pack(p_data),
                 "tracks": [
                     {"key": str(t.get("key") or ""), "label": str(t.get("label") or t.get("key") or "")}
                     for t in (p_data.get("tracks") or [])
@@ -613,6 +615,10 @@ def create_app(
         saved_tracks = [str(t) for t in ((cfg.get("profile") or {}).get("selected_tracks") or []) if str(t)]
         if not saved_tracks:
             saved_tracks = list(packs_meta[pack_name]["default_tracks"])
+        inferred_area, inferred_specialty = infer_selection(pack, saved_tracks)
+        saved_identity = cfg.get("profile") or {}
+        selected_area = str(saved_identity.get("selected_area") or inferred_area) if not first_run else ""
+        selected_specialty = str(saved_identity.get("selected_specialty", inferred_specialty)) if not first_run else ""
 
         skills = [str(s).strip() for s in ((cfg.get("candidate") or {}).get("skills") or []) if str(s).strip()]
         pack_exclusions = {str(x).lower() for x in ((pack.get("search") or {}).get("exclude_title_terms") or [])}
@@ -638,6 +644,9 @@ def create_app(
 
         form = {
             "pack": pack_name,
+            "area": selected_area,
+            "specialty": selected_specialty,
+            "scope_suggested": bool(selected_area and not saved_identity.get("selected_area")),
             "display_name": "" if first_run else str((cfg.get("profile") or {}).get("display_name") or ""),
             "level": level_val,
             "target_levels": saved_levels,
@@ -1032,7 +1041,15 @@ def create_app(
             for t in (pack.get("tracks") or [])
             if isinstance(t, dict) and t.get("key")
         }
-        if raw_tracks:
+        area_key = str(payload.get("area") or "").strip()
+        specialty_key = str(payload.get("specialty") or "").strip()
+        if area_key or specialty_key:
+            try:
+                chosen_area, preferred = resolve_selection(pack, area_key, specialty_key)
+            except ValueError as exc:
+                return jsonify({"error": str(exc)}), 400
+            tracks = list(preferred["tracks"]) if preferred else area_tracks(chosen_area)
+        elif raw_tracks:
             tracks = wizard._normalize_tracks(raw_tracks)
             invalid_tracks = [t for t in tracks if t not in valid_track_keys]
             if invalid_tracks:
@@ -1062,6 +1079,8 @@ def create_app(
                 state_code=state_code,
                 metro_cities=metro_cities,
                 tracks=tracks,
+                area=area_key,
+                specialty=specialty_key,
                 extra_exclusions=extra_exclusions,
                 affirmative_groups=affirmative_groups,
                 cv_match=cv_match,
