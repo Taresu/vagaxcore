@@ -1,0 +1,71 @@
+# O que é um ATS? Evidências, estudos e plataformas reais
+
+[English version](ATS.en.md) · [Voltar ao README](../README.md)
+
+Antes de avaliar vagas ou ajustar seu currículo, vale entender o software que costuma ficar entre a sua candidatura e a pessoa recrutadora.
+
+## 1. Definição objetiva
+
+**ATS** é a sigla para ***Applicant Tracking System*** (em português, **Sistema de Rastreamento de Candidatos**). É o software usado por departamentos de RH e empresas de recrutamento para publicar vagas, receber inscrições, extrair texto de currículos, aplicar perguntas eliminatórias (*knockout questions*), filtrar perfis por critérios ou palavras-chave e acompanhar cada etapa do processo seletivo.
+
+### O que é fato e o que é mito
+
+- **Fato:** quando uma única vaga recebe centenas ou milhares de currículos, empresas dependem de ATS para transformar PDFs e formulários em um banco de dados pesquisável, aplicar filtros (como cidade, senioridade, idiomas e ferramentas) e ordenar candidaturas por aderência.
+- **Fato:** currículos com texto não selecionável (PDF escaneado ou imagem), colunas complexas, tabelas aninhadas ou termos muito fora do vocabulário da vaga podem ter leitura parcial na extração automática, reduzindo sua visibilidade nas buscas internas dos recrutadores.
+- **Mito comum:** nem todo ATS funciona como um "robô autônomo" que descarta sozinho todo currículo que não atinge uma nota secreta. Na prática, muitos sistemas apenas **armazenam, filtram e ordenam** candidatos para que recrutadores humanos pesquisem a base. O problema surge quando filtros rígidos, perguntas eliminatórias mal calibradas ou ranqueamentos pouco transparentes deixam bons perfis enterrados no fim da fila.
+
+---
+
+## 2. O que mostram estatísticas, estudos e meta-análises confiáveis
+
+Abaixo estão referências públicas verificáveis (estudos institucionais, auditorias empíricas, revisões sistemáticas e meta-análise em periódicos revisados por pares) sobre adoção de ATS e impactos da triagem automatizada:
+
+| Fonte e tipo | Ano | Principais achados verificados | Referência |
+| --- | --- | --- | --- |
+| **Jobscan** (levantamento anual de páginas de carreiras da Fortune 500) | Contínuo | Cerca de **97% a 99%** das empresas da Fortune 500 utilizam algum ATS (como Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS e Greenhouse) para processar candidaturas digitais. A análise também ressalta que o ATS opera sobretudo como mecanismo interno de busca e filtro, não apenas descarte automático. | [Jobscan: Fortune 500 ATS](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/) |
+| **Harvard Business School & Accenture** (Fuller, Raman, Sage-Gavin & Hines, *Hidden Workers: Untapped Talent*) | 2021 | **88% dos empregadores** concordam que sistemas automatizados de triagem filtram candidatos qualificados em funções de alta especialização, e **94%** concordam no caso de funções de qualificação intermediária, por não coincidirem exatamente com os critérios ou palavras-chave da descrição da vaga. | [Harvard Business School (Item 60682)](https://www.hbs.edu/faculty/publications/60682) |
+| **Moritz, Pomrehn, Steinmetz & Wehner** (*Human Resource Management Review*, **meta-análise**) | 2026 | Meta-análise de **30 estudos** (**42 amostras**, **10.601 participantes** e **591 tamanhos de efeito**) comparando decisões algorítmicas e humanas em RH. Processos seletivos conduzidos por algoritmos geram percepção menor de justiça procedimental, menor confiança e menor atratividade organizacional. | [DOI: 10.1016/j.hrmr.2026.101135](https://doi.org/10.1016/j.hrmr.2026.101135) |
+| **Wilson & Caliskan** (University of Washington, *AAAI/ACM AIES*, auditoria empírica) | 2024 | Em mais de **3 milhões de comparações currículo-vaga** usando modelos abertos de embeddings de texto (arquitetura comum em ferramentas modernas de triagem por IA), nomes associados a pessoas brancas foram favorecidos em **85,1%** dos casos e nomes femininos em **11,1%**, com desvantagem interseccional acentuada para homens negros. | [arXiv:2407.20371](https://arxiv.org/abs/2407.20371) |
+| **Hunkenschroer & Luetge** (*Journal of Business Ethics*, **revisão sistemática**) | 2022 | Revisão sistemática de **51 artigos acadêmicos** sobre ética em recrutamento e seleção apoiados por IA, mapeando ganhos de eficiência, riscos de viés, opacidade ("caixa-preta") e medidas de mitigação em cada etapa do funil. | [DOI: 10.1007/s10551-022-05049-6](https://doi.org/10.1007/s10551-022-05049-6) |
+| **Raghavan, Barocas, Kleinberg & Levy** (*ACM FAT\*/FAccT*, auditoria de fornecedores) | 2020 | Analisa alegações comerciais e práticas técnicas de fornecedores de ferramentas de triagem algorítmica, destacando a falta de transparência sobre critérios de pontuação e a necessidade de auditoria independente e supervisão humana. | [arXiv:1906.09208](https://arxiv.org/abs/1906.09208) |
+
+---
+
+## 3. Plataformas que operam como ATS hoje em dia
+
+Muitas vezes você já passou por um ATS sem perceber: basta clicar em "Candidatar-se" e notar o endereço da página mudar para o portal de recrutamento de um desses fornecedores.
+
+### Amplamente usadas no Brasil
+
+| Plataforma | Perfil típico de uso | Cobertura no VagaXcore |
+| --- | --- | --- |
+| **[Gupy](https://www.gupy.io)** | Muito presente em médias e grandes empresas no Brasil (incorporou também a antiga Kenoby). Usa formulários estruturados, etapas de testes e ordenação por aderência para o recrutador. | Coleta pública direta (API do portal, sem login). |
+| **[Sólides](https://solides.com.br/)** | Popular em pequenas e médias empresas no Brasil; combina gestão de vagas com mapeamento comportamental. | Coleta pública direta via MCP oficial de candidatos (sem login). |
+| **[Quickin](https://www.quickin.io/)** | Usada por consultorias de recrutamento, times enxutos e empresas de tecnologia para triagem e *hunting*. | Coleta pública incremental via sitemap e JSON-LD (sem login). |
+
+### Muito presentes em empresas de tecnologia e vagas globais/remotas
+
+| Plataforma | Onde costuma aparecer |
+| --- | --- |
+| **[Workday](https://www.workday.com)** | Grandes multinacionais e corporações da Fortune 500. |
+| **[Greenhouse](https://www.greenhouse.com)** | Empresas de tecnologia em crescimento, startups e companhias globais. |
+| **[Lever](https://www.lever.co)** | Times de tecnologia, produto e startups internacionais. |
+| **[Ashby](https://www.ashbyhq.com)** | Startups de tecnologia e empresas *remote-first*. |
+| **[SmartRecruiters](https://www.smartrecruiters.com)** | Empresas médias e grandes com operações em vários países. |
+| **[iCIMS](https://www.icims.com)** | Grandes operações corporativas de alto volume (varejo, indústria, serviços). |
+| **[Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/)** (inclui legado Taleo) | Grandes corporações e grupos tradicionais. |
+| **SAP SuccessFactors** | Multinacionais que operam sobre o ecossistema SAP. |
+
+*(Nota: portais como LinkedIn, Indeed, Glassdoor, Catho, ProgramaThor, Trampos.co e MeuHome atuam primariamente como agregadores ou quadros de vagas que, com frequência, redirecionam a candidatura para um dos ATS acima.)*
+
+---
+
+## 4. Como o VagaXcore se posiciona nesse cenário
+
+O **VagaXcore** **não** é um simulador oficial de algoritmos proprietários de ATS e **não** atribui uma nota punitiva ao candidato.
+
+O **Fit local (0 a 100)** faz o caminho inverso: uma **triagem transparente da vaga para você**, rodando 100% na sua máquina, para mostrar de forma aberta:
+
+1. Quais requisitos técnicos do anúncio têm evidência real no seu currículo e quais são lacunas genuínas.
+2. Se a senioridade, a área e a modalidade (remoto, híbrido ou presencial) combinam com o que você procura.
+3. Quais competências aparecem com mais frequência nas vagas da sua área, para orientar seu estudo de forma honesta, sem *keyword stuffing* e sem bots de candidatura em massa.
