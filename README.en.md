@@ -351,7 +351,7 @@ vagaxcore/
 │   ├── tech-br.yml      # Curated PT/EN Technology and Cybersecurity pack
 │   └── design-br.yml    # Curated PT/EN Design pack (UX/UI, Graphic, Branding, Motion, Research)
 ├── examples/            # Fictional personas: tech-junior, tech-estagio, tech-seguranca, design-ux-ui
-├── docs/                # ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, icons, and screenshots
+├── docs/                # ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, icons, and screenshots
 ├── tests/               # pytest suite: scoring, security, sources, setup, and plugins
 ├── iniciar-windows.bat  # Double-click starter script for Windows .zip users
 ├── iniciar-mac.command  # Double-click launcher for macOS

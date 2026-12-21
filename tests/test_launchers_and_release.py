@@ -162,6 +162,23 @@ def test_website_explains_the_real_fit_rules() -> None:
     assert fit_engine.fit({**job, "modality": "Remoto"}, config, **parts)["score"] == 85
 
 
+def test_website_terms_have_their_published_count() -> None:
+    import json
+
+    source = (REPO_ROOT / "site" / "areas.js").read_text(encoding="utf-8")
+    areas = json.loads(source.split("AREAS = ", 1)[1].rstrip().removesuffix(";"))
+    rows = {
+        line.split(" | ")[0].removeprefix("| "): line
+        for line in (REPO_ROOT / "docs" / "TERMOS_DO_SITE.md").read_text(encoding="utf-8").splitlines()
+        if line.startswith("| ") and not line.startswith(("| Especialidade", "| ---"))
+    }
+    # Run scripts/site_terms.py after changing site/areas.js.
+    for specialties in areas.values():
+        for specialty, terms in specialties.items():
+            assert specialty in rows, specialty
+            assert all(f" {term} " in rows[specialty] for term in terms), specialty
+
+
 def test_website_example_uses_only_terms_the_packs_know() -> None:
     import json
 
