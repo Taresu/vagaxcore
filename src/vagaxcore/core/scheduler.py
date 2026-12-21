@@ -293,7 +293,7 @@ def _launchctl(*args: str, check: bool = False) -> subprocess.CompletedProcess[s
     launchctl = shutil.which("launchctl")
     if not launchctl:
         raise RuntimeError("launchctl not found; cannot manage the macOS schedule")
-    return subprocess.run([launchctl, *args], check=check, capture_output=True, text=True)  # noqa: S603
+    return subprocess.run([launchctl, *args], check=check, capture_output=True, text=True, errors="replace")  # noqa: S603
 
 
 def _launch_domain() -> str:
@@ -360,6 +360,7 @@ def install_schedule(
                 check=True,
                 capture_output=True,
                 text=True,
+                errors="replace",
             )
             result["installed"] = True
         finally:
@@ -455,10 +456,12 @@ def schedule_status(
                 "host_command": host_cmd,
                 **meta,
             }
+        # Windows answers in its console code page, which is not always valid in the encoding Python expects.
         proc = subprocess.run(  # noqa: S603
             [schtasks, "/Query", "/TN", WINDOWS_TASK_NAME],
             capture_output=True,
             text=True,
+            errors="replace",
             check=False,
         )
         return {
@@ -467,7 +470,7 @@ def schedule_status(
             "installed": proc.returncode == 0,
             "in_container": False,
             "host_command": host_cmd,
-            "output": (proc.stdout or proc.stderr).strip(),
+            "output": (proc.stdout or proc.stderr or "").strip(),
             **meta,
         }
     if plat == "darwin":
@@ -495,6 +498,7 @@ def schedule_status(
         [systemctl, "--user", "is-enabled", f"{UNIT_NAME}.timer"],
         capture_output=True,
         text=True,
+        errors="replace",
         check=False,
     )
     return {
@@ -503,7 +507,7 @@ def schedule_status(
         "installed": proc.returncode == 0,
         "in_container": False,
         "host_command": host_cmd,
-        "output": (proc.stdout or proc.stderr).strip(),
+        "output": (proc.stdout or proc.stderr or "").strip(),
         **meta,
     }
 
@@ -524,6 +528,7 @@ def remove_schedule(
             check=False,
             capture_output=True,
             text=True,
+            errors="replace",
         )
         platform_label = "windows"
     elif plat == "darwin":
@@ -539,6 +544,7 @@ def remove_schedule(
                 check=False,
                 capture_output=True,
                 text=True,
+                errors="replace",
             )
         for ext in (".service", ".timer"):
             path = unit_dir / f"{UNIT_NAME}{ext}"

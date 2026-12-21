@@ -17,7 +17,7 @@ STATUSES = (
     "archived",
 )
 
-TEXT_FIELDS = ("title", "company", "url", "note", "deadline", "feedback", "applied_at", "folder")
+TEXT_FIELDS = ("title", "company", "url", "note", "deadline", "feedback", "applied_at", "folder", "origin", "referred_by")
 
 
 class ApplicationStore:

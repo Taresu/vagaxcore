@@ -6,19 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Fixed
+### Added
 
-- "Diretor(a) de Arte" is no longer discarded as a management role.
-- Menu links on the website stop right below the menu; the offset for the fixed menu was applied twice.
-- Specialty buttons on the website keep their height when an area has a single row of them, as QA does.
+- Expanded `packs/tech-br.yml` with Pesquisa Código Fonte 2026 Brazilian stacks and AI coding assistants: `ADVPL`/`TOTVS Protheus`, `Salesforce`/`Apex`/`Lightning`/`LWC`, `Clojure`, `CodeIgniter`, `VB.NET`, `Automation Anywhere`, `Blue Prism`, `Claude Code`, `GitHub Copilot`, `Cursor`, `Codex CLI`, `Microsoft Copilot`, `Gemini Code Assist`, `Amazon Q Developer`, and `Devin`, with `skill_families` and `ambiguous_terms` guards (`apex`, `lwc`, `cursor`, `copilot`).
+- Added optional `origin` and `referred_by` ("Origem / Indicação") tracking to `ApplicationStore`, `POST /api/jobs/manual`, the external job modal on `Vagas`, and the Kanban cards and summary on `Candidaturas`.
 
 ### Changed
 
 - The example on the website also shows the share of requirements met, next to the count.
 - Initial setup now separates the search area from the specialty the person is most interested in, which expresses interest and not mastery. Collection covers the entire selected area; sibling specialties remain in the results with 10 rather than 20 area points. The web setup and CLI support these preferences while legacy multi-track configs retain their behavior. Area selection never assigns candidate skills. The title decides the area; a description only counts with two distinct area terms and never overrides a title from another area.
 - Added the published Köchling & Wehner (2020) review and Wilson et al. (FAccT 2026) reanalysis to the website, both READMEs and both ATS guides after full-text verification, with page references and limitations. The 2026 paper reuses the 2025 sample; its viewing-time comparison is confounded by task order.
+
+### Fixed
+
+- "Diretor(a) de Arte" is no longer discarded as a management role.
+- Menu links on the website stop right below the menu; the offset for the fixed menu was applied twice.
+- Specialty buttons on the website keep their height when an area has a single row of them, as QA does.
+
+## [0.6.1] - 2026-12-21
+
+### Changed
+
 - The website, the `README` and `docs/ATS` cite only peer-reviewed studies that were read in full. Company surveys, preprints and working papers moved to a separate table in `docs/ATS`, labeled as such.
 - The website keeps the focused element out from under the fixed menu, follows the reader's default font size, and links the example terms to a published count (`docs/TERMOS_DO_SITE.md`).
+
+### Fixed
+
+- **Configurar** opens again on Windows in Portuguese with Python 3.15. The answer from the Windows Task Scheduler has accents in an older encoding, which made the page fail with an error 500.
 
 ## [0.6.0] - 2026-12-21
 

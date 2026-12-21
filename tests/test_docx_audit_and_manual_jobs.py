@@ -234,3 +234,84 @@ def test_docx_text_box_is_read_once_and_tabs_and_breaks_split_words(tmp_path: Pa
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("word/document.xml", xml)
     assert extract_cv_text(path).split() == ["Python", "Java", "SQL", "Antes", "Figma"]
+
+
+def test_kanban_origin_and_referred_by_persistence(tmp_path: Path) -> None:
+    app = create_app(tmp_path, include_entry_points=False)
+    client = app.test_client()
+
+    setup = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "display_name": "Alex Silva",
+            "target_levels": ["junior"],
+            "city": "São Paulo",
+            "state_code": "SP",
+            "tracks": ["backend"],
+            "skills": ["Python", "SQL"],
+        },
+    )
+    assert setup.status_code == 200
+
+    saved = client.post(
+        "/api/jobs/manual",
+        json={
+            "title": "Desenvolvedor Python Júnior",
+            "company": "Empresa Exemplo",
+            "location": "Remoto",
+            "modality": "remoto",
+            "url": "https://example.com/vaga/1",
+            "description": "Python, SQL e APIs REST.",
+            "origin": "indicacao",
+            "referred_by": "Ana (time de Dados)",
+            "add_to_kanban": True,
+        },
+    )
+    assert saved.status_code == 201
+    job_id = saved.get_json()["job"]["id"]
+
+    apps = client.get("/api/applications").get_json()
+    assert apps[job_id]["origin"] == "indicacao"
+    assert apps[job_id]["referred_by"] == "Ana (time de Dados)"
+
+    updated = client.put(
+        f"/api/applications/{job_id}",
+        json={
+            "status": "interview",
+            "origin": "networking",
+            "referred_by": "Bruno (comunidade)",
+        },
+    )
+    assert updated.status_code == 200
+    assert updated.get_json()["origin"] == "networking"
+    assert updated.get_json()["referred_by"] == "Bruno (comunidade)"
+
+    # Saving the job again without these fields must not erase them.
+    again = client.post(
+        "/api/jobs/manual",
+        json={
+            "title": "Desenvolvedor Python Júnior",
+            "company": "Empresa Exemplo",
+            "location": "Remoto",
+            "modality": "remoto",
+            "url": "https://example.com/vaga/1",
+            "description": "Python, SQL, APIs REST e Docker.",
+            "origin": "",
+            "referred_by": "",
+            "add_to_kanban": True,
+        },
+    )
+    assert again.get_json()["job"]["id"] == job_id
+    kept = client.get("/api/applications").get_json()[job_id]
+    assert kept["origin"] == "networking"
+    assert kept["referred_by"] == "Bruno (comunidade)"
+
+    cand_html = client.get("/candidaturas").get_data(as_text=True)
+    assert "Origem / canal" in cand_html
+    assert "Quem indicou / contato" in cand_html
+    assert "origin-summary" in cand_html
+
+    vagas_html = client.get("/vagas").get_data(as_text=True)
+    assert 'id="mj-origin"' in vagas_html
+    assert 'id="mj-referred-by"' in vagas_html
