@@ -119,8 +119,11 @@ def broken_release(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def zip_install(tmp_path: Path, good_release: Path) -> Iterator[Path]:
     # A folder with spaces and accents, as in "Área de Trabalho".
     place = tmp_path / "Área de Trabalho"
-    with zipfile.ZipFile(good_release / "base.zip") as archive:
-        archive.extractall(place)
+    if sys.platform == "darwin":  # Like Finder, ditto keeps the launcher executable; zipfile does not.
+        _call("ditto", "-x", "-k", good_release / "base.zip", place, cwd=tmp_path)
+    else:
+        with zipfile.ZipFile(good_release / "base.zip") as archive:
+            archive.extractall(place)
     root = place / "vagaxcore"
     _call(UV, "sync", cwd=root)
     _call(_python(root), "-m", "vagaxcore.cli", "init", "--non-interactive", cwd=root)
