@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from vagaxcore.core.plugins import discover_sources
 from vagaxcore.sources import (
     catho,
     glassdoor,
@@ -41,9 +42,14 @@ def register_source(name: str, module: Any) -> None:
     _CUSTOM_SOURCES[name] = module
 
 
-def get_sources(selected: list[str] | None = None) -> dict[str, Any]:
-    """Return merged core + custom sources, optionally filtered by ``selected`` names."""
-    merged = {**CORE_SOURCES, **_CUSTOM_SOURCES}
+def get_sources(
+    selected: list[str] | None = None,
+    *,
+    include_entry_points: bool = True,
+) -> dict[str, Any]:
+    """Return merged core + entry_point + custom sources, optionally filtered by ``selected``."""
+    discovered = discover_sources() if include_entry_points else {}
+    merged = {**CORE_SOURCES, **discovered, **_CUSTOM_SOURCES}
     if not selected:
         return merged
     allowed = {name.strip().lower() for name in selected if name.strip()}

@@ -9,6 +9,9 @@ from typing import Any
 import yaml
 from dotenv import dotenv_values
 
+from vagaxcore.core.plugins import discover_packs
+from vagaxcore.core.schemas import normalize_config_schema
+
 VALID_LEVELS = frozenset({"internship", "junior", "trainee", "mid", "senior"})
 
 
@@ -35,27 +38,44 @@ def find_packs_dir() -> Path:
     return candidates[0]
 
 
-def load_pack(pack_name: str, packs_dir: Path | None = None) -> dict[str, Any]:
-    """Load a YAML domain pack by name (e.g. ``tech-br``)."""
+def load_pack(
+    pack_name: str,
+    packs_dir: Path | None = None,
+    *,
+    entry_points_fn=None,
+) -> dict[str, Any]:
+    """Load a YAML domain pack by name from disk or installed ``vagaxcore.packs`` entry points."""
     safe_name = pack_name.strip().removesuffix(".yml").removesuffix(".yaml")
     if not safe_name or "/" in safe_name or "\\" in safe_name or ".." in safe_name:
         raise ValueError(f"Invalid pack name: {pack_name!r}")
     base = Path(packs_dir) if packs_dir else find_packs_dir()
     path = base / f"{safe_name}.yml"
-    if not path.exists():
-        raise FileNotFoundError(f"Domain pack not found: {path}")
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    if not isinstance(data, dict):
-        raise ValueError(f"Domain pack must be a YAML mapping: {path}")
-    return data
+    if path.exists():
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if not isinstance(data, dict):
+            raise ValueError(f"Domain pack must be a YAML mapping: {path}")
+        return data
+
+    plugin_packs = discover_packs(entry_points_fn=entry_points_fn)
+    if safe_name in plugin_packs:
+        entry = plugin_packs[safe_name]
+        if isinstance(entry, dict):
+            return deepcopy(entry)
+        if isinstance(entry, Path) and entry.exists():
+            data = yaml.safe_load(entry.read_text(encoding="utf-8")) or {}
+            if not isinstance(data, dict):
+                raise ValueError(f"Domain pack plugin must be a YAML mapping: {entry}")
+            return data
+
+    raise FileNotFoundError(f"Domain pack not found: {path}")
 
 
-def list_packs(packs_dir: Path | None = None) -> list[str]:
-    """Return available pack names."""
+def list_packs(packs_dir: Path | None = None, *, entry_points_fn=None) -> list[str]:
+    """Return available local and plugin-provided pack names."""
     base = Path(packs_dir) if packs_dir else find_packs_dir()
-    if not base.is_dir():
-        return []
-    return sorted(p.stem for p in base.glob("*.yml"))
+    names = {p.stem for p in base.glob("*.yml")} if base.is_dir() else set()
+    names.update(discover_packs(entry_points_fn=entry_points_fn).keys())
+    return sorted(names)
 
 
 def load_env_vars(project_root: Path | None = None) -> dict[str, str]:
@@ -112,6 +132,7 @@ def load_config(data_dir: Path, packs_dir: Path | None = None) -> dict[str, Any]
 
     raw_config = yaml.safe_load(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     config: dict[str, Any] = raw_config if isinstance(raw_config, dict) else {}
+    normalize_config_schema(config)
 
     raw_profile = yaml.safe_load(profile_path.read_text(encoding="utf-8")) if profile_path.exists() else {}
     profile: dict[str, Any] = raw_profile if isinstance(raw_profile, dict) else {}

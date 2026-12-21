@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 
 from flask import Flask, Response, jsonify, redirect, render_template, request
 
-from vagaxcore.core import funnel_calibration, source_health
+from vagaxcore.core import funnel_calibration, plugins, schemas, source_health
 from vagaxcore.core.applications import STATUSES, ApplicationStore
 from vagaxcore.core.config import load_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
@@ -77,7 +77,21 @@ def _access_token(expires: int, key: str) -> str:
     return f"{expires}.{sig}"
 
 
-def create_app(data_dir: Path | str, *, auto_reload_templates: bool = True) -> Flask:
+def _safe_nav_href(raw: object) -> str:
+    href = str(raw or "").strip()
+    if href.startswith("/") and not href.startswith("//"):
+        return href
+    return safe_http_url(href)
+
+
+def create_app(
+    data_dir: Path | str,
+    *,
+    auto_reload_templates: bool = True,
+    extra_blueprints: list[Any] | None = None,
+    extra_tabs: list[dict[str, str]] | None = None,
+    include_entry_points: bool = True,
+) -> Flask:
     """Create and configure a Flask application bound to ``data_dir``."""
     resolved_dir = Path(data_dir).resolve()
     output_dir = resolved_dir / "output"
@@ -93,6 +107,38 @@ def create_app(data_dir: Path | str, *, auto_reload_templates: bool = True) -> F
     app.jinja_env.autoescape = True
     app.config["TEMPLATES_AUTO_RELOAD"] = bool(auto_reload_templates)
     app.jinja_env.auto_reload = bool(auto_reload_templates)
+
+    nav_extra_tabs: list[dict[str, str]] = []
+    for tab in extra_tabs or []:
+        if isinstance(tab, dict):
+            href = _safe_nav_href(tab.get("href"))
+            label = str(tab.get("label") or "").strip()
+            tab_id = str(tab.get("id") or label.lower()).strip()
+            if href and label:
+                nav_extra_tabs.append({"id": tab_id, "label": label, "href": href})
+
+    for bp_entry in extra_blueprints or []:
+        if isinstance(bp_entry, tuple) and len(bp_entry) == 2:
+            app.register_blueprint(bp_entry[0], url_prefix=bp_entry[1])
+        else:
+            app.register_blueprint(bp_entry)
+
+    if include_entry_points:
+        for ext in plugins.discover_web_extensions():
+            bp = ext.get("blueprint")
+            prefix = ext.get("url_prefix")
+            if bp is not None:
+                if prefix:
+                    app.register_blueprint(bp, url_prefix=str(prefix))
+                else:
+                    app.register_blueprint(bp)
+            tab = ext.get("tab")
+            if isinstance(tab, dict):
+                href = _safe_nav_href(tab.get("href"))
+                label = str(tab.get("label") or "").strip()
+                tab_id = str(tab.get("id") or label.lower()).strip()
+                if href and label:
+                    nav_extra_tabs.append({"id": tab_id, "label": label, "href": href})
 
     app_store = ApplicationStore(resolved_dir / "applications.json")
     notes_path = resolved_dir / "job_notes.json"
@@ -290,8 +336,7 @@ def create_app(data_dir: Path | str, *, auto_reload_templates: bool = True) -> F
         return response
 
     def _load_jobs() -> list[dict[str, Any]]:
-        data = read_json(jobs_path, [])
-        return data if isinstance(data, list) else []
+        return schemas.extract_jobs_list(read_json(jobs_path, []))
 
     def _load_status() -> dict[str, Any]:
         data = read_json(status_path, {})
@@ -321,6 +366,7 @@ def create_app(data_dir: Path | str, *, auto_reload_templates: bool = True) -> F
             "health": health,
             "seniority_mode": fit_engine.resolve_seniority_mode(cfg),
             "jobs_count": len(jobs),
+            "extra_tabs": nav_extra_tabs,
         }
 
     def _log_activity(entry: dict[str, Any]) -> None:
