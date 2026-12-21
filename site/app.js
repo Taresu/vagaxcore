@@ -1,4 +1,4 @@
-import { AREAS } from './areas.js';
+import { ALIASES, AREAS } from './areas.js';
 import { OTHER_POINTS, requirementPoints } from './score.js';
 import { detectSystem } from './system.js';
 
@@ -206,6 +206,11 @@ function setupXray() {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = name;
+      if (ALIASES[name]) {
+        const alias = document.createElement('small');
+        alias.textContent = ` (${ALIASES[name]})`;
+        button.append(alias);
+      }
       button.addEventListener('click', () => {
         mark(button);
         pick(name);

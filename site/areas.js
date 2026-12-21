@@ -1,3 +1,13 @@
+// Other common names, shown smaller on the buttons.
+export const ALIASES = {
+  'Programação': 'dev', 'Segurança': 'cyber', 'QA': 'testes',
+  'Engenharia': 'de dados', 'Ciência': 'de dados', 'IA generativa': 'GenAI',
+  'Mobile': 'apps', 'SAP': 'ERP', 'SRE': 'operações', 'Redes': 'networking', 'Servidores': 'sysadmin',
+  'AppSec': 'aplicações', 'Blue Team': 'defesa', 'Red Team': 'ataque', 'GRC': 'compliance', 'Identidade': 'IAM',
+  'Automação': 'SDET',
+  'UX/UI': 'produto', 'Marca': 'branding', 'Vídeo e 3D': 'motion', 'Redes sociais': 'social media',
+};
+
 // Areas, specialties and six terms that recur in their open jobs on Gupy (counted on
 // 2026-12-21). Plain JSON after the "=", so that a test can check every term against packs/.
 export const AREAS = {
@@ -31,8 +41,8 @@ export const AREAS = {
     "Identidade": ["IAM", "PAM", "Python", "LGPD", "Entra ID", "MFA"],
     "DevSecOps": ["CI/CD", "IAM", "SAST", "Python", "Kubernetes", "OWASP"]
   },
-  "Testes": {
-    "QA": ["SQL", "Postman", "CI/CD", "Java", "Jenkins", "Git"],
+  "QA": {
+    "Geral": ["SQL", "Postman", "CI/CD", "Java", "Jenkins", "Git"],
     "Automação": ["Java", "Selenium", "Appium", "Jira", "Cucumber", "BDD"]
   },
   "Design": {
