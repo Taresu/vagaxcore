@@ -1,6 +1,61 @@
 # VagaXcore Domain Pack: Technology - Brazil (PT/EN)
 # Covers: Backend, Frontend, Fullstack, Mobile, Cloud/DevOps, Data/AI, QA, Security
 name: tech-br
+areas:
+  - key: data_ai
+    label: Dados e IA
+    tracks: [data_ai]
+    signals: ["engenharia de dados", "ciência de dados", "análise de dados", "data engineering", "data science", "business intelligence", "machine learning", "inteligência artificial"]
+    other_roles: &dev_roles [desenvolvedor, desenvolvedora, developer, programador, programadora, dev, "engenheiro de software", "engenheira de software", "software engineer", designer]
+    specialties:
+      - {key: analytics, label: Análise e BI, tracks: [data_ai], signals: ["power bi", "business intelligence"], queries: [{pt: "analista de dados", en: "data analyst"}, "analista de BI"]}
+      - {key: data_engineering, label: Engenharia de dados, tracks: [data_ai], queries: [{pt: "engenheiro de dados", en: "data engineer"}, "engenheira de dados"]}
+      - {key: data_science, label: Ciência de dados, tracks: [data_ai], queries: [{pt: "cientista de dados", en: "data scientist"}]}
+      - {key: generative_ai, label: IA generativa, tracks: [data_ai], signals: ["ia generativa", "generative ai", rag], queries: ["AI engineer", "engenheiro de IA", "engenheira de IA", "LLM engineer"]}
+      - {key: mlops, label: MLOps, tracks: [data_ai], signals: [mlops], queries: ["MLOps", "machine learning engineer"]}
+  - key: cloud_infra
+    label: Infra e cloud
+    tracks: [cloud_devops]
+    signals: [infraestrutura, "cloud computing", "computação em nuvem", "redes de computadores", "estágio em TI", "estagiário de TI", "estagiária de TI"]
+    other_roles: *dev_roles
+    specialties:
+      - {key: devops, label: DevOps, tracks: [cloud_devops], signals: [devops], queries: [devops]}
+      - {key: cloud, label: Cloud, tracks: [cloud_devops], queries: ["cloud engineer", "analista cloud", "engenheiro cloud", "engenheira cloud"]}
+      - {key: sre, label: SRE, tracks: [cloud_devops], signals: [sre], queries: ["site reliability engineer", sre]}
+      - {key: networks, label: Redes, tracks: [cloud_devops], queries: [{pt: "analista de redes", en: "network engineer"}, "administrador de redes"]}
+      - {key: servers, label: Servidores, tracks: [cloud_devops], queries: [{pt: "administrador de sistemas", en: "system administrator"}, sysadmin, "analista de infraestrutura"]}
+      - {key: devsecops, label: DevSecOps, tracks: [security, cloud_devops], signals: [devsecops], queries: [devsecops]}
+  - key: programming
+    label: Programação
+    tracks: [backend, frontend, fullstack, mobile]
+    signals: [desenvolvedor, desenvolvedora, developer, "engenheiro de software", "engenheira de software", "software engineer", "engenharia de software", programador, programadora, dev, "analista de sistemas", "desenvolvimento de sistemas", "desenvolvimento de software", "estágio em TI", "estagiário de TI", "estagiária de TI"]
+    other_roles: [designer, "analista de dados", "cientista de dados", "engenheiro de dados", "engenheira de dados", "analista de testes", "analista de redes"]
+    specialties:
+      - {key: backend, label: Backend, tracks: [backend], signals: [backend, back-end], queries: [backend, back-end]}
+      - {key: frontend, label: Frontend, tracks: [frontend], signals: [frontend, front-end], queries: [frontend, front-end]}
+      - {key: fullstack, label: Fullstack, tracks: [fullstack], signals: [fullstack, full-stack], queries: [fullstack, full-stack]}
+      - {key: mobile, label: Mobile, tracks: [mobile], signals: [mobile, android, ios], queries: ["desenvolvedor mobile", "mobile developer", "android developer", "ios developer"]}
+      - {key: sap, label: SAP e ERP, tracks: [backend], signals: [sap, abap], queries: ["desenvolvedor SAP", "consultor SAP", "consultora SAP", "ABAP developer"]}
+  - key: qa
+    label: QA
+    tracks: [qa]
+    signals: [qa, "quality assurance", "qualidade de software", "testes de software"]
+    other_roles: *dev_roles
+    specialties:
+      - {key: general, label: Geral, tracks: [qa], queries: [{pt: "analista de testes", en: "QA analyst"}, "quality assurance"]}
+      - {key: automation, label: Automação, tracks: [qa], signals: [sdet, "automação de testes", "qa automation"], queries: ["qa automation", "automação de testes", sdet]}
+  - key: security
+    label: Segurança
+    tracks: [security]
+    signals: [cibersegurança, cybersecurity, "segurança da informação", "information security"]
+    other_roles: *dev_roles
+    specialties:
+      - {key: appsec, label: AppSec, tracks: [security], signals: [appsec, "application security"], queries: [appsec, "application security", "segurança de aplicações"]}
+      - {key: blue_team, label: Blue Team, tracks: [security], signals: [soc, siem, "blue team"], queries: ["analista SOC", "SOC analyst", "blue team", "analista de segurança"]}
+      - {key: red_team, label: Red Team, tracks: [security], signals: [pentest, "red team"], queries: [pentest, "red team", "penetration tester"]}
+      - {key: grc, label: GRC, tracks: [security], signals: [grc, "governança de segurança"], queries: [grc, "governança de segurança", "riscos de segurança"]}
+      - {key: identity, label: Identidade e acesso, tracks: [security], signals: [iam, pam, "gestão de identidades"], queries: ["analista IAM", "identity engineer", "gestão de identidades", "analista PAM"]}
+      - {key: devsecops, label: DevSecOps, tracks: [security, cloud_devops], signals: [devsecops], queries: [devsecops]}
 label: Tecnologia (Brasil)
 language: pt-BR
 

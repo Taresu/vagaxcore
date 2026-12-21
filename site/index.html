@@ -37,7 +37,7 @@
     <section class="hero wrap">
       <div>
         <h1><span class="sr">Encontre</span> <span class="verb" aria-hidden="true"><span id="verb">Encontre</span></span> as vagas que combinam com o seu currículo</h1>
-        <p class="lead">Tem vaga júnior que pede anos de experiência e cargo que junta três funções. O VagaXcore tenta pôr ordem nesse caos: lê vagas públicas de tecnologia e design, calcula o <strong>Fit</strong> (quanto cada uma combina com você, de 0 a 100) e <em class="warn">avisa quando o anúncio não fecha</em>. <em class="good">De graça e sem login.</em> Roda no seu computador e abre também no celular.</p>
+        <p class="lead">Tem vaga júnior que pede anos de experiência e cargo que junta três funções. O VagaXcore tenta pôr ordem nesse caos: lê vagas públicas de tecnologia e design, calcula o <strong>Fit</strong> (a aderência entre a vaga e você, de 0 a 100) e <em class="warn">avisa quando o anúncio não fecha</em>. <em class="good">De graça e sem login.</em> Roda no seu computador e abre também no celular.</p>
         <p class="actions">
           <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
           <a href="#instalar">Ver como instalar</a>
@@ -46,11 +46,11 @@
         <p class="small" id="version"></p>
       </div>
 
-      <figure class="xray" id="xray">
+      <figure class="xray blank" id="xray">
         <div class="xray-areas">
           <p class="xray-title" id="xray-area">Sua área</p>
           <div class="xray-choices" id="xray-areas" role="group" aria-labelledby="xray-area"></div>
-          <p class="xray-title" id="xray-specialty">Sua especialidade</p>
+          <p class="xray-title" id="xray-specialty">Especialidade que mais interessa</p>
           <div class="xray-choices" id="xray-specialties" role="group" aria-labelledby="xray-specialty"></div>
         </div>
         <div class="xray-side">
@@ -59,14 +59,14 @@
         </div>
         <div class="xray-mid">
           <svg viewBox="0 0 110 260" aria-hidden="true" focusable="false">
-            <path class="strand-job" d="M8 8 C20 34 43 50 43 78"/>
+            <path class="strand-job arm-up" d="M8 8 C20 34 43 50 43 78"/>
             <path class="strand-job" d="M8 252 C20 226 43 210 43 182"/>
-            <path class="strand-job" d="M102 8 C90 34 67 50 67 78"/>
+            <path class="strand-job arm-up" d="M102 8 C90 34 67 50 67 78"/>
             <path class="strand-job" d="M102 252 C90 226 67 210 67 182"/>
             <path class="strand-you" pathLength="100" d="M102 252 C90 226 67 210 67 182"/>
-            <path class="strand-you strand-top" pathLength="100" d="M67 78 C67 50 90 34 102 8"/>
+            <path class="strand-you strand-top arm-up" pathLength="100" d="M67 78 C67 50 90 34 102 8"/>
           </svg>
-          <p class="xray-fit"><strong id="xray-match">?</strong><span>de 6</span></p>
+          <p class="xray-fit"><strong id="xray-match">?</strong><span>de 6</span><span class="xray-rate" id="xray-rate">0%</span></p>
         </div>
         <div class="xray-side xray-you">
           <p class="xray-title">Você sabe</p>
@@ -177,7 +177,9 @@
       </div>
 
       <details><summary>O que esses números não dizem</summary>
-        <p>Os dois estudos passaram por revisão de outros pesquisadores e foram publicados na conferência AIES, da AAAI e da ACM. Vêm de experimentos e simulações feitos nos Estados Unidos, não de processos seletivos reais. No primeiro, quem escolhia eram pessoas recrutadas para a pesquisa, não recrutadores, e a IA era simulada. O viés muda com o modelo e com a forma do teste, e os modelos mudam rápido.</p>
+        <p>Os dois estudos passaram por revisão de outros pesquisadores e foram publicados na conferência AIES, da AAAI e da ACM. Vêm de experimentos e simulações feitos nos Estados Unidos, não de processos seletivos reais. No experimento de 2025, a participação não exigia experiência em recrutamento, e a IA era simulada. O viés muda com o modelo e com a forma do teste, e os modelos mudam rápido.</p>
+        <p>Uma <a href="https://doi.org/10.1145/3805689.3812381">análise publicada na FAccT em 2026</a> voltou aos mesmos dados do experimento de 2025 e encontrou menos tempo de leitura com recomendações de IA. Não é uma confirmação independente: a condição sem IA vinha sempre primeiro, então parte da diferença pode ser prática com a tarefa. Não dá para atribuí-la só à IA.</p>
+        <p>Uma <a href="https://doi.org/10.1007/s40685-020-00134-w">revisão de 36 artigos, de Köchling e Wehner (2020)</a> discute como dados enviesados podem reproduzir discriminação e recomenda transparência e auditoria humana. A maioria dos trabalhos é não empírica. A revisão não calcula uma taxa geral de rejeição por sistemas de recrutamento.</p>
         <p>Também não é verdade que todo sistema de recrutamento descarta currículos sozinho: muitos só organizam e ordenam, e a decisão é de uma pessoa. As fontes, com o que já foi lido e o que ainda não, estão em <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md">O que é um ATS</a>.</p>
       </details>
     </section>

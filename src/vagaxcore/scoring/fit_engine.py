@@ -17,6 +17,7 @@ from collections.abc import Callable
 from typing import Any
 
 from vagaxcore.core import location_tiers
+from vagaxcore.core.areas import active_area, area_evidence, specialty_matches, title_evidence
 from vagaxcore.scoring.scorer import detect_seniority, normalize_gendered_roles
 
 REQUIREMENTS_MAX = 45
@@ -25,6 +26,7 @@ LOCATION_MAX = 20
 LEVEL_MAX = 15
 
 AREA_BODY_ONLY = 5
+AREA_OTHER_SPECIALTY = 10
 OFF_TITLE_NO_SPECIFIC_POINTS = 10
 PRIOR_TERMS = 2
 FEW_TERMS = 6
@@ -190,6 +192,26 @@ def requirements_part(covered: list[str], gaps: list[str]) -> tuple[int, str]:
 
 def area_part(job: dict[str, Any], config: dict[str, Any], evidence_terms: list[str]) -> tuple[int, str]:
     """Compute the 0-20 area/track score."""
+    area = active_area(config)
+    if area:
+        evidence = area_evidence(job, area)
+        if not evidence:
+            return 0, f'A vaga não mostra evidência da área {area["label"]}.'
+        if not title_evidence(job, area):
+            return AREA_BODY_ONLY, (
+                f'O título não indica a área {area["label"]}, mas o texto cita '
+                f'"{evidence[0]}" e "{evidence[1]}". Confira se o escopo real é da sua área.'
+            )
+        preference = (config.get("profile") or {}).get("selected_specialty")
+        specialty = next((s for s in area.get("specialties", []) if s["key"] == preference), None)
+        if not specialty:
+            return AREA_MAX, f'Vaga da área {area["label"]}; nenhuma especialidade foi priorizada.'
+        if specialty["key"] in specialty_matches(job, area):
+            return AREA_MAX, f'A vaga é da especialidade que mais interessa a você: {specialty["label"]}.'
+        return AREA_OTHER_SPECIALTY, (
+            f'Vaga da área {area["label"]}, sem correspondência clara com a especialidade que mais interessa a você: '
+            f'{specialty["label"]}. Continua na busca, com {AREA_OTHER_SPECIALTY} de {AREA_MAX} pontos de área.'
+        )
     title = normalize_gendered_roles(role_title(job, config))
     hits = [
         role
@@ -278,7 +300,9 @@ def fit(
     gaps_unique = unique_gaps(gaps, canon)
 
     search_cfg = config.get("search") or {}
-    if area < AREA_MAX:
+    selected = active_area(config)
+    # Another specialty of the chosen area is still on target; only a silent title is not.
+    if area < AREA_MAX and not (selected and title_evidence(job, selected)):
         non_domain = set(DEFAULT_GENERIC_HIGHLIGHT_TERMS)
         non_domain |= {_norm(t) for t in search_cfg.get("generic_highlight_terms") or []}
         non_domain |= {_norm(t) for t in search_cfg.get("generic_body_terms") or []}

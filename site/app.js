@@ -174,10 +174,12 @@ function setupXray() {
     document.getElementById('xray-match').textContent = matches || '?'; // Nothing marked is not the same as knowing nothing.
     document.getElementById('xray-points').textContent = matches ? points : '?';
     document.getElementById('xray-score').textContent = matches ? score : '?';
+    const rate = Math.round((100 * matches) / SHOWN);
+    document.getElementById('xray-rate').textContent = `${rate}%`;
     xray.style.setProperty('--known', matches / SHOWN);
     xray.classList.toggle('blank', !matches);
     if (announce) {
-      document.getElementById('xray-status').textContent = !matches ? 'Nenhuma habilidade marcada.' : `${matches} de ${SHOWN} requisitos, Fit ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
+      document.getElementById('xray-status').textContent = !matches ? 'Nenhuma habilidade marcada.' : `${matches} de ${SHOWN} requisitos, ${rate}% de aderência, Fit ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
     }
   }
 

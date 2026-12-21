@@ -9,6 +9,44 @@ default_tracks:
 default_disabled_sources:
   - programathor
 
+areas:
+  - key: design
+    label: Design
+    queries: [designer, design]
+    signals: [design, designer, figma, photoshop, illustrator, indesign, branding, ux, ui, motion, "3d", animação, "edição de vídeo", "direção de arte", ilustrador, ilustradora]
+    # A title with one of these roles is not Design, even if the description cites Figma or UX.
+    other_roles: [desenvolvedor, desenvolvedora, developer, programador, programadora, dev, "engenheiro de software", "engenheira de software", "software engineer", backend, "back-end", frontend, "front-end", fullstack, "full-stack"]
+    specialties:
+      - key: ux_ui
+        label: UX/UI e produto
+        tracks: [ux_ui]
+        signals: [ux, ui, ux/ui, ui/ux, "product design"]
+        queries: ["ux ui designer", "ux/ui designer", "ux designer", "ui designer", "product designer", "designer de produto", "design engineer"]
+      - key: graphic_visual
+        label: Gráfico e visual
+        tracks: [graphic_visual]
+        queries: [{pt: "designer gráfico", en: "graphic designer"}, {pt: "designer visual", en: "visual designer"}, "arte-finalista", diagramador]
+      - key: branding
+        label: Marca e identidade visual
+        tracks: [branding]
+        signals: [branding, "identidade visual", "diretora de arte"]
+        queries: ["brand designer", "designer de marca", {pt: "diretor de arte", en: "art director"}]
+      - key: motion_3d
+        label: Vídeo e 3D
+        tracks: [motion_3d]
+        signals: [motion, "3d", animação, "editora de vídeo"]
+        queries: ["motion designer", {pt: "editor de vídeo", en: "video editor"}, {pt: "designer 3d", en: "3d designer"}]
+      - key: social_content
+        label: Redes sociais e conteúdo visual
+        tracks: [social_content]
+        signals: ["social media", "conteúdo visual"]
+        queries: [{pt: "designer social media", en: "social media designer"}, {pt: "designer de marketing", en: "marketing designer"}]
+      - key: ux_research
+        label: Pesquisa UX e design de serviços
+        tracks: [ux_research]
+        signals: ["ux research", "pesquisa com usuários", "service design"]
+        queries: ["ux researcher", "pesquisador ux", "service designer", "ux writer"]
+
 # Interchangeable names of the same skill. Related but different tools belong in skill_families.
 synonyms:
   - ["ux", "user experience", "experiência do usuário"]
