@@ -75,6 +75,11 @@ main > section + section { margin-top: clamp(4.5rem, 10vw, 7.5rem); }
 .verb > span { display: inline-block; }
 
 .lead strong { color: var(--ink); font-weight: 600; }
+/* Color carries one meaning across the site: teal for what the program promises, amber for risks and warnings. Words always say it too. */
+.good, .warn { font-style: normal; font-weight: 600; }
+.good { color: var(--teal); }
+.warn { color: var(--amber); }
+.evidence strong { color: var(--amber); }
 .lead { margin-top: 1.4rem; font-size: 1.2rem; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 1.8rem; }
 .button { padding: 0.85rem 1.5rem; border-radius: 10px; background: var(--teal); color: var(--on-teal); font-size: 1.15rem; font-weight: 600; text-decoration: none; }
@@ -161,7 +166,6 @@ details > :last-child { margin-bottom: 1.4rem; }
 
 .evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
 .evidence > div { border-top: 5px solid var(--strand); padding-top: 1.1rem; }
-.evidence > div:last-child { border-color: var(--teal); }
 .evidence strong { display: block; font: 700 2.1rem/1.15 "Familjen Grotesk", system-ui, sans-serif; }
 .evidence a { display: block; margin-top: 0.3rem; font-size: 0.95rem; }
 
