@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-21
+
+### Changed
+
+- Removed repetitive `Vaga Score + Vagas Core` and `Raio-X` phrasing from the README and CLI ASCII banner subtitle (PR #20).
+- Refreshed all Web UI screenshots (`docs/screenshots/*.png`) to display the 5 navigation tabs and added `docs/screenshots/configurar.png` showcasing `/configurar`.
+
+### Fixed
+
+- Prioritized explicit `fullstack` / `full-stack` / `full stack` job titles in `pipeline._classify_track()` so fullstack postings mentioning multiple backend/frontend tools are classified as `fullstack` instead of `backend`.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

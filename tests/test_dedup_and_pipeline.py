@@ -179,7 +179,7 @@ def test_classify_track_uses_word_boundaries_and_prioritizes_fullstack() -> None
 
     fullstack_job = {
         "title": "Pessoa Desenvolvedora Fullstack Júnior (Python + React)",
-        "description": "Atuação em APIs REST e interfaces web.",
+        "description": "Atuação com Python, FastAPI, Django, APIs REST, PostgreSQL, React, TypeScript e Docker.",
     }
     assert _classify_track(fullstack_job, cfg) == "fullstack"
 

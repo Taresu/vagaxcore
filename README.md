@@ -66,7 +66,7 @@ Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e
 ![Tela Hoje do VagaXcore em tema claro, com indicadores, atalhos de busca e prioridades do dia](docs/screenshots/hoje.png)
 
 <details>
-<summary><strong>Ver mais telas (Raio-X do Fit, Candidaturas Kanban e Mercado)</strong></summary>
+<summary><strong>Ver mais telas (Raio-X do Fit, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
 
 **Vagas com modal Raio-X do Fit (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
 
@@ -79,6 +79,10 @@ Interface local com **dados 100% fictícios** (exemplos `Alex Silva`, empresas e
 **Mercado e Lacunas (tema escuro):** skills mais pedidas fora do perfil, distribuição por trilha, modalidade e faixas de Fit.
 
 ![Painel de Mercado e Lacunas em tema escuro](docs/screenshots/mercado.png)
+
+**Configurar (tema claro):** configuração inicial e edição de níveis, modalidade, contrato, trilhas, competências e fontes pelo navegador.
+
+![Tela Configurar do VagaXcore em tema claro](docs/screenshots/configurar.png)
 
 </details>
 

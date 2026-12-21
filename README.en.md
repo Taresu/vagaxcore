@@ -66,7 +66,7 @@ Local interface captured with **100% fictional demo data** (`Alex Silva`, illust
 ![VagaXcore Hoje screen in light theme showing indicators, search shortcuts, and daily priorities](docs/screenshots/hoje.png)
 
 <details>
-<summary><strong>View more screens (Raio-X do Fit, Applications Kanban, and Market)</strong></summary>
+<summary><strong>View more screens (Raio-X do Fit, Applications Kanban, Market, and Configurar)</strong></summary>
 
 **Vagas with Raio-X do Fit modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
 
@@ -79,6 +79,10 @@ Local interface captured with **100% fictional demo data** (`Alex Silva`, illust
 **Mercado e Lacunas (dark theme):** most requested missing skills, track distribution, work model, and Fit bands.
 
 ![Market and skill gaps dashboard in dark theme](docs/screenshots/mercado.png)
+
+**Configurar (light theme):** browser-based first-run setup and ongoing editing of seniority levels, work model, contract type, tracks, skills, and sources.
+
+![VagaXcore Configurar screen in light theme](docs/screenshots/configurar.png)
 
 </details>
 
