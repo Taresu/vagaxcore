@@ -25,6 +25,27 @@
 
 [Leia em Português](README.md) · [Overview](#overview) · [Install](#getting-started) · [How it works](#how-it-works) · [Architecture](#project-structure-and-architecture) · [ATS](#what-is-an-ats-and-why-it-matters) · [FAQ](#frequently-asked-questions-faq) · [Security](#security-and-privacy)
 
+```mermaid
+mindmap
+  root((VagaXcore))
+    Collects
+      Gupy, Sólides and Quickin
+      Public LinkedIn and Catho
+      Indeed and other sources
+    Evaluates
+      Removes hidden text
+      Merges repeated postings
+      Explained Fit from 0 to 100
+    Organizes
+      Hoje and Vagas
+      Applications Kanban
+      Market gaps
+    Protects
+      Data stays on your computer
+      No mandatory login
+      You decide where to apply
+```
+
 ## Overview
 
 Searching for a job or internship already demands enough time, planning, and energy. In the era of AI agents, that friction escalated sharply: employers filter high volumes through **ATS** software, while job boards fill up with mass-generated automated applications.
@@ -86,14 +107,14 @@ Searching for a job or internship already demands enough time, planning, and ene
 
 An **ATS** (*Applicant Tracking System*) is the software HR teams and recruiting agencies use to collect resumes, extract text, apply knockout questions, filter profiles by criteria or keywords, and manage high-volume hiring pipelines.
 
+<details>
+<summary><strong>Show research on automated screening and ATS platforms in Brazil and worldwide</strong></summary>
+
 Verifiable public research explains why answering noise with more automated spam hurts candidates:
 
 - **Near-universal enterprise adoption ([Jobscan](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/)):** roughly **97% to 99%** of Fortune 500 companies rely on an ATS (such as Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS, and Greenhouse).
 - **Qualified talent screened out ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682)):** **88% of employers** agree automated tools vet out qualified high-skills candidates (and **94%** for middle-skills roles) when resumes do not match exact job criteria.
 - **Perceived fairness impact ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** a meta-analysis of **30 studies** (**10,601 participants**, **591 effect sizes**) finds algorithmic hiring reduces perceived procedural justice, trust, and employer attractiveness relative to human evaluation.
-
-<details>
-<summary><strong>More research (AI screening bias, systematic reviews) and real-world ATS platforms</strong></summary>
 
 - **Language-model screening bias ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** across more than **3 million resume-to-job comparisons**, text embedding models favored White-associated names in **85.1%** of cases and female-associated names in **11.1%**, with pronounced intersectional disparities for Black males.
 - **Opacity and governance ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), systematic review of 51 papers; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** highlight the "black-box" opacity of commercial screening tools and recommend independent auditing and human oversight.
@@ -139,7 +160,7 @@ You only need two tools installed:
 4. On the **Configurar** screen, pick your field's pack (**Design (`design-br`)** or **Tech (`tech-br`)**), upload your resume (`.pdf`, `.txt`, or `.md`) or fill in your preferences, and click **Salvar preferências**.
 5. Click **Buscar vagas agora** directly inside the browser (no CLI commands needed). Keep the launcher window open while using VagaXcore.
 
-> **Updating from a `.zip`:** download the new `.zip`, extract it to a new folder, and copy only your old **`data/`** directory into the new folder. Your jobs, applications, and preferences stay intact.
+> **To update later:** use the **Atualizar agora** button on **Hoje**. Your data is preserved.
 
 </details>
 
@@ -319,7 +340,7 @@ docker compose build --no-cache && docker compose up -d
   uv sync --extra dev
   uv run ruff check src tests && uv run pytest -v
   ```
-- **CLI aliases:** both `vagaxcore` and `vcore` invoke the same CLI (`init`, `doctor`, `run`, `serve`, `schedule`).
+- **CLI aliases:** both `vagaxcore` and `vcore` invoke the same CLI (`init`, `doctor`, `run`, `serve`, `update`, `schedule`).
 
 </details>
 
@@ -360,32 +381,34 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
 <details>
 <summary><strong>How to update to a new release</strong></summary>
 
-VagaXcore checks the public GitHub Releases API **at most once every 24 hours** (cached locally at `data/cache/update_check.json`) and surfaces a non-intrusive notice:
+From **v0.4.0** on, VagaXcore updates itself. Before replacing any file it verifies the download, copies your data to `data/backups` and, if the new version does not start, goes back to the previous one.
 
-- **In the web UI:** dismissible banner at the top of **Hoje** and **Configurar** linking to the release notes.
-- **In the CLI:** automatic message in `vcore doctor`, `vcore run`, and `vcore serve`.
+| How you installed | How to update |
+| --- | --- |
+| **`.zip`** or **Git** | **Atualizar agora** button on **Hoje** or in **Configurar > Atualizações**, or `uv run vcore update` in a terminal |
+| **Python package** | The same button, or `vcore update` |
+| **Docker** | `git pull --ff-only && docker compose up -d --build` in the project folder |
 
-### Update (Git + `uv`)
+The button only appears on the computer where VagaXcore is installed. On a phone you only see the notice.
 
-```bash
-git pull --ff-only && uv sync
-```
+> **Coming from a version before v0.4.0?** With Git, run `git pull --ff-only && uv sync`. With the `.zip`, download the new file, extract it to another folder, and copy your old **`data/`** folder into it. This is only needed once.
 
-If running with Docker:
+### Check now
 
-```bash
-git pull --ff-only
-docker compose build && docker compose up -d
-```
+In **Configurar > Atualizações**, click **Verificar agora**, or run `uv run vcore update --check`.
+
+### Where the notice appears
+
+GitHub is checked at most once every 24 hours, and each place notifies without repeating the others:
+
+- **Hoje screen:** a banner you can hide until the next version. Other screens only show an **Atualizar** badge in the menu (a dot over the gear on phones).
+- **Terminal:** at most once a day in `vcore run`, and always in `vcore doctor`.
+- **System notification:** once per version, after a scheduled collection.
+- **GitHub:** choose **Watch > Custom > Releases** or subscribe to `https://github.com/Taresu/vagaxcore/releases.atom`.
 
 ### Opt out of automatic update checks
 
-Set `check_updates: false` in `data/config.yml`, or export `VAGAXCORE_NO_UPDATE_CHECK=1` in your environment before invoking `vcore`.
-
-### Get notified via GitHub or RSS
-
-- On the repository page, choose **Watch > Custom > Releases** to receive notifications only on new releases.
-- Or subscribe to the official Atom feed: `https://github.com/Taresu/vagaxcore/releases.atom`.
+Set `check_updates: false` in `data/config.yml` or export `VAGAXCORE_NO_UPDATE_CHECK=1`. The **Verificar agora** button keeps working.
 
 </details>
 
@@ -398,41 +421,15 @@ Public sources -> posting_guard (sanitization) -> Deduplication + multi-city gro
 -> Filters (level, work model, contract, age window) -> Freshness -> Fit (0 to 100) -> Local UI
 ```
 
-### System mind map
-
-```mermaid
-mindmap
-  root((VagaXcore))
-    Public sources
-      Gupy and Sólides MCP
-      Quickin and Catho
-      LinkedIn guest search
-      Indeed and Glassdoor
-      ProgramaThor and MeuHome
-    Local engine
-      posting_guard
-      Deduplication and multi-city
-      Work model and freshness
-      Fit 0 to 100
-    5 local screens
-      Hoje
-      Vagas and Raio-X
-      Candidaturas Kanban
-      Mercado and Gaps
-      Configurar
-    Privacy and control
-      100% local in data/
-      No mandatory login
-      No auto-apply
-      Plugins and schemas v1
-```
-
 ### Project structure and architecture
+
+<details>
+<summary><strong>Show the project folders</strong></summary>
 
 ```text
 vagaxcore/
 ├── src/vagaxcore/
-│   ├── cli.py           # vagaxcore / vcore CLI: init, doctor, run, serve, and schedule
+│   ├── cli.py           # vagaxcore / vcore CLI: init, doctor, run, serve, update, and schedule
 │   ├── pipeline.py      # Orchestration: collect, posting_guard, dedup, filter, Fit, and render
 │   ├── core/            # Config, cache, filelock, posting_guard, freshness, health, plugins, scheduler
 │   ├── sources/         # No-login public collectors, BYOK linkedin_posts, modality, employer_page
@@ -452,9 +449,14 @@ vagaxcore/
 └── data/                # Created at runtime (gitignored): profile, jobs, and applications
 ```
 
+</details>
+
 ### Transparent Fit breakdown (0 to 100)
 
 The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms:
+
+<details>
+<summary><strong>Show the four criteria and their weights</strong></summary>
 
 | Dimension | Weight | What it evaluates |
 | --- | --- | --- |
@@ -463,9 +465,14 @@ The **Fit score** evaluates **each job for the candidate** using real evidence r
 | **Location** | 0 to 20 | Geographic priority configured by city/metro area, state, remote work, or out-of-region roles. |
 | **Level / Seniority** | 0 to 15 | Alignment with your selected levels (`internship`, `trainee`, `junior`, `mid`, and/or `senior`), awarding 15/15 to any level enabled in your preferences. |
 
+</details>
+
 You can also filter by **preferred work model** (`remote`, `hybrid`, `on-site`, or `any`) and **contract type** (`internship`, `trainee`, `CLT`, `PJ`, or `any`). Postings that omit those fields stay visible to avoid false negatives.
 
 ### Public sources, seniority modes, and Tech BR pack
+
+<details>
+<summary><strong>Show sources, test personas, and packs</strong></summary>
 
 - **Public no-login sources:** Gupy portal API, [Sólides official public candidate MCP](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (incremental sitemap and JSON-LD), LinkedIn public guest search, Catho, Indeed BR and Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co, and MeuHome. Technical notes live in [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Cached detail enrichment:** `fetch_detail()` fetches extra details from Gupy, Sólides, and Catho (allowlisted domains only) and persists them in `data/cache/job_details_cache.json`.
@@ -478,6 +485,8 @@ You can also filter by **preferred work model** (`remote`, `hybrid`, `on-site`, 
 - **Included domain packs (`packs/`):**
   - **`tech-br.yml`:** PT/EN synonyms across 8 tech tracks plus exclusions for non-IT roles.
   - **`design-br.yml`:** PT/EN synonyms across 6 design tracks (Figma, Adobe Creative Cloud, Design Systems, Branding, Motion, Research), `meuhome.areas: ["Design"]`, `programathor` disabled by default, exclusions for common false positives (beauty/lash/nail/eyebrow, interior, and fashion design), scope-creep alerts (`scope_alerts` for social media/metrics, copy/scripts, and video capture/editing), and a neutral **`Pede portfólio`** badge that never lowers Fit.
+
+</details>
 
 ### Customize or fork it
 
@@ -493,6 +502,9 @@ VagaXcore runs completely standalone from the terminal and browser. When opened 
 
 ### Security and privacy
 
+<details>
+<summary><strong>Show the protections in detail</strong></summary>
+
 - **Local-only by default:** binds strictly to `127.0.0.1:7433` (zero network exposure).
 - **Hardened headers:** `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `CSP: frame-ancestors 'self'`, and `Cache-Control: no-store` on `/api/` routes.
 - **Posting sanitization (`posting_guard`):** strips hidden HTML, comments, invisible obfuscation Unicode characters, and explicit prompt-injection directives before scoring and rendering.
@@ -500,41 +512,67 @@ VagaXcore runs completely standalone from the terminal and browser. When opened 
 - **Private remote access & CSRF:** supports [Tailscale Serve](https://tailscale.com/kb/1312/serve) with HMAC-signed cookies, rate limiting, and `Origin` / `Sec-Fetch-Site` checks.
 - **Reliable persistence:** atomic UTF-8 writes and cross-platform locking via [`filelock`](https://py-filelock.readthedocs.io/en/latest/).
 
+</details>
+
 ---
 
 ## Frequently asked questions (FAQ)
 
-### What is VagaXcore?
+<details>
+<summary><strong>What is VagaXcore?</strong></summary>
 
 VagaXcore is a free, open-source (MIT), local-first job aggregator and transparent triage tool. It gathers public openings, computes an explainable Fit score (0 to 100) comparing each job against your resume, and provides a local Kanban tracker without uploading your data to third-party servers.
 
-### What is an ATS (Applicant Tracking System)?
+</details>
+
+<details>
+<summary><strong>What is an ATS (Applicant Tracking System)?</strong></summary>
 
 An ATS (*Applicant Tracking System*) is software companies use to receive resumes, extract text, run knockout questions, and filter or rank high-volume applications, such as Gupy, Sólides, Quickin, Workday, and Greenhouse. Read the full definition and verified research summary in [docs/ATS.en.md](docs/ATS.en.md).
 
-### Does VagaXcore upload my resume to any external server?
+</details>
+
+<details>
+<summary><strong>Does VagaXcore upload my resume to any external server?</strong></summary>
 
 No. Everything runs locally on your computer (or inside your own Docker container), and personal files stay exclusively inside the gitignored `data/` folder. Outbound requests only read the configured public job sources (or your optional BYOK search provider if explicitly enabled in `.env`).
 
-### Does VagaXcore do mass auto-apply or require my LinkedIn login?
+</details>
+
+<details>
+<summary><strong>Does VagaXcore do mass auto-apply or require my LinkedIn login?</strong></summary>
 
 No. Mass auto-apply bots and logged-in LinkedIn cookie scraping (`li_at`) are intentionally excluded to avoid spam and protect your account. LinkedIn collection uses public guest pages only, and every application decision remains strictly human.
 
-### Does the Fit score (0 to 100) simulate Gupy or another proprietary ATS?
+</details>
+
+<details>
+<summary><strong>Does the Fit score (0 to 100) simulate Gupy or another proprietary ATS?</strong></summary>
 
 No. It is neither a simulator of closed ATS algorithms nor a punitive candidate score. It flips the lens into transparent local triage evaluating whether a **job fits you**, combining Requirements (/45), Area (/20), Location (/20), and Level (/15).
 
-### Which resume formats are supported? Does it work with scanned PDFs?
+</details>
+
+<details>
+<summary><strong>Which resume formats are supported? Does it work with scanned PDFs?</strong></summary>
 
 VagaXcore accepts selectable-text PDF, TXT, and Markdown (`.md`) files. There is no built-in OCR: photos, PNG/JPG images, and scanned PDFs require local OCR and text review before import. Encrypted or corrupt PDFs are rejected without overwriting existing data.
 
-### Do I need to know how to code or edit YAML to get started?
+</details>
+
+<details>
+<summary><strong>Do I need to know how to code or edit YAML to get started?</strong></summary>
 
 No for everyday usage. After installing dependencies and launching `uv run vcore serve`, the **`/configurar`** screen opens automatically in your browser so you can import your resume and edit seniority levels, work model, contract type, tracks, cities, and sources visually.
 
-### Can I adapt VagaXcore for professions outside Tech?
+</details>
+
+<details>
+<summary><strong>Can I adapt VagaXcore for professions outside Tech?</strong></summary>
 
 Yes. VagaXcore is MIT-licensed and decoupled via domain packs (`packs/`), versioned schemas, and `entry_points`. You can fork the repository to customize filters and synonyms for any field, or publish a standalone pack documented in [docs/SCHEMAS.md](docs/SCHEMAS.md).
+
+</details>
 
 ---
 
