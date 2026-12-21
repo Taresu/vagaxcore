@@ -70,6 +70,15 @@
           <option value="non-internship">Excluir estágio</option>
         </select>
       </label>
+      <label>
+        Ordenar por
+        <select id="f-sort">
+          <option value="fit">Maior Fit</option>
+          <option value="priority">Prioridade de ação</option>
+          <option value="recent">Mais recentes</option>
+          <option value="deadline">Prazo mais próximo</option>
+        </select>
+      </label>
     </section>
 
     <p class="subtitle" id="result-count">Mostrando {{ jobs | length }} vaga(s).</p>
@@ -79,13 +88,15 @@
       <article
         class="card job-item"
         id="job-{{ job.id }}"
+        data-index="{{ loop.index0 }}"
         data-id="{{ job.id }}"
         data-source="{{ job.source }}"
         data-track="{{ job.track }}"
         data-modality="{{ job.modality_label }}"
         data-score="{{ job.score }}"
         data-internship="{{ '1' if job.is_internship else '0' }}"
-        data-search="{{ (job.title ~ ' ' ~ job.company ~ ' ' ~ job.location ~ ' ' ~ (job.covered_terms | join(' ')) ~ ' ' ~ (job.gaps | join(' '))) | lower }}"
+        data-priority='{{ {"id": job.id or "", "score": job.score or 0, "freshness_date": job.freshness_date or "", "deadline_days": job.deadline_days if job.deadline_days is defined else none, "talent_pool": (true if job.talent_pool else false), "affirmative": (true if job.affirmative else false), "closed_at_source": (true if job.closed_at_source else false), "reposter": (true if job.reposter else false)} | tojson | forceescape }}'
+        data-search="{{ (job.title ~ ' ' ~ job.company ~ ' ' ~ job.location ~ ' ' ~ ((job.multi_city_locations or []) | join(' ')) ~ ' ' ~ (job.covered_terms | join(' ')) ~ ' ' ~ (job.gaps | join(' '))) | lower }}"
       >
         <div class="job-card-head">
           <div>
@@ -104,6 +115,7 @@
           <span class="badge badge-accent">{{ job.track_label }}</span>
           <span class="badge">{{ job.modality_label }}</span>
           {% if job.contract_label %}<span class="badge">{{ job.contract_label }}</span>{% endif %}
+          {% if job.multi_city_locations %}<span class="badge badge-accent" title="Também em: {{ job.multi_city_locations | join(', ') }}">+{{ job.multi_city_locations | length }} cidade(s): {{ job.multi_city_locations[:3] | join(', ') }}{% if job.multi_city_locations | length > 3 %}…{% endif %}</span>{% endif %}
           {% if job.talent_pool %}<span class="badge badge-warn">Banco de talentos</span>{% endif %}
           {% if job.freshness_date %}<span class="badge badge-good">Publicada: {{ job.freshness_date }}</span>{% else %}<span class="badge">Data não verificada</span>{% endif %}
           {% if job.deadline %}<span class="badge badge-warn">Prazo: {{ job.deadline }}</span>{% endif %}
@@ -152,10 +164,49 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/job_priority.js"></script>
   <script>
-    const inputs = ['f-q', 'f-source', 'f-track', 'f-modality', 'f-min', 'f-level'].map((id) => document.getElementById(id));
+    const inputs = ['f-q', 'f-source', 'f-track', 'f-modality', 'f-min', 'f-level', 'f-sort'].map((id) => document.getElementById(id));
+    function sortCards(mode) {
+      const container = document.getElementById('jobs-list');
+      if (!container) return;
+      const cards = Array.from(container.querySelectorAll('.job-item'));
+      const meta = new Map(cards.map((card) => {
+        try {
+          return [card, JSON.parse(card.dataset.priority || '{}')];
+        } catch (_err) {
+          return [card, { id: card.dataset.id, score: Number(card.dataset.score || 0) }];
+        }
+      }));
+      cards.sort((a, b) => {
+        if (mode === 'fit') {
+          return Number(a.dataset.index || 0) - Number(b.dataset.index || 0);
+        }
+        const ma = meta.get(a) || {};
+        const mb = meta.get(b) || {};
+        if (mode === 'priority' && typeof comparePriority === 'function') {
+          return comparePriority(ma, mb);
+        }
+        if (mode === 'recent') {
+          const da = String(ma.freshness_date || '');
+          const db = String(mb.freshness_date || '');
+          if (da !== db) return db.localeCompare(da);
+          return Number(mb.score || 0) - Number(ma.score || 0);
+        }
+        if (mode === 'deadline') {
+          const dla = ma.deadline_days != null && ma.deadline_days >= 0 ? Number(ma.deadline_days) : 99999;
+          const dlb = mb.deadline_days != null && mb.deadline_days >= 0 ? Number(mb.deadline_days) : 99999;
+          if (dla !== dlb) return dla - dlb;
+          return Number(mb.score || 0) - Number(ma.score || 0);
+        }
+        return Number(a.dataset.index || 0) - Number(b.dataset.index || 0);
+      });
+      cards.forEach((card) => container.appendChild(card));
+    }
+
     function applyFilters() {
-      const [q, source, track, modality, minScore, level] = inputs.map((el) => el.value.trim().toLowerCase());
+      const [q, source, track, modality, minScore, level, sortMode] = inputs.map((el) => el.value.trim().toLowerCase());
+      sortCards(sortMode || 'fit');
       let visible = 0;
       document.querySelectorAll('.job-item').forEach((card) => {
         const ok =
@@ -170,7 +221,10 @@
       });
       document.getElementById('result-count').textContent = `Mostrando ${visible} vaga(s).`;
     }
-    inputs.forEach((el) => el.addEventListener('input', applyFilters));
+    inputs.forEach((el) => {
+      el.addEventListener('input', applyFilters);
+      el.addEventListener('change', applyFilters);
+    });
 
     function toggleDesc(idx) {
       const box = document.getElementById('desc-' + idx);

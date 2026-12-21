@@ -198,3 +198,44 @@ def test_application_update_validation_error_uses_static_message(tmp_path: Path)
     )
     assert resp.status_code == 400
     assert resp.get_json() == {"error": "Dados de candidatura inválidos."}
+
+
+def test_vagas_renders_priority_sort_controls_and_multicity_badge(tmp_path: Path) -> None:
+    data_dir = _seed_data_dir(tmp_path)
+    out_dir = data_dir / "output"
+    write_json(
+        out_dir / "jobs.json",
+        [
+            {
+                "id": "gupy_1",
+                "source": "Gupy",
+                "title": "Dev Python Jr",
+                "company": "Acme",
+                "location": "São Paulo, SP",
+                "modality": "hibrido",
+                "modality_label": "Híbrida",
+                "track": "backend",
+                "track_label": "Backend",
+                "score": 88,
+                "technical": 36,
+                "role": 20,
+                "location_score": 20,
+                "seniority": 15,
+                "covered_terms": ["Python"],
+                "gaps": [],
+                "freshness_date": "2026-12-19",
+                "deadline_days": 5,
+                "multi_city_locations": ["Campinas, SP", "Curitiba, PR"],
+                "is_recommended": True,
+                "is_internship": False,
+                "role_html": "Python e Docker",
+            }
+        ],
+    )
+    app = create_app(data_dir)
+    html = app.test_client().get("/vagas").get_data(as_text=True)
+    assert 'id="f-sort"' in html
+    assert 'value="priority"' in html
+    assert "/static/job_priority.js" in html
+    assert "+2 cidade(s)" in html
+    assert "Campinas, SP" in html

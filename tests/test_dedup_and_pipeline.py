@@ -10,6 +10,7 @@ from vagaxcore.pipeline import (
     _truncate_summary,
     deduplicate,
     filter_jobs,
+    group_multicity,
     run_pipeline,
     score_all,
 )
@@ -221,3 +222,64 @@ def test_summary_decodes_entities_before_normalizing_and_truncating() -> None:
     assert "\u00a0" not in summary
     assert summary.endswith("…")
     assert len(summary) <= 73
+
+
+def test_group_multicity_collapses_cities_and_keeps_protected_ids() -> None:
+    jobs = [
+        {
+            "id": "g_sp",
+            "source": "Gupy",
+            "title": "Desenvolvedor Python Jr",
+            "company": "NuvemSul",
+            "location": "São Paulo, SP",
+            "modality_label": "Híbrida",
+            "url": "https://nuvemsul.gupy.io/job/1",
+            "score": 92,
+        },
+        {
+            "id": "g_cps",
+            "source": "Gupy",
+            "title": "Desenvolvedor Python Jr",
+            "company": "NuvemSul",
+            "location": "Campinas, SP",
+            "modality_label": "Híbrida",
+            "url": "https://nuvemsul.gupy.io/job/2",
+            "score": 87,
+        },
+        {
+            "id": "g_cwb",
+            "source": "Gupy",
+            "title": "Desenvolvedor Python Jr",
+            "company": "NuvemSul",
+            "location": "Curitiba, PR",
+            "modality_label": "Híbrida",
+            "url": "https://nuvemsul.gupy.io/job/3",
+            "score": 80,
+        },
+        {
+            "id": "g_conf_1",
+            "source": "Catho",
+            "title": "Desenvolvedor Python Jr",
+            "company": "Confidencial",
+            "location": "Recife, PE",
+            "modality_label": "Híbrida",
+            "score": 78,
+        },
+        {
+            "id": "g_conf_2",
+            "source": "Catho",
+            "title": "Desenvolvedor Python Jr",
+            "company": "Confidencial",
+            "location": "Salvador, BA",
+            "modality_label": "Híbrida",
+            "score": 76,
+        },
+    ]
+
+    grouped = group_multicity(jobs, protected_ids={"g_cwb"})
+    ids = [j["id"] for j in grouped]
+    # g_cps collapses into g_sp, g_cwb stays separate (protected), confidential listings never merge.
+    assert ids == ["g_sp", "g_cwb", "g_conf_1", "g_conf_2"]
+    assert grouped[0]["multi_city_locations"] == ["Campinas, SP"]
+    assert grouped[0]["multi_city_variants"][0]["id"] == "g_cps"
+    assert "g_cps" in grouped[0]["also_ids"]
