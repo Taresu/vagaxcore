@@ -211,3 +211,91 @@ def test_ignored_phrases_are_not_skills(text: str, skill: str) -> None:
     pack["keywords"] = {"only": [skill]}
     pack["skill_families"] = {}
     assert skill not in match_cv_against_pack(text, pack)["skills"]
+
+
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [
+        ("AWS EC2, S3, Lambda, RDS e API Gateway", "rds"),
+        ("AWS EC2, S3, Lambda, RDS e API Gateway", "api gateway"),
+        ("Elasticsearch e OpenSearch", "opensearch"),
+        ("Microsoft Azure, Azure Functions e Azure DevOps", "azure functions"),
+        ("Azure Data Factory e Microsoft Fabric", "microsoft fabric"),
+        ("Azure Cosmos DB e Azure OpenAI", "cosmos db"),
+        ("Oracle Cloud (OCI), PL/SQL e Oracle APEX", "oci"),
+        ("Oracle Cloud (OCI), PL/SQL e Oracle APEX", "oracle apex"),
+        ("MCP, RAG, OpenAI API e Gemini API", "openai api"),
+        ("MCP, RAG, OpenAI API e Gemini API", "gemini api"),
+        ("CrewAI, LlamaIndex, pgvector e Ollama", "crewai"),
+        ("CrewAI, LlamaIndex, pgvector e Ollama", "pgvector"),
+        ("Langfuse e MLOps", "langfuse"),
+        ("Pacote Office, Excel avançado, VBA e Power Query", "pacote office"),
+        ("Power BI, DAX, Power Automate e Power Apps", "power apps"),
+        ("Power Platform e SharePoint", "power platform"),
+        ("OpenAPI (Swagger), gRPC, SQLAlchemy e Pydantic", "openapi"),
+        ("Svelte, Vite, Jira, Confluence, SOLID, DDD e TDD", "svelte"),
+        ("Svelte, Vite, Jira, Confluence, SOLID, DDD e TDD", "confluence"),
+    ],
+)
+def test_expanded_cloud_ai_office_and_framework_skills(written: str, expected: str) -> None:
+    assert expected in _cv_skills(f"Experiência com {written}.")
+
+
+@pytest.mark.parametrize(
+    ("skill", "requested"),
+    [
+        ("rds", "aws"),
+        ("opensearch", "aws"),
+        ("azure functions", "azure"),
+        ("cosmos db", "azure"),
+        ("oci", "oracle"),
+        ("pl/sql", "oracle"),
+        ("crewai", "agentes de ia"),
+        ("pgvector", "vector database"),
+        ("power apps", "power platform"),
+        ("dax", "power bi"),
+        ("excel", "pacote office"),
+    ],
+)
+def test_expanded_skill_families_cover_umbrella(skill: str, requested: str) -> None:
+    job = _score([skill], f"Exigimos {requested}.")
+    assert requested in job["covered_terms"]
+    assert job["gaps"] == []
+
+
+@pytest.mark.parametrize(
+    ("written", "not_a_skill"),
+    [
+        ("OpenAI API", "rest api"),
+        ("Gemini API", "rest api"),
+        ("word of mouth and solid teamwork", "word"),
+        ("word of mouth and solid teamwork", "solid"),
+        ("outlook for the future and fabric of society", "outlook"),
+        ("outlook for the future and fabric of society", "fabric"),
+        ("glue that holds the team together", "glue"),
+    ],
+)
+def test_expanded_disambiguation_prevents_false_positives(written: str, not_a_skill: str) -> None:
+    assert not_a_skill not in _cv_skills(written)
+
+
+def test_brazil_2026_languages_and_track_queries() -> None:
+    assert "assembly" in _cv_skills("Engenharia reversa com Assembly x86 e C++.")
+    assert "c/c++" in _cv_skills("Experiência com C/C++ em sistemas críticos.")
+    assert "c/c++" in _cv_skills("Programação em Linguagem C e Linux.")
+    assert "unity" in _cv_skills("Desenvolvimento de jogos com C# e Unity.")
+    assert "unity" not in _cv_skills("We value unity and collaboration across teams.")
+
+    pack = load_pack("tech-br", packs_dir=REPO_ROOT / "packs")
+    track_pts = {pair["pt"] for pair in pack["search"]["query_pairs"]["tracks"]}
+    assert {
+        "desenvolvedor c# .net",
+        "desenvolvedor typescript",
+        "desenvolvedor php laravel",
+        "desenvolvedor golang",
+    }.issubset(track_pts)
+
+    assert "agentes de ia" in _cv_skills("Experiência com Agentic AI e orquestração de agentes.")
+    assert "governança de dados" in _cv_skills("Projetos de Data Governance e Big Data.")
+    assert "ai security" in _cv_skills("Foco em AI/ML Security e prevenção a fraudes.")
+    assert "prevenção a fraudes" in _cv_skills("Foco em AI/ML Security e prevenção a fraudes.")

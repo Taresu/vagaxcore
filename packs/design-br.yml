@@ -41,7 +41,7 @@ synonyms:
   - ["heurísticas de nielsen", "heurística", "heurísticas"]
   - ["arquitetura da informação", "information architecture"]
   - ["acessibilidade", "a11y", "design inclusivo", "inclusive design"]
-  - ["adobe creative cloud", "creative cloud", "pacote adobe", "adobe cc"]
+  - ["adobe creative cloud", "adobe creative suite", "creative cloud", "pacote adobe", "adobe cc"]
   - ["photoshop", "adobe photoshop", "ps"]
   - ["illustrator", "adobe illustrator"]
   - ["indesign", "adobe indesign"]
@@ -62,12 +62,30 @@ synonyms:
   - ["comunicação visual", "visual communication"]
   - ["copywriting", "copywriter", "redação publicitária"]
   - ["metodologias ageis", "agile"]
+  - ["manual de marca", "brandbook"]
+  - ["impressão digital"]
+  - ["sketch"]
+  - ["adobe xd", "xd"]
+  - ["design engineer"]
+  - ["ia generativa", "generative ai", "design assistido por ia"]
+  - ["prompt engineering", "engenharia de prompt"]
+  - ["adobe firefly", "firefly"]
+  - ["midjourney"]
+  - ["rive"]
+  - ["lottie"]
+  - ["spline"]
+  - ["davinci resolve"]
+  - ["realidade aumentada", "augmented reality"]
+  - ["infográficos", "infographic"]
+  - ["react"]
+  - ["tailwind", "tailwindcss"]
+  - ["bento grid", "bento grids"]
 
 # Umbrella skill -> specific tools. Knowing a tool is evidence of its umbrella, never of a sibling tool.
 skill_families:
   "figma": ["figjam", "auto layout"]
-  "3d": ["blender", "cinema 4d"]
-  "adobe creative cloud": ["photoshop", "illustrator", "indesign", "after effects", "premiere", "lightroom", "adobe xd"]
+  "3d": ["blender", "cinema 4d", "spline"]
+  "adobe creative cloud": ["photoshop", "illustrator", "indesign", "after effects", "premiere", "lightroom", "adobe xd", "adobe firefly"]
   "design system": ["design tokens"]
   "prototipagem": ["wireframe"]
   "usabilidade": ["teste de usabilidade", "heurísticas de nielsen"]
@@ -105,12 +123,15 @@ ambiguous_terms:
   "ae": ["premiere", "motion", "adobe"]
   "mural": ["miro", "figjam", "whimsical"]
   "maze": ["figma", "miro", "hotjar", "dovetail", "usabilidade", "ux"]
+  "xd": ["adobe", "figma", "sketch", "ux", "ui", "prototipagem", "prototipação"]
+  "sketch": ["figma", "adobe xd", "ux", "ui", "design system", "wireframe"]
+  "firefly": ["adobe", "photoshop", "illustrator", "ia", "generativa", "midjourney"]
 
 tracks:
   - key: ux_ui
     label: UX/UI & Product Design
     color: "#38bdf8"
-    signals: ["ux/ui", "ui/ux", "ux ui", "ui ux", "product designer", "product design", "designer de produto", "ux designer", "ui designer", "figma", "design system", "wireframe", "prototipagem", "prototipo", "handoff", "interface"]
+    signals: ["ux/ui", "ui/ux", "ux ui", "ui ux", "product designer", "product design", "design engineer", "designer de produto", "ux designer", "ui designer", "figma", "design system", "wireframe", "prototipagem", "prototipo", "handoff", "interface"]
   - key: graphic_visual
     label: Design Gráfico & Visual
     color: "#a78bfa"
@@ -149,15 +170,15 @@ category_signals:
   ux_research: ["ux research", "researcher", "pesquisa com usuarios", "service design", "ux writing", "ux writer", "usabilidade"]
 
 keywords:
-  ux_ui: ["figma", "ux", "ui", "design system", "prototipagem", "wireframe", "usabilidade", "acessibilidade", "figjam", "handoff", "miro", "framer", "webflow", "html", "css", "design thinking", "wordpress", "adobe xd", "sketch", "mural", "whimsical", "arquitetura da informação", "fluxo de usuário", "metodologias ageis"]
-  graphic_visual: ["photoshop", "illustrator", "indesign", "adobe creative cloud", "tipografia", "grid", "embalagem", "fechamento de arquivo", "diagramação", "cmyk", "ilustração", "canva", "apresentações", "pantone", "teoria das cores", "lightroom", "comunicação visual"]
-  branding: ["branding", "identidade visual", "direção de arte", "illustrator", "photoshop", "indesign", "tipografia", "storytelling", "apresentações", "adobe creative cloud"]
-  motion_3d: ["after effects", "premiere", "motion design", "blender", "cinema 4d", "3d", "edição de vídeo", "illustrator", "photoshop", "animação"]
+  ux_ui: ["figma", "ux", "ui", "design system", "prototipagem", "wireframe", "usabilidade", "acessibilidade", "figjam", "handoff", "miro", "framer", "webflow", "html", "css", "design thinking", "wordpress", "adobe xd", "sketch", "mural", "whimsical", "arquitetura da informação", "fluxo de usuário", "metodologias ageis", "react", "tailwind", "ia generativa", "prompt engineering", "bento grid"]
+  graphic_visual: ["photoshop", "illustrator", "indesign", "adobe creative cloud", "tipografia", "grid", "embalagem", "fechamento de arquivo", "diagramação", "cmyk", "ilustração", "canva", "apresentações", "pantone", "teoria das cores", "lightroom", "comunicação visual", "adobe firefly", "midjourney", "infográficos"]
+  branding: ["branding", "identidade visual", "direção de arte", "illustrator", "photoshop", "indesign", "tipografia", "storytelling", "apresentações", "adobe creative cloud", "manual de marca", "adobe firefly", "midjourney"]
+  motion_3d: ["after effects", "premiere", "motion design", "blender", "cinema 4d", "3d", "edição de vídeo", "illustrator", "photoshop", "animação", "davinci resolve", "rive", "lottie", "spline", "realidade aumentada"]
   social_content: ["social media", "photoshop", "illustrator", "canva", "after effects", "premiere", "tipografia", "storytelling", "figma", "copywriting"]
   ux_research: ["ux research", "teste de usabilidade", "usabilidade", "design thinking", "miro", "figma", "maze", "hotjar", "dovetail", "acessibilidade", "service design", "arquitetura da informação", "mural", "ux writing"]
 
 default_roles_by_track:
-  ux_ui: ["product designer", "ux/ui designer", "ui/ux designer", "ux designer", "ui designer", "designer de produto", "designer ux/ui"]
+  ux_ui: ["product designer", "ux/ui designer", "ui/ux designer", "ux designer", "ui designer", "design engineer", "designer de produto", "designer ux/ui"]
   graphic_visual: ["designer gráfico", "designer grafico", "designer visual", "graphic designer", "visual designer", "arte-finalista", "diagramador"]
   branding: ["brand designer", "designer de marca", "diretor de arte", "diretora de arte", "designer de identidade visual", "art director"]
   motion_3d: ["motion designer", "designer de motion", "editor de vídeo", "editor de video", "designer 3d", "motion graphics"]
