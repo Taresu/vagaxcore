@@ -104,6 +104,8 @@ def _merge_pack_defaults(config: dict[str, Any], pack: dict[str, Any]) -> None:
         "tracks",
         "search_shortcuts",
         "study_courses",
+        "scope_alerts",
+        "info_signals",
     ):
         if top_key in pack and top_key not in config:
             config[top_key] = deepcopy(pack[top_key])

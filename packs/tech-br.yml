@@ -439,3 +439,18 @@ study_courses:
     url: "https://attack.mitre.org/"
     track: "security"
     free: true
+
+scope_alerts:
+  - key: it_general_support
+    label: "Acúmulo de função: Suporte / TI Geral"
+    detail: "A vaga mistura atribuições de suporte presencial ou manutenção física de TI com desenvolvimento. Confira o escopo real."
+    skip_tracks: []
+    signals:
+      - "manutencao de impressoras"
+      - "manutenção de impressoras"
+      - "suporte tecnico presencial"
+      - "suporte técnico presencial"
+      - "cabeamento estruturado"
+      - "formatacao de computadores"
+      - "formatação de computadores"
+      - "help desk"

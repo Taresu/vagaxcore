@@ -206,3 +206,74 @@ def test_starter_scripts_exist_and_shell_syntax_is_valid() -> None:
     if sys.platform != "win32":
         proc = subprocess.run(["bash", "-n", str(sh_script)], capture_output=True, text=True, check=False)  # noqa: S603,S607
         assert proc.returncode == 0, proc.stderr
+
+
+def test_scope_alerts_portfolio_badge_and_track_scoped_gaps(tmp_path: Path) -> None:
+    cv_path = REPO_ROOT / "examples" / "design-ux-ui" / "sample_cv.md"
+    run_init(
+        tmp_path,
+        pack_name="design-br",
+        cv_path=cv_path,
+        display_name="Camila Andrade",
+        level="junior",
+        city="Belo Horizonte",
+        state_code="MG",
+        tracks=["ux_ui", "graphic_visual"],
+        non_interactive=True,
+    )
+    cfg = load_config(tmp_path)
+
+    job = {
+        "id": "design_scope_1",
+        "source": "Gupy",
+        "title": "UX/UI Designer Júnior",
+        "company": "Empresa Exemplo",
+        "location": "Remoto",
+        "modality": "remoto",
+        "description": (
+            "Atuação com Figma e Design System. Requisitos extras: Google Analytics (GA4), "
+            "copywriting, roteiro para reels, edição de vídeo no Premiere e envio de portfólio (Behance)."
+        ),
+        "url": "https://example.com/vaga/1",
+    }
+    scored = pipeline.score_all([job], cfg)
+    assert len(scored) == 1
+    item = scored[0]
+
+    # Out-of-scope and portfolio terms must NEVER appear as gaps or lower Fit
+    lowered_gaps = {g.lower() for g in item["gaps"]}
+    assert "copywriting" not in lowered_gaps
+    assert "premiere" not in lowered_gaps
+    assert "google analytics" not in lowered_gaps
+    assert "portfólio" not in lowered_gaps
+    assert "portfolio" not in lowered_gaps
+    assert item["score"] >= 75
+
+    alert_keys = {a["key"] for a in item["scope_alerts"]}
+    assert alert_keys == {"social_media_metrics", "copy_and_script", "video_capture_edit"}
+    info_keys = {b["key"] for b in item["info_badges"]}
+    assert "portfolio" in info_keys
+    assert any(b["label"] == "Pede portfólio" for b in item["info_badges"])
+
+    # Motion track skips video_capture_edit alert while keeping social_media_metrics
+    motion_cfg = {**cfg, "profile": {**cfg["profile"], "selected_tracks": ["motion_3d"]}}
+    motion_scored = pipeline.score_all([job], motion_cfg)[0]
+    motion_alert_keys = {a["key"] for a in motion_scored["scope_alerts"]}
+    assert "video_capture_edit" not in motion_alert_keys
+    assert "social_media_metrics" in motion_alert_keys
+
+    # UI templates render both badges cleanly
+    output_dir = tmp_path / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "jobs.json").write_text(json.dumps(scored, ensure_ascii=False), encoding="utf-8")
+    app = create_app(tmp_path, include_entry_points=False)
+    client = app.test_client()
+
+    hoje_html = client.get("/").get_data(as_text=True)
+    assert "Pede portfólio" in hoje_html
+    assert "Possível desvio: Social Media / Métricas" in hoje_html
+
+    vagas_html = client.get("/vagas").get_data(as_text=True)
+    assert "Pede portfólio" in vagas_html
+    assert "Acúmulo de função: Copy / Roteiro" in vagas_html
+    assert "scope_alerts" in vagas_html

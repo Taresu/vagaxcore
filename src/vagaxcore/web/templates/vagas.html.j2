@@ -121,13 +121,15 @@
           {% if job.deadline %}<span class="badge badge-warn">Prazo: {{ job.deadline }}</span>{% endif %}
           {% if job.covered_terms %}<span class="badge badge-good">Cobre: {{ job.covered_terms[:4] | join(', ') }}</span>{% endif %}
           {% if job.gaps %}<span class="badge badge-warn">Gaps: {{ job.gaps[:4] | join(', ') }}</span>{% endif %}
+          {% for ib in job.info_badges or [] %}<span class="badge badge-info" title="{{ ib.detail }}">{{ ib.label }}</span>{% endfor %}
+          {% for sa in job.scope_alerts or [] %}<span class="badge badge-warn" title="{{ sa.detail }} ({{ sa.matches | join(', ') }})">⚠ {{ sa.label }}</span>{% endfor %}
         </div>
 
         <div class="job-actions">
           <button
             type="button"
             class="btn btn-sm"
-            data-diag='{{ {"title": job.title or "", "score": job.score or 0, "technical": job.technical or 0, "technical_detail": job.technical_detail or "", "role": job.role or 0, "role_detail": job.role_detail or "", "location_score": job.location_score or 0, "location_detail": job.location_detail or "", "seniority": job.seniority or 0, "seniority_detail": job.seniority_detail or ""} | tojson | forceescape }}'
+            data-diag='{{ {"title": job.title or "", "score": job.score or 0, "technical": job.technical or 0, "technical_detail": job.technical_detail or "", "role": job.role or 0, "role_detail": job.role_detail or "", "location_score": job.location_score or 0, "location_detail": job.location_detail or "", "seniority": job.seniority or 0, "seniority_detail": job.seniority_detail or "", "scope_alerts": job.scope_alerts or [], "info_badges": job.info_badges or []} | tojson | forceescape }}'
             onclick="openDiagnostic(this)"
           >Raio-X do Fit</button>
           <button type="button" class="btn btn-sm" onclick="toggleDesc({{ loop.index }})">Descrição</button>
@@ -256,6 +258,42 @@
         p.style.margin = '4px 0 0';
         p.style.whiteSpace = 'pre-line';
         p.textContent = detail || '';
+        box.append(head, p);
+        body.append(box);
+      });
+      (d.scope_alerts || []).forEach((sa) => {
+        const box = document.createElement('div');
+        box.className = 'dim-box dim-box-warn';
+        const head = document.createElement('div');
+        head.className = 'dim-head';
+        const lSpan = document.createElement('span');
+        lSpan.textContent = `⚠ ${sa.label || 'Ponto de atenção'}`;
+        head.append(lSpan);
+        const p = document.createElement('p');
+        p.style.margin = '4px 0 0';
+        p.textContent = sa.detail || '';
+        box.append(head, p);
+        if (Array.isArray(sa.matches) && sa.matches.length) {
+          const m = document.createElement('p');
+          m.className = 'muted';
+          m.style.margin = '4px 0 0';
+          m.style.fontSize = '0.84rem';
+          m.textContent = `Termos encontrados: ${sa.matches.join(', ')}.`;
+          box.append(m);
+        }
+        body.append(box);
+      });
+      (d.info_badges || []).forEach((ib) => {
+        const box = document.createElement('div');
+        box.className = 'dim-box';
+        const head = document.createElement('div');
+        head.className = 'dim-head';
+        const lSpan = document.createElement('span');
+        lSpan.textContent = ib.label || 'Informação';
+        head.append(lSpan);
+        const p = document.createElement('p');
+        p.style.margin = '4px 0 0';
+        p.textContent = ib.detail || '';
         box.append(head, p);
         body.append(box);
       });

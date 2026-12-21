@@ -458,6 +458,102 @@ def _highlight_terms(config: dict[str, Any]) -> list[str]:
     return list(dict.fromkeys(terms))
 
 
+def _selected_tracks(config: dict[str, Any]) -> set[str]:
+    return {
+        str(t).strip().lower()
+        for t in ((config.get("profile") or {}).get("selected_tracks") or [])
+        if str(t).strip()
+    }
+
+
+def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return pack-defined scope-creep alerts applicable to the user's selected tracks."""
+    rules = config.get("scope_alerts") or []
+    if not rules:
+        return []
+    selected = _selected_tracks(config)
+    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    alerts: list[dict[str, Any]] = []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
+        if skip and selected and selected.issubset(skip):
+            continue
+        if skip and selected and (skip & selected):
+            continue
+        matches: list[str] = []
+        seen_norm: set[str] = set()
+        for sig in rule.get("signals") or []:
+            sig_str = str(sig).strip()
+            sig_norm = _norm(sig_str)
+            if sig_norm and sig_norm not in seen_norm and _contains_signal(text, sig_str):
+                seen_norm.add(sig_norm)
+                matches.append(sig_str)
+        if matches:
+            alerts.append({
+                "key": str(rule.get("key") or ""),
+                "label": str(rule.get("label") or ""),
+                "detail": str(rule.get("detail") or ""),
+                "matches": matches[:5],
+            })
+    return alerts
+
+
+def _info_badges(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return neutral informational badges (e.g. portfolio requirement) that never lower Fit."""
+    rules = config.get("info_signals") or []
+    if not rules:
+        return []
+    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    badges: list[dict[str, Any]] = []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        matches: list[str] = []
+        seen_norm: set[str] = set()
+        for sig in rule.get("signals") or []:
+            sig_str = str(sig).strip()
+            sig_norm = _norm(sig_str)
+            if sig_norm and sig_norm not in seen_norm and _contains_signal(text, sig_str):
+                seen_norm.add(sig_norm)
+                matches.append(sig_str)
+        if matches:
+            badges.append({
+                "key": str(rule.get("key") or ""),
+                "label": str(rule.get("label") or ""),
+                "detail": str(rule.get("detail") or ""),
+                "matches": matches[:4],
+            })
+    return badges
+
+
+def _excluded_gap_terms(config: dict[str, Any], canon: dict[str, str]) -> set[str]:
+    """Normalized terms and synonym groups excluded from gap scoring (scope alerts & info signals)."""
+    selected = _selected_tracks(config)
+    excluded: set[str] = set()
+    for rule in config.get("scope_alerts") or []:
+        if not isinstance(rule, dict):
+            continue
+        skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
+        if skip and selected and (skip & selected):
+            continue
+        for sig in rule.get("signals") or []:
+            norm_sig = _norm(sig)
+            if norm_sig:
+                excluded.add(norm_sig)
+                excluded.add(_norm(canon.get(norm_sig, norm_sig)))
+    for rule in config.get("info_signals") or []:
+        if not isinstance(rule, dict):
+            continue
+        for sig in rule.get("signals") or []:
+            norm_sig = _norm(sig)
+            if norm_sig:
+                excluded.add(norm_sig)
+                excluded.add(_norm(canon.get(norm_sig, norm_sig)))
+    return excluded
+
+
 def _gap_terms(
     job: dict[str, Any],
     config: dict[str, Any],
@@ -468,12 +564,26 @@ def _gap_terms(
     confirmed = {_norm(h) for h in highlights}
     canon = _synonym_canon(config)
     confirmed_groups = {_norm(canon.get(h, h)) for h in confirmed}
-    gaps: list[str] = list(eco_gaps)
-    for kw_list in (config.get("keywords") or {}).values():
+    excluded_groups = _excluded_gap_terms(config, canon)
+
+    gaps: list[str] = []
+    for eco in eco_gaps:
+        norm_eco = _norm(eco)
+        eco_group = _norm(canon.get(norm_eco, norm_eco))
+        if norm_eco in excluded_groups or eco_group in excluded_groups:
+            continue
+        gaps.append(eco)
+
+    keywords_map = config.get("keywords") or {}
+    selected = _selected_tracks(config)
+    matching_keys = [k for k in keywords_map if str(k).strip().lower() in selected] if selected else []
+    kw_lists = [keywords_map[k] for k in matching_keys] if matching_keys else list(keywords_map.values())
+
+    for kw_list in kw_lists:
         for kw in kw_list or []:
             norm_kw = _norm(kw)
             group = _norm(canon.get(norm_kw, norm_kw))
-            if group in confirmed_groups:
+            if group in confirmed_groups or norm_kw in excluded_groups or group in excluded_groups:
                 continue
             if re.search(rf"(?<![a-z0-9]){re.escape(norm_kw)}(?![a-z0-9])", text):
                 gaps.append(str(kw))
@@ -655,6 +765,8 @@ def score_all(
             continue
 
         labels = _priority_labels(raw, config)
+        scope_alerts = _scope_alerts(raw, config)
+        info_badges = _info_badges(raw, config)
         track_key = _classify_track(raw, config)
         track_info = tracks_by_key.get(track_key) or {"key": "other", "label": "Outros", "color": "#94a3b8"}
         loc_tier, _ = location_tiers.classify(raw, loc_priority)
@@ -690,6 +802,8 @@ def score_all(
             "talent_pool": _is_talent_pool(raw, config),
             "reposter": _is_reposter(raw, config),
             "priority_labels": labels,
+            "scope_alerts": scope_alerts,
+            "info_badges": info_badges,
             "affirmative": any(lbl["kind"] == "affirmative" for lbl in labels),
             "days_ago": days_ago,
             "deadline_days": dl_days,

@@ -477,7 +477,7 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
   - **Design UX/UI & Gráfico** (`examples/design-ux-ui/`): usando `packs/design-br.yml` (Belo Horizonte / Remoto), cobrindo UX/UI, Product Design, Gráfico/Visual, Branding, Motion/3D, Social Media e UX Research.
 - **Packs disponíveis (`packs/`):**
   - **`tech-br.yml`:** sinônimos PT/EN para 8 trilhas Tech e exclusões contra ruído não-Tech.
-  - **`design-br.yml`:** sinônimos PT/EN para 6 trilhas de Design (Figma, Adobe Creative Cloud, Design Systems, Branding, Motion, Research), `meuhome.areas: ["Design"]`, `programathor` desativado por padrão e exclusões contra falsos positivos (sobrancelhas, unhas, cílios, interiores, moda).
+  - **`design-br.yml`:** sinônimos PT/EN para 6 trilhas de Design (Figma, Adobe Creative Cloud, Design Systems, Branding, Motion, Research), `meuhome.areas: ["Design"]`, `programathor` desativado por padrão, exclusões contra falsos positivos (sobrancelhas, unhas, cílios, interiores, moda), alertas de desvio/acúmulo de função (`scope_alerts` para Social Media/métricas, copy/roteiro e vídeo/captação) e selo neutro **`Pede portfólio`** sem penalizar o Fit.
 
 ### Personalize ou faça um fork
 

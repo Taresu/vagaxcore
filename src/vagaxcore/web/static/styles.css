@@ -440,6 +440,12 @@ textarea:focus-visible {
   color: var(--warn-text);
 }
 
+.badge-info {
+  background: var(--surface-2);
+  border-color: var(--accent-border);
+  color: var(--text);
+}
+
 .badge-bad {
   background: var(--bad-soft);
   border-color: var(--bad-border);
@@ -710,6 +716,11 @@ dialog.fit-dialog::backdrop {
   border-radius: 8px;
   padding: 10px 12px;
   margin-bottom: 10px;
+}
+
+.dim-box-warn {
+  background: var(--warn-soft);
+  border-color: var(--warn-border);
 }
 
 .dim-head {

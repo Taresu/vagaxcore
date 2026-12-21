@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Pack-driven scope-creep alerts (`scope_alerts`), neutral informational badges (`info_signals`, including `Pede portfólio`), and track-scoped gap evaluation in `pipeline.py`, `Hoje`, and `Vagas` (with Raio-X details) so out-of-scope requirements (copywriting, scripts, video editing, Google Analytics, social media metrics, portfolio) flag attention points without penalizing a candidate's Fit score.
 - Design domain pack (`packs/design-br.yml`) and fictional persona (`examples/design-ux-ui/`) covering UX/UI & Product Design, Graphic & Visual Design, Branding, Motion/3D, Social Media, and UX Research, with Brazilian false-positive exclusions and pack-agnostic onboarding in `wizard.py` and `/configurar`.
 - Desktop-only one-click local collection endpoints (`POST /api/run`, `GET /api/run/status`) and **"Buscar vagas agora"** buttons on `Hoje` and `/configurar`.
 - Beginner-friendly `.zip` launcher scripts (`iniciar-windows.bat` and `iniciar-mac-linux.sh`) plus `.zip` onboarding guides in `README.md` and `README.en.md`.

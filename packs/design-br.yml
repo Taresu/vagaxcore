@@ -90,9 +90,9 @@ category_signals:
 keywords:
   ux_ui: ["figma", "ux", "ui", "design system", "prototipagem", "wireframe", "usabilidade", "acessibilidade", "figjam", "handoff", "miro", "framer", "webflow", "html", "css", "design thinking"]
   graphic_visual: ["photoshop", "illustrator", "indesign", "adobe creative cloud", "tipografia", "grid", "embalagem", "fechamento de arquivo", "diagramação", "cmyk", "ilustração", "canva", "apresentações"]
-  branding: ["branding", "identidade visual", "direção de arte", "illustrator", "photoshop", "indesign", "tipografia", "storytelling", "apresentações", "adobe creative cloud", "portfólio"]
+  branding: ["branding", "identidade visual", "direção de arte", "illustrator", "photoshop", "indesign", "tipografia", "storytelling", "apresentações", "adobe creative cloud"]
   motion_3d: ["after effects", "premiere", "motion design", "blender", "cinema 4d", "3d", "edição de vídeo", "illustrator", "photoshop", "animação"]
-  social_content: ["social media", "photoshop", "illustrator", "canva", "after effects", "premiere", "tipografia", "copywriting", "storytelling", "figma"]
+  social_content: ["social media", "photoshop", "illustrator", "canva", "after effects", "premiere", "tipografia", "storytelling", "figma"]
   ux_research: ["ux research", "teste de usabilidade", "usabilidade", "design thinking", "miro", "figma", "maze", "hotjar", "dovetail", "acessibilidade", "service design", "arquitetura da informação"]
 
 default_roles_by_track:
@@ -286,16 +286,10 @@ search:
         en: "illustrator"
       - pt: "indesign"
         en: "indesign"
-      - pt: "after effects"
-        en: "after effects"
-      - pt: "premiere"
-        en: "premiere"
       - pt: "framer"
         en: "framer"
       - pt: "webflow"
         en: "webflow"
-      - pt: "blender"
-        en: "blender"
       - pt: "wcag"
         en: "accessibility"
       - pt: "miro"
@@ -362,3 +356,81 @@ study_courses:
     url: "https://web.dev/learn/accessibility"
     track: "all"
     free: true
+
+scope_alerts:
+  - key: social_media_metrics
+    label: "Possível desvio: Social Media / Métricas"
+    detail: "A vaga pede atribuições típicas de Social Media, tráfego pago ou análise de métricas. Isso não reduz seu Fit de Design, mas vale conferir se o escopo está balanceado."
+    skip_tracks:
+      - social_content
+    signals:
+      - "google analytics"
+      - "ga4"
+      - "meta ads"
+      - "facebook ads"
+      - "google ads"
+      - "trafego pago"
+      - "tráfego pago"
+      - "midia paga"
+      - "mídia paga"
+      - "gestao de redes sociais"
+      - "gestão de redes sociais"
+      - "gerenciamento de redes sociais"
+      - "calendario editorial"
+      - "calendário editorial"
+      - "metricas de redes sociais"
+      - "métricas de redes sociais"
+      - "metricas de engajamento"
+      - "métricas de engajamento"
+      - "relatorios de performance"
+      - "relatórios de performance"
+      - "social media"
+      - "atendimento ao cliente"
+      - "sac"
+  - key: copy_and_script
+    label: "Acúmulo de função: Copy / Roteiro"
+    detail: "A vaga cobra redação publicitária, copy ou roteiro junto com Design. Confira na descrição se há apoio de time de conteúdo."
+    skip_tracks:
+      - social_content
+      - ux_research
+    signals:
+      - "copywriting"
+      - "copywriter"
+      - "redacao publicitaria"
+      - "redação publicitária"
+      - "roteiro"
+      - "roteiros"
+      - "roteirizacao"
+      - "roteirização"
+      - "legenda"
+      - "legendas"
+  - key: video_capture_edit
+    label: "Acúmulo de função: Vídeo / Captação"
+    detail: "A vaga exige captação, gravação ou edição de vídeo fora da trilha de Motion. Não penaliza seu Fit principal, mas sinaliza escopo amplo."
+    skip_tracks:
+      - motion_3d
+    signals:
+      - "captacao de video"
+      - "captação de vídeo"
+      - "gravacao de video"
+      - "gravação de vídeo"
+      - "gravacao de reels"
+      - "gravação de reels"
+      - "edicao de video"
+      - "edição de vídeo"
+      - "capcut"
+      - "premiere"
+      - "premiere pro"
+      - "filmagem"
+
+info_signals:
+  - key: portfolio
+    label: "Pede portfólio"
+    detail: "Separe o link atualizado do seu portfólio (Behance, site ou PDF com cases) antes de se candidatar."
+    signals:
+      - "portfolio"
+      - "portfólio"
+      - "behance"
+      - "dribbble"
+      - "case study"
+      - "cases de design"
