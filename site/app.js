@@ -57,3 +57,30 @@ fetch('https://api.github.com/repos/Taresu/vagaxcore/releases/latest')
     document.getElementById('version').textContent = `Versão ${release.tag_name.slice(1)}, de ${date}. Arquivo .zip de ${size} MB.`;
   })
   .catch(() => {});
+
+// The title changes its verb. Screen readers always get the fixed text.
+const VERBS = ['Encontre', 'Compare', 'Priorize', 'Organize', 'Acompanhe'];
+const verb = document.getElementById('verb');
+const verbToggle = document.getElementById('verb-toggle');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let paused = false;
+let current = 0;
+
+async function nextVerb() {
+  if (paused || calm.matches || document.hidden) return;
+  const timing = { duration: 260, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
+  await verb.animate({ transform: ['none', 'translateY(-115%)'] }, timing).finished;
+  current = (current + 1) % VERBS.length;
+  verb.textContent = VERBS[current];
+  verb.animate({ transform: ['translateY(115%)', 'none'] }, timing);
+}
+
+const showToggle = () => { verbToggle.hidden = calm.matches; };
+showToggle();
+calm.addEventListener('change', showToggle);
+verbToggle.addEventListener('click', () => {
+  paused = !paused;
+  verbToggle.classList.toggle('paused', paused);
+  verbToggle.setAttribute('aria-label', `${paused ? 'Retomar' : 'Pausar'} a troca de palavras no título`);
+});
+setInterval(nextVerb, 2400);
