@@ -216,3 +216,81 @@ def test_web_setup_preferences_levels_modalities_and_contracts(tmp_path: Path) -
     assert 'id="mod-any"' in html
     assert 'id="contract-any"' in html
     assert 'value="senior" checked' in html
+
+
+def test_setup_rejects_unknown_track_and_preserves_existing_files_on_validation_error(tmp_path: Path, monkeypatch) -> None:
+    data_dir = tmp_path / "strict_data"
+    app = create_app(data_dir, include_entry_points=False)
+    client = app.test_client()
+
+    bad_track = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "display_name": "Ana Lima",
+            "target_levels": ["junior"],
+            "tracks": ["trilha_fantasma"],
+            "skills": ["Python", "SQL"],
+        },
+    )
+    assert bad_track.status_code == 400
+    assert not (data_dir / "config.yml").exists()
+    assert not (data_dir / "candidate_profile.yml").exists()
+
+    bad_mod = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "display_name": "Ana Lima",
+            "target_levels": ["junior"],
+            "preferred_modalities": ["telepatia"],
+            "tracks": ["backend"],
+            "skills": ["Python", "SQL"],
+        },
+    )
+    assert bad_mod.status_code == 400
+    assert not (data_dir / "config.yml").exists()
+
+    bad_contract = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "display_name": "Ana Lima",
+            "target_levels": ["junior"],
+            "preferred_contracts": ["permuta"],
+            "tracks": ["backend"],
+            "skills": ["Python", "SQL"],
+        },
+    )
+    assert bad_contract.status_code == 400
+    assert not (data_dir / "config.yml").exists()
+
+    # Seed a valid config, then force validate_config failure and verify disk files stay untouched.
+    ok = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "display_name": "Ana Lima",
+            "target_levels": ["junior"],
+            "tracks": ["backend"],
+            "skills": ["Python", "SQL", "Docker"],
+        },
+    )
+    assert ok.status_code == 200
+    cfg_before = (data_dir / "config.yml").read_text(encoding="utf-8")
+    prof_before = (data_dir / "candidate_profile.yml").read_text(encoding="utf-8")
+
+    monkeypatch.setattr("vagaxcore.web.server.validate_config", lambda _cfg: ["forced failure"])
+    failed = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "display_name": "Nome Alterado",
+            "target_levels": ["senior"],
+            "tracks": ["security"],
+            "skills": ["OWASP"],
+        },
+    )
+    assert failed.status_code == 400
+    assert (data_dir / "config.yml").read_text(encoding="utf-8") == cfg_before
+    assert (data_dir / "candidate_profile.yml").read_text(encoding="utf-8") == prof_before

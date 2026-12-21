@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from vagaxcore.core.config import load_config, load_pack, validate_config
+from vagaxcore.core.config import assemble_config, load_pack, validate_config
 from vagaxcore.core.location_tiers import UF_NAMES
 from vagaxcore.core.platform_utils import atomic_write_text
 from vagaxcore.core.schemas import CONFIG_SCHEMA_VERSION
@@ -618,6 +618,11 @@ def run_init(
     )
 
     resolved = Path(data_dir).resolve()
+    assembled = assemble_config(config, profile, data_dir=resolved, packs_dir=packs_dir, pack_data=pack)
+    errors = validate_config(assembled)
+    if errors:
+        raise ValueError("Generated config failed validation: " + "; ".join(errors))
+
     cache_dir = resolved / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
     (resolved / "output").mkdir(parents=True, exist_ok=True)
@@ -630,11 +635,6 @@ def run_init(
     for cache_file in cache_dir.glob("*.json"):
         if cache_file.name not in {"employer_modality.json", "job_details_cache.json"}:
             cache_file.unlink(missing_ok=True)
-
-    loaded = load_config(resolved, packs_dir=packs_dir)
-    errors = validate_config(loaded)
-    if errors:
-        raise ValueError("Generated config failed validation: " + "; ".join(errors))
 
     return {
         "data_dir": str(resolved),

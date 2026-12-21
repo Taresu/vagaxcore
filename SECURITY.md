@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| `0.2.x` | Yes |
-| `0.1.x` | No |
+| `0.3.x` | Yes |
+| `<= 0.2.x` | No |
 
 ## Reporting a Vulnerability
 
@@ -21,6 +21,6 @@ We aim to acknowledge reports within **5 business days** and coordinate a fix be
 
 ## Security Model
 
-- VagaXcore runs locally by default (`127.0.0.1:7433`) with no central server, no telemetry, and no mandatory external logins.
+- VagaXcore runs locally by default (`127.0.0.1:7433`) with strict default `Host`-header validation (`localhost`, `127.0.0.1`, `::1`) to defend against DNS rebinding, no central server, no telemetry, and no mandatory external logins.
 - Remote/mobile access over a private network (such as Tailscale Serve) is opt-in and protected by HMAC session cookies, rate limiting, `Origin`/`Sec-Fetch-Site` CSRF checks, and hardened response headers.
 - User data (`data/`, `.env`, `.access_key`) must never be committed to Git.

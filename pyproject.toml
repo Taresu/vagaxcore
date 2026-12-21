@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vagaxcore"
-version = "0.3.1"
+version = "0.3.2"
 description = "VagaXcore (Vaga Score + Vagas Core): Local-First, ATS-Aware Job Scout & X-Ray Triage Engine"
 readme = "README.md"
 license = { text = "MIT" }
@@ -60,6 +60,9 @@ vcore = "vagaxcore.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vagaxcore"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"packs" = "vagaxcore/packs"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -6,9 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-21
+
+### Security
+
+- Enforced strict default `Host`-header validation (`localhost`, `127.0.0.1`, `::1`) in `web/server.py` to prevent DNS rebinding against local instances. Private LAN IP `Host` headers are accepted only when explicitly bound to LAN (`allow_lan_ips` / `allow_lan`), and custom remote hosts (such as Tailscale Serve) require `server.allowed_hosts`.
+
 ### Changed
 
-- Overhauled `README.md` and `README.en.md` for SEO, GEO, and AEO while preserving the centered ASCII art banner: fixed heading hierarchy, added Release badge and anchor ToC, moved the first screenshot above the fold, surfaced a comparison table and key ATS research metrics outside collapsed toggles, documented `posting_guard`, `fetch_detail()`, multi-city grouping, `senior` mode, and `examples/tech-seguranca/`, prioritized browser-first `/configurar` setup, added a direct FAQ section, and updated GitHub repository topics to 20 high-intent tags.
+- Replaced the **Configurar** tab text with an accessible gear icon, switched the theme button to a sun/moon SVG icon toggle, and aligned the desktop topbar onto a single row across all 5 documentation screenshots (PR #23).
+- Overhauled `README.md` and `README.en.md` for SEO, GEO, and AEO while preserving the centered ASCII art banner (PR #22).
+- Updated `SECURITY.md` supported versions to `0.3.x`.
+
+### Fixed
+
+- Persisted the pre-filter, pre-override deduplicated snapshot to `output/raw_jobs.json` so `--rerender` and filter changes in `/configurar` (such as toggling `Remoto` back to `Tanto faz`) restore previously filtered jobs without requiring a fresh scrape.
+- Applied manual modality overrides from `data/job_modalities.json` inside `pipeline.run_pipeline()` before filtering and after detail enrichment so user corrections take effect on `--rerender`.
+- Validated `tracks`, `preferred_modalities`, and `preferred_contracts` against pack definitions and ran `assemble_config()` + `validate_config()` before writing `config.yml` and `candidate_profile.yml` in `/api/setup` and `wizard.run_init()`.
+- Bundled `packs/` into `vagaxcore/packs` via Hatchling `force-include` in `pyproject.toml` so built wheels include `packs/tech-br.yml`.
 
 ## [0.3.1] - 2026-12-21
 

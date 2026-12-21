@@ -124,28 +124,33 @@ def _merge_pack_defaults(config: dict[str, Any], pack: dict[str, Any]) -> None:
             target.setdefault(key, deepcopy(value))
 
 
-def load_config(data_dir: Path, packs_dir: Path | None = None) -> dict[str, Any]:
-    """Load candidate configuration, profile, and optional domain pack defaults."""
+def assemble_config(
+    raw_config: dict[str, Any],
+    raw_profile: dict[str, Any],
+    *,
+    data_dir: Path,
+    packs_dir: Path | None = None,
+    pack_data: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Assemble and normalize a full config dict without mutating caller inputs."""
     resolved = Path(data_dir).resolve()
-    config_path = resolved / "config.yml"
-    profile_path = resolved / "candidate_profile.yml"
-
-    raw_config = yaml.safe_load(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
-    config: dict[str, Any] = raw_config if isinstance(raw_config, dict) else {}
+    config: dict[str, Any] = deepcopy(raw_config) if isinstance(raw_config, dict) else {}
     normalize_config_schema(config)
+    profile: dict[str, Any] = deepcopy(raw_profile) if isinstance(raw_profile, dict) else {}
 
-    raw_profile = yaml.safe_load(profile_path.read_text(encoding="utf-8")) if profile_path.exists() else {}
-    profile: dict[str, Any] = raw_profile if isinstance(raw_profile, dict) else {}
-
-    pack_data: dict[str, Any] = {}
-    pack_name = str(config.get("pack") or "").strip()
-    if pack_name:
-        pack_data = load_pack(pack_name, packs_dir=packs_dir)
-        _merge_pack_defaults(config, pack_data)
+    resolved_pack: dict[str, Any] = {}
+    if pack_data is not None:
+        resolved_pack = deepcopy(pack_data)
+        _merge_pack_defaults(config, resolved_pack)
+    else:
+        pack_name = str(config.get("pack") or "").strip()
+        if pack_name:
+            resolved_pack = load_pack(pack_name, packs_dir=packs_dir)
+            _merge_pack_defaults(config, resolved_pack)
 
     config["_candidate_profile"] = profile
     config["_data_dir"] = str(resolved)
-    config["_pack"] = pack_data
+    config["_pack"] = resolved_pack
 
     candidate = config.setdefault("candidate", {})
     profile_candidate = profile.get("candidate") or {}
@@ -178,6 +183,17 @@ def load_config(data_dir: Path, packs_dir: Path | None = None) -> dict[str, Any]
         raise ValueError("server.port must be an integer between 1024 and 65535")
 
     return config
+
+
+def load_config(data_dir: Path, packs_dir: Path | None = None) -> dict[str, Any]:
+    """Load candidate configuration, profile, and optional domain pack defaults."""
+    resolved = Path(data_dir).resolve()
+    config_path = resolved / "config.yml"
+    profile_path = resolved / "candidate_profile.yml"
+
+    raw_config = yaml.safe_load(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    raw_profile = yaml.safe_load(profile_path.read_text(encoding="utf-8")) if profile_path.exists() else {}
+    return assemble_config(raw_config, raw_profile, data_dir=resolved, packs_dir=packs_dir)
 
 
 def validate_config(config: dict[str, Any]) -> list[str]:
