@@ -175,13 +175,16 @@ vcore init --pack tech-br --cv examples/tech-junior/sample_cv.md
 vcore doctor && vcore run && vcore serve
 ```
 
-### Daily scheduling on Linux (`systemd --user`)
+### Automatic scheduling on Linux (`systemd --user`)
 
-Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html):
+Via [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) (also configurable in section **5. Agendamento automático** on `/configurar` when using the local desktop):
 
 ```bash
-uv run vcore schedule install --time 08:30
+# Supported frequencies: daily, weekdays, every_12h, every_6h, or weekly (with --weekday mon..sun)
+uv run vcore schedule install --frequency daily --time 08:30
+uv run vcore schedule install --frequency every_12h --time 08:30 --dry-run
 uv run vcore schedule status
+uv run vcore schedule remove
 ```
 
 </details>
@@ -233,13 +236,16 @@ vcore run
 vcore serve
 ```
 
-### Daily scheduling on Windows (Task Scheduler)
+### Automatic scheduling on Windows (Task Scheduler)
 
-Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page):
+Via [Windows Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-start-page) (also configurable in section **5. Agendamento automático** on `/configurar` when using the local desktop):
 
 ```powershell
-uv run vcore schedule install --time 08:30
+# Supported frequencies: daily, weekdays, every_12h, every_6h, or weekly (with --weekday mon..sun)
+uv run vcore schedule install --frequency daily --time 08:30
+uv run vcore schedule install --frequency weekdays --time 08:30 --dry-run
 uv run vcore schedule status
+uv run vcore schedule remove
 ```
 
 </details>
@@ -333,6 +339,38 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
    ```
 3. Add the printed hostname to `server.allowed_hosts` in `data/config.yml` (for example `allowed_hosts: ["your-machine.your-tailnet.ts.net"]`) and restart the server (unknown `Host` headers are rejected by default against DNS rebinding).
 4. Open the private HTTPS URL on your phone with Tailscale active. To turn it off: `tailscale serve reset`.
+
+</details>
+
+<details>
+<summary><strong>How to update to a new release</strong></summary>
+
+VagaXcore checks the public GitHub Releases API **at most once every 24 hours** (cached locally at `data/cache/update_check.json`) and surfaces a non-intrusive notice:
+
+- **In the web UI:** dismissible banner at the top of **Hoje** and **Configurar** linking to the release notes.
+- **In the CLI:** automatic message in `vcore doctor`, `vcore run`, and `vcore serve`.
+
+### Update (Git + `uv`)
+
+```bash
+git pull --ff-only && uv sync
+```
+
+If running with Docker:
+
+```bash
+git pull --ff-only
+docker compose build && docker compose up -d
+```
+
+### Opt out of automatic update checks
+
+Set `check_updates: false` in `data/config.yml`, or export `VAGAXCORE_NO_UPDATE_CHECK=1` in your environment before invoking `vcore`.
+
+### Get notified via GitHub or RSS
+
+- On the repository page, choose **Watch > Custom > Releases** to receive notifications only on new releases.
+- Or subscribe to the official Atom feed: `https://github.com/Taresu/vagaxcore/releases.atom`.
 
 </details>
 

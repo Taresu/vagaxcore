@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Non-intrusive release update checker (`core/update_check.py`) with 24-hour local cache (`data/cache/update_check.json`), opt-out (`check_updates: false` or `VAGAXCORE_NO_UPDATE_CHECK=1`), Web UI banners on `Hoje` and `/configurar` (`GET /api/update-check`), CLI notices in `doctor`/`run`/`serve`, and update guides in `README.md` / `README.en.md`.
+- Flexible-frequency cross-platform scheduling (`daily`, `weekdays`, `every_12h`, `every_6h`, `weekly` with `--weekday mon..sun`) for Linux `systemd --user` and Windows Task Scheduler in both CLI (`vcore schedule install`) and the desktop-only section **5. Agendamento automático** on `/configurar` (`/api/schedule`, with Docker host-command guidance).
 - Official SVG tab icons (`docs/icons/*.svg`), a Mermaid system mind map, and a documented project file-structure/architecture tree in `README.md` and `README.en.md`.
 
 ## [0.3.2] - 2026-12-21

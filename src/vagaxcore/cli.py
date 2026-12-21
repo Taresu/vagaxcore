@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from vagaxcore import __version__
-from vagaxcore.core import scheduler
+from vagaxcore.core import scheduler, update_check
 from vagaxcore.core.config import list_packs, load_config, load_env_vars, resolve_data_dir, validate_config
 from vagaxcore.onboarding.wizard import run_init
 from vagaxcore.pipeline import run_pipeline
@@ -33,6 +33,40 @@ def _configure_stdio() -> None:
                 stream.reconfigure(encoding="utf-8", errors="replace")
             except OSError:
                 continue
+
+
+def _print_update_notice(
+    data_dir: Path,
+    *,
+    config: dict | None = None,
+    allow_network: bool = True,
+    verbose: bool = False,
+) -> None:
+    cfg = config
+    if cfg is None:
+        try:
+            cfg = load_config(data_dir)
+        except Exception:
+            cfg = {}
+    info = update_check.check_for_update(
+        data_dir,
+        config=cfg,
+        allow_network=allow_network,
+    )
+    if info["update_available"] and info.get("latest_version"):
+        print(
+            f"\nNova versão disponível: v{info['latest_version']} "
+            f"(atual: v{info['current_version']})."
+        )
+        print(f"  Notas: {info['release_url']}")
+        print(f"  Atualizar: {info['update_command']}")
+    elif verbose:
+        if not info["enabled"]:
+            print("  Atualizações: checagem desativada")
+        elif info.get("latest_version"):
+            print(f"  Atualizações: você já está na versão mais recente (v{info['current_version']})")
+        else:
+            print("  Atualizações: indisponível (sem conexão no momento)")
 
 
 def _cmd_init(args: argparse.Namespace) -> int:
@@ -81,11 +115,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
         f"Concluído ({status['mode']}): {status['kept']} vagas mantidas "
         f"({status['recommended']} com Fit >= 75), {status['dropped']} descartadas."
     )
+    _print_update_notice(data_dir, allow_network=not bool(args.rerender))
     return 0
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
     data_dir = resolve_data_dir(args.data_dir)
+    if not args.new_key:
+        _print_update_notice(data_dir, allow_network=True)
     run_server(
         data_dir,
         host=args.host,
@@ -132,6 +169,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
         return 1
 
     print("  Validação: OK")
+    _print_update_notice(data_dir, config=cfg, allow_network=True, verbose=True)
     return 0
 
 
@@ -142,9 +180,15 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
         result = scheduler.install_schedule(
             data_dir,
             run_time=args.time,
+            frequency=args.frequency,
+            weekday=args.weekday,
             dry_run=bool(args.dry_run),
         )
-        print(f"Agendamento ({result['platform']}), horário {result['run_time']}:")
+        freq_label = scheduler.FREQUENCIES.get(result["frequency"], result["frequency"])
+        print(
+            f"Agendamento ({result['platform']}), frequência {freq_label}, "
+            f"horário {result['run_time']}:"
+        )
         if args.dry_run:
             if result["platform"] == "windows":
                 print(result["xml"])
@@ -157,13 +201,19 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
             print("  Instalado com sucesso.")
         return 0
     if action == "status":
-        status = scheduler.schedule_status()
-        print(f"Agendamento ({status['platform']}): instalado={status['installed']} (disponível={status['available']})")
+        status = scheduler.schedule_status(data_dir=data_dir)
+        print(
+            f"Agendamento ({status['platform']}): instalado={status['installed']} "
+            f"(disponível={status['available']}, frequência={status.get('frequency', 'daily')}, "
+            f"horário={status.get('run_time', '08:30')})"
+        )
+        if status.get("in_container"):
+            print(f"  Em container Docker, agende no host: {status['host_command']}")
         if status.get("output"):
             print(status["output"])
         return 0
     if action == "remove":
-        result = scheduler.remove_schedule()
+        result = scheduler.remove_schedule(data_dir=data_dir)
         print(f"Agendamento removido ({result['platform']}).")
         return 0
     return 1
@@ -211,13 +261,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_doctor.add_argument("--data-dir", help="Diretório de dados local (padrão: ./data)")
     p_doctor.set_defaults(func=_cmd_doctor)
 
-    p_sched = sub.add_parser("schedule", help="Gerencia agendamento diário (systemd --user / Task Scheduler)")
+    p_sched = sub.add_parser("schedule", help="Gerencia agendamento automático (systemd --user / Task Scheduler)")
     sched_sub = p_sched.add_subparsers(dest="schedule_action", required=True)
     for action in ("install", "status", "remove"):
         sp = sched_sub.add_parser(action)
         sp.add_argument("--data-dir", help="Diretório de dados local (padrão: ./data)")
         if action == "install":
-            sp.add_argument("--time", default="08:30", help="Horário diário HH:MM (padrão: 08:30)")
+            sp.add_argument(
+                "--frequency",
+                choices=tuple(scheduler.FREQUENCIES),
+                default="daily",
+                help="Frequência: daily, weekdays, every_12h, every_6h ou weekly (padrão: daily)",
+            )
+            sp.add_argument("--time", default="08:30", help="Horário base HH:MM (padrão: 08:30)")
+            sp.add_argument(
+                "--weekday",
+                choices=tuple(scheduler.WEEKDAYS),
+                default="mon",
+                help="Dia da semana para --frequency weekly (padrão: mon)",
+            )
             sp.add_argument("--dry-run", action="store_true", help="Mostra a definição sem instalar")
         sp.set_defaults(func=_cmd_schedule)
 
