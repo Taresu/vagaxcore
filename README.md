@@ -24,9 +24,30 @@ Raio-X · Vaga Score + Vagas Core · Local-First
 
 [English version](README.en.md) · [Licença MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md)
 
-Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. Na era dos agentes de IA, esse desgaste escalou rapidamente: processos seletivos combinam filtros ATS automatizados e triagens pouco transparentes, enquanto plataformas ficam saturadas por candidaturas em massa geradas automaticamente.
+Buscar emprego ou estágio já exige tempo, planejamento, esforço e energia demais. Na era dos agentes de IA, esse desgaste escalou rapidamente: processos seletivos combinam filtros de **ATS** (*Applicant Tracking System*, sistema de rastreamento e triagem de candidatos) e critérios pouco transparentes, enquanto plataformas ficam saturadas por candidaturas em massa geradas automaticamente.
 
 O **VagaXcore** existe para ajudar você a **separar o joio do trigo** sem alimentar esse ruído. Ele reúne vagas públicas em uma interface local (`http://127.0.0.1:7433`), faz um **raio-X transparente** dos requisitos reais frente ao seu currículo, sinaliza modalidade e data de publicação e organiza suas candidaturas **sem enviar seus dados para servidores de terceiros**, sem login obrigatório e sem bots de envio em massa.
+
+<details>
+<summary><strong>O que é um ATS? Definição, estatísticas reais e plataformas usadas hoje</strong></summary>
+
+**ATS** (*Applicant Tracking System*, ou **Sistema de Rastreamento de Candidatos**) é o software que empresas e consultorias usam para receber currículos, extrair texto, aplicar perguntas eliminatórias, filtrar perfis por palavras-chave ou requisitos e organizar candidaturas em grande volume. Nem todo ATS "rejeita sozinho por robô", mas filtros rígidos e ranqueamentos pouco transparentes frequentemente deixam candidatos qualificados fora da vista de recrutadores humanos.
+
+**O que mostram levantamentos, estudos e meta-análises verificáveis:**
+
+- **Adoção em grandes empresas ([Jobscan](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/)):** cerca de **97% a 99%** das empresas da Fortune 500 usam algum ATS (como Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS e Greenhouse) para organizar e pesquisar candidaturas digitais.
+- **Candidatos qualificados barrados por filtros rígidos ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682), *Hidden Workers: Untapped Talent*):** **88% dos empregadores** concordam que sistemas automatizados filtram candidatos qualificados em cargos de alta especialização, e **94%** concordam no caso de cargos de qualificação intermediária, por não casarem exatamente com os termos cadastrados na vaga.
+- **Reação de candidatos a decisões algorítmicas ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** meta-análise com **30 estudos** (**10.601 participantes**, **591 tamanhos de efeito**) mostra que triagens algorítmicas reduzem a percepção de justiça procedimental, confiança e atratividade da empresa frente à avaliação humana.
+- **Viés em triagem por modelos de linguagem ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** em mais de **3 milhões de comparações currículo-vaga** com modelos de embeddings, nomes associados a pessoas brancas foram favorecidos em **85,1%** dos casos e nomes femininos em **11,1%**, com desvantagem interseccional acentuada para homens negros.
+- **Opacidade e governança ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), revisão sistemática de 51 artigos; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** revisões acadêmicas apontam a falta de transparência ("caixa-preta") de algoritmos proprietários de triagem e defendem supervisão humana e auditoria independente.
+
+**Plataformas que operam como ATS hoje:**
+- **No Brasil:** [Gupy](https://www.gupy.io) (que incorporou a Kenoby), [Sólides](https://solides.com.br/) e [Quickin](https://www.quickin.io/) (todas coletadas via rotas públicas pelo VagaXcore).
+- **Globais e vagas remotas de tecnologia:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/) e SAP SuccessFactors.
+
+Veja a análise completa, tabela de estudos e referências em [docs/ATS.md](docs/ATS.md).
+
+</details>
 
 ### Visão geral das 5 telas locais
 
@@ -266,7 +287,7 @@ docker compose build --no-cache && docker compose up -d
 <details>
 <summary><strong>Por que o VagaXcore existe (ATS, ética na candidatura e composição do Fit)</strong></summary>
 
-Processos seletivos em grande escala dependem de sistemas **ATS** (*Applicant Tracking Systems*), como Gupy, Sólides, Quickin, Workday e Greenhouse, que aplicam triagem automatizada para lidar com milhares de inscrições por vaga.
+Processos seletivos em grande escala dependem de sistemas **ATS** (*Applicant Tracking Systems*), como Gupy, Sólides, Quickin, Workday e Greenhouse (veja definição, estudos e estatísticas verificadas em [docs/ATS.md](docs/ATS.md)).
 
 Recrutadores, plataformas e candidatos já utilizam automação e IA em escala. Responder a um mercado saturado com mais envio em massa (*auto-apply*) ou preenchimento artificial de palavras-chave (*keyword stuffing*) piora o sinal para todos e coloca sua conta em risco. O **VagaXcore** parte do princípio oposto: usar automação **a favor da clareza, não do spam**, concentrando sua energia humana apenas nas vagas com aderência real:
 
@@ -329,6 +350,7 @@ O VagaXcore funciona de forma independente pelo terminal e pelo navegador. Caso 
 
 ## Documentação de referência e créditos
 
+- [docs/ATS.md](docs/ATS.md): o que é um ATS, estudos, meta-análises, estatísticas verificadas e plataformas reais.
 - [CHANGELOG.md](CHANGELOG.md): histórico de versões e roadmap público (SemVer).
 - [docs/DESIGN.md](docs/DESIGN.md): identidade conceitual, marca, paleta de cores e diretrizes visuais.
 - [docs/SCHEMAS.md](docs/SCHEMAS.md): schemas versionados (`config.yml`, `jobs.json`), plugins (`entry_points`) e hooks de extensão.

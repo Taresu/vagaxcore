@@ -24,9 +24,30 @@ X-Ray · Vaga Score + Vagas Core · Local-First
 
 [Leia em Português](README.md) · [MIT License](LICENSE) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Searching for a job or internship already takes enough time, planning, effort, and energy. In the era of AI agents, that friction has escalated sharply: hiring pipelines combine automated ATS filters and opaque screening, while job boards are flooded with mass-generated applications.
+Searching for a job or internship already takes enough time, planning, effort, and energy. In the era of AI agents, that friction has escalated sharply: hiring pipelines rely on **ATS** (*Applicant Tracking System*) software and opaque screening criteria, while job boards are flooded with mass-generated applications.
 
 **VagaXcore** exists to help you **separate signal from noise** without adding to the spam. It gathers public openings into a local interface (`http://127.0.0.1:7433`), runs a **transparent X-ray** of real requirements against your resume, surfaces work model and publication evidence, and keeps your applications organized **without uploading your data to third-party servers**, without mandatory logins, and without mass auto-apply bots.
+
+<details>
+<summary><strong>What is an ATS? Definition, verified research, and real-world platforms</strong></summary>
+
+An **ATS** (*Applicant Tracking System*) is the software companies and recruiting agencies use to collect resumes, extract text, run knockout questions, filter profiles by keywords or criteria, and manage high-volume hiring pipelines. Not every ATS acts as an autonomous "rejection bot", yet rigid filters and opaque rankings routinely push qualified candidates out of human recruiters' view.
+
+**What verifiable studies, audits, and meta-analyses show:**
+
+- **Enterprise adoption ([Jobscan](https://www.jobscan.co/blog/fortune-500-use-applicant-tracking-systems/)):** roughly **97% to 99%** of Fortune 500 companies use an ATS (such as Workday, Oracle/Taleo, SAP SuccessFactors, iCIMS, and Greenhouse) to organize and search online applications.
+- **Qualified talent screened out by rigid filters ([Harvard Business School & Accenture, 2021](https://www.hbs.edu/faculty/publications/60682), *Hidden Workers: Untapped Talent*):** **88% of employers** agree automated systems vet out qualified high-skills candidates, and **94%** agree on the same failure for middle-skills candidates, when resumes do not match exact job-description criteria.
+- **Applicant reactions to algorithmic decisions ([Moritz et al., 2026](https://doi.org/10.1016/j.hrmr.2026.101135), *Human Resource Management Review*):** a meta-analysis of **30 studies** (**10,601 participants**, **591 effect sizes**) finds that algorithmic hiring lowers perceived procedural justice, trust, and employer attractiveness compared to human evaluation.
+- **Bias in language-model resume screening ([Wilson & Caliskan, 2024](https://arxiv.org/abs/2407.20371), *AAAI/ACM AIES*):** across more than **3 million resume-to-job comparisons** with text embedding models, White-associated names were favored in **85.1%** of cases and female-associated names in **11.1%**, with pronounced intersectional disparities for Black males.
+- **Opacity and governance ([Hunkenschroer & Luetge, 2022](https://doi.org/10.1007/s10551-022-05049-6), systematic review of 51 papers; [Raghavan et al., 2020](https://arxiv.org/abs/1906.09208), *ACM FAT\*/FAccT*):** academic reviews highlight the "black-box" opacity of commercial screening tools and emphasize human oversight and independent auditing.
+
+**Platforms operating as ATS today:**
+- **In Brazil:** [Gupy](https://www.gupy.io) (which absorbed Kenoby), [Sólides](https://solides.com.br/), and [Quickin](https://www.quickin.io/) (all collected via public endpoints by VagaXcore).
+- **Global and remote tech hiring:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/), and SAP SuccessFactors.
+
+Read the full guide, research summary, and platform breakdown in [docs/ATS.en.md](docs/ATS.en.md).
+
+</details>
 
 ### Overview of the 5 local screens
 
@@ -266,7 +287,7 @@ docker compose build --no-cache && docker compose up -d
 <details>
 <summary><strong>Why VagaXcore exists (ATS, ethical applications, and Fit breakdown)</strong></summary>
 
-Large-scale hiring relies on **ATS** (*Applicant Tracking Systems*) such as Gupy, Sólides, Quickin, Workday, and Greenhouse, which apply automated screening to handle thousands of applications per role.
+Large-scale hiring relies on **ATS** (*Applicant Tracking Systems*) such as Gupy, Sólides, Quickin, Workday, and Greenhouse (see definition, verified studies, and statistics in [docs/ATS.en.md](docs/ATS.en.md)).
 
 Recruiters, hiring platforms, and candidates already use automation and AI at scale. Answering a saturated market with more mass auto-apply bots or dishonest keyword stuffing degrades the signal for everyone and puts candidate accounts at risk. **VagaXcore** takes the opposite stance: use automation **for clarity, not spam**, focusing your human energy strictly on roles with genuine fit:
 
@@ -329,6 +350,7 @@ VagaXcore runs completely standalone from the terminal and browser. If you choos
 
 ## Reference documentation & credits
 
+- [docs/ATS.en.md](docs/ATS.en.md): what an ATS is, verified studies, meta-analyses, statistics, and real-world platforms.
 - [CHANGELOG.md](CHANGELOG.md): release history and public roadmap (SemVer).
 - [docs/DESIGN.md](docs/DESIGN.md): conceptual identity, brand mark, color system, and visual guidelines.
 - [docs/SCHEMAS.md](docs/SCHEMAS.md): versioned schemas (`config.yml`, `jobs.json`), plugins (`entry_points`), and extension hooks.
