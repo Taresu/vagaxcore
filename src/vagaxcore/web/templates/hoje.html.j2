@@ -101,6 +101,8 @@
             {% if job.talent_pool %}<span class="badge badge-warn">Banco de talentos</span>{% endif %}
             {% if job.freshness_date %}<span class="badge badge-good">Publicada: {{ job.freshness_date }}</span>{% else %}<span class="badge">Data não verificada</span>{% endif %}
             {% if job.deadline %}<span class="badge badge-warn">Prazo: {{ job.deadline }}</span>{% endif %}
+            {% for ib in job.info_badges or [] %}<span class="badge badge-info" title="{{ ib.detail }}">{{ ib.label }}</span>{% endfor %}
+            {% for sa in job.scope_alerts or [] %}<span class="badge badge-warn" title="{{ sa.detail }} ({{ sa.matches | join(', ') }})">⚠ {{ sa.label }}</span>{% endfor %}
             {% for lbl in job.priority_labels %}<span class="badge badge-good">{{ lbl.label }}</span>{% endfor %}
           </div>
           {% if job.summary %}

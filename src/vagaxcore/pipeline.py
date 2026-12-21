@@ -464,6 +464,102 @@ def _highlight_terms(config: dict[str, Any]) -> list[str]:
     return with_umbrella_skills(list(dict.fromkeys(terms)), config)
 
 
+def _selected_tracks(config: dict[str, Any]) -> set[str]:
+    return {
+        str(t).strip().lower()
+        for t in ((config.get("profile") or {}).get("selected_tracks") or [])
+        if str(t).strip()
+    }
+
+
+def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return pack-defined scope-creep alerts applicable to the user's selected tracks."""
+    rules = config.get("scope_alerts") or []
+    if not rules:
+        return []
+    selected = _selected_tracks(config)
+    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    alerts: list[dict[str, Any]] = []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
+        if skip and selected and selected.issubset(skip):
+            continue
+        if skip and selected and (skip & selected):
+            continue
+        matches: list[str] = []
+        seen_norm: set[str] = set()
+        for sig in rule.get("signals") or []:
+            sig_str = str(sig).strip()
+            sig_norm = _norm(sig_str)
+            if sig_norm and sig_norm not in seen_norm and _contains_signal(text, sig_str):
+                seen_norm.add(sig_norm)
+                matches.append(sig_str)
+        if matches:
+            alerts.append({
+                "key": str(rule.get("key") or ""),
+                "label": str(rule.get("label") or ""),
+                "detail": str(rule.get("detail") or ""),
+                "matches": matches[:5],
+            })
+    return alerts
+
+
+def _info_badges(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return neutral informational badges (e.g. portfolio requirement) that never lower Fit."""
+    rules = config.get("info_signals") or []
+    if not rules:
+        return []
+    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    badges: list[dict[str, Any]] = []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        matches: list[str] = []
+        seen_norm: set[str] = set()
+        for sig in rule.get("signals") or []:
+            sig_str = str(sig).strip()
+            sig_norm = _norm(sig_str)
+            if sig_norm and sig_norm not in seen_norm and _contains_signal(text, sig_str):
+                seen_norm.add(sig_norm)
+                matches.append(sig_str)
+        if matches:
+            badges.append({
+                "key": str(rule.get("key") or ""),
+                "label": str(rule.get("label") or ""),
+                "detail": str(rule.get("detail") or ""),
+                "matches": matches[:4],
+            })
+    return badges
+
+
+def _excluded_gap_terms(config: dict[str, Any], canon: dict[str, str]) -> set[str]:
+    """Normalized terms and synonym groups excluded from gap scoring (scope alerts & info signals)."""
+    selected = _selected_tracks(config)
+    excluded: set[str] = set()
+    for rule in config.get("scope_alerts") or []:
+        if not isinstance(rule, dict):
+            continue
+        skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
+        if skip and selected and (skip & selected):
+            continue
+        for sig in rule.get("signals") or []:
+            norm_sig = _norm(sig)
+            if norm_sig:
+                excluded.add(norm_sig)
+                excluded.add(_norm(canon.get(norm_sig, norm_sig)))
+    for rule in config.get("info_signals") or []:
+        if not isinstance(rule, dict):
+            continue
+        for sig in rule.get("signals") or []:
+            norm_sig = _norm(sig)
+            if norm_sig:
+                excluded.add(norm_sig)
+                excluded.add(_norm(canon.get(norm_sig, norm_sig)))
+    return excluded
+
+
 def _gap_terms(
     job: dict[str, Any],
     config: dict[str, Any],
@@ -475,10 +571,51 @@ def _gap_terms(
     confirmed = {_norm(h) for h in highlights}
     canon = _synonym_canon(config)
     confirmed_groups = {_norm(canon.get(h, h)) for h in confirmed}
-    # Catalog evidence also matches related terms; a gap must be named by the job itself.
-    gaps: list[str] = [gap for gap in eco_gaps if matcher.names(text, gap)]
-    for kw in skill_vocabulary(config):
-        if _norm(canon.get(_norm(kw), kw)) not in confirmed_groups and matcher.names(text, kw):
+    excluded_groups = _excluded_gap_terms(config, canon)
+
+    # Catalog evidence also matches related terms; a gap must be named by the job itself
+    # and never belong to active scope alerts or neutral info signals.
+    gaps: list[str] = []
+    for eco in eco_gaps:
+        norm_eco = _norm(eco)
+        eco_group = _norm(canon.get(norm_eco, norm_eco))
+        if norm_eco in excluded_groups or eco_group in excluded_groups:
+            continue
+        if matcher.names(text, eco):
+            gaps.append(eco)
+
+    keywords_map = config.get("keywords") or {}
+    selected = _selected_tracks(config)
+    matching_keys = [k for k in keywords_map if str(k).strip().lower() in selected] if selected else []
+    if matching_keys:
+        vocab: list[str] = []
+        seen_vocab: set[str] = set()
+        selected_norms: set[str] = set()
+        for key in matching_keys:
+            for kw in keywords_map.get(key) or []:
+                norm_kw = _norm(kw)
+                if norm_kw and norm_kw not in seen_vocab:
+                    seen_vocab.add(norm_kw)
+                    selected_norms.add(norm_kw)
+                    vocab.append(str(kw))
+        for umbrella, tools in (config.get("skill_families") or {}).items():
+            umb_norm = _norm(umbrella)
+            tool_norms = {_norm(t) for t in tools or [] if str(t).strip()}
+            if umb_norm in selected_norms or (tool_norms & selected_norms):
+                for tool in tools or []:
+                    norm_tool = _norm(tool)
+                    if norm_tool and norm_tool not in seen_vocab:
+                        seen_vocab.add(norm_tool)
+                        vocab.append(str(tool))
+    else:
+        vocab = skill_vocabulary(config)
+
+    for kw in vocab:
+        norm_kw = _norm(kw)
+        group = _norm(canon.get(norm_kw, norm_kw))
+        if group in confirmed_groups or norm_kw in excluded_groups or group in excluded_groups:
+            continue
+        if matcher.names(text, kw):
             gaps.append(kw)
     return fit_engine.unique_gaps(gaps, canon)[:8]
 
@@ -660,6 +797,8 @@ def score_all(
             continue
 
         labels = _priority_labels(raw, config)
+        scope_alerts = _scope_alerts(raw, config)
+        info_badges = _info_badges(raw, config)
         track_key = _classify_track(raw, config)
         track_info = tracks_by_key.get(track_key) or {"key": "other", "label": "Outros", "color": "#94a3b8"}
         loc_tier, _ = location_tiers.classify(raw, loc_priority)
@@ -695,6 +834,8 @@ def score_all(
             "talent_pool": _is_talent_pool(raw, config),
             "reposter": _is_reposter(raw, config),
             "priority_labels": labels,
+            "scope_alerts": scope_alerts,
+            "info_badges": info_badges,
             "affirmative": any(lbl["kind"] == "affirmative" for lbl in labels),
             "days_ago": days_ago,
             "deadline_days": dl_days,
