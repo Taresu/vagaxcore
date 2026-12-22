@@ -144,8 +144,14 @@ def covered_terms(
         aliases = aliases_by_group.get(group, [])
         if group in seen or not any(in_text(alias, text) for alias in (term, *aliases)):
             continue
-        if any(_in_text(term, _norm(other)) for other in found):
-            continue
+        longer = [_norm(other) for other in found if _in_text(term, _norm(other))]
+        if longer:
+            # "React Native" alone does not prove React, but "React e React Native" names both.
+            rest = text
+            for other in longer:
+                rest = rest.replace(other, " ")
+            if not any(in_text(alias, rest) for alias in (term, *aliases)):
+                continue
         seen.add(group)
         found.append(term)
     return found

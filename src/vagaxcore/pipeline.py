@@ -259,14 +259,16 @@ def is_internship(job: dict[str, Any]) -> bool:
 
 
 def _is_senior_title(title: str) -> bool:
-    normalized = re.sub(r"\bS\.?R\.?\b", "senior", title, flags=re.I)
+    normalized = re.sub(r"\bS\.?R\.?\b|\bIII\b", "senior", title, flags=re.I)
     return bool(re.search(r"\bsenior\b", _norm(normalized)))
 
 
 def _is_management_title(title: str) -> bool:
     # An art director is a design role, not a management one.
-    pattern = r"\b(?:gerentes?|gerencias?|coordenador[a]?|head of|diretor[a]?)\b(?!(?:\(a\)|/a)? de arte\b)"
-    return bool(re.search(pattern, _norm(title)))
+    pattern = r"\b(?:gerentes?|coordenador(?:as?|es)?|head of|diretor(?:as?|es)?)\b(?!(?:\(a\)|/a)? de arte\b)"
+    folded = _norm(title)
+    # "Gerência de TI" is the job; in "Analista de Gerência de Redes" it is only the subject.
+    return bool(re.search(pattern, folded) or re.match(r"gerencias?\b", folded))
 
 
 def _is_off_target_title(title: str, config: dict[str, Any]) -> bool:
@@ -666,10 +668,14 @@ def _classify_track(job: dict[str, Any], config: dict[str, Any]) -> str:
     return best_key
 
 
+# A letter must follow "<": "menos de < 2 anos e > 1 projeto" is text, not a tag.
+_HTML_TAG = re.compile(r"</?[a-zA-Z!][^<>]*>")
+
+
 def _format_description(raw_text: str, covered: list[str], gaps: list[str]) -> str:
     """Escape raw job text first (XSS-safe), then highlight covered terms and gaps in one pass."""
     plain = re.sub(r"<br\s*/?>|</(?:p|div|li|h[1-6])>", "\n", str(raw_text or ""), flags=re.I)
-    plain = re.sub(r"<[^>]+>", " ", plain)
+    plain = _HTML_TAG.sub(" ", plain)
     plain = html_lib.unescape(plain)
     escaped = html_lib.escape(plain.strip())
 
@@ -709,7 +715,7 @@ def _format_description(raw_text: str, covered: list[str], gaps: list[str]) -> s
 
 def _truncate_summary(description: str, limit: int = 240) -> str:
     """Strip HTML tags and truncate on a word boundary with an ellipsis when needed."""
-    plain = html_lib.unescape(re.sub(r"<[^>]+>", " ", str(description or "")))
+    plain = html_lib.unescape(_HTML_TAG.sub(" ", str(description or "")))
     plain = re.sub(r"\s+", " ", plain).strip()
     if len(plain) <= limit:
         return plain
@@ -1085,6 +1091,9 @@ def group_multicity(
     return grouped
 
 
+_EMPTY_DETAIL_TTL = timedelta(hours=6)
+
+
 def enrich_details(
     jobs: list[dict[str, Any]],
     cache_path: Path,
@@ -1094,19 +1103,27 @@ def enrich_details(
     ttl_days: int = 7,
     fetchers: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Enrich Gupy, Sólides, and Catho jobs with cached ``fetch_detail()`` results."""
+    """Enrich Gupy, Sólides, and Catho jobs with cached ``fetch_detail()`` results.
+
+    A posting without details is tried again after a few hours, because the reason is often a
+    timeout or a rate limit. The file is locked only to read and to save, never while waiting
+    for the network, and an interrupted run keeps what it had already fetched.
+    """
     active_fetchers = DETAIL_FETCHERS if fetchers is None else fetchers
     now = datetime.now(UTC)
     ttl = timedelta(days=max(1, int(ttl_days)))
 
-    with locked(cache_path):
-        cached = read_json(cache_path, {})
-        if not isinstance(cached, dict):
-            cached = {}
+    def _read() -> dict[str, Any]:
+        stored = read_json(cache_path, {})
+        return stored if isinstance(stored, dict) else {}
 
+    with locked(cache_path):
+        cached = _read()
+    fresh: dict[str, Any] = {}
+
+    try:
         enriched: list[dict[str, Any]] = []
         fetched_count = 0
-        dirty = False
 
         for job in jobs:
             source = str(job.get("source") or "")
@@ -1124,10 +1141,9 @@ def enrich_details(
                     ts = datetime.fromisoformat(str(entry["cached_at"]))
                     if ts.tzinfo is None:
                         ts = ts.replace(tzinfo=UTC)
-                    if now - ts < ttl:
-                        cache_valid = True
-                        stored = entry.get("detail")
-                        detail = stored if isinstance(stored, dict) else None
+                    stored = entry.get("detail")
+                    detail = stored if isinstance(stored, dict) else None
+                    cache_valid = now - ts < (ttl if detail else _EMPTY_DETAIL_TTL)
                 except (ValueError, TypeError):
                     cache_valid = False
 
@@ -1139,14 +1155,18 @@ def enrich_details(
                 except Exception as exc:
                     print(f"  [{source}] erro ao detalhar vaga: {type(exc).__name__}")
                     fetched = None
-                detail = fetched if isinstance(fetched, dict) else None
-                cached[cache_key] = {"cached_at": now.isoformat(), "detail": detail}
-                dirty = True
+                if isinstance(fetched, dict):
+                    detail = fetched
+                if isinstance(fetched, dict) or detail is None:  # A failure never erases older details.
+                    fresh[cache_key] = {"cached_at": now.isoformat(), "detail": detail}
+                    cached[cache_key] = fresh[cache_key]
 
             enriched.append(_merge_detail(job, detail) if detail else job)
 
-        if dirty:
-            write_json(cache_path, cached)
+    finally:
+        if fresh:
+            with locked(cache_path):
+                write_json(cache_path, {**_read(), **fresh})
 
     return enriched, fetched_count
 
@@ -1356,8 +1376,8 @@ def run_pipeline(
             if str(m_job.get("id") or "") not in existing_ids:
                 raw_jobs.append(m_job)
 
-    deduped = deduplicate(raw_jobs)
-    deduped = [posting_guard.sanitize_job(job) for job in deduped]
+    # Clean first: hidden text would make a posting look longer and win over a clean copy.
+    deduped = deduplicate([posting_guard.sanitize_job(job) for job in raw_jobs])
     if not rerender:
         write_json(raw_jobs_path, deduped)
     deduped = [modality.fill_modality(job) for job in deduped]
@@ -1400,12 +1420,17 @@ def run_pipeline(
         scored = list(hook(scored, config))
 
     prev_health = source_health.load_source_health(output_dir / "source_health.json")
+    site_stats = dict(jobspy_boards.LAST_STATS_BY_SITE)
+    if rerender:  # Nothing was collected: what is known about the sources is still the last collection.
+        raw_health, site_stats = source_health.last_collection(prev_health)
     health_report = source_health.build_source_health(
         scored,
         raw_health,
-        site_stats=dict(jobspy_boards.LAST_STATS_BY_SITE),
+        site_stats=site_stats,
         previous=prev_health,
     )
+    if rerender and prev_health.get("checked_at"):
+        health_report["checked_at"] = prev_health["checked_at"]
     source_health.save_source_health(health_report, output_dir / "source_health.json")
 
     details_map = {str(j["id"]): j.get("role_html", "") for j in scored if j.get("id")}
