@@ -27,6 +27,7 @@ from vagaxcore.core.storage import read_json
 
 SITE_URL = "https://vagaxcore.thales-salata.dev"
 RELEASE_API_URL = "https://api.github.com/repos/Taresu/vagaxcore/releases/latest"
+RELEASE_TAG_URL = "https://api.github.com/repos/Taresu/vagaxcore/releases/tags/v{version}"
 ZIP_ASSET = "vagaxcore.zip"
 RESTART_EXIT_CODE = 75
 MAX_DOWNLOAD_BYTES = 60 * 1024 * 1024
@@ -115,10 +116,11 @@ def _get(url: str, limit: int, timeout: float) -> bytes:
     return data
 
 
-def fetch_release() -> dict[str, Any]:
-    """Read the latest published release."""
+def fetch_release(version: str | None = None) -> dict[str, Any]:
+    """Read the latest published release, or the one of ``version``."""
+    url = RELEASE_TAG_URL.format(version=version) if version else RELEASE_API_URL
     try:
-        return parse_release(json.loads(_get(RELEASE_API_URL, 1024 * 1024, 10).decode("utf-8")))
+        return parse_release(json.loads(_get(url, 1024 * 1024, 10).decode("utf-8")))
     except ValueError as exc:
         raise UpdateError("O GitHub devolveu uma resposta inesperada.") from exc
 
@@ -149,7 +151,7 @@ def _extract(data: bytes, target: Path, version: str) -> Path:
                 path = PurePosixPath(member.filename)
                 is_link = (member.external_attr >> 16) & 0o170000 == 0o120000
                 unsafe = path.is_absolute() or ".." in path.parts or "\\" in member.orig_filename or ":" in member.filename
-                if unsafe or is_link or path.parts[0] != "vagaxcore":
+                if unsafe or is_link or path.parts[:1] != ("vagaxcore",):
                     raise UpdateError("O arquivo da atualização tem um conteúdo inesperado. Nada foi alterado.")
             archive.extractall(target)
             if os.name != "nt":
@@ -235,6 +237,23 @@ def _git(root: Path, *args: str) -> str:
     return proc.stdout.strip()
 
 
+def _number(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", version)[:3])
+
+
+def _previous_wheel(work: Path, download: Callable[[str], bytes]) -> Path | None:
+    """The installed version, kept at hand in case the new one fails. None if it was never published."""
+    name = f"vagaxcore-{__version__}-py3-none-any.whl"
+    try:
+        payload = _verified(fetch_release(__version__), name, download)
+    except UpdateError:
+        return None
+    folder = work / "previous"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_bytes(payload)
+    return folder / name
+
+
 def _check_command(version: str | None) -> list[str]:
     code = "import vagaxcore, vagaxcore.cli, vagaxcore.web.server"
     if version:
@@ -256,6 +275,8 @@ def prepare_update(
     release = release or fetch_release()
     data = Path(data_dir).resolve()
     version = release["version"]
+    if _number(version) <= _number(__version__):
+        raise UpdateError(f"Você já está na versão mais recente (v{__version__}).")
     work = (install.root if install.kind == "zip" and install.root else data) / ".update"
     job: dict[str, Any] = {
         "kind": install.kind, "version": version, "previous_version": __version__,
@@ -294,6 +315,9 @@ def prepare_update(
         wheel = work / name
         wheel.write_bytes(payload)
         job["commands"] = [_install_command(str(wheel))]
+        previous = _previous_wheel(work, download)
+        if previous:
+            job["undo"] = [_install_command(str(previous))]
     backup_data(data, label=f"v{__version__}")
     return job
 

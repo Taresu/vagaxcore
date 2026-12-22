@@ -32,8 +32,13 @@ def _move(source: Path, target: Path) -> None:
 def _wait_for_exit(pid: int, timeout: float = 30.0) -> None:
     if sys.platform == "win32":
         import ctypes
+        from ctypes import wintypes
 
         kernel32 = ctypes.windll.kernel32
+        kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
         handle = kernel32.OpenProcess(0x00100000, False, pid)
         if handle:
             kernel32.WaitForSingleObject(handle, int(timeout * 1000))
@@ -57,6 +62,17 @@ def _run(command: list[str], cwd: str | None) -> None:
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout or "").strip().splitlines()[-3:]
         raise RuntimeError(f"{Path(command[0]).name} terminou com código {proc.returncode}: {' '.join(detail)}")
+
+
+def _undo(command: list[str], cwd: str | None) -> None:
+    """Go back without the network when possible: losing it is a common reason to be here."""
+    if command[1:2] == ["sync"]:
+        try:
+            _run([*command, "--offline"], cwd)
+            return
+        except RuntimeError:
+            pass
+    _run(command, cwd)
 
 
 def _swap(root: Path, staged: Path, previous: Path, steps: list[tuple[Path, Path]]) -> None:
@@ -86,7 +102,7 @@ def finish(job: dict[str, Any]) -> dict[str, Any]:
     steps: list[tuple[Path, Path]] = []
     result: dict[str, Any] = {
         "ok": True, "version": job["version"], "previous_version": job["previous_version"],
-        "restored": False, "error": None,
+        "restored": False, "files_restored": False, "error": None,
     }
     try:
         if job["kind"] == "zip" and root and previous:
@@ -100,8 +116,9 @@ def finish(job: dict[str, Any]) -> dict[str, Any]:
         result.update({"ok": False, "error": f"{type(exc).__name__}: {exc}"[:600]})
         try:
             _restore(steps)
+            result["files_restored"] = bool(steps)
             for command in job.get("undo") or []:
-                _run(command, cwd)
+                _undo(command, cwd)
             result["restored"] = bool(steps or job.get("undo"))
         except Exception as undo_exc:
             result["error"] += f" | {type(undo_exc).__name__}: {undo_exc}"[:300]
@@ -129,7 +146,11 @@ def main(argv: list[str]) -> int:
     if result["ok"]:
         print(f"[VagaXcore] Pronto: v{result['version']} instalada.", flush=True)
     else:
-        kept = f" A v{result['previous_version']} continua instalada." if result["restored"] else ""
+        kept = ""
+        if result["restored"]:
+            kept = f" A v{result['previous_version']} continua instalada."
+        elif result["files_restored"]:
+            kept = f" Os arquivos da v{result['previous_version']} voltaram. Com internet, abra o VagaXcore de novo para concluir."
         print(f"[VagaXcore] Não foi possível atualizar.{kept}\n  Motivo: {result['error']}", flush=True)
     restart = job.get("restart")
     if restart:

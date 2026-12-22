@@ -1,6 +1,8 @@
 @echo off
+setlocal
 chcp 65001 >nul
-cd /d "%~dp0"
+rem pushd also works when the folder is on the network.
+pushd "%~dp0"
 title VagaXcore
 
 echo ==================================================
@@ -36,28 +38,39 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [3/3] Abrindo o VagaXcore em http://127.0.0.1:7433 ...
+echo [3/3] Abrindo o VagaXcore. O navegador abre quando ele estiver pronto.
 echo Mantenha esta janela aberta enquanto usar o navegador.
 echo Para encerrar, aperte Ctrl+C ou feche esta janela.
 echo.
-if not defined VAGAXCORE_NO_BROWSER start "" /b powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 2; Start-Process 'http://127.0.0.1:7433'"
+if not defined VAGAXCORE_NO_BROWSER set "VAGAXCORE_OPEN_BROWSER=1"
 
 :run
 set "VAGAXCORE_LAUNCHER=%TEMP%\vagaxcore-update-%RANDOM%%RANDOM%.cmd"
 "%UV_CMD%" run vxcore serve %*
-if errorlevel 76 goto failed
+set "EXIT_CODE=%ERRORLEVEL%"
 rem Exit code 75 means "finish the update and open again". The update replaces this file
 rem while it runs, so everything until the jump must stay inside a single block.
-if errorlevel 75 (
+if "%EXIT_CODE%"=="75" (
+    set "VAGAXCORE_OPEN_BROWSER="
+    if not exist "%VAGAXCORE_LAUNCHER%" goto lost
     call "%VAGAXCORE_LAUNCHER%"
     del "%VAGAXCORE_LAUNCHER%" >nul 2>nul
     goto run
 )
-if errorlevel 1 goto failed
-exit /b 0
+rem Ctrl+C is the normal way to close it.
+if "%EXIT_CODE%"=="0" exit /b 0
+if "%EXIT_CODE%"=="-1073741510" exit /b 0
+goto failed
+
+:lost
+echo.
+echo A atualizacao nao foi concluida: o arquivo temporario dela sumiu.
+echo O antivirus pode ter removido. Abra o VagaXcore de novo para continuar na versao atual.
+pause
+exit /b 1
 
 :failed
 echo.
-echo O servidor foi encerrado com erro.
+echo O servidor foi encerrado com erro. Codigo: %EXIT_CODE%
 pause
 exit /b 1
