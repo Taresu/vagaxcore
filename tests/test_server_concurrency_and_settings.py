@@ -176,6 +176,7 @@ def test_empty_jobs_page_starts_a_collection_only_on_this_computer(tmp_path: Pat
     assert 'id="btn-run-empty"' in local
     assert 'id="run-status-msg"' in local
     assert "/static/collect.js" in local
+    assert "/static/collect.js" in client.get("/configurar").get_data(as_text=True)
     remote = client.get("/vagas", headers={"X-Forwarded-For": "100.64.0.5"}).get_data(as_text=True)
     assert 'id="btn-run-empty"' not in remote
 

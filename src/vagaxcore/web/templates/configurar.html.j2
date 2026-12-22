@@ -220,7 +220,7 @@
     </form>
 
     <section class="card setup-result" id="setup-result" hidden aria-live="polite"></section>
-    <p class="subtitle" id="setup-run-status" role="status" aria-live="polite" hidden></p>
+    <p class="subtitle" id="setup-run-status" role="status" aria-live="polite" style="margin-bottom:16px" hidden></p>
 
     <section class="card" id="schedule-section" aria-label="Agendamento automático de coletas">
       <div class="schedule-head">
@@ -304,6 +304,7 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script id="packs-meta" type="application/json">{{ packs_meta | tojson }}</script>
+  <script src="/static/collect.js"></script>
   <script>
     const PACKS_META = (() => {
       try {
@@ -443,49 +444,16 @@
       }, { rootMargin: '-60px 0px -70px 0px' }).observe(document.getElementById('btn-save-setup'));
     }
 
-    async function startLocalRun(triggerBtn, statusEl) {
-      if (!statusEl) return;
-      statusEl.hidden = false;
-      statusEl.textContent = 'Iniciando coleta local de vagas...';
-      if (triggerBtn) triggerBtn.disabled = true;
-      try {
-        const res = await fetch('/api/run', { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok && res.status !== 409) {
-          statusEl.textContent = data.error || 'Não foi possível iniciar a coleta.';
-          if (triggerBtn) triggerBtn.disabled = false;
-          return;
-        }
-        statusEl.textContent = 'Coletando e avaliando vagas nas fontes públicas. Isso pode levar 1 a 3 minutos...';
-        const poll = async () => {
-          try {
-            const stRes = await fetch('/api/run/status');
-            if (!stRes.ok) {
-              if (triggerBtn) triggerBtn.disabled = false;
-              return;
-            }
-            const st = await stRes.json();
-            if (st.running) {
-              setTimeout(poll, 2000);
-              return;
-            }
-            if (triggerBtn) triggerBtn.disabled = false;
-            if (st.ok) {
-              statusEl.textContent = `Coleta concluída: ${st.kept} vagas mantidas (${st.recommended} com Fit >= 75).`;
-              showToast('Coleta concluída! Abra a aba Hoje.');
-            } else {
-              statusEl.textContent = st.error || 'Falha ao executar a coleta.';
-            }
-          } catch (_err) {
-            if (triggerBtn) triggerBtn.disabled = false;
-            statusEl.textContent = 'Erro ao acompanhar o status da coleta.';
-          }
-        };
-        setTimeout(poll, 1500);
-      } catch (_err) {
-        if (triggerBtn) triggerBtn.disabled = false;
-        statusEl.textContent = 'Erro ao comunicar com o servidor local.';
-      }
+    function startLocalRun(triggerBtn, statusEl) {
+      window.startVagaXcoreCollection(triggerBtn, statusEl, () => {
+        const link = document.createElement('a');
+        link.className = 'btn btn-primary';
+        link.href = '/vagas';
+        link.textContent = 'Ver vagas';
+        statusEl.append(' ', link);
+        statusEl.scrollIntoView({ block: 'nearest' });
+        showToast('Coleta concluída! Clique em "Ver vagas".');
+      });
     }
 
     const runFromSetupBtn = document.getElementById('btn-run-from-setup');
