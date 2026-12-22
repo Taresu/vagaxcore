@@ -581,6 +581,62 @@ def build_initial_files(
     return config, profile
 
 
+# What the form decides. Everything else in config.yml may have been written by hand.
+_FORM_PROFILE = frozenset({"selected_area", "selected_specialty"})
+_FORM_SEARCH = frozenset({
+    "exclude_internships", "only_internships", "preferred_modalities", "preferred_contracts", "exclude_title_terms",
+    "location_priority",
+})
+_FORM_SOURCES = frozenset({"query_tiers", "languages", "type_sweeps"})
+# Suggested values that differ between internship-only searches and the others.
+_MODE_DEFAULTS = {"min_score": (30, 35), "posted_within_days": (7, 14), "max_pages": (2, 3)}
+
+
+def keep_manual_settings(config: dict[str, Any], previous: dict[str, Any], *, sources_chosen: bool = True) -> None:
+    """Carry settings that the form does not show from ``previous`` into the new ``config``."""
+
+    def section(data: dict[str, Any], key: str) -> dict[str, Any]:
+        value = data.get(key)
+        return value if isinstance(value, dict) else {}
+
+    for key, value in previous.items():
+        config.setdefault(key, value)
+    for key, value in section(previous, "profile").items():
+        if key not in _FORM_PROFILE:
+            config["profile"].setdefault(key, value)
+
+    old, new = section(previous, "search"), config["search"]
+    same_mode = bool(old.get("only_internships")) == bool(new.get("only_internships"))
+
+    def manual(key: str, value: Any) -> bool:
+        return same_mode or key not in _MODE_DEFAULTS or value not in _MODE_DEFAULTS[key]
+
+    for key, value in old.items():
+        if key == "exclude_senior":
+            if value and not old.get("only_internships") and "senior" not in config["profile"]["target_levels"]:
+                new[key] = value
+        elif key not in _FORM_SEARCH and manual(key, value):
+            new[key] = value
+
+    old_place, new_place = section(old, "location_priority"), new["location_priority"]
+    same_state = old_place.get("state_code") == new_place["state_code"]
+    same_city = same_state and (old_place.get("region_cities") or [])[:1] == new_place["region_cities"][:1]
+    if section(old_place, "scores"):
+        new_place["scores"] = {**new_place["scores"], **old_place["scores"]}
+    if same_state and old_place.get("state_cities"):
+        new_place["state_cities"] = old_place["state_cities"]
+
+    for name, options in section(previous, "sources").items():
+        if name not in config["sources"]:
+            config["sources"][name] = options
+        elif isinstance(options, dict):
+            for key, value in options.items():
+                if key in _FORM_SOURCES or (key == "enabled" and sources_chosen) or (key == "locations" and not same_city):
+                    continue
+                if manual(key, value):
+                    config["sources"][name][key] = value
+
+
 def run_init(
     data_dir: Path,
     *,

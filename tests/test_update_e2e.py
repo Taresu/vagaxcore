@@ -36,9 +36,14 @@ from pathlib import Path
 from vagaxcore.core import update_check, updater
 release = Path(sys.argv.pop(1))
 meta = json.loads((release / "release.json").read_text(encoding="utf-8"))
-updater._get = lambda url, *_: (
-    json.dumps(meta).encode() if url == updater.RELEASE_API_URL else (release / url.rsplit("/", 1)[1]).read_bytes()
-)
+def _get(url, *_):
+    if url == updater.RELEASE_API_URL:
+        return json.dumps(meta).encode()
+    path = release / url.rsplit("/", 1)[1]
+    if not path.exists():
+        raise updater.UpdateError("not published")
+    return path.read_bytes()
+updater._get = _get
 update_check._default_fetcher = lambda: meta
 """
 DRIVER = PATCH + "from vagaxcore import cli\nraise SystemExit(cli.main(sys.argv[1:]))\n"
@@ -83,6 +88,9 @@ def _release(folder: Path, *, broken: bool = False) -> Path:
             "\n".join(f'{line.split("=")[0]}= "{NEW}"' if line.startswith(("version =", "__version__ =")) else line for line in lines) + "\n",
             encoding="utf-8",
         )
+    # cmd reads the launcher while running it: a new version with another size must not break that.
+    launcher = source / "iniciar-windows.bat"
+    launcher.write_bytes(launcher.read_bytes().replace(b"setlocal\r\n", b"setlocal\r\n" + b"rem another version\r\n" * 40, 1))
     if broken:
         (source / "src/vagaxcore/cli.py").write_text("raise RuntimeError('quebrada')\n", encoding="utf-8")
     _call(UV, "lock", cwd=source)
@@ -170,6 +178,42 @@ def test_package_update_from_the_terminal(tmp_path: Path, good_release: Path) ->
     result = _cli_update(tmp_path, good_release)
     assert result["ok"] is True, result
     assert _version(tmp_path) == NEW
+
+
+def test_broken_package_goes_back_to_the_previous_version(tmp_path: Path, broken_release: Path) -> None:
+    _call(UV, "build", "--wheel", "--out-dir", tmp_path / "old", cwd=REPO_ROOT)
+    wheel = next((tmp_path / "old").glob("*.whl"))
+    _call(UV, "venv", ".venv", cwd=tmp_path)
+    _call(UV, "pip", "install", "--python", _python(tmp_path), wheel, cwd=tmp_path)
+    before = _version(tmp_path)
+    shutil.copyfile(wheel, broken_release / wheel.name)
+    asset = {
+        "name": wheel.name,
+        "browser_download_url": f"https://github.com/Taresu/vagaxcore/releases/download/v{before}/{wheel.name}",
+        "digest": f"sha256:{hashlib.sha256(wheel.read_bytes()).hexdigest()}",
+    }
+    (broken_release / f"v{before}").write_text(json.dumps({"tag_name": f"v{before}", "assets": [asset]}), encoding="utf-8")
+    result = _cli_update(tmp_path, broken_release)
+    assert (result["ok"], result["restored"]) == (False, True), result
+    assert _version(tmp_path) == before
+
+
+@pytest.mark.skipif(os.name != "nt", reason="iniciar-windows.bat")
+def test_windows_launcher_reports_only_real_errors(zip_install: Path) -> None:
+    def launch(*args: str) -> tuple[int, str]:
+        proc = subprocess.run(  # noqa: S603
+            ["cmd", "/c", "iniciar-windows.bat", *args], cwd=zip_install, stdin=subprocess.DEVNULL,  # noqa: S607
+            env=_env(VAGAXCORE_NO_BROWSER="1"), check=False, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=180,
+        )
+        return proc.returncode, proc.stdout
+
+    code, output = launch("--port", "abc")
+    assert code == 1
+    assert "encerrado com erro. Codigo: 2" in output
+    code, output = launch("--help")
+    assert code == 0
+    assert "encerrado com erro" not in output
 
 
 def test_git_update_from_the_terminal(tmp_path: Path, good_release: Path) -> None:

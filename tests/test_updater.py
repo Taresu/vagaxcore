@@ -57,6 +57,11 @@ def test_detects_source_installs(tmp_path: Path, git: bool, kind: str) -> None:
     assert install.can_apply
 
 
+@pytest.fixture(autouse=True)
+def _installed_version(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(updater, "__version__", "0.3.2")
+
+
 def test_detects_package_and_docker(tmp_path: Path) -> None:
     package = tmp_path / "site-packages" / "vagaxcore"
     package.mkdir(parents=True)

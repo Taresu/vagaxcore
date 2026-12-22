@@ -73,7 +73,7 @@ def test_windows_launcher_finishes_the_update_inside_one_block() -> None:
     raw = (REPO_ROOT / "iniciar-windows.bat").read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     # cmd reads the file while running it, and the update replaces it: nothing may be read in between.
-    block = text[text.index(f"if errorlevel {updater.RESTART_EXIT_CODE} ("):]
+    block = text[text.index(f'if "%EXIT_CODE%"=="{updater.RESTART_EXIT_CODE}" ('):]
     block = block[: block.index("\n)")]
     assert 'call "%VAGAXCORE_LAUNCHER%"' in block
     assert block.rstrip().endswith("goto run")

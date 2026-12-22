@@ -9,11 +9,15 @@ import ipaddress
 import json
 import os
 import secrets
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import webbrowser
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -52,6 +56,7 @@ from vagaxcore.scoring import fit_engine
 ACCESS_COOKIE = "vagaxcore_access"
 ACCESS_DAYS = 90
 KEY_RATE_LIMIT_MAX = 10
+MAX_SKILLS = 300
 RESTART_DELAY = 2.0  # Lets the page read the last status before the server restarts.
 KEY_RATE_LIMIT_WINDOW = 600
 _INTERNAL_NETS = (
@@ -201,6 +206,62 @@ def _resolve_known_pack(requested: object) -> str | None:
     return None
 
 
+def _read_yaml(path: Path) -> dict[str, Any]:
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return data if isinstance(data, dict) else {}
+
+
+def _json_object() -> dict[str, Any]:
+    """The JSON object sent by the page; anything else (a list, a number) counts as empty."""
+    payload = request.get_json(silent=True)
+    return payload if isinstance(payload, dict) else {}
+
+
+class _Recalculation:
+    """Score saved jobs again, one at a time and never in the middle of a collection."""
+
+    def __init__(self, data_dir: Path) -> None:
+        self._data_dir = data_dir
+        self._lock = threading.Lock()
+        self._collecting = False
+        self._pending = False
+        self._applied = self._signature()
+
+    def _signature(self) -> list[int]:
+        paths = (self._data_dir / name for name in ("config.yml", "candidate_profile.yml"))
+        return [path.stat().st_mtime_ns if path.exists() else 0 for path in paths]
+
+    def run(self, *, only_if_changed: bool = False) -> bool:
+        """Return whether the scores are already new; during a collection they wait for its end."""
+        with self._lock:
+            signature = self._signature()
+            if only_if_changed and signature == self._applied:
+                return False
+            if self._collecting:
+                self._pending = True
+                return False
+            self._applied = signature
+            run_pipeline(self._data_dir, rerender=True, open_browser=False)
+            return True
+
+    @contextmanager
+    def collection(self) -> Iterator[None]:
+        with self._lock:
+            self._collecting = True
+            self._pending = False
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._collecting = False
+                pending = self._pending
+            if pending:
+                try:
+                    self.run()
+                except Exception as exc:
+                    print(f"[VagaXcore] erro ao recalcular: {type(exc).__name__}", file=sys.stderr, flush=True)
+
+
 def create_app(
     data_dir: Path | str,
     *,
@@ -210,6 +271,7 @@ def create_app(
     extra_tabs: list[dict[str, str]] | None = None,
     include_entry_points: bool = True,
     restart_args: list[str] | None = None,
+    recalculation: _Recalculation | None = None,
 ) -> Flask:
     """Create and configure a Flask application bound to ``data_dir``."""
     resolved_dir = Path(data_dir).resolve()
@@ -275,8 +337,11 @@ def create_app(
     status_path = output_dir / "search_status.json"
     history_path = resolved_dir / "history.jsonl"
 
+    recalculation = recalculation or _Recalculation(resolved_dir)
     key_failures: dict[str, list[float]] = {}
-    run_lock = threading.Lock()
+    key_failures_lock = threading.Lock()
+    # One lock for both states, so a collection and an update never start together.
+    state_lock = threading.Lock()
     run_state: dict[str, Any] = {
         "running": False,
         "started_at": None,
@@ -288,7 +353,6 @@ def create_app(
         "error": None,
     }
 
-    update_lock = threading.Lock()
     update_state: dict[str, Any] = {"state": "idle", "error": None}
 
     def _cfg() -> dict[str, Any]:
@@ -349,14 +413,14 @@ def create_app(
             return False
         return hmac.compare_digest(cookie, _access_token(int(expires), key))
 
-    def _prune_failures(ip: str, now: float) -> list[float]:
+    def _too_many_failures(ip: str, now: float) -> bool:
         cutoff = now - KEY_RATE_LIMIT_WINDOW
-        recent = [ts for ts in key_failures.get(ip, ()) if ts > cutoff]
-        if recent:
-            key_failures[ip] = recent
-        else:
-            key_failures.pop(ip, None)
-        return recent
+        with key_failures_lock:
+            for known in list(key_failures):
+                key_failures[known] = [ts for ts in key_failures[known] if ts > cutoff]
+                if not key_failures[known]:
+                    del key_failures[known]
+            return len(key_failures.get(ip, ())) >= KEY_RATE_LIMIT_MAX
 
     @app.before_request
     def _security_guard():
@@ -390,7 +454,7 @@ def create_app(
             return jsonify({"error": "Disponível apenas no computador local."}), 403
 
         if request.method in ("POST", "PUT", "DELETE", "PATCH"):
-            if (request.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
+            if (request.headers.get("Sec-Fetch-Site") or "").lower() in ("cross-site", "same-site"):
                 return jsonify({"error": "Origem não permitida."}), 403
             origin = (request.headers.get("Origin") or "").strip()
             if origin:
@@ -416,12 +480,13 @@ def create_app(
         ip = _client_ip()
         now = time.time()
         if given:
-            if len(_prune_failures(ip, now)) >= KEY_RATE_LIMIT_MAX:
+            if _too_many_failures(ip, now):
                 if request.path.startswith("/api/"):
                     return jsonify({"error": "Muitas tentativas. Aguarde alguns minutos."}), 429
                 return "Muitas tentativas. Aguarde alguns minutos.", 429
             if request.path == "/" and hmac.compare_digest(given, key):
-                key_failures.pop(ip, None)
+                with key_failures_lock:
+                    key_failures.pop(ip, None)
                 expires = int(now) + ACCESS_DAYS * 86400
                 resp = redirect("/")
                 resp.set_cookie(
@@ -434,9 +499,8 @@ def create_app(
                 )
                 resp.headers["Cache-Control"] = "no-store"
                 return resp
-            recent = _prune_failures(ip, now)
-            recent.append(now)
-            key_failures[ip] = recent
+            with key_failures_lock:
+                key_failures.setdefault(ip, []).append(now)
 
         if request.path.startswith("/api/"):
             return jsonify({"error": "Abra o link completo com chave de acesso."}), 401
@@ -448,7 +512,7 @@ def create_app(
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-        response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'self'")
+        response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'self'; object-src 'none'; base-uri 'self'")
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         if request.path.startswith("/api/"):
             response.headers.setdefault("Cache-Control", "no-store")
@@ -736,7 +800,7 @@ def create_app(
 
     @app.route("/api/applications/<job_id>", methods=["PUT"])
     def api_update_application(job_id: str):
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object()
         if payload.get("status") not in STATUSES:
             return jsonify({"error": "Status inválido"}), 400
         if "url" in payload:
@@ -763,7 +827,7 @@ def create_app(
 
     @app.route("/api/notes/<job_id>", methods=["PUT"])
     def api_put_note(job_id: str):
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object()
         note = str(payload.get("note") or "")[:10000]
         with locked(notes_path):
             data = read_json(notes_path, {})
@@ -779,7 +843,7 @@ def create_app(
 
     @app.route("/api/dates/<job_id>", methods=["PUT"])
     def api_put_date(job_id: str):
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object()
         date_val = str(payload.get("date") or "")[:32]
         with locked(dates_path):
             data = read_json(dates_path, {})
@@ -795,7 +859,7 @@ def create_app(
 
     @app.route("/api/modalities/<job_id>", methods=["PUT"])
     def api_put_modality(job_id: str):
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object()
         mod = str(payload.get("modality") or "").strip().lower()
         if mod not in _ALLOWED_MODALITIES:
             return jsonify({"error": "Modalidade inválida"}), 400
@@ -823,7 +887,7 @@ def create_app(
 
     @app.route("/api/feedback", methods=["POST"])
     def api_post_feedback():
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object()
         job_id = str(payload.get("job_id") or "").strip()
         text = str(payload.get("feedback") or "").strip()[:5000]
         outcome = str(payload.get("outcome") or "rejected").strip()[:40]
@@ -871,7 +935,7 @@ def create_app(
     def api_jobs_analyze():
         if not (resolved_dir / "config.yml").exists():
             return jsonify({"error": "Salve suas preferências em Configurar antes de analisar vagas."}), 400
-        record, err = _build_manual_job_record(request.get_json(silent=True) or {})
+        record, err = _build_manual_job_record(_json_object())
         if err or record is None:
             return jsonify({"error": err or "Dados da vaga inválidos."}), 400
         scored = evaluate_single_job(record, _cfg())
@@ -881,7 +945,7 @@ def create_app(
     def api_jobs_manual_save():
         if not (resolved_dir / "config.yml").exists():
             return jsonify({"error": "Salve suas preferências em Configurar antes de salvar vagas."}), 400
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object()
         record, err = _build_manual_job_record(payload)
         if err or record is None:
             return jsonify({"error": err or "Dados da vaga inválidos."}), 400
@@ -916,8 +980,7 @@ def create_app(
 
         rerendered = False
         try:
-            run_pipeline(resolved_dir, rerender=True, open_browser=False)
-            rerendered = True
+            rerendered = recalculation.run()
         except Exception:
             rerendered = False
 
@@ -926,7 +989,7 @@ def create_app(
 
     @app.route("/api/jobs/manual/<job_id>", methods=["DELETE"])
     def api_jobs_manual_delete(job_id: str):
-        with run_lock:
+        with state_lock:
             if run_state["running"]:  # The collection already read this job and would write it back.
                 return jsonify({"error": "Espere a busca de vagas terminar para excluir."}), 409
         with locked(manual_jobs_path):
@@ -941,8 +1004,7 @@ def create_app(
         remove_application = isinstance(payload, dict) and payload.get("remove_application") is True
         application_removed = remove_application and app_store.remove(job_id)
         try:
-            run_pipeline(resolved_dir, rerender=True, open_browser=False)
-            rerendered = True
+            rerendered = recalculation.run()
         except Exception:
             rerendered = False
         return jsonify({"deleted": job_id, "application_removed": application_removed, "rerendered": rerendered})
@@ -996,7 +1058,7 @@ def create_app(
 
     @app.route("/api/setup", methods=["POST"])
     def api_setup_save():
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object()
         if not isinstance(payload, dict):
             return jsonify({"error": "Payload inválido."}), 400
 
@@ -1059,7 +1121,9 @@ def create_app(
                 return jsonify({"error": "Trilha inválida para o pack selecionado."}), 400
         else:
             tracks = wizard._default_tracks_for_pack(pack)
-        skills = list(dict.fromkeys(str(s).strip()[:80] for s in (payload.get("skills") or []) if str(s).strip()))[:100]
+        skills = list(dict.fromkeys(str(s).strip()[:80] for s in (payload.get("skills") or []) if str(s).strip()))
+        if len(skills) > MAX_SKILLS:
+            return jsonify({"error": f"São {len(skills)} competências; o limite é {MAX_SKILLS}. Remova algumas."}), 400
         extra_exclusions = [str(e).strip()[:80] for e in (payload.get("extra_exclusions") or []) if str(e).strip()][:40]
         affirmative_groups = [str(a).strip().lower()[:30] for a in (payload.get("affirmative_groups") or []) if str(a).strip()][:10]
 
@@ -1102,6 +1166,12 @@ def create_app(
                 if isinstance(src_opts, dict):
                     src_opts["enabled"] = src_key.lower() in enabled_set
 
+        if not first_run:
+            wizard.keep_manual_settings(
+                config, _read_yaml(resolved_dir / "config.yml"),
+                sources_chosen=isinstance(payload.get("enabled_sources"), list),
+            )
+
         # Preserve manual skill_bridges / concepts when updating an existing profile.
         if existing_profile:
             old_cand = existing_profile.get("candidate") or {}
@@ -1110,6 +1180,8 @@ def create_app(
                     profile["candidate"]["skill_bridges"] = old_cand["skill_bridges"]
                 if old_cand.get("enterprise_gaps"):
                     profile["candidate"]["enterprise_gaps"] = old_cand["enterprise_gaps"]
+                if old_cand.get("semantic_role_concepts"):
+                    profile["candidate"]["semantic_role_concepts"] = old_cand["semantic_role_concepts"]
             if existing_profile.get("concepts"):
                 profile["concepts"] = existing_profile["concepts"]
 
@@ -1130,8 +1202,7 @@ def create_app(
         rerendered = False
         if _load_jobs() or (output_dir / "raw_jobs.json").exists():
             try:
-                run_pipeline(resolved_dir, rerender=True, open_browser=False)
-                rerendered = True
+                rerendered = recalculation.run()
             except Exception:
                 rerendered = False
 
@@ -1155,17 +1226,16 @@ def create_app(
 
     @app.route("/api/update/status", methods=["GET"])
     def api_update_status():
-        with update_lock:
+        with state_lock:
             return jsonify({**update_state, "version": __version__, "last_result": updater.last_result(resolved_dir)})
 
     @app.route("/api/update", methods=["POST"])
     def api_update_start():
         if not restart_args or not updater.detect_install().can_apply:
             return jsonify({"error": f"Atualize pelo terminal: {updater.detect_install().command}"}), 400
-        with run_lock:
+        with state_lock:
             if run_state["running"]:
                 return jsonify({"error": "Espere a coleta de vagas terminar antes de atualizar."}), 409
-        with update_lock:
             if update_state["state"] in ("preparing", "restarting"):
                 return jsonify({"error": "A atualização já está em andamento."}), 409
             update_state.update({"state": "preparing", "error": None})
@@ -1173,14 +1243,14 @@ def create_app(
         def _worker() -> None:
             try:
                 job = updater.prepare_update(resolved_dir)
-                with update_lock:
+                with state_lock:
                     update_state["state"] = "restarting"
                 time.sleep(RESTART_DELAY)
                 updater.hand_over(job, restart_args)
             except Exception as exc:
                 print(f"[VagaXcore] erro na atualização: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
                 expected = isinstance(exc, updater.UpdateError)
-                with update_lock:
+                with state_lock:
                     update_state.update({
                         "state": "error",
                         "error": str(exc) if expected else "Falha ao atualizar. Nada foi alterado; veja o terminal.",
@@ -1198,7 +1268,7 @@ def create_app(
 
     @app.route("/api/schedule", methods=["POST"])
     def api_schedule_install():
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object()
         if not isinstance(payload, dict):
             return jsonify({"error": "Payload inválido."}), 400
         frequency = str(payload.get("frequency") or "daily").strip().lower()
@@ -1244,14 +1314,14 @@ def create_app(
 
     @app.route("/api/run/status", methods=["GET"])
     def api_run_status():
-        with run_lock:
+        with state_lock:
             return jsonify(dict(run_state))
 
     @app.route("/api/run", methods=["POST"])
     def api_run_start():
         if not (resolved_dir / "config.yml").exists():
             return jsonify({"error": "Salve suas preferências em Configurar antes de coletar vagas."}), 400
-        with run_lock:
+        with state_lock:
             if run_state["running"]:
                 return jsonify({"error": "Uma coleta já está em andamento.", **dict(run_state)}), 409
             if update_state["state"] in ("preparing", "restarting"):
@@ -1270,8 +1340,9 @@ def create_app(
 
         def _worker() -> None:
             try:
-                status = run_pipeline(resolved_dir, open_browser=False)
-                with run_lock:
+                with recalculation.collection():
+                    status = run_pipeline(resolved_dir, open_browser=False)
+                with state_lock:
                     run_state.update({
                         "running": False,
                         "finished_at": datetime.now().isoformat(timespec="seconds"),
@@ -1283,7 +1354,7 @@ def create_app(
                     })
             except Exception as exc:
                 print(f"[VagaXcore] erro na coleta: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
-                with run_lock:
+                with state_lock:
                     run_state.update({
                         "running": False,
                         "finished_at": datetime.now().isoformat(timespec="seconds"),
@@ -1322,16 +1393,10 @@ def _code_is_valid(package_root: Path) -> bool:
     return True
 
 
-def _watch_for_changes(data_dir: Path, server_args: list[str], interval: float = 2.0) -> None:
+def _watch_for_changes(recalculation: _Recalculation, server_args: list[str], interval: float = 2.0) -> None:
     """Pure-Python cross-platform watcher that reloads the server or rerenders outputs."""
     package_root = Path(__file__).resolve().parents[1]
-    config_files = [data_dir / "config.yml", data_dir / "candidate_profile.yml"]
-
-    def _mtimes(paths: list[Path]) -> dict[Path, float]:
-        return {p: p.stat().st_mtime for p in paths if p.exists()}
-
     code_mtime = _py_mtimes(package_root)
-    config_mtime = _mtimes(config_files)
 
     while True:
         time.sleep(interval)
@@ -1339,14 +1404,25 @@ def _watch_for_changes(data_dir: Path, server_args: list[str], interval: float =
             if os.environ.get("VAGAXCORE_SUPERVISED"):
                 os._exit(0)
             respawn_self(server_args, delay=1.0)
-        current_cfg = _mtimes(config_files)
-        if current_cfg != config_mtime:
-            time.sleep(interval)
-            config_mtime = _mtimes(config_files)
-            try:
-                run_pipeline(data_dir, rerender=True, open_browser=False)
-            except Exception as exc:
-                print(f"[VagaXcore] erro ao atualizar relatório: {type(exc).__name__}", flush=True)
+        try:
+            recalculation.run(only_if_changed=True)
+        except Exception as exc:
+            print(f"[VagaXcore] erro ao atualizar relatório: {type(exc).__name__}", flush=True)
+
+
+def _open_browser_when_ready(host: str, port: int, *, timeout: float = 120.0) -> None:
+    """Open the page only after the server answers, on the port it really uses."""
+    address = "127.0.0.1" if host in ("0.0.0.0", "::", "localhost") else host  # noqa: S104
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection((address, port), timeout=1):
+                break
+        except OSError:
+            time.sleep(0.2)
+    else:
+        return
+    webbrowser.open(f"http://{f'[{address}]' if ':' in address else address}:{port}")
 
 
 def run_server(
@@ -1382,10 +1458,11 @@ def run_server(
         "--port",
         str(bind_port),
     ]
+    recalculation = _Recalculation(resolved)
     if reload_watch:
         threading.Thread(
             target=_watch_for_changes,
-            args=(resolved, restart_args),
+            args=(recalculation, restart_args),
             daemon=True,
         ).start()
     else:
@@ -1393,7 +1470,11 @@ def run_server(
 
     allow_lan_ips = bind_host in ("0.0.0.0", "::") or bool(scfg.get("allow_lan", False))  # noqa: S104
     app = create_app(
-        resolved, auto_reload_templates=reload_watch, allow_lan_ips=allow_lan_ips, restart_args=restart_args
+        resolved, auto_reload_templates=reload_watch, allow_lan_ips=allow_lan_ips, restart_args=restart_args,
+        recalculation=recalculation,
     )
+    # Set by the launchers. Removed here so a restart after an update does not open another tab.
+    if os.environ.pop("VAGAXCORE_OPEN_BROWSER", ""):
+        threading.Thread(target=_open_browser_when_ready, args=(bind_host, bind_port), daemon=True).start()
     print(f"VagaXcore server -> http://{bind_host}:{bind_port}")
     app.run(host=bind_host, port=bind_port, debug=False)

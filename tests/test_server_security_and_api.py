@@ -69,7 +69,7 @@ def test_pages_apis_and_security_headers(tmp_path: Path) -> None:
         assert resp.status_code == 200
         assert resp.headers["X-Robots-Tag"] == "noindex, nofollow, noarchive"
         assert resp.headers["X-Frame-Options"] == "SAMEORIGIN"
-        assert resp.headers["Content-Security-Policy"] == "frame-ancestors 'self'"
+        assert resp.headers["Content-Security-Policy"] == "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
 
     hoje_html = client.get("/").get_data(as_text=True)
     assert "favicon.svg" in hoje_html
