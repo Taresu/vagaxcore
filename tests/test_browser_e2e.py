@@ -143,6 +143,8 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         page.reload()
         expect(area).to_have_value("design-br:design")
         expect(suggestion).to_have_count(0)
+        area.scroll_into_view_if_needed()
+        expect(area).to_be_in_viewport()
         page.screenshot(path=shots / "4-depois-do-f5.png")
 
         added = page.request.post(f"{url}/api/jobs/manual", data={
