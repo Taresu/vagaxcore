@@ -47,12 +47,27 @@ areas:
   - key: security
     label: Segurança
     tracks: [security]
-    signals: [cibersegurança, cybersecurity, "segurança da informação", "information security"]
+    signals: [cibersegurança, "ciber segurança", cybersecurity, "cyber security", "cyber segurança", "segurança cibernética", "segurança da informação", "information security", "segurança de redes", "redes e segurança", "segurança e redes", "infraestrutura e segurança", "segurança ofensiva", "analista de vulnerabilidades", "gestão de vulnerabilidades"]
+    # Same words, other professions.
+    not_area:
+      - "segurança do trabalho"
+      - "saúde e segurança"
+      - "segurança e saúde"
+      - "segurança patrimonial"
+      - "segurança alimentar"
+      - "segurança de alimentos"
+      - "segurança dos alimentos"
+      - "segurança viária"
+      - "segurança empresarial"
+      - "segurança do paciente"
+      - "segurança funcional"
+      - "segurança pública"
+      - "segurança privada"
     other_roles: *dev_roles
     specialties:
       - {key: appsec, label: AppSec, tracks: [security], signals: [appsec, "application security"], queries: [appsec, "application security", "segurança de aplicações"]}
       - {key: blue_team, label: Blue Team, tracks: [security], signals: [soc, siem, "blue team"], queries: ["analista SOC", "SOC analyst", "blue team", "analista de segurança"]}
-      - {key: red_team, label: Red Team, tracks: [security], signals: [pentest, "red team"], queries: [pentest, "red team", "penetration tester"]}
+      - {key: red_team, label: Red Team, tracks: [security], signals: [pentest, "red team", "segurança ofensiva", "offensive security"], queries: [pentest, "red team", "penetration tester"]}
       - {key: grc, label: GRC, tracks: [security], signals: [grc, "governança de segurança"], queries: [grc, "governança de segurança", "riscos de segurança"]}
       - {key: identity, label: Identidade e acesso, tracks: [security], signals: [iam, pam, "gestão de identidades"], queries: ["analista IAM", "identity engineer", "gestão de identidades", "analista PAM"]}
       - {key: devsecops, label: DevSecOps, tracks: [security, cloud_devops], signals: [devsecops], queries: [devsecops]}

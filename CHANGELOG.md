@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- The Security area finds "Cyber Segurança", "Segurança Ofensiva", "Redes e Segurança" and vulnerability roles, and no longer takes workplace, food, property or road safety for information security.
+- The Design area finds plurals such as "Editor de Vídeos", and no longer takes mechanical, electronic or interior design for UX/UI. "Design Engineer" counts only when the posting also mentions a digital design term.
+
 ### Security
 
 - Reading the work model and hidden HTML of a posting no longer slows down sharply on text full of unfinished links or tags.

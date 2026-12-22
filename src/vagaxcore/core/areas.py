@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 from typing import Any
 
 
@@ -82,12 +83,38 @@ def _terms(specialty: dict[str, Any]) -> list[str]:
     ] + list(specialty.get("signals", []))
 
 
+@lru_cache(maxsize=4096)
+def _pattern(term: str) -> re.Pattern[str]:
+    """Whole words only; "editor de vídeo" also finds "Editores de Vídeos"."""
+    words = [
+        re.escape(word) + ("(?:e?s)?" if len(word) > 3 and word[-1].isalpha() and word[-1] != "s" else "")
+        for word in _fold(term).split()
+    ]
+    return re.compile(rf"(?<![a-z0-9]){' '.join(words)}(?![a-z0-9])")
+
+
 def _matches(text: str, terms: list[str]) -> list[str]:
     folded = _fold(text)
-    return [
-        term for term in terms
-        if re.search(rf"(?<![a-z0-9]){re.escape(_fold(term))}(?![a-z0-9])", folded)
-    ]
+    return [term for term in terms if _pattern(term).search(folded)]
+
+
+def _without_namesakes(job: dict[str, Any], area: dict[str, Any]) -> tuple[str, str]:
+    """Title and description without expressions that only look like this area.
+
+    ``not_area`` never counts ("segurança do trabalho" is not information security).
+    ``needs_context`` counts only next to one of its terms: "design engineer" is a digital
+    role when the posting mentions Figma, and a mechanical or electronic one otherwise.
+    """
+    title, body = str(job.get("title") or ""), str(job.get("description") or "")
+    namesakes = [str(term) for term in area.get("not_area") or []]
+    for term, context in (area.get("needs_context") or {}).items():
+        if not _matches(f"{title} {body}", [str(c) for c in context]):
+            namesakes.append(str(term))
+    if namesakes:
+        title, body = _fold(title), _fold(body)
+        for term in sorted(namesakes, key=len, reverse=True):
+            title, body = _pattern(term).sub(" | ", title), _pattern(term).sub(" | ", body)
+    return title, body
 
 
 def _area_terms(area: dict[str, Any]) -> list[str]:
@@ -98,7 +125,7 @@ def _area_terms(area: dict[str, Any]) -> list[str]:
 
 def title_evidence(job: dict[str, Any], area: dict[str, Any]) -> list[str]:
     """Return area terms in the title, including specialties the person did not select."""
-    return list(dict.fromkeys(_matches(str(job.get("title") or ""), _area_terms(area))))
+    return list(dict.fromkeys(_matches(_without_namesakes(job, area)[0], _area_terms(area))))
 
 
 def body_evidence(job: dict[str, Any], area: dict[str, Any]) -> list[str]:
@@ -111,7 +138,7 @@ def body_evidence(job: dict[str, Any], area: dict[str, Any]) -> list[str]:
         return []
     # Generic "design" in "design patterns" does not turn a backend job into Design.
     terms = [term for term in _area_terms(area) if _fold(term) != "design"]
-    hits = {_fold(term): term for term in _matches(str(job.get("description") or ""), terms)}
+    hits = {_fold(term): term for term in _matches(_without_namesakes(job, area)[1], terms)}
     # "UX/UI" is one mention, not three.
     distinct = [
         term for key, term in hits.items()
@@ -127,7 +154,7 @@ def area_evidence(job: dict[str, Any], area: dict[str, Any]) -> list[str]:
 
 def specialty_matches(job: dict[str, Any], area: dict[str, Any]) -> set[str]:
     """Prefer role evidence in the title to incidental requirements in the body."""
-    for text in (str(job.get("title") or ""), str(job.get("description") or "")):
+    for text in _without_namesakes(job, area):
         matches = [(s["key"], term) for s in area.get("specialties", []) for term in _matches(text, _terms(s))]
         if matches:
             # "UX researcher" is not evidence of a UX/UI designer specialization.
