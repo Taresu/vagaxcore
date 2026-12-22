@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The requirements part of the Fit now tells a requirement from a plus. What a posting marks as "diferencial", "desejável" or "nice to have" counts half, and the Raio-X lists it apart. Whatever is not clearly marked counts as before.
+
+### Changed
+
+- The READMEs explain that the Fit follows fixed rules without AI, how the update checks the downloaded file, and the first-run warnings of Windows and macOS.
+
 ### Security
 
 - Reading the work model and hidden HTML of a posting no longer slows down sharply on text full of unfinished links or tags.

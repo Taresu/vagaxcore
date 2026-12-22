@@ -18,6 +18,7 @@ from typing import Any
 
 from vagaxcore.core import location_tiers
 from vagaxcore.core.areas import active_area, area_evidence, specialty_matches, title_evidence
+from vagaxcore.scoring.optional_terms import split_requirements
 from vagaxcore.scoring.scorer import detect_seniority, normalize_gendered_roles
 
 REQUIREMENTS_MAX = 45
@@ -30,6 +31,7 @@ AREA_OTHER_SPECIALTY = 10
 OFF_TITLE_NO_SPECIFIC_POINTS = 10
 PRIOR_TERMS = 2
 FEW_TERMS = 6
+OPTIONAL_WEIGHT = 0.5  # What the posting calls a plus counts half of a requirement.
 RECOMMENDED_MIN = 75
 
 # Points and caps per detected seniority level, for each candidate mode.
@@ -163,7 +165,25 @@ def unique_gaps(gaps: list[str], canon: dict[str, str]) -> list[str]:
     return result
 
 
-def requirements_part(covered: list[str], gaps: list[str]) -> tuple[int, str]:
+def optional_terms(job: dict[str, Any], terms: list[str], canon: dict[str, str]) -> list[str]:
+    """Terms the posting names only as a plus, never in the title or among the requirements."""
+    needed, extra = split_requirements(str(job.get("description") or ""))
+    extra = _norm(extra)
+    if not extra:
+        return []
+    needed = _norm(f"{job.get('title', '')} {needed}")
+    aliases_by_group: dict[str, set[str]] = {}
+    for alias, canonical in canon.items():
+        aliases_by_group.setdefault(_norm(canonical), set()).add(alias)
+    found = []
+    for term in terms:
+        names = {term} | aliases_by_group.get(_norm(canon.get(_norm(term), term)), set())
+        if any(_in_text(name, extra) for name in names) and not any(_in_text(name, needed) for name in names):
+            found.append(term)
+    return found
+
+
+def requirements_part(covered: list[str], gaps: list[str], optional: list[str] | None = None) -> tuple[int, str]:
     """Compute the 0-45 requirements score with smoothing for short postings."""
     total = len(covered) + len(gaps)
     if not total:
@@ -171,17 +191,28 @@ def requirements_part(covered: list[str], gaps: list[str]) -> tuple[int, str]:
             "A vaga não cita termos técnicos reconhecidos no perfil/pack. "
             "Nota neutra (metade): leia a descrição para decidir."
         )
+    extra = {_norm(term) for term in optional or []}
+
+    def weight(terms: list[str]) -> float:
+        return sum(OPTIONAL_WEIGHT if _norm(term) in extra else 1 for term in terms)
+
     prior = PRIOR_TERMS * max(0, FEW_TERMS - total) / FEW_TERMS
-    points = round(REQUIREMENTS_MAX * (len(covered) + prior / 2) / (total + prior))
+    points = round(REQUIREMENTS_MAX * (weight(covered) + prior / 2) / (weight(covered) + weight(gaps) + prior))
     noun = "termo" if total == 1 else "termos"
     lines = [
         f"O sistema identificou {total} {noun} no anúncio e encontrou evidência "
         f"para {len(covered)} no seu perfil."
     ]
-    if covered:
-        lines.append(f"Evidência no perfil: {', '.join(covered)}.")
-    if gaps:
-        lines.append(f"Sem evidência registrada no perfil: {', '.join(gaps)}.")
+    for text, terms in (("Evidência no perfil", covered), ("Sem evidência registrada no perfil", gaps)):
+        main = [term for term in terms if _norm(term) not in extra]
+        if main:
+            lines.append(f"{text}: {', '.join(main)}.")
+    for text, terms in (("com evidência", covered), ("sem evidência", gaps)):
+        plus = [term for term in terms if _norm(term) in extra]
+        if plus:
+            lines.append(f"Diferenciais {text}: {', '.join(plus)}.")
+    if any(_norm(term) in extra for term in [*covered, *gaps]):
+        lines.append("O que o anúncio trata como diferencial vale metade de um requisito.")
     if total < FEW_TERMS:
         lines.append(
             "Com poucos termos reconhecidos, a nota fica mais próxima do meio. "
@@ -298,6 +329,7 @@ def fit(
     area, area_text = area_part(job, config, evidence_terms)
     covered = covered_terms(job, highlights, canon, in_text)
     gaps_unique = unique_gaps(gaps, canon)
+    optional = optional_terms(job, [*covered, *gaps_unique], canon)
 
     search_cfg = config.get("search") or {}
     selected = active_area(config)
@@ -318,9 +350,9 @@ def fit(
                 "ou transversais. Leia a descrição para confirmar se a vaga faz sentido."
             )
         else:
-            requirements, requirements_text = requirements_part(covered, gaps_unique)
+            requirements, requirements_text = requirements_part(covered, gaps_unique, optional)
     else:
-        requirements, requirements_text = requirements_part(covered, gaps_unique)
+        requirements, requirements_text = requirements_part(covered, gaps_unique, optional)
 
     loc_points, loc_text = location_part(job, config)
     lvl_points, cap, lvl_text = level_part(
