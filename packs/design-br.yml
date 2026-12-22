@@ -16,6 +16,28 @@ areas:
     signals: [design, designer, figma, photoshop, illustrator, indesign, branding, ux, ui, motion, "3d", animação, "edição de vídeo", "direção de arte", ilustrador, ilustradora]
     # A title with one of these roles is not Design, even if the description cites Figma or UX.
     other_roles: [desenvolvedor, desenvolvedora, developer, programador, programadora, dev, "engenheiro de software", "engenheira de software", "software engineer", backend, "back-end", frontend, "front-end", fullstack, "full-stack"]
+    # Same words, other professions.
+    not_area:
+      - "mechanical design"
+      - "structural design"
+      - "electrical design"
+      - "hardware design"
+      - "pcb design"
+      - "rtl design"
+      - "design de rtl"
+      - "analog design"
+      - "design verification"
+      - "site solution design"
+      - "das design"
+      - "mobiliário de design"
+      - "móveis de design"
+      - "design de interiores"
+      - "designer de interiores"
+      - "interior design"
+      - "interior designer"
+    # Digital only when the posting also mentions one of these.
+    needs_context:
+      "design engineer": [figma, ux, ui, frontend, "front-end", "front end", react, css, "design system", "product design", "product designer", prototyping]
     specialties:
       - key: ux_ui
         label: UX/UI e produto
@@ -32,7 +54,7 @@ areas:
         signals: [branding, "identidade visual", "diretora de arte"]
         queries: ["brand designer", "designer de marca", {pt: "diretor de arte", en: "art director"}]
       - key: motion_3d
-        label: Vídeo e 3D
+        label: "Motion, vídeo e 3D"
         tracks: [motion_3d]
         signals: [motion, "3d", animação, "editora de vídeo"]
         queries: ["motion designer", {pt: "editor de vídeo", en: "video editor"}, {pt: "designer 3d", en: "3d designer"}]

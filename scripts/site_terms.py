@@ -33,26 +33,36 @@ SEARCHES: dict[str, tuple[str, ...]] = {
     "UX/UI": ("ux", "product designer", "ui designer"),
     "Gráfico": ("designer gráfico", "design gráfico"),
     "Marca": ("branding", "diretor de arte"),
-    "Vídeo e 3D": ("motion", "editor de vídeo", "videomaker", "3d"),
+    "Motion": ("motion", "editor de vídeo", "videomaker", "3d"),
     "Redes sociais": ("social media", "redes sociais"),
+    "Pesquisa UX": ("ux", "product designer", "ui designer", "designer de produto"),
     "DevOps": ("devops",),
     "Cloud": ("cloud", "aws", "azure"),
     "SRE": ("sre", "site reliability"),
     "Redes": ("analista de redes", "redes"),
-    "Servidores": ("infraestrutura de ti", "analista de infraestrutura", "sysadmin"),
+    "Linux": (
+        "infraestrutura de ti", "analista de infraestrutura", "sysadmin", "dba", "administrador de banco de dados",
+    ),
     "DevSecOps": ("devsecops",),
     "Backend": ("backend", "back-end", "desenvolvedor java", "desenvolvedor python", ".net"),
     "Frontend": ("frontend", "front-end", "react"),
     "Fullstack": ("fullstack", "full stack"),
     "Mobile": ("mobile", "android", "flutter", "ios"),
     "SAP": ("abap", "sap"),
-    "Geral": ("qa", "quality assurance", "analista de testes"),
+    "Testes": ("qa", "quality assurance", "analista de testes"),
     "Automação": ("automação de testes", "qa automation", "sdet"),
     "AppSec": ("appsec", "segurança de aplicações", "application security"),
     "Blue Team": ("soc", "blue team", "resposta a incidentes", "cyber security"),
     "Red Team": ("pentest", "red team", "segurança ofensiva"),
     "GRC": ("grc", "governança de segurança", "privacidade"),
     "Identidade": ("iam", "gestão de acessos", "gestão de identidade"),
+}
+# Few jobs are named after user research, so these count UX jobs whose text also has one of the expressions.
+ALSO_IN_TEXT: dict[str, tuple[str, ...]] = {
+    "Pesquisa UX": (
+        "pesquisa com usuários", "pesquisas com usuários", "pesquisa de usuários", "pesquisa ux", "ux research",
+        "user research", "entrevistas com usuários", "testes de usabilidade", "service design", "design de serviços",
+    ),
 }
 
 
@@ -88,6 +98,9 @@ def main() -> None:
         "e fica só com as que têm um desses nomes no título. Depois conta quantas citam cada termo, no título ou "
         "na descrição.",
         "",
+        "Em **Pesquisa UX** quase não há vagas com esse cargo no título. Por isso a contagem usa as vagas de UX e produto "
+        "cujo texto também cita pesquisa com usuários, testes de usabilidade ou design de serviços.",
+        "",
         "Limites: é um retrato de um dia, só da Gupy, e as buscas trazem no máximo 100 vagas cada. Um termo citado "
         "não quer dizer que é obrigatório. Onde foram lidas menos de 15 vagas, o número é um sinal fraco. Serve para mostrar "
         "o que aparece com frequência, não para medir o mercado.",
@@ -103,7 +116,10 @@ def main() -> None:
                 for job in found[query]:
                     if title_has.search(_norm(job.get("name"))):
                         text = re.sub(r"<[^>]+>", " ", html.unescape(job.get("description") or ""))
-                        jobs[str(job["id"])] = _norm(f"{job.get('name')} {text}")
+                        text = _norm(f"{job.get('name')} {text}")
+                        also = ALSO_IN_TEXT.get(specialty)
+                        if not also or any(_norm(expression) in text for expression in also):
+                            jobs[str(job["id"])] = text
             total = len(jobs)
             shares = ", ".join(
                 f"{term} {round(100 * sum(_in_text(term, text) for text in jobs.values()) / total)}%"

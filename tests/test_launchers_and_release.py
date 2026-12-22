@@ -179,6 +179,25 @@ def test_website_terms_have_their_published_count() -> None:
             assert all(f" {term} " in rows[specialty] for term in terms), specialty
 
 
+def test_website_example_lists_every_area_and_specialty_of_the_packs() -> None:
+    import json
+
+    from vagaxcore.core.config import load_pack
+
+    source = (REPO_ROOT / "site" / "areas.js").read_text(encoding="utf-8")
+    site = json.loads(source.split("AREAS = ", 1)[1].rstrip().removesuffix(";"))
+    packs = {
+        area["label"]: [specialty["label"] for specialty in area["specialties"]]
+        for path in sorted((REPO_ROOT / "packs").glob("*.yml"))
+        for area in load_pack(path.stem).get("areas", [])
+    }
+    assert set(site) == set(packs)
+    for area, labels in packs.items():
+        # The website may shorten a label ("Marca e identidade visual" is "Marca"), in the same order.
+        assert len(site[area]) == len(labels), area
+        assert all(label.startswith(name) for name, label in zip(site[area], labels, strict=True)), area
+
+
 def test_website_example_uses_only_terms_the_packs_know() -> None:
     import json
 

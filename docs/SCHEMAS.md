@@ -23,6 +23,11 @@ This document defines the versioned schemas (`schema_version: 1`) and official P
 ### Domain packs (`packs/<name>.yml`)
 
 - `areas` (optional list): each area defines a `key`, `label`, optional broad `queries` and `signals`, plus `specialties` with their own `key`, `label`, `tracks`, bilingual `queries` and optional `signals`. These describe search scope and ranking preferences, never candidate skills. The title decides whether a job belongs to the area. When the title is silent, the description needs two distinct area terms; the job then gets 5 area points and stays subject to `min_score`. Optional `other_roles` lists titles of other areas, which the description cannot override. CLI onboarding supports `--area` and `--specialty`; the web setup validates both against the selected pack.
+  - `not_area` (optional list of an area): expressions with the same words but from another profession, such as `segurança do trabalho`. They never count as evidence of the area.
+  - `needs_context` (optional mapping of an area): an ambiguous expression and the terms that must also appear in the posting for it to count, such as `"design engineer": [figma, ux]`.
+  - `specialty_signals` (optional list of a specialty): terms that tell specialties of the area apart but never prove the area, such as `selenium` for test automation.
+  - `generic_titles` (optional list of a specialty): titles that name only the area, such as `qa`. They count for that specialty when the title has nothing more specific, and the description can add another specialty.
+  - Labels can change. A specialty `key` must not: it is saved in `config.yml` as `selected_specialty`.
 - `synonyms` (`list[list[str]]`): interchangeable names of the **same** skill (`postgresql` / `postgres`). The first name is the one recorded when a resume is imported.
 - `skill_families` (`dict[str, list[str]]`, optional): umbrella skill mapped to its specific tools (`siem: [wazuh, splunk]`). Knowing a tool covers its umbrella, never a sibling tool.
 - `related_terms` (`list[list[str]]`, optional): terms of the same area. They only help decide whether a job is relevant and are never treated as evidence of a skill.
