@@ -91,7 +91,7 @@ sources:
   linkedin_public:
     enabled: true
     query_tiers: ["core"]
-    group_size: 3
+    group_size: 5
     locations: ["Belo Horizonte, MG"]
     posted_within_days: 7
     max_pages: 2

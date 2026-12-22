@@ -324,7 +324,12 @@ def fetch(
                 if consecutive >= max_blocks:
                     stats["stopped"] = "bloqueio"
                     break
-                sleep(backoff * consecutive)
+                wait = backoff * consecutive
+                if clock() - started + wait > budget:
+                    # The search is not done, so the next run starts from it.
+                    stats["stopped"] = "tempo"
+                    break
+                sleep(wait)
                 continue
             consecutive = 0
             stats["requests"] += 1

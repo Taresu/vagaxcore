@@ -550,7 +550,7 @@ def build_initial_files(
             "linkedin_public": {
                 "enabled": True,
                 "query_tiers": board_tiers,
-                "group_size": 3,
+                "group_size": _LINKEDIN_GROUP_SIZES.get(area or "", 3),
                 "locations": [loc_string] if loc_string else [],
                 "posted_within_days": 14 if only_internships else 7,
                 "max_pages": 2,
@@ -580,6 +580,9 @@ def build_initial_files(
     }
     return config, profile
 
+
+# Design has the most search terms. Three per search meant 15 minutes, mostly waiting for blocks.
+_LINKEDIN_GROUP_SIZES = {"design": 5}
 
 # What the form decides. Everything else in config.yml may have been written by hand.
 _FORM_PROFILE = frozenset({"selected_area", "selected_specialty"})
@@ -626,6 +629,7 @@ def keep_manual_settings(config: dict[str, Any], previous: dict[str, Any], *, so
     if same_state and old_place.get("state_cities"):
         new_place["state_cities"] = old_place["state_cities"]
 
+    same_area = section(previous, "profile").get("selected_area") == config["profile"].get("selected_area")
     for name, options in section(previous, "sources").items():
         if name not in config["sources"]:
             config["sources"][name] = options
@@ -633,6 +637,8 @@ def keep_manual_settings(config: dict[str, Any], previous: dict[str, Any], *, so
             for key, value in options.items():
                 if key in _FORM_SOURCES or (key == "enabled" and sources_chosen) or (key == "locations" and not same_city):
                     continue
+                if key == "group_size" and not same_area and value in (3, *_LINKEDIN_GROUP_SIZES.values()):
+                    continue  # The suggestion of the previous area.
                 if manual(key, value):
                     config["sources"][name][key] = value
 
