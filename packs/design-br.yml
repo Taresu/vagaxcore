@@ -42,8 +42,9 @@ areas:
       - key: ux_ui
         label: UX/UI e produto
         tracks: [ux_ui]
-        signals: [ux, ui, ux/ui, ui/ux, "product design"]
-        queries: ["ux ui designer", "ux/ui designer", "ux designer", "ui designer", "product designer", "designer de produto", "design engineer"]
+        signals: [ux, ui, ux/ui, ui/ux, "product design", "design engineer"]
+        # Every search costs time and blocks. Terms that bring nothing new belong in signals.
+        queries: ["ux/ui designer", "ux designer", "ui designer", "product designer", "designer de produto"]
       - key: graphic_visual
         label: Gráfico e visual
         tracks: [graphic_visual]
@@ -51,8 +52,8 @@ areas:
       - key: branding
         label: Marca e identidade visual
         tracks: [branding]
-        signals: [branding, "identidade visual", "diretora de arte"]
-        queries: ["brand designer", "designer de marca", {pt: "diretor de arte", en: "art director"}]
+        signals: [branding, "identidade visual", "diretora de arte", "brand designer", "designer de marca"]
+        queries: [{pt: "diretor de arte", en: "art director"}]
       - key: motion_3d
         label: "Motion, vídeo e 3D"
         tracks: [motion_3d]
@@ -66,8 +67,8 @@ areas:
       - key: ux_research
         label: Pesquisa UX e design de serviços
         tracks: [ux_research]
-        signals: ["ux research", "pesquisa com usuários", "service design"]
-        queries: ["ux researcher", "pesquisador ux", "service designer", "ux writer"]
+        signals: ["ux research", "pesquisa com usuários", "service design", "pesquisador ux"]
+        queries: ["ux researcher", "service designer", "ux writer"]
 
 # Interchangeable names of the same skill. Related but different tools belong in skill_families.
 synonyms:

@@ -5,6 +5,7 @@ Slow and needs the network, so it only runs with VAGAXCORE_E2E=1 (CI runs it on 
 from __future__ import annotations
 
 import hashlib
+import http.client
 import importlib.util
 import json
 import os
@@ -244,7 +245,7 @@ def _get(port: int, path: str, method: str = "GET") -> dict | None:
     try:
         with urllib.request.urlopen(request, timeout=5) as response:  # noqa: S310
             return json.loads(response.read())
-    except OSError:
+    except (OSError, http.client.HTTPException):  # A restarting server can also cut an answer in half.
         return None
 
 
