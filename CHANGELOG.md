@@ -8,21 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- The launchers open the browser when the server is ready, on the port it really uses, instead of after a fixed 2 seconds.
-
-### Fixed
-
-- Saving the settings page keeps what was written by hand in `config.yml`, such as `check_updates: false`, `max_days` and source limits.
-- A collection and an update can no longer start at the same time, and scores are not recalculated in the middle of a collection.
-- Updating a Python package install goes back to the previous version when the new one fails. The same or an older version is never installed.
-- When an update fails and the dependencies cannot be restored either, the message says that the files are back and what to do.
-- `iniciar-windows.bat` shows an error for every failure code, works from network folders and says when the update file is missing.
-- More than 300 skills are refused with a message instead of being cut at 100 in silence.
-- Requests with unexpected JSON get a clear answer instead of a server error.
+- The READMEs explain that the Fit follows fixed rules without AI, how the update checks the downloaded file, and the first-run warnings of Windows and macOS.
 
 ### Security
 
-- The local server refuses changes requested by other sites on the same machine and blocks embedded objects and changed base addresses.
 - Reading the work model and hidden HTML of a posting no longer slows down sharply on text full of unfinished links or tags.
 
 ## [0.6.2] - 2026-12-21
