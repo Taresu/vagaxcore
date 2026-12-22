@@ -67,9 +67,9 @@ _BETWEEN = re.compile(
 
 # Each pattern also accepts an unfinished link or tag, which ``_replace_closed`` puts back. Without
 # that, a posting full of "<" or "[" is read again to the end from every one of them.
-_MARKDOWN_LINK = re.compile(r"!?\[[^\]]*(?:\]\([^)]*(?P<closed>\))?|\]|\Z)")
-_BLOCK_TAG = re.compile(r"<(?:/?(?:p|li|ul|ol|div|h\d|tr)\b[^>]*|br\s*/?)(?:(?P<closed>>)|\Z)", re.I)
-_ANY_TAG = re.compile(r"<[^>]+(?:(?P<closed>>)|\Z)")
+_MARKDOWN_LINK = re.compile(r"!?\[[^\]]*(?:\](?:\([^)]*(?P<closed>\))?)?)?")
+_BLOCK_TAG = re.compile(r"<(?:/?(?:p|li|ul|ol|div|h\d|tr)\b[^>]*|br\s*/?)(?P<closed>>)?", re.I)
+_ANY_TAG = re.compile(r"<(?:[^>]+(?P<closed>>)?)?")
 
 AUTOMATIC_REMOTE_SOURCES = frozenset({"Indeed BR", "Glassdoor", "Catho"})
 
