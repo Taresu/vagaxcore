@@ -8,45 +8,45 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [0.7.0] - 2026-12-22
 
-### Added
+### Adicionado
 
-- The requirements part of the Fit now tells a requirement from a plus. What a posting marks as "diferencial", "desejável" or "nice to have" counts half, and the Raio-X lists it apart. Mercado ranks what to study by requirements first and shows how many postings ask for the term only as a plus. Whatever is not clearly marked counts as before.
+- A parte de requisitos do Fit agora separa o que é obrigatório do que é diferencial. O que o anúncio marca como "diferencial", "desejável" ou "nice to have" conta metade, e o Raio-X mostra à parte. O Mercado ordena o que estudar primeiro pelos requisitos e mostra em quantas vagas o termo é só um diferencial. O que não está claramente marcado conta como antes.
 
-### Changed
+### Modificado
 
-- The READMEs explain that the Fit follows fixed rules without AI, how the update checks the downloaded file, and the first-run warnings of Windows and macOS.
-- Clearer specialty names: "Motion, vídeo e 3D", "Blue Team / SOC", "Red Team / Pentest" and "Linux, servidores e banco de dados". A specialty already saved keeps working.
-- The launchers open the browser when the server is ready, on the port it really uses, instead of after a fixed 2 seconds.
-- Design collections are faster: fewer repeated searches, and more terms in each LinkedIn search. A `config.yml` saved by an earlier version keeps `group_size: 3`; set it to `5` under `sources.linkedin_public` to get the shorter collection.
+- Os READMEs explicam que o Fit segue regras fixas, sem IA, como a atualização confere o arquivo baixado e os avisos do Windows e do macOS na primeira abertura.
+- Nomes de especialidades mais claros: "Motion, vídeo e 3D", "Blue Team / SOC", "Red Team / Pentest" e "Linux, servidores e banco de dados". A especialidade já salva continua funcionando.
+- Os iniciadores abrem o navegador quando o servidor está pronto, na porta que ele realmente usa, e não mais depois de 2 segundos fixos.
+- A coleta de Design ficou mais rápida: menos buscas repetidas e mais termos em cada busca no LinkedIn. Um `config.yml` salvo por uma versão anterior mantém `group_size: 3`; para ter a coleta mais curta, troque para `5` em `sources.linkedin_public`.
 
-### Fixed
+### Corrigido
 
-- The age of a company ("há 20 anos no mercado") no longer lowers a junior posting, "PL/SQL" is no longer read as "pleno", and an explicit level in the title wins over "consultor".
-- Skills match whole words: "scala" is no longer found in "escalabilidade". "React e React Native" counts both.
-- "Desenvolvedor III" counts as senior, and "Analista de Gerência de Redes" is no longer a management role.
-- A posting without details because of a network failure is tried again after 6 hours instead of 7 days, and an interrupted collection keeps the details already read.
-- Recalculating scores keeps the state of the sources from the last collection.
-- Text between "<" and ">" that is not a tag, as in "< 2 anos ou > 1 projeto", is shown again.
-- The Security area finds "Cyber Segurança", "Segurança Ofensiva", "Redes e Segurança" and vulnerability roles, and no longer takes workplace, food, property or road safety for information security.
-- The Design area finds plurals such as "Editor de Vídeos", and no longer takes mechanical, electronic or interior design for UX/UI. "Design Engineer" counts only when the posting also mentions a digital design term.
-- In QA, titles that only say "QA" or "Analista de Testes" count for "Testes manuais e funcionais", formerly "Geral", and also for "Automação" when the description asks for test automation. "Analista de Testes Automatizados" counts only for "Automação".
-- Database administrators are found in Infra e cloud, and TOTVS, Protheus and ADVPL roles in "SAP e ERP".
-- The example on the website lists "Pesquisa UX" too, and a test compares it with the packs.
-- Saving the settings page keeps what was written by hand in `config.yml`, such as `check_updates: false`, `max_days` and source limits.
-- A collection and an update can no longer start at the same time, and scores are not recalculated in the middle of a collection.
-- Updating a Python package install goes back to the previous version when the new one fails. The same or an older version is never installed.
-- When an update fails and the dependencies cannot be restored either, the message says that the files are back and what to do.
-- `iniciar-windows.bat` shows an error for every failure code, works from network folders and says when the update file is missing.
-- More than 300 skills are refused with a message instead of being cut at 100 in silence.
-- Requests with unexpected JSON get a clear answer instead of a server error.
-- Waiting after a LinkedIn block no longer goes past the time limit of the source.
+- O tempo de existência da empresa ("há 20 anos no mercado") não prejudica mais uma vaga júnior, "PL/SQL" não é mais lido como "pleno", e um nível explícito no título vale mais que "consultor".
+- As habilidades são comparadas por palavras inteiras: "scala" não é mais encontrada em "escalabilidade". "React e React Native" conta as duas.
+- "Desenvolvedor III" conta como sênior, e "Analista de Gerência de Redes" não é mais tratado como cargo de gestão.
+- Uma vaga que ficou sem detalhes por falha de rede é tentada de novo depois de 6 horas, e não de 7 dias, e uma coleta interrompida guarda os detalhes já lidos.
+- Recalcular as notas mantém o estado das fontes da última coleta.
+- O texto entre "<" e ">" que não é uma tag, como em "< 2 anos ou > 1 projeto", volta a aparecer.
+- A área de Segurança encontra "Cyber Segurança", "Segurança Ofensiva", "Redes e Segurança" e cargos de vulnerabilidades, e não confunde mais segurança do trabalho, alimentar, patrimonial ou viária com segurança da informação.
+- A área de Design encontra plurais como "Editor de Vídeos" e não confunde mais design mecânico, eletrônico ou de interiores com UX/UI. "Design Engineer" só conta quando o anúncio também cita um termo de design digital.
+- Em QA, títulos que dizem só "QA" ou "Analista de Testes" contam para "Testes manuais e funcionais", antes chamada "Geral", e também para "Automação" quando a descrição pede automação de testes. "Analista de Testes Automatizados" conta só para "Automação".
+- Vagas de administração de banco de dados (DBA) são encontradas em Infra e cloud, e as de TOTVS, Protheus e ADVPL em "SAP e ERP".
+- O exemplo do site também mostra "Pesquisa UX", e um teste compara o site com os pacotes.
+- Salvar a tela Configurar mantém o que foi escrito à mão no `config.yml`, como `check_updates: false`, `max_days` e os limites das fontes.
+- Uma coleta e uma atualização não começam mais ao mesmo tempo, e as notas não são recalculadas no meio de uma coleta.
+- Na instalação como pacote Python, a atualização volta para a versão anterior quando a nova falha. A mesma versão ou uma mais antiga nunca é instalada.
+- Quando uma atualização falha e as dependências também não podem ser restauradas, a mensagem diz que os arquivos voltaram e o que fazer.
+- O `iniciar-windows.bat` mostra erro para qualquer código de falha, funciona em pastas de rede e avisa quando falta o arquivo da atualização.
+- Mais de 300 habilidades são recusadas com uma mensagem, em vez de cortadas em 100 sem aviso.
+- Pedidos com JSON inesperado recebem uma resposta clara, e não um erro do servidor.
+- A espera depois de um bloqueio do LinkedIn não passa mais do limite de tempo da fonte.
 
-### Security
+### Segurança
 
-- Instructions aimed at AI tools are also found when split by tags, written as entities or without accents. More ways of hiding text are recognized, and company and location are cleaned too.
-- Postings are cleaned before duplicates are merged, so hidden text no longer makes a copy win.
-- Reading the work model and hidden HTML of a posting no longer slows down sharply on text full of unfinished links or tags.
-- The local server refuses changes requested by other sites on the same machine and blocks embedded objects and changed base addresses.
+- Instruções dirigidas a ferramentas de IA também são encontradas quando estão divididas por tags, escritas como entidades HTML ou sem acentos. Mais formas de esconder texto são reconhecidas, e a empresa e o local da vaga também são limpos.
+- Os anúncios são limpos antes de juntar os duplicados, para que um texto escondido não faça uma cópia ser a escolhida.
+- Ler a modalidade e o HTML escondido de um anúncio não fica mais muito lento em textos cheios de links ou tags incompletos.
+- O servidor local recusa alterações pedidas por outros sites da mesma máquina e bloqueia objetos incorporados e a troca do endereço base da página.
 
 ## [0.6.2] - 2026-12-21
 
