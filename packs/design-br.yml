@@ -54,7 +54,7 @@ areas:
         signals: [branding, "identidade visual", "diretora de arte"]
         queries: ["brand designer", "designer de marca", {pt: "diretor de arte", en: "art director"}]
       - key: motion_3d
-        label: Vídeo e 3D
+        label: "Motion, vídeo e 3D"
         tracks: [motion_3d]
         signals: [motion, "3d", animação, "editora de vídeo"]
         queries: ["motion designer", {pt: "editor de vídeo", en: "video editor"}, {pt: "designer 3d", en: "3d designer"}]

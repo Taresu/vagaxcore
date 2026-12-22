@@ -11,6 +11,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The Security area finds "Cyber Segurança", "Segurança Ofensiva", "Redes e Segurança" and vulnerability roles, and no longer takes workplace, food, property or road safety for information security.
 - The Design area finds plurals such as "Editor de Vídeos", and no longer takes mechanical, electronic or interior design for UX/UI. "Design Engineer" counts only when the posting also mentions a digital design term.
 
+- In QA, titles that only say "QA" or "Analista de Testes" count for "Testes manuais e funcionais", formerly "Geral", and also for "Automação" when the description asks for test automation. "Analista de Testes Automatizados" counts only for "Automação".
+- Database administrators are found in Infra e cloud, and TOTVS, Protheus and ADVPL roles in "SAP e ERP".
+- The example on the website lists "Pesquisa UX" too, and a test compares it with the packs.
+
+### Changed
+
+- Clearer specialty names: "Motion, vídeo e 3D", "Blue Team / SOC", "Red Team / Pentest" and "Linux, servidores e banco de dados". A specialty already saved keeps working.
+
 ### Security
 
 - Reading the work model and hidden HTML of a posting no longer slows down sharply on text full of unfinished links or tags.

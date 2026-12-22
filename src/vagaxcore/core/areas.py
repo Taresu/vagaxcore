@@ -153,16 +153,31 @@ def area_evidence(job: dict[str, Any], area: dict[str, Any]) -> list[str]:
 
 
 def specialty_matches(job: dict[str, Any], area: dict[str, Any]) -> set[str]:
-    """Prefer role evidence in the title to incidental requirements in the body."""
-    for text in _without_namesakes(job, area):
-        matches = [(s["key"], term) for s in area.get("specialties", []) for term in _matches(text, _terms(s))]
-        if matches:
-            # "UX researcher" is not evidence of a UX/UI designer specialization.
-            return {
-                key for key, term in matches
-                if not any(
-                    other != key and len(_fold(longer)) > len(_fold(term)) and _matches(longer, [term])
-                    for other, longer in matches
-                )
-            }
-    return set()
+    """Prefer role evidence in the title to incidental requirements in the body.
+
+    ``specialty_signals`` tell specialties apart but never prove the area: Selenium is not QA by itself.
+    ``generic_titles`` name the area alone ("Analista de QA"). They count for their own specialty
+    when the title says nothing more specific, and then the description can add another one.
+    """
+    specialties = area.get("specialties", [])
+
+    def named(text: str, *, skip_generic: bool) -> set[str]:
+        matches = []
+        for specialty in specialties:
+            generic = {_fold(term) for term in specialty.get("generic_titles", [])} if skip_generic else set()
+            terms = [t for t in _terms(specialty) + list(specialty.get("specialty_signals", [])) if _fold(t) not in generic]
+            matches += [(specialty["key"], term) for term in _matches(text, terms)]
+        # "UX researcher" is not evidence of a UX/UI designer specialization.
+        return {
+            key for key, term in matches
+            if not any(
+                other != key and len(_fold(longer)) > len(_fold(term)) and _matches(longer, [term])
+                for other, longer in matches
+            )
+        }
+
+    title, body = _without_namesakes(job, area)
+    if found := named(title, skip_generic=True):
+        return found
+    generic = {s["key"] for s in specialties if _matches(title, s.get("generic_titles", []))}
+    return generic | named(body, skip_generic=bool(generic))

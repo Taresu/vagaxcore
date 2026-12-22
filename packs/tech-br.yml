@@ -23,7 +23,7 @@ areas:
       - {key: cloud, label: Cloud, tracks: [cloud_devops], queries: ["cloud engineer", "analista cloud", "engenheiro cloud", "engenheira cloud"]}
       - {key: sre, label: SRE, tracks: [cloud_devops], signals: [sre], queries: ["site reliability engineer", sre]}
       - {key: networks, label: Redes, tracks: [cloud_devops], queries: [{pt: "analista de redes", en: "network engineer"}, "administrador de redes"]}
-      - {key: servers, label: Servidores, tracks: [cloud_devops], queries: [{pt: "administrador de sistemas", en: "system administrator"}, sysadmin, "analista de infraestrutura"]}
+      - {key: servers, label: "Linux, servidores e banco de dados", tracks: [cloud_devops], signals: ["administrador de servidores", "analista de banco de dados", "analista de bancos de dados", "administração de banco de dados", "administradora de banco de dados"], queries: [{pt: "administrador de sistemas", en: "system administrator"}, sysadmin, "analista de infraestrutura", {pt: "administrador de banco de dados", en: "database administrator"}, DBA]}
       - {key: devsecops, label: DevSecOps, tracks: [security, cloud_devops], signals: [devsecops], queries: [devsecops]}
   - key: programming
     label: Programação
@@ -35,15 +35,16 @@ areas:
       - {key: frontend, label: Frontend, tracks: [frontend], signals: [frontend, front-end], queries: [frontend, front-end]}
       - {key: fullstack, label: Fullstack, tracks: [fullstack], signals: [fullstack, full-stack], queries: [fullstack, full-stack]}
       - {key: mobile, label: Mobile, tracks: [mobile], signals: [mobile, android, ios], queries: ["desenvolvedor mobile", "mobile developer", "android developer", "ios developer"]}
-      - {key: sap, label: SAP e ERP, tracks: [backend], signals: [sap, abap], queries: ["desenvolvedor SAP", "consultor SAP", "consultora SAP", "ABAP developer"]}
+      - {key: sap, label: SAP e ERP, tracks: [backend], signals: [sap, abap, "consultora TOTVS", "consultor Protheus", "consultora Protheus", "analista Protheus", "analista TOTVS"], specialty_signals: [totvs, protheus, advpl, tlpp], queries: ["desenvolvedor SAP", "consultor SAP", "consultora SAP", "ABAP developer", "desenvolvedor Protheus", "consultor TOTVS"]}
   - key: qa
     label: QA
     tracks: [qa]
     signals: [qa, "quality assurance", "qualidade de software", "testes de software"]
     other_roles: *dev_roles
     specialties:
-      - {key: general, label: Geral, tracks: [qa], queries: [{pt: "analista de testes", en: "QA analyst"}, "quality assurance"]}
-      - {key: automation, label: Automação, tracks: [qa], signals: [sdet, "automação de testes", "qa automation"], queries: ["qa automation", "automação de testes", sdet]}
+      # A title that only says "QA" is counted here; the description can add another specialty.
+      - {key: general, label: Testes manuais e funcionais, tracks: [qa], generic_titles: [qa, "QA analyst", "analista de testes", "quality assurance", "qualidade de software", "testes de software"], specialty_signals: ["teste manual", "testes funcionais", "testador manual", "qa manual"], queries: [{pt: "analista de testes", en: "QA analyst"}, "quality assurance"]}
+      - {key: automation, label: Automação, tracks: [qa], signals: [sdet, "automação de testes", "qa automation"], specialty_signals: ["teste automatizado", "qa automação", "qa (automação)", "qa de automação", "automação de qa", "test automation", "automatizador de testes", selenium, cypress, playwright, appium, "robot framework"], queries: ["qa automation", "automação de testes", sdet]}
   - key: security
     label: Segurança
     tracks: [security]
@@ -66,8 +67,8 @@ areas:
     other_roles: *dev_roles
     specialties:
       - {key: appsec, label: AppSec, tracks: [security], signals: [appsec, "application security"], queries: [appsec, "application security", "segurança de aplicações"]}
-      - {key: blue_team, label: Blue Team, tracks: [security], signals: [soc, siem, "blue team"], queries: ["analista SOC", "SOC analyst", "blue team", "analista de segurança"]}
-      - {key: red_team, label: Red Team, tracks: [security], signals: [pentest, "red team", "segurança ofensiva", "offensive security"], queries: [pentest, "red team", "penetration tester"]}
+      - {key: blue_team, label: Blue Team / SOC, tracks: [security], signals: [soc, siem, "blue team"], queries: ["analista SOC", "SOC analyst", "blue team", "analista de segurança"]}
+      - {key: red_team, label: Red Team / Pentest, tracks: [security], signals: [pentest, "red team", "segurança ofensiva", "offensive security"], queries: [pentest, "red team", "penetration tester"]}
       - {key: grc, label: GRC, tracks: [security], signals: [grc, "governança de segurança"], queries: [grc, "governança de segurança", "riscos de segurança"]}
       - {key: identity, label: Identidade e acesso, tracks: [security], signals: [iam, pam, "gestão de identidades"], queries: ["analista IAM", "identity engineer", "gestão de identidades", "analista PAM"]}
       - {key: devsecops, label: DevSecOps, tracks: [security, cloud_devops], signals: [devsecops], queries: [devsecops]}

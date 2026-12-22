@@ -2,14 +2,15 @@
 export const ALIASES = {
   'Programação': 'dev', 'Segurança': 'cyber', 'QA': 'testes',
   'Engenharia': 'de dados', 'Ciência': 'de dados', 'IA generativa': 'GenAI',
-  'Mobile': 'apps', 'SAP': 'ERP', 'SRE': 'operações', 'Redes': 'networking', 'Servidores': 'sysadmin',
-  'AppSec': 'aplicações', 'Blue Team': 'defesa', 'Red Team': 'ataque', 'GRC': 'compliance', 'Identidade': 'IAM',
-  'Automação': 'SDET',
-  'UX/UI': 'produto', 'Marca': 'branding', 'Vídeo e 3D': 'motion', 'Redes sociais': 'social media',
+  'Mobile': 'apps', 'SAP': 'ERP e TOTVS', 'SRE': 'operações', 'Redes': 'networking', 'Linux': 'servidores',
+  'AppSec': 'aplicações', 'Blue Team': 'SOC', 'Red Team': 'pentest', 'GRC': 'compliance', 'Identidade': 'IAM',
+  'Testes': 'manuais', 'Automação': 'SDET',
+  'UX/UI': 'produto', 'Marca': 'branding', 'Redes sociais': 'social media',
+  'Motion': 'vídeo e 3D', 'Pesquisa UX': 'serviços',
 };
 
 // Areas, specialties and six terms that recur in their open jobs on Gupy (counted on
-// 2026-12-21). Plain JSON after the "=", so that a test can check every term against packs/.
+// 2026-12-22). Plain JSON after the "=", so that a test can check every term against packs/.
 export const AREAS = {
   "Dados e IA": {
     "Análise e BI": ["SQL", "Power BI", "Python", "Excel", "DAX", "ETL"],
@@ -22,15 +23,16 @@ export const AREAS = {
     "UX/UI": ["Figma", "Usabilidade", "Sketch", "Adobe XD", "HTML", "CSS"],
     "Gráfico": ["Photoshop", "Illustrator", "InDesign", "Figma", "Tipografia", "Premiere"],
     "Marca": ["Branding", "Photoshop", "InDesign", "Figma", "Storytelling", "Copywriting"],
-    "Vídeo e 3D": ["Premiere", "After Effects", "Photoshop", "3D", "Illustrator", "Blender"],
-    "Redes sociais": ["Canva", "Storytelling", "Copywriting", "Branding", "Photoshop", "Premiere"]
+    "Motion": ["Premiere", "After Effects", "Photoshop", "3D", "Illustrator", "Blender"],
+    "Redes sociais": ["Canva", "Storytelling", "Copywriting", "Branding", "Photoshop", "Premiere"],
+    "Pesquisa UX": ["Usabilidade", "Figma", "Acessibilidade", "Design system", "Design thinking", "Service design"]
   },
   "Infra e cloud": {
     "DevOps": ["CI/CD", "Kubernetes", "Terraform", "AWS", "Python", "Docker"],
     "Cloud": ["AWS", "Azure", "Terraform", "CI/CD", "Kubernetes", "GCP"],
     "SRE": ["Kubernetes", "CI/CD", "AWS", "Linux", "Terraform", "Grafana"],
     "Redes": ["Cisco", "Fortinet", "VPN", "TCP/IP", "Firewall", "DNS"],
-    "Servidores": ["Windows", "Linux", "Azure", "DNS", "VMware", "DHCP"],
+    "Linux": ["Windows", "Linux", "Azure", "DNS", "VMware", "DHCP"],
     "DevSecOps": ["CI/CD", "IAM", "SAST", "Python", "Kubernetes", "OWASP"]
   },
   "Programação": {
@@ -41,7 +43,7 @@ export const AREAS = {
     "SAP": ["SAP", "ABAP", "ITIL", "SQL", "Excel", "Power BI"]
   },
   "QA": {
-    "Geral": ["SQL", "Postman", "CI/CD", "Java", "Jenkins", "Git"],
+    "Testes": ["SQL", "Postman", "CI/CD", "Java", "Jenkins", "Git"],
     "Automação": ["Java", "Selenium", "Appium", "Jira", "Cucumber", "BDD"]
   },
   "Segurança": {
