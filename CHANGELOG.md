@@ -6,22 +6,47 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Fixed
+## [0.7.0] - 2026-12-22
 
-- The Security area finds "Cyber Segurança", "Segurança Ofensiva", "Redes e Segurança" and vulnerability roles, and no longer takes workplace, food, property or road safety for information security.
-- The Design area finds plurals such as "Editor de Vídeos", and no longer takes mechanical, electronic or interior design for UX/UI. "Design Engineer" counts only when the posting also mentions a digital design term.
-- In QA, titles that only say "QA" or "Analista de Testes" count for "Testes manuais e funcionais", formerly "Geral", and also for "Automação" when the description asks for test automation. "Analista de Testes Automatizados" counts only for "Automação".
-- Database administrators are found in Infra e cloud, and TOTVS, Protheus and ADVPL roles in "SAP e ERP".
-- The example on the website lists "Pesquisa UX" too, and a test compares it with the packs.
+### Added
+
+- The requirements part of the Fit now tells a requirement from a plus. What a posting marks as "diferencial", "desejável" or "nice to have" counts half, and the Raio-X lists it apart. Mercado ranks what to study by requirements first and shows how many postings ask for the term only as a plus. Whatever is not clearly marked counts as before.
 
 ### Changed
 
 - The READMEs explain that the Fit follows fixed rules without AI, how the update checks the downloaded file, and the first-run warnings of Windows and macOS.
 - Clearer specialty names: "Motion, vídeo e 3D", "Blue Team / SOC", "Red Team / Pentest" and "Linux, servidores e banco de dados". A specialty already saved keeps working.
+- The launchers open the browser when the server is ready, on the port it really uses, instead of after a fixed 2 seconds.
+- Design collections are faster: fewer repeated searches, and more terms in each LinkedIn search. A `config.yml` saved by an earlier version keeps `group_size: 3`; set it to `5` under `sources.linkedin_public` to get the shorter collection.
+
+### Fixed
+
+- The age of a company ("há 20 anos no mercado") no longer lowers a junior posting, "PL/SQL" is no longer read as "pleno", and an explicit level in the title wins over "consultor".
+- Skills match whole words: "scala" is no longer found in "escalabilidade". "React e React Native" counts both.
+- "Desenvolvedor III" counts as senior, and "Analista de Gerência de Redes" is no longer a management role.
+- A posting without details because of a network failure is tried again after 6 hours instead of 7 days, and an interrupted collection keeps the details already read.
+- Recalculating scores keeps the state of the sources from the last collection.
+- Text between "<" and ">" that is not a tag, as in "< 2 anos ou > 1 projeto", is shown again.
+- The Security area finds "Cyber Segurança", "Segurança Ofensiva", "Redes e Segurança" and vulnerability roles, and no longer takes workplace, food, property or road safety for information security.
+- The Design area finds plurals such as "Editor de Vídeos", and no longer takes mechanical, electronic or interior design for UX/UI. "Design Engineer" counts only when the posting also mentions a digital design term.
+- In QA, titles that only say "QA" or "Analista de Testes" count for "Testes manuais e funcionais", formerly "Geral", and also for "Automação" when the description asks for test automation. "Analista de Testes Automatizados" counts only for "Automação".
+- Database administrators are found in Infra e cloud, and TOTVS, Protheus and ADVPL roles in "SAP e ERP".
+- The example on the website lists "Pesquisa UX" too, and a test compares it with the packs.
+- Saving the settings page keeps what was written by hand in `config.yml`, such as `check_updates: false`, `max_days` and source limits.
+- A collection and an update can no longer start at the same time, and scores are not recalculated in the middle of a collection.
+- Updating a Python package install goes back to the previous version when the new one fails. The same or an older version is never installed.
+- When an update fails and the dependencies cannot be restored either, the message says that the files are back and what to do.
+- `iniciar-windows.bat` shows an error for every failure code, works from network folders and says when the update file is missing.
+- More than 300 skills are refused with a message instead of being cut at 100 in silence.
+- Requests with unexpected JSON get a clear answer instead of a server error.
+- Waiting after a LinkedIn block no longer goes past the time limit of the source.
 
 ### Security
 
+- Instructions aimed at AI tools are also found when split by tags, written as entities or without accents. More ways of hiding text are recognized, and company and location are cleaned too.
+- Postings are cleaned before duplicates are merged, so hidden text no longer makes a copy win.
 - Reading the work model and hidden HTML of a posting no longer slows down sharply on text full of unfinished links or tags.
+- The local server refuses changes requested by other sites on the same machine and blocks embedded objects and changed base addresses.
 
 ## [0.6.2] - 2026-12-21
 
