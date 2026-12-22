@@ -123,17 +123,27 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         expect(suggestion).to_be_visible()
         page.screenshot(path=shots / "1-area-sugerida.png")
 
+        # The bar offers to save from the top of the page, far from the button at the end of the form.
+        bar = page.locator("#save-bar")
+        expect(bar).to_be_hidden()
         area.select_option(label="Design")
+        expect(bar).to_be_visible()
+        expect(area).to_be_in_viewport()
+        page.screenshot(path=shots / "2-barra-salvar.png")
         # The test must not depend on job sites: the collection below reads only the job added by hand.
         for source in page.locator('input[name="enabled_sources"]').all():
             source.set_checked(False)
         save = page.locator("#btn-save-setup")
         save.scroll_into_view_if_needed()
         expect(save).to_be_in_viewport()
-        page.screenshot(path=shots / "2-botao-salvar.png")
-        save.click()
+        expect(bar).to_be_hidden()
+        page.screenshot(path=shots / "3-botao-salvar.png")
+        page.evaluate("window.scrollTo(0, 0)")
+        bar.get_by_role("button", name="Salvar preferências").click()
         expect(page.locator("#setup-result")).to_contain_text("Perfil salvo (3 competências)")
-        page.screenshot(path=shots / "3-perfil-salvo.png")
+        expect(page.locator("#setup-result")).to_be_in_viewport()
+        expect(bar).to_be_hidden()
+        page.screenshot(path=shots / "4-perfil-salvo.png")
 
         config = yaml.safe_load((project / "data" / "config.yml").read_text(encoding="utf-8"))
         assert config["pack"] == "design-br"
@@ -145,19 +155,39 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         expect(suggestion).to_have_count(0)
         area.scroll_into_view_if_needed()
         expect(area).to_be_in_viewport()
-        page.screenshot(path=shots / "4-depois-do-f5.png")
+        page.screenshot(path=shots / "5-depois-do-f5.png")
+
+        # The file watcher looks every 2 seconds: saving must not pass for a finished collection.
+        page.wait_for_timeout(5_000)
+        page.goto(f"{url}/vagas")
+        expect(page.locator(".tab-status")).to_contain_text("aguardando coleta")
+        page.screenshot(path=shots / "6-vagas-vazia.png")
+        page.locator("#btn-run-empty").click()
+        run_status = page.locator("#run-status-msg")
+        expect(run_status).to_contain_text("As fontes não trouxeram nenhuma vaga", timeout=60_000)
+        page.screenshot(path=shots / "7-busca-sem-vagas.png")
 
         added = page.request.post(f"{url}/api/jobs/manual", data={
             "title": "Designer Gráfico Júnior", "company": "Empresa Exemplo", "location": "Curitiba, PR",
             "description": "Criação de peças em Figma, ilustração e design gráfico.",
         })
         assert added.status == 201, added.text()
+        page.goto(f"{url}/configurar")
         page.locator("#btn-run-from-setup").click()
         expect(page.locator("#setup-run-status")).to_contain_text("Coleta concluída: 1 vagas", timeout=60_000)
 
-        page.goto(f"{url}/vagas")
+        see_jobs = page.get_by_role("link", name="Ver vagas")
+        expect(see_jobs).to_be_in_viewport()
+        page.screenshot(path=shots / "8-ver-vagas.png")
+        see_jobs.click()
         expect(page.get_by_text("Designer Gráfico Júnior").first).to_be_visible()
-        page.screenshot(path=shots / "5-vagas.png")
+        page.screenshot(path=shots / "9-vagas.png")
+
+        page.set_viewport_size({"width": 390, "height": 780})
+        page.goto(f"{url}/configurar")
+        area.select_option(label="QA")
+        expect(bar).to_be_in_viewport()
+        page.screenshot(path=shots / "10-celular.png")
         browser.close()
 
     assert errors == []
