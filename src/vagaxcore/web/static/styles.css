@@ -812,6 +812,41 @@ th {
   }
 }
 
+.save-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(59px + env(safe-area-inset-bottom));
+  z-index: 800;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--accent);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+}
+
+.save-bar[hidden] {
+  display: none;
+}
+
+.has-save-bar .toast {
+  bottom: 150px;
+}
+
+@media (min-width: 1024px) {
+  .save-bar {
+    bottom: 0;
+  }
+  .has-save-bar .toast {
+    bottom: 76px;
+  }
+}
+
 .setup-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

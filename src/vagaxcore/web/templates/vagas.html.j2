@@ -153,7 +153,16 @@
         </div>
       </article>
       {% else %}
-      <div class="empty-state">Nenhuma vaga disponível. Execute <code>vxcore run</code> para iniciar a coleta.</div>
+      <div class="empty-state">
+        <p><strong>Nenhuma vaga disponível.</strong></p>
+        {% if is_local_desktop %}
+        <p>Clique no botão abaixo para buscar vagas nas fontes públicas configuradas (100% local, sem login).</p>
+        <p style="margin-top:12px"><button type="button" class="btn btn-primary" id="btn-run-empty">Buscar vagas agora</button></p>
+        <p id="run-status-msg" class="subtitle" role="status" aria-live="polite" hidden></p>
+        {% else %}
+        <p>Execute <code>vxcore run</code> no computador para iniciar a coleta.</p>
+        {% endif %}
+      </div>
       {% endfor %}
     </section>
   </main>
@@ -253,6 +262,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/static/job_priority.js"></script>
+  <script src="/static/collect.js"></script>
   <script>
     const inputs = ['f-q', 'f-source', 'f-track', 'f-modality', 'f-min', 'f-level', 'f-sort'].map((id) => document.getElementById(id));
     function sortCards(mode) {

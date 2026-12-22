@@ -298,6 +298,10 @@
     </section>
   </main>
 
+  <div class="save-bar" id="save-bar" role="region" aria-label="Alterações não salvas" hidden>
+    <span>Você tem alterações não salvas.</span>
+    <button type="submit" class="btn btn-primary" form="setup-form">Salvar preferências</button>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script id="packs-meta" type="application/json">{{ packs_meta | tojson }}</script>
   <script>
@@ -414,6 +418,30 @@
       syncScopeTracks();
     });
     specialtySelect.addEventListener('change', syncScopeTracks);
+
+    // The save button is far below the area: while there is something to save, keep one in sight.
+    const saveBar = document.getElementById('save-bar');
+    let hasUnsavedChanges = false;
+    let changeCount = 0;  // Tells whether something changed while a save was on its way.
+    let saveButtonInView = false;
+    function updateSaveBar() {
+      saveBar.hidden = !hasUnsavedChanges || saveButtonInView;
+      document.body.classList.toggle('has-save-bar', !saveBar.hidden);
+    }
+    function setUnsavedChanges(value) {
+      hasUnsavedChanges = value;
+      if (value) changeCount += 1;
+      updateSaveBar();
+    }
+    ['input', 'change'].forEach((type) => document.addEventListener(type, (ev) => {
+      if (ev.target.form && ev.target.form.id === 'setup-form') setUnsavedChanges(true);
+    }));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        saveButtonInView = entries[entries.length - 1].isIntersecting;
+        updateSaveBar();
+      }, { rootMargin: '-60px 0px -70px 0px' }).observe(document.getElementById('btn-save-setup'));
+    }
 
     async function startLocalRun(triggerBtn, statusEl) {
       if (!statusEl) return;
@@ -535,6 +563,7 @@
             cb.checked = picked.has(cb.value);
           });
         }
+        setUnsavedChanges(true);
         statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s). Revise antes de salvar.`;
         showToast('Competências preenchidas a partir do currículo.');
       } catch (_err) {
@@ -557,6 +586,7 @@
         return;
       }
       btn.disabled = true;
+      const changesAtSubmit = changeCount;
       const tracks = Array.from(document.querySelectorAll('input[name="tracks"]:checked')).map((el) => el.value);
       const preferredModalities = Array.from(document.querySelectorAll('input[name="preferred_modalities"]:checked')).map((el) => el.value);
       const preferredContracts = Array.from(document.querySelectorAll('input[name="preferred_contracts"]:checked')).map((el) => el.value);
@@ -595,6 +625,7 @@
           showToast('Erro ao salvar preferências.');
           return;
         }
+        if (changesAtSubmit === changeCount) setUnsavedChanges(false);
         const h3 = document.createElement('h3');
         h3.style.marginTop = '0';
         h3.textContent = 'Preferências salvas localmente!';
@@ -623,6 +654,7 @@
         link.textContent = 'Ir para Hoje';
         actions.append(link);
         resultBox.append(h3, p, actions);
+        resultBox.scrollIntoView({ block: 'nearest' });
         showToast('Preferências salvas em data/config.yml.');
       } catch (_err) {
         showToast('Erro ao salvar preferências.');

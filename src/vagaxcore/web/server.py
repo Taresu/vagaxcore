@@ -231,6 +231,10 @@ class _Recalculation:
         paths = (self._data_dir / name for name in ("config.yml", "candidate_profile.yml"))
         return [path.stat().st_mtime_ns if path.exists() else 0 for path in paths]
 
+    def _has_results(self) -> bool:
+        output_dir = self._data_dir / "output"
+        return (output_dir / "raw_jobs.json").exists() or bool(read_json(output_dir / "jobs.json", []))
+
     def run(self, *, only_if_changed: bool = False) -> bool:
         """Return whether the scores are already new; during a collection they wait for its end."""
         with self._lock:
@@ -241,6 +245,8 @@ class _Recalculation:
                 self._pending = True
                 return False
             self._applied = signature
+            if only_if_changed and not self._has_results():
+                return False  # Nothing to score: writing a date here would look like a finished collection.
             run_pipeline(self._data_dir, rerender=True, open_browser=False)
             return True
 
@@ -760,6 +766,7 @@ def create_app(
             jobs=jobs,
             tracks=cfg.get("tracks") or [],
             sources=sorted({str(j.get("source") or "") for j in jobs if j.get("source")}),
+            is_local_desktop=_is_local_desktop(),
         )
 
     @app.route("/candidaturas")
