@@ -34,7 +34,7 @@ _NOUN_BEFORE = re.compile(
 _NOUN_AFTER = re.compile(r"^[\s/-]{1,3}(?:role|position|job|work)\b", re.I)
 _UF = "AC|AL|AM|AP|BA|CE|DF|ES|GO|MA|MG|MS|MT|PA|PB|PE|PI|PR|RJ|RN|RO|RR|RS|SC|SE|SP|TO"
 _PLACE_BEFORE = re.compile(rf"(?:\b(?:{_UF})|\bBrasil)\s*[|(–-]\s*$|\bLI-$")
-_SEGMENT_BEFORE = re.compile(r"(?:^|[\n|])[\W\d]*$")
+_SEGMENT_BEFORE = re.compile(r"(?:^|[\n|])(?:[^\w\n|]|\d)*$")
 _SEGMENT_AFTER = re.compile(r"^\s*(?:$|[\n|])")
 
 _NEGATED_BEFORE = re.compile(
@@ -42,7 +42,7 @@ _NEGATED_BEFORE = re.compile(
     r"[^.;!?\n]{0,60}$|\bno $",
     re.I,
 )
-_NEGATED_AFTER = re.compile(r"^\s*[:?(-]?\s*(?:n[aã]o\b|eventual|opcional)", re.I)
+_NEGATED_AFTER = re.compile(r"^\s*(?:[:?(-]\s*)?(?:n[aã]o\b|eventual|opcional)", re.I)
 _PT_NO = re.compile(r"\bno $", re.I)
 _OTHER_SUBJECT = re.compile(
     r"\b(?:entrevistas?|etapas?|processos? seletivos?|din[aâ]micas?|treinamentos?|cursos?|aulas?|gradua[cç][aã]o|ensino|"
@@ -61,11 +61,21 @@ _ALTERNATIVE_BEFORE = re.compile(
     re.I,
 )
 _BETWEEN = re.compile(
-    r"\s*(?:\([^)]{0,25}\)\s*)?(?:,|/|\bou\b|\bor\b)\s*(?:(?:ou|or) )?(?:(?:em|de|no|na) (?:forma|formato|modelo|modalidade) )?",
+    r"\A\s*(?:\([^)]{0,25}\)\s*)?(?:,|/|\bou\b|\bor\b)\s*(?:(?:ou|or) )?(?:(?:em|de|no|na) (?:forma|formato|modelo|modalidade) )?",
     re.I,
 )
 
+# Each pattern also accepts an unfinished link or tag, which ``_replace_closed`` puts back. Without
+# that, a posting full of "<" or "[" is read again to the end from every one of them.
+_MARKDOWN_LINK = re.compile(r"!?\[[^\]]*(?:\](?:\([^)]*(?P<closed>\))?)?)?")
+_BLOCK_TAG = re.compile(r"<(?:/?(?:p|li|ul|ol|div|h\d|tr)\b[^>]*|br\s*/?)(?P<closed>>)?", re.I)
+_ANY_TAG = re.compile(r"<(?:[^>]+(?P<closed>>)?)?")
+
 AUTOMATIC_REMOTE_SOURCES = frozenset({"Indeed BR", "Glassdoor", "Catho"})
+
+
+def _replace_closed(pattern: re.Pattern[str], replacement: str, text: str) -> str:
+    return pattern.sub(lambda match: replacement if match["closed"] else match[0], text)
 
 
 def detect_modality(text: str) -> str:
@@ -86,9 +96,9 @@ def detect_modality(text: str) -> str:
 
 def modality_from_description(text: str) -> str:
     """Extract work model from posting body text, or ``""`` when absent/ambiguous."""
-    cleaned = re.sub(r"!?\[[^\]]*\]\([^)]*\)", " ", text or "")
-    cleaned = re.sub(r"<(?:/?(?:p|li|ul|ol|div|h\d|tr)\b[^>]*|br\s*/?)>", "\n", cleaned, flags=re.I)
-    cleaned = re.sub(r"<[^>]+>", "", cleaned).replace("&nbsp;", " ")
+    cleaned = _replace_closed(_MARKDOWN_LINK, " ", text or "")
+    cleaned = _replace_closed(_BLOCK_TAG, "\n", cleaned)
+    cleaned = _replace_closed(_ANY_TAG, "", cleaned).replace("&nbsp;", " ")
     cleaned = re.sub(r"[*_#\\\u200b\ufeff]+", "", cleaned)
     cleaned = re.sub(r"[ \t\r\xa0]+", " ", cleaned)
     found: set[str] = set()
