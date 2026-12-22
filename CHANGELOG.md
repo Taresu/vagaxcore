@@ -6,19 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Fixed
+### Changed
 
-- The age of a company ("há 20 anos no mercado") no longer lowers a junior posting, "PL/SQL" is no longer read as "pleno", and an explicit level in the title wins over "consultor".
-- Skills match whole words: "scala" is no longer found in "escalabilidade". "React e React Native" counts both.
-- "Desenvolvedor III" counts as senior, and "Analista de Gerência de Redes" is no longer a management role.
-- A posting without details because of a network failure is tried again after 6 hours instead of 7 days, and an interrupted collection keeps the details already read.
-- Recalculating scores keeps the state of the sources from the last collection.
-- Text between "<" and ">" that is not a tag, as in "< 2 anos ou > 1 projeto", is shown again.
+- The READMEs explain that the Fit follows fixed rules without AI, how the update checks the downloaded file, and the first-run warnings of Windows and macOS.
 
 ### Security
 
-- Instructions aimed at AI tools are also found when split by tags, written as entities or without accents. More ways of hiding text are recognized, and company and location are cleaned too.
-- Postings are cleaned before duplicates are merged, so hidden text no longer makes a copy win.
 - Reading the work model and hidden HTML of a posting no longer slows down sharply on text full of unfinished links or tags.
 
 ## [0.6.2] - 2026-12-21
