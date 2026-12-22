@@ -348,7 +348,7 @@ vagaxcore/
 │   ├── pipeline.py      # Orchestration: collect, posting_guard, dedup, filter, Fit, and render
 │   ├── core/            # Config, cache, filelock, posting_guard, freshness, health, plugins, scheduler
 │   ├── sources/         # No-login public collectors, BYOK linkedin_posts, modality, employer_page
-│   ├── scoring/         # Level-parameterized Fit engine (0 to 100), scorer.py, and semantic.py
+│   ├── scoring/         # Level-parameterized Fit engine (0 to 100), scorer.py, optional_terms.py, and semantic.py
 │   ├── onboarding/      # Local CV parser (.pdf/.docx/.txt/.md) and vxcore init wizard
 │   └── web/             # Hardened Flask server, static CSS/JS, and 5 screen templates
 ├── packs/
@@ -377,7 +377,7 @@ The **Fit score** evaluates **each job for the candidate** using real evidence r
 
 | Dimension | Weight | What it evaluates |
 | --- | --- | --- |
-| **Requirements** | 0 to 45 | Share of recognized technical terms in the posting backed by evidence in your profile (smoothed for short postings). |
+| **Requirements** | 0 to 45 | Share of recognized technical terms in the posting backed by evidence in your profile (smoothed for short postings). What the posting marks as a plus or desirable counts half of a requirement; when in doubt, it counts as a requirement. |
 | **Area / Track** | 0 to 20 | Match between posting title/scope and target roles (explicit `fullstack` titles take priority; Portuguese gender inflections are normalized). |
 | **Location** | 0 to 20 | Geographic priority configured by city/metro area, state, remote work, or out-of-region roles. |
 | **Level / Seniority** | 0 to 15 | Alignment with your selected levels (`internship`, `trainee`, `junior`, `mid`, and/or `senior`), awarding 15/15 to any level enabled in your preferences. |

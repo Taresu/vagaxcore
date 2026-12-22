@@ -348,7 +348,7 @@ vagaxcore/
 │   ├── pipeline.py      # Orquestração: coleta, posting_guard, dedup, filtros, Fit e saída
 │   ├── core/            # Config, cache, filelock, posting_guard, frescor, saúde, plugins e agendador
 │   ├── sources/         # Coletores públicos sem login, BYOK linkedin_posts, modalidade e employer_page
-│   ├── scoring/         # Motor de Fit 0 a 100 por nível, scorer.py e semantic.py
+│   ├── scoring/         # Motor de Fit 0 a 100 por nível, scorer.py, optional_terms.py e semantic.py
 │   ├── onboarding/      # Leitura local de CV (.pdf/.docx/.txt/.md) e assistente vxcore init
 │   └── web/             # Servidor Flask endurecido, CSS/JS e templates das 5 telas
 ├── packs/
@@ -377,7 +377,7 @@ O **Fit** avalia a **vaga para o candidato** com base em evidências reais regis
 
 | Dimensão | Peso | O que avalia |
 | --- | --- | --- |
-| **Requisitos** | 0 a 45 | Proporção de termos técnicos reconhecidos na vaga com evidência no seu perfil (com suavização para anúncios curtos). |
+| **Requisitos** | 0 a 45 | Proporção de termos técnicos reconhecidos na vaga com evidência no seu perfil (com suavização para anúncios curtos). O que o anúncio marca como diferencial ou desejável vale metade de um requisito; na dúvida, conta como requisito. |
 | **Área / Trilha** | 0 a 20 | Correspondência entre título/escopo e cargos-alvo (títulos `fullstack` explícitos têm prioridade; flexões de gênero em português são normalizadas). |
 | **Localização** | 0 a 20 | Aderência geográfica configurada por cidade/região metropolitana, estado, trabalho remoto ou fora da região. |
 | **Nível / Senioridade** | 0 a 15 | Alinhamento com os níveis selecionados (`estágio`, `trainee`, `júnior`, `pleno` e/ou `sênior`), dando 15/15 a qualquer nível marcado nas preferências. |

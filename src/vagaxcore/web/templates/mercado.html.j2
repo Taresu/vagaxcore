@@ -23,11 +23,12 @@
       <section class="card">
         <h2 style="margin-top:0">O que estudar (gaps mais pedidos)</h2>
         {% if market.gaps %}
+          <p class="muted">Em ordem de quantas vagas pedem como requisito.{% if market.gaps | selectattr("optional") | list %} A parte clara da barra e o número depois do “+” são vagas que citam só como diferencial.{% endif %}</p>
           {% for gap in market.gaps %}
           <div class="bar-row">
             <span>{{ gap.term }}</span>
-            <div class="bar-track"><div class="bar-fill" style="width:{{ gap.pct }}%"></div></div>
-            <span class="bar-count">{{ gap.count }}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:{{ gap.pct }}%"></div>{% if gap.optional %}<div class="bar-fill bar-optional" style="width:{{ gap.optional_pct }}%"></div>{% endif %}</div>
+            <span class="bar-count">{{ gap.required }}{% if gap.optional %} <span title="Só como diferencial">+{{ gap.optional }}</span>{% endif %}</span>
           </div>
           {% endfor %}
         {% else %}
