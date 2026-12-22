@@ -4,6 +4,7 @@ import time
 
 import pytest
 
+from vagaxcore import pipeline
 from vagaxcore.scoring import fit_engine
 from vagaxcore.scoring.optional_terms import split_requirements
 
@@ -61,3 +62,15 @@ def test_reading_a_hostile_posting_stays_fast(piece: str) -> None:
     started = time.perf_counter()
     split_requirements(piece * (50_000 // len(piece)))
     assert time.perf_counter() - started < 3
+
+
+def test_market_ranks_requirements_above_a_more_frequent_plus() -> None:
+    def job(number: int, gaps: list[str], optional: list[str]) -> dict[str, object]:
+        return {"id": str(number), "title": "Dev", "score": 50, "gaps": gaps, "optional_gaps": optional}
+
+    jobs = [job(1, ["docker", "sql"], ["docker"]), job(2, ["docker", "sql"], ["docker"]), job(3, ["docker"], ["docker"])]
+    gaps = pipeline.build_market_context(jobs, [], {})["gaps"]
+    assert [(g["term"], g["count"], g["required"], g["optional"]) for g in gaps] == [("sql", 2, 2, 0), ("docker", 3, 0, 3)]
+    assert max(g["pct"] + g["optional_pct"] for g in gaps) == 100
+    # Results saved by an older version have no "optional_gaps".
+    assert pipeline.build_market_context([{"id": "1", "gaps": ["sql"]}], [], {})["gaps"][0]["required"] == 1

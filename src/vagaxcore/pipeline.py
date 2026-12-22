@@ -830,6 +830,7 @@ def score_all(
             "seniority_detail": parts["seniority_detail"],
             "covered_terms": parts["covered_terms"],
             "gaps": gaps,
+            "optional_gaps": [term for term in gaps if term in parts["optional_terms"]],
             "track": track_key,
             "track_label": track_info["label"],
             "track_color": track_info["color"],
@@ -873,17 +874,24 @@ def build_market_context(
     canon = _synonym_canon(config)
 
     gap_jobs: dict[str, list[dict[str, Any]]] = {}
+    optional_counts: Counter[str] = Counter()
     for job in sorted(recommended or jobs, key=lambda j: -int(j.get("score") or 0)):
         terms = (canon.get(_norm(term), term) for term in (job.get("gaps") or []))
+        optional = {canon.get(_norm(term), term) for term in (job.get("optional_gaps") or [])}
         for term in dict.fromkeys(terms):
+            optional_counts[term] += term in optional
             gap_jobs.setdefault(term, []).append({
                 "id": str(job.get("id") or ""),
                 "title": str(job.get("title") or ""),
                 "company": str(job.get("company") or ""),
                 "score": int(job.get("score") or 0),
             })
-    top_gaps = sorted(gap_jobs.items(), key=lambda item: (-len(item[1]), item[0].casefold()))[:12]
-    gap_top = len(top_gaps[0][1]) if top_gaps else 1
+    # A frequent plus must not rank above what actually blocks applications.
+    top_gaps = sorted(
+        gap_jobs.items(),
+        key=lambda item: (optional_counts[item[0]] - len(item[1]), -len(item[1]), item[0].casefold()),
+    )[:12]
+    gap_top = max((len(items) for _, items in top_gaps), default=1)
 
     track_counts = Counter(str(j.get("track") or "other") for j in jobs)
     track_defs = {str(t.get("key")): t for t in (config.get("tracks") or [])}
@@ -913,7 +921,15 @@ def build_market_context(
         "total": len(jobs),
         "recommended": len(recommended),
         "gaps": [
-            {"term": term, "count": len(items), "pct": round(100 * len(items) / gap_top), "jobs": items[:5]}
+            {
+                "term": term,
+                "count": len(items),
+                "required": len(items) - optional_counts[term],
+                "optional": optional_counts[term],
+                "pct": round(100 * (len(items) - optional_counts[term]) / gap_top),
+                "optional_pct": round(100 * optional_counts[term] / gap_top),
+                "jobs": items[:5],
+            }
             for term, items in top_gaps
         ],
         "tracks": track_rows,

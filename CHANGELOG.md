@@ -8,11 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- The requirements part of the Fit now tells a requirement from a plus. What a posting marks as "diferencial", "desejável" or "nice to have" counts half, and the Raio-X lists it apart. Whatever is not clearly marked counts as before.
-
-### Changed
-
-- The READMEs explain that the Fit follows fixed rules without AI, how the update checks the downloaded file, and the first-run warnings of Windows and macOS.
+- The requirements part of the Fit now tells a requirement from a plus. What a posting marks as "diferencial", "desejável" or "nice to have" counts half, and the Raio-X lists it apart. Mercado ranks what to study by requirements first and shows how many postings ask for the term only as a plus. Whatever is not clearly marked counts as before.
 
 ### Security
 

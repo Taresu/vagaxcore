@@ -111,8 +111,6 @@ Na configuração inicial, **Sua área** define o universo da busca; **Especiali
 
 [**vagaxcore.thales-salata.dev**](https://vagaxcore.thales-salata.dev/) tem o download, o passo a passo de cada sistema e uma explicação de como tudo funciona.
 
-> Na primeira abertura, o **Windows** e o **macOS** podem mostrar um aviso, porque o arquivo veio da internet e não tem assinatura paga. No Windows, clique em **Mais informações** e em **Executar assim mesmo**. No macOS, vá em **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
-
 ### Pelo terminal
 
 Com [Git](https://git-scm.com/downloads) e [uv](https://docs.astral.sh/uv/getting-started/installation/), que também cuida do Python:
@@ -167,7 +165,7 @@ uv run vxcore run
 
 O exemplo usa um currículo fictício. Troque `tech-junior` por `tech-estagio`, `tech-seguranca` ou, com `--pack design-br`, `design-ux-ui`.
 
-`vxcore` e `vagaxcore` são o mesmo comando.
+`vxcore`, `vagaxcore` e o nome antigo `vcore` são o mesmo comando.
 
 </details>
 
@@ -237,7 +235,7 @@ Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computado
 <details>
 <summary><strong>Como atualizar para uma nova versão</strong></summary>
 
-A partir da **v0.4.0**, o próprio VagaXcore se atualiza. Antes de trocar qualquer arquivo, ele confere o download pelo código SHA-256 que o GitHub informa para o arquivo (se for diferente, nada muda), copia seus dados para `data/backups` e, se a versão nova não iniciar, volta para a anterior.
+A partir da **v0.4.0**, o próprio VagaXcore se atualiza. Antes de trocar qualquer arquivo, ele confere o download, copia seus dados para `data/backups` e, se a versão nova não iniciar, volta para a anterior.
 
 | Como você instalou | Como atualizar |
 | --- | --- |
@@ -370,7 +368,7 @@ vagaxcore/
 
 ### Composição transparente do Fit (0 a 100)
 
-O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS. O cálculo segue regras fixas, sem IA nem embeddings: a mesma vaga com o mesmo perfil recebe sempre a mesma nota. O módulo `semantic.py` só procura conceitos cadastrados no seu perfil para não descartar uma vaga relevante, e não altera o Fit.
+O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS:
 
 <details>
 <summary><strong>Ver os quatro critérios e seus pesos</strong></summary>

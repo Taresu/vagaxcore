@@ -378,5 +378,6 @@ def fit(
         "seniority": lvl_points,
         "seniority_detail": lvl_text,
         "covered_terms": covered,
+        "optional_terms": optional,
         "seniority_mode": resolve_seniority_mode(config),
     }

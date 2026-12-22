@@ -111,8 +111,6 @@ In initial setup, **Sua área** defines the search scope; **Especialidade que ma
 
 [**vagaxcore.thales-salata.dev**](https://vagaxcore.thales-salata.dev/) has the download, the steps for each system, and an explanation of how it all works (in Portuguese).
 
-> The first time you open it, **Windows** and **macOS** may show a warning, because the file came from the internet and has no paid signature. On Windows, click **More info** and **Run anyway**. On macOS, go to **System Settings > Privacy & Security** and click **Open Anyway**.
-
 ### From the terminal
 
 With [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), which also takes care of Python:
@@ -167,7 +165,7 @@ uv run vxcore run
 
 The example uses a fictional resume. Replace `tech-junior` with `tech-estagio`, `tech-seguranca`, or, with `--pack design-br`, `design-ux-ui`.
 
-`vxcore` and `vagaxcore` are the same command.
+`vxcore`, `vagaxcore`, and the former name `vcore` are the same command.
 
 </details>
 
@@ -237,7 +235,7 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
 <details>
 <summary><strong>How to update to a new release</strong></summary>
 
-From **v0.4.0** on, VagaXcore updates itself. Before replacing any file it checks the download against the SHA-256 that GitHub reports for the file (if they differ, nothing changes), copies your data to `data/backups` and, if the new version does not start, goes back to the previous one.
+From **v0.4.0** on, VagaXcore updates itself. Before replacing any file it verifies the download, copies your data to `data/backups` and, if the new version does not start, goes back to the previous one.
 
 | How you installed | How to update |
 | --- | --- |
@@ -370,7 +368,7 @@ vagaxcore/
 
 ### Transparent Fit breakdown (0 to 100)
 
-The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms. It follows fixed rules, with no AI or embeddings: the same job and the same profile always get the same score. The `semantic.py` module only looks for concepts recorded in your profile, to avoid discarding a relevant job, and does not change the Fit.
+The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms:
 
 <details>
 <summary><strong>Show the four criteria and their weights</strong></summary>
