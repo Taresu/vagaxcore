@@ -64,9 +64,14 @@ def synonym_index(config: dict[str, Any]) -> dict[str, tuple[str, ...]]:
 
 
 def _has_variant(text: str, variant: str) -> bool:
-    if len(variant) <= SHORT_TERM_MAX:
-        return re.search(rf"(?<![a-z0-9]){re.escape(variant)}(?![a-z0-9])", text) is not None
-    return variant in text
+    """Whole words only: "scala" is not in "escalar", nor "go" in "django"."""
+    if variant not in text:
+        return False
+    # "c++17" and "asp.net" still name the skill: a symbol at the edge is its own boundary.
+    start = r"(?<![a-z0-9])" if variant[0].isalnum() else ""
+    end = r"(?![a-z0-9])" if variant[-1].isalnum() else ""
+    plural = "(?:e?s)?" if len(variant) > SHORT_TERM_MAX and variant[-1].isalpha() else ""
+    return re.search(rf"{start}{re.escape(variant)}{plural}{end}", text) is not None
 
 
 def _contains(
@@ -111,13 +116,34 @@ def normalize_gendered_roles(text: str) -> str:
 
 
 def _norm_seniority_title(title: str) -> str:
-    text = re.sub(r"\bP\.?L\.?\b", "pleno", title, flags=re.IGNORECASE)
+    text = re.sub(r"\bP\.?L\.?\b(?!\s?[/-]?\s?SQL\b)", "pleno", title, flags=re.IGNORECASE)
     text = re.sub(r"\bS\.?R\.?\b", "senior", text, flags=re.IGNORECASE)
     text = re.sub(r"\bJ\.?R\.?\b", "junior", text, flags=re.IGNORECASE)
     text = re.sub(r"\bIII\b", "senior", text, flags=re.IGNORECASE)
     text = re.sub(r"\bII\b", "pleno", text, flags=re.IGNORECASE)
     text = re.sub(r"(?<=\s)I(?=\s|$)", "junior", text)
     return " ".join(_GENDER_SUFFIX_RE.sub("", _fold(text)).split())
+
+
+_YEARS = re.compile(r"\b(\d{1,2})\s?\+?\s?(?:anos?|years?)\b")
+_YEARS_ASKED = re.compile(r"\b(?:experienc|atuacao|vivencia|minim|requisit|exig|necessari|require|at least)")
+_YEARS_OF_SOMETHING_ELSE = re.compile(
+    r"\b(?:mercado|empresa|somos|historia|tradicao|fundad|clientes|nossa|nosso|idade|completos|contrato|garantia|"
+    r"our|company|founded|we are|we have)"
+)
+_CLAUSE_END = re.compile(r"[.;!?<>\u2022]")
+
+
+def _years_asked(description: str) -> list[int]:
+    """Years of experience the posting asks for, not the age of the company."""
+    years: list[int] = []
+    for match in _YEARS.finditer(description):
+        before = _CLAUSE_END.split(description[max(0, match.start() - 70) : match.start()])[-1]
+        after = _CLAUSE_END.split(description[match.end() : match.end() + 50])[0]
+        clause = f"{before} {after}"
+        if _YEARS_ASKED.search(clause) and not _YEARS_OF_SOMETHING_ELSE.search(clause):
+            years.append(int(match.group(1)))
+    return years
 
 
 def detect_seniority(title: str, description: str = "") -> tuple[str, list[str]]:
@@ -148,9 +174,9 @@ def detect_seniority(title: str, description: str = "") -> tuple[str, list[str]]
         "architect",
         "arquiteto",
         "arquiteta",
-        "consultor",
-        "consultora",
     )
+    # Says nothing about the level when the title also names one.
+    consultant_terms = ("consultor", "consultora")
     senior_terms = ("senior",)
     mid_terms = ("pleno", "mid-level", "mid level")
     internship_terms = ("estagio", "estagiario", "estagiaria", "intern", "internship")
@@ -161,12 +187,12 @@ def detect_seniority(title: str, description: str = "") -> tuple[str, list[str]]
     is_mid = _has_title_term(mid_terms)
     is_internship = _has_title_term(internship_terms)
     is_junior = _has_title_term(junior_terms)
+    if is_junior or is_internship:  # "Estágio em Lead Generation"
+        is_specialist = False
+    elif not (is_senior or is_mid):
+        is_specialist = is_specialist or _has_title_term(consultant_terms)
 
-    years_evidence: list[str] = []
-    for years_text in re.findall(r"\b(\d+)\s*\+?\s*(?:anos?|years?)\b", desc_norm):
-        years = int(years_text)
-        if years >= 3:
-            years_evidence.append(f"{years} anos de experiência")
+    years_evidence = [f"{years} anos de experiência" for years in _years_asked(desc_norm) if years >= 3]
 
     demanding_patterns = (
         (r"\blideranca tecnica\b", "liderança técnica"),
@@ -290,7 +316,7 @@ def _get_critical_missing(
     synonyms = synonym_index(config)
     required = [kw for kw in priority if _contains(full_text, kw, synonyms)] if full_text else []
     for kw in required:
-        if not any(kw == skill or kw in skill or skill in kw for skill in candidate_skills):
+        if not any(_has_variant(skill, kw) or _has_variant(kw, skill) for skill in candidate_skills):
             critical.append(kw)
     return critical
 
@@ -349,7 +375,7 @@ def score_job(job: dict[str, Any], config: dict[str, Any]) -> ScoreResult:
 
     def is_confirmed_keyword(keyword: str) -> bool:
         norm_kw = _normalize(keyword)
-        return any(norm_kw == skill or norm_kw in skill or skill in norm_kw for skill in candidate_skills)
+        return any(_has_variant(skill, norm_kw) or _has_variant(norm_kw, skill) for skill in candidate_skills)
 
     matched = [kw for kw in all_keywords if has(full_text, kw)]
     missing = [kw for kw in all_keywords if not has(full_text, kw)]

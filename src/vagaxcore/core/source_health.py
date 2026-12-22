@@ -137,6 +137,16 @@ def build_source_health(
     }
 
 
+def last_collection(report: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Status and request counts of each source in a saved report."""
+    sources = report.get("sources")
+    known = {key: entry for key, entry in sources.items() if isinstance(entry, dict)} if isinstance(sources, dict) else {}
+    return (
+        [{"source": key, "status": entry.get("status")} for key, entry in known.items()],
+        {key: entry["stats"] for key, entry in known.items() if isinstance(entry.get("stats"), dict)},
+    )
+
+
 def load_source_health(path: Path) -> dict[str, Any]:
     """Load a persisted source health report or return an empty structure."""
     try:
