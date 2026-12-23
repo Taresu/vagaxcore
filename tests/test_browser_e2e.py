@@ -128,6 +128,7 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         expect(bar).to_be_hidden()
         area.select_option(label="Design")
         expect(bar).to_be_visible()
+        expect(suggestion).to_have_count(0)
         expect(area).to_be_in_viewport()
         page.screenshot(path=shots / "2-barra-salvar.png")
         # The test must not depend on job sites: the collection below reads only the job added by hand.
@@ -165,6 +166,7 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         page.locator("#btn-run-empty").click()
         run_status = page.locator("#run-status-msg")
         expect(run_status).to_contain_text("As fontes não trouxeram nenhuma vaga", timeout=60_000)
+        expect(page.locator(".tab-status")).not_to_contain_text("aguardando coleta")
         page.screenshot(path=shots / "7-busca-sem-vagas.png")
 
         added = page.request.post(f"{url}/api/jobs/manual", data={
@@ -174,7 +176,7 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         assert added.status == 201, added.text()
         page.goto(f"{url}/configurar")
         page.locator("#btn-run-from-setup").click()
-        expect(page.locator("#setup-run-status")).to_contain_text("Coleta concluída: 1 vagas", timeout=60_000)
+        expect(page.locator("#setup-run-status")).to_contain_text("Coleta concluída: 1 vaga mantida", timeout=60_000)
 
         see_jobs = page.get_by_role("link", name="Ver vagas")
         expect(see_jobs).to_be_in_viewport()

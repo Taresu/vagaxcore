@@ -1,5 +1,13 @@
 /* "Buscar vagas agora" on Hoje, Vagas and Configurar: starts a collection and follows it to the end. */
 (function () {
+  const NOTICE_KEY = 'vagaxcore-collection-notice';
+
+  function resultText(st) {
+    if (!st.kept) return emptyResultText(st);
+    const kept = st.kept === 1 ? '1 vaga mantida' : `${st.kept} vagas mantidas`;
+    return `Coleta concluída: ${kept} (${st.recommended} com Fit >= 75).`;
+  }
+
   function emptyResultText(st) {
     if (st.dropped > 0) {
       return `Coleta concluída: 0 vagas mantidas. As fontes trouxeram ${st.dropped}, mas os filtros descartaram todas. `
@@ -9,7 +17,7 @@
       + 'Em Configurar, veja quais estão marcadas ou tente de novo mais tarde.';
   }
 
-  window.startVagaXcoreCollection = async function (btn, statusEl, onResults) {
+  window.startVagaXcoreCollection = async function (btn, statusEl, onEnd) {
     if (!statusEl) return;
     const finish = (text) => {
       if (btn) btn.disabled = false;
@@ -37,11 +45,9 @@
             setTimeout(poll, 2000);
           } else if (!st.ok) {
             finish(st.error || 'Falha ao executar a coleta.');
-          } else if (!st.kept) {
-            finish(emptyResultText(st));
           } else {
-            finish(`Coleta concluída: ${st.kept} vagas mantidas (${st.recommended} com Fit >= 75).`);
-            onResults();
+            finish(resultText(st));
+            onEnd(st);
           }
         } catch (_err) {
           finish('Erro ao acompanhar o status da coleta.');
@@ -53,11 +59,31 @@
     }
   };
 
+  // Hoje and Vagas reload to list what is saved now; the result has to outlive the reload.
+  function reloadWithNotice(statusEl) {
+    try {
+      sessionStorage.setItem(NOTICE_KEY, statusEl.textContent);
+    } catch (_err) { /* Without storage the page still reloads, only without the notice. */ }
+    window.location.reload();
+  }
+
+  const pageStatus = document.getElementById('run-status-msg');
+  if (pageStatus) {
+    try {
+      const notice = sessionStorage.getItem(NOTICE_KEY);
+      sessionStorage.removeItem(NOTICE_KEY);
+      if (notice) {
+        pageStatus.textContent = notice;
+        pageStatus.hidden = false;
+      }
+    } catch (_err) { /* No storage, no notice. */ }
+  }
+
   ['btn-run-now', 'btn-run-empty'].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('click', () => {
-      window.startVagaXcoreCollection(el, document.getElementById('run-status-msg'), () => window.location.reload());
+      window.startVagaXcoreCollection(el, pageStatus, () => reloadWithNotice(pageStatus));
     });
   });
 })();

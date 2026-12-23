@@ -356,6 +356,7 @@ def create_app(
         "kept": 0,
         "recommended": 0,
         "dropped": 0,
+        "generated_at": None,
         "error": None,
     }
 
@@ -1357,6 +1358,7 @@ def create_app(
                         "kept": int(status.get("kept") or 0),
                         "recommended": int(status.get("recommended") or 0),
                         "dropped": int(status.get("dropped") or 0),
+                        "generated_at": status.get("generated_at"),
                         "error": None,
                     })
             except Exception as exc:
