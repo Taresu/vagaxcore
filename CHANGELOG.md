@@ -6,6 +6,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+## [0.8.0] - 2026-12-22
+
 ### Adicionado
 
 - Ao mudar algo em Configurar, uma barra no rodapé mostra "Salvar preferências" sem precisar rolar até o fim da página.
@@ -15,6 +17,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 ### Corrigido
 
 - Salvar as preferências antes da primeira coleta não mostra mais uma data de atualização, como se a busca já tivesse terminado.
+- Em Configurar, o aviso "Seleção sugerida a partir das suas preferências anteriores" some quando você escolhe outra área ou salva.
 
 ## [0.7.0] - 2026-12-22
 
