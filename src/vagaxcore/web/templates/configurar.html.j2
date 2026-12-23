@@ -67,7 +67,7 @@
         </label>
       </div>
       <p class="subtitle" id="scope-help">A especialidade é a parte da área que mais interessa a você. Não precisa ter experiência nem dominar o assunto. Buscamos vagas de toda a área: as da especialidade escolhida recebem 20 pontos de área no Fit, e as outras recebem 10 e continuam na lista. Os demais filtros continuam valendo.</p>
-      {% if form.scope_suggested %}<p class="subtitle">Seleção sugerida a partir das suas preferências anteriores. Salve para aplicar a busca por essa área.</p>{% endif %}
+      {% if form.scope_suggested %}<p class="subtitle" id="scope-suggested">Seleção sugerida a partir das suas preferências anteriores. Salve para aplicar a busca por essa área.</p>{% endif %}
     </section>
 
     <section class="card" aria-label="Importar currículo opcional">
@@ -220,7 +220,7 @@
     </form>
 
     <section class="card setup-result" id="setup-result" hidden aria-live="polite"></section>
-    <p class="subtitle" id="setup-run-status" role="status" aria-live="polite" hidden></p>
+    <p class="subtitle" id="setup-run-status" role="status" aria-live="polite" style="margin-bottom:16px" hidden></p>
 
     <section class="card" id="schedule-section" aria-label="Agendamento automático de coletas">
       <div class="schedule-head">
@@ -298,8 +298,13 @@
     </section>
   </main>
 
+  <div class="save-bar" id="save-bar" role="region" aria-label="Alterações não salvas" hidden>
+    <span>Você tem alterações não salvas.</span>
+    <button type="submit" class="btn btn-primary" form="setup-form">Salvar preferências</button>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script id="packs-meta" type="application/json">{{ packs_meta | tojson }}</script>
+  <script src="/static/collect.js"></script>
   <script>
     const PACKS_META = (() => {
       try {
@@ -397,7 +402,11 @@
       const tracks = new Set(specialty ? specialty.tracks : area.specialties.flatMap((item) => item.tracks));
       document.querySelectorAll('input[name="tracks"]').forEach((input) => { input.checked = tracks.has(input.value); });
     }
+    function dismissSuggestion() {
+      document.getElementById('scope-suggested')?.remove();
+    }
     areaSelect.addEventListener('change', () => {
+      dismissSuggestion();
       const {packKey, area} = selectedArea();
       specialtySelect.replaceChildren(new Option('Todas, sem preferência', ''));
       specialtySelect.disabled = !area;
@@ -415,49 +424,43 @@
     });
     specialtySelect.addEventListener('change', syncScopeTracks);
 
-    async function startLocalRun(triggerBtn, statusEl) {
-      if (!statusEl) return;
-      statusEl.hidden = false;
-      statusEl.textContent = 'Iniciando coleta local de vagas...';
-      if (triggerBtn) triggerBtn.disabled = true;
-      try {
-        const res = await fetch('/api/run', { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok && res.status !== 409) {
-          statusEl.textContent = data.error || 'Não foi possível iniciar a coleta.';
-          if (triggerBtn) triggerBtn.disabled = false;
-          return;
-        }
-        statusEl.textContent = 'Coletando e avaliando vagas nas fontes públicas. Isso pode levar 1 a 3 minutos...';
-        const poll = async () => {
-          try {
-            const stRes = await fetch('/api/run/status');
-            if (!stRes.ok) {
-              if (triggerBtn) triggerBtn.disabled = false;
-              return;
-            }
-            const st = await stRes.json();
-            if (st.running) {
-              setTimeout(poll, 2000);
-              return;
-            }
-            if (triggerBtn) triggerBtn.disabled = false;
-            if (st.ok) {
-              statusEl.textContent = `Coleta concluída: ${st.kept} vagas mantidas (${st.recommended} com Fit >= 75).`;
-              showToast('Coleta concluída! Abra a aba Hoje.');
-            } else {
-              statusEl.textContent = st.error || 'Falha ao executar a coleta.';
-            }
-          } catch (_err) {
-            if (triggerBtn) triggerBtn.disabled = false;
-            statusEl.textContent = 'Erro ao acompanhar o status da coleta.';
-          }
-        };
-        setTimeout(poll, 1500);
-      } catch (_err) {
-        if (triggerBtn) triggerBtn.disabled = false;
-        statusEl.textContent = 'Erro ao comunicar com o servidor local.';
-      }
+    // The save button is far below the area: while there is something to save, keep one in sight.
+    const saveBar = document.getElementById('save-bar');
+    let hasUnsavedChanges = false;
+    let changeCount = 0;  // Tells whether something changed while a save was on its way.
+    let saveButtonInView = false;
+    function updateSaveBar() {
+      saveBar.hidden = !hasUnsavedChanges || saveButtonInView;
+      document.body.classList.toggle('has-save-bar', !saveBar.hidden);
+    }
+    function setUnsavedChanges(value) {
+      hasUnsavedChanges = value;
+      if (value) changeCount += 1;
+      updateSaveBar();
+    }
+    ['input', 'change'].forEach((type) => document.addEventListener(type, (ev) => {
+      if (ev.target.form && ev.target.form.id === 'setup-form') setUnsavedChanges(true);
+    }));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        saveButtonInView = entries[entries.length - 1].isIntersecting;
+        updateSaveBar();
+      }, { rootMargin: '-60px 0px -70px 0px' }).observe(document.getElementById('btn-save-setup'));
+    }
+
+    function startLocalRun(triggerBtn, statusEl) {
+      window.startVagaXcoreCollection(triggerBtn, statusEl, (st) => {
+        const headerStatus = document.querySelector('.tab-status');
+        if (headerStatus && st.generated_at) headerStatus.textContent = `Local-first · ${st.generated_at}`;
+        if (!st.kept) return;
+        const link = document.createElement('a');
+        link.className = 'btn btn-primary';
+        link.href = '/vagas';
+        link.textContent = 'Ver vagas';
+        statusEl.append(' ', link);
+        statusEl.scrollIntoView({ block: 'nearest' });
+        showToast('Coleta concluída! Clique em "Ver vagas".');
+      });
     }
 
     const runFromSetupBtn = document.getElementById('btn-run-from-setup');
@@ -535,6 +538,7 @@
             cb.checked = picked.has(cb.value);
           });
         }
+        setUnsavedChanges(true);
         statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s). Revise antes de salvar.`;
         showToast('Competências preenchidas a partir do currículo.');
       } catch (_err) {
@@ -557,6 +561,7 @@
         return;
       }
       btn.disabled = true;
+      const changesAtSubmit = changeCount;
       const tracks = Array.from(document.querySelectorAll('input[name="tracks"]:checked')).map((el) => el.value);
       const preferredModalities = Array.from(document.querySelectorAll('input[name="preferred_modalities"]:checked')).map((el) => el.value);
       const preferredContracts = Array.from(document.querySelectorAll('input[name="preferred_contracts"]:checked')).map((el) => el.value);
@@ -595,6 +600,8 @@
           showToast('Erro ao salvar preferências.');
           return;
         }
+        dismissSuggestion();
+        if (changesAtSubmit === changeCount) setUnsavedChanges(false);
         const h3 = document.createElement('h3');
         h3.style.marginTop = '0';
         h3.textContent = 'Preferências salvas localmente!';
@@ -623,6 +630,7 @@
         link.textContent = 'Ir para Hoje';
         actions.append(link);
         resultBox.append(h3, p, actions);
+        resultBox.scrollIntoView({ block: 'nearest' });
         showToast('Preferências salvas em data/config.yml.');
       } catch (_err) {
         showToast('Erro ao salvar preferências.');

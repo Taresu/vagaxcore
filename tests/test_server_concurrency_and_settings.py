@@ -135,6 +135,8 @@ def test_recalculation_waits_for_the_collection_and_runs_once(tmp_path: Path, mo
     calls: list[bool] = []
     monkeypatch.setattr(server, "run_pipeline", lambda *_a, rerender=False, **_k: calls.append(rerender))
     (tmp_path / "config.yml").write_text("a: 1\n", encoding="utf-8")
+    (tmp_path / "output").mkdir()
+    (tmp_path / "output" / "raw_jobs.json").write_text("[]", encoding="utf-8")
     recalculation = server._Recalculation(tmp_path)
     with recalculation.collection():
         assert recalculation.run() is False
@@ -149,6 +151,34 @@ def test_recalculation_waits_for_the_collection_and_runs_once(tmp_path: Path, mo
     os.utime(tmp_path / "config.yml", (1_800_000_000, 1_800_000_000))
     assert recalculation.run(only_if_changed=True) is True
     assert len(calls) == 3
+
+
+def test_saving_before_the_first_collection_does_not_look_like_a_collection(tmp_path: Path) -> None:
+    client = server.create_app(tmp_path).test_client()
+    recalculation = server._Recalculation(tmp_path)
+    saved = client.post("/api/setup", json={"pack": "tech-br", "area": "programming", "skills": ["Python"]})
+    assert saved.status_code == 200
+    assert recalculation.run(only_if_changed=True) is False
+    assert not (tmp_path / "output" / "search_status.json").exists()
+    assert "aguardando coleta" in client.get("/vagas").get_data(as_text=True)
+    # A change made during the first collection still waits for its end.
+    with recalculation.collection():
+        os.utime(tmp_path / "config.yml", (1_800_000_000, 1_800_000_000))
+        assert recalculation.run(only_if_changed=True) is False
+        assert recalculation._pending is True
+    assert (tmp_path / "output" / "search_status.json").exists()
+
+
+def test_empty_jobs_page_starts_a_collection_only_on_this_computer(tmp_path: Path) -> None:
+    client = server.create_app(tmp_path).test_client()
+    client.post("/api/setup", json={"pack": "tech-br", "area": "programming", "skills": ["Python"]})
+    local = client.get("/vagas").get_data(as_text=True)
+    assert 'id="btn-run-empty"' in local
+    assert 'id="run-status-msg"' in local
+    assert "/static/collect.js" in local
+    assert "/static/collect.js" in client.get("/configurar").get_data(as_text=True)
+    remote = client.get("/vagas", headers={"X-Forwarded-For": "100.64.0.5"}).get_data(as_text=True)
+    assert 'id="btn-run-empty"' not in remote
 
 
 def test_browser_opens_on_the_real_port_only_when_ready(monkeypatch: pytest.MonkeyPatch) -> None:

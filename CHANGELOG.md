@@ -6,6 +6,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Adicionado
+
+- Ao mudar algo em Configurar, uma barra no rodapé mostra "Salvar preferências" sem precisar rolar até o fim da página.
+- A tela Vagas, quando está vazia, tem o botão "Buscar vagas agora", e não só o comando do terminal.
+- Quando a busca feita em Configurar termina, aparece o botão "Ver vagas". Se nenhuma vaga sobrar, a mensagem diz se foram os filtros ou as fontes.
+
+### Corrigido
+
+- Salvar as preferências antes da primeira coleta não mostra mais uma data de atualização, como se a busca já tivesse terminado.
+
 ## [0.7.0] - 2026-12-22
 
 ### Adicionado
