@@ -17,6 +17,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Modificado
 
+- Os atalhos diretos de busca na tela Hoje agora ficam separados por plataforma de recrutamento (ex.: Gupy, LinkedIn), sem repetir o nome da plataforma em cada botão.
 - A barra de filtros da tela Vagas foi reorganizada (busca larga, 3 filtros principais, gaveta recolhível `Mais filtros`, ordenação separada na barra de resultados, chips removíveis dos filtros ativos, contagem por opção, persistência na URL e paginação em lotes de 20).
 - A tela Hoje agora exibe uma curadoria estratégica das **10 principais vagas** (por Fit, recência, prazo próximo e fora de banco de talentos), com o motivo de cada escolha (**Por que está em Hoje**), filtro rápido para ocultar alertas de desvio e botão **Mostrar mais 10 vagas**.
 - Os coletores agora respeitam a modalidade escolhida (Gupy e Catho consultam só as passadas compatíveis, LinkedIn público pula a busca por cidade quando é só remoto e MeuHome é pulado quando é só presencial), a tela Configurar traz dicas estratégicas para cada fonte e Cidade/UF vira opcional quando a busca é só remota.

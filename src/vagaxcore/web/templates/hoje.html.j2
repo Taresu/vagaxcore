@@ -67,12 +67,19 @@
       </div>
     </section>
 
-    {% if shortcuts %}
+    {% if shortcut_groups %}
     <section class="card" aria-label="Atalhos rápidos de busca">
-      <strong>Atalhos diretos de busca (abrem fora do VagaXcore)</strong>
-      <div class="shortcuts">
-        {% for s in shortcuts %}
-        <a class="btn btn-sm" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.label }} ↗</a>
+      <strong>Atalhos diretos de busca por plataforma (abrem fora do VagaXcore)</strong>
+      <div class="shortcut-groups">
+        {% for group in shortcut_groups %}
+        <div class="shortcut-group" data-platform="{{ group.key }}">
+          <span class="shortcut-platform">{{ group.label }}</span>
+          <div class="shortcuts">
+            {% for s in group['items'] %}
+            <a class="btn btn-sm" href="{{ s.url }}" target="_blank" rel="noopener noreferrer" title="{{ s.full_label }}">{{ s.label }} ↗</a>
+            {% endfor %}
+          </div>
+        </div>
         {% endfor %}
       </div>
     </section>

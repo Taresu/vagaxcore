@@ -1306,6 +1306,75 @@ def select_today_jobs(
     return [{**job, "today_reasons": _reasons(job)} for job in ordered]
 
 
+_SHORTCUT_PLATFORM_LABELS: dict[str, str] = {
+    "gupy": "Gupy",
+    "linkedin": "LinkedIn",
+    "solides": "Sólides",
+    "catho": "Catho",
+    "indeed": "Indeed",
+    "glassdoor": "Glassdoor",
+    "programathor": "ProgramaThor",
+    "meuhome": "MeuHome",
+    "trampos": "Trampos.co",
+    "quickin": "Quickin",
+}
+_SHORTCUT_HOST_PLATFORMS: tuple[tuple[str, str], ...] = (
+    ("gupy.io", "gupy"),
+    ("linkedin.com", "linkedin"),
+    ("solides.com.br", "solides"),
+    ("catho.com.br", "catho"),
+    ("indeed.com", "indeed"),
+    ("glassdoor.com", "glassdoor"),
+    ("programathor.com.br", "programathor"),
+    ("meuhome.com.br", "meuhome"),
+    ("trampos.co", "trampos"),
+    ("quickin.io", "quickin"),
+)
+
+
+def group_shortcuts_by_platform(shortcuts: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Group validated external search shortcuts by recruiting platform in first-seen order."""
+    grouped: dict[str, dict[str, Any]] = {}
+    for entry in shortcuts or []:
+        if not isinstance(entry, dict):
+            continue
+        clean_url = safe_http_url(entry.get("url"))
+        raw_label = " ".join(str(entry.get("label") or "").split())
+        if not clean_url or not raw_label:
+            continue
+
+        raw_platform = str(entry.get("platform") or "").strip().lower()
+        platform_key = raw_platform
+        if not platform_key:
+            host = (urlsplit(clean_url).hostname or "").lower().rstrip(".")
+            platform_key = next(
+                (key for domain, key in _SHORTCUT_HOST_PLATFORMS if host == domain or host.endswith(f".{domain}")),
+                "other",
+            )
+
+        platform_label = _SHORTCUT_PLATFORM_LABELS.get(
+            platform_key,
+            "Outras plataformas" if platform_key == "other" else platform_key.capitalize(),
+        )
+
+        # Strip redundant leading "<Platform> - " / "–" / "—" / ":" prefix inside the platform group.
+        short_label = raw_label
+        if platform_key != "other":
+            prefix_re = re.compile(rf"^{re.escape(platform_label)}\s*[-–—:]\s*", re.IGNORECASE)
+            stripped = prefix_re.sub("", raw_label).strip()
+            if stripped:
+                short_label = stripped
+
+        bucket = grouped.setdefault(platform_key, {"key": platform_key, "label": platform_label, "items": []})
+        bucket["items"].append({
+            "label": short_label,
+            "full_label": raw_label,
+            "url": clean_url,
+            "level": str(entry.get("level") or "").strip(),
+        })
+    return list(grouped.values())
+
+
 def render_static_pages(
     output_dir: Path,
     jobs: list[dict[str, Any]],
@@ -1320,6 +1389,7 @@ def render_static_pages(
     common = {
         "profile": config.get("profile", {}),
         "shortcuts": config.get("search_shortcuts", []),
+        "shortcut_groups": group_shortcuts_by_platform(config.get("search_shortcuts")),
         "generated_at": generated_at,
         "health": health,
         "seniority_mode": fit_engine.resolve_seniority_mode(config),

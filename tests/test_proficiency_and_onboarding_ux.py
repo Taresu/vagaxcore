@@ -488,3 +488,36 @@ def test_select_today_jobs_and_hoje_vagas_ux(tmp_path: Path) -> None:
         'id="btn-clear-filters"',
     ):
         assert token in vagas_html, token
+
+
+def test_group_shortcuts_by_platform_and_hoje_render(tmp_path: Path) -> None:
+    raw = [
+        {"label": "Gupy - Desenvolvedor Júnior", "url": "https://portal.gupy.io/job-search/term=dev", "platform": "gupy"},
+        {"label": "LinkedIn - Software Engineer (BR)", "url": "https://www.linkedin.com/jobs/search/?keywords=dev"},
+        {"label": "Gupy – Estágio Tech", "url": "https://portal.gupy.io/job-search/term=estagio", "platform": "gupy"},
+        {"label": "Malicioso", "url": "javascript:alert(1)", "platform": "gupy"},
+    ]
+    groups = pipeline.group_shortcuts_by_platform(raw)
+    assert [(g["key"], g["label"]) for g in groups] == [("gupy", "Gupy"), ("linkedin", "LinkedIn")]
+    assert [item["label"] for item in groups[0]["items"]] == ["Desenvolvedor Júnior", "Estágio Tech"]
+    assert [item["label"] for item in groups[1]["items"]] == ["Software Engineer (BR)"]
+
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "area": "programming",
+                "target_levels": ["junior"],
+                "city": "São Paulo",
+                "state_code": "SP",
+                "skills": ["Python"],
+            },
+        ).status_code
+        == 200
+    )
+    hoje_html = client.get("/").get_data(as_text=True)
+    assert 'class="shortcut-groups"' in hoje_html
+    assert 'data-platform="gupy"' in hoje_html
+    assert 'data-platform="linkedin"' in hoje_html

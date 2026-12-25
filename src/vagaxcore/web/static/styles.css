@@ -948,6 +948,38 @@ dialog.fit-dialog::backdrop {
   margin-top: 8px;
 }
 
+.shortcut-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.shortcut-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.shortcut-group:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.shortcut-group .shortcuts {
+  margin-top: 0;
+}
+
+.shortcut-platform {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
