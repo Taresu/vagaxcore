@@ -242,6 +242,9 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
     client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
     first = client.get("/configurar").get_data(as_text=True)
     for token in (
+        'id="setup-form-legend"',
+        'class="req-star"',
+        'class="rec-star"',
         'id="setup-flow-chooser"',
         'id="area-skill-chips"',
         'id="transversal-skill-chips"',
@@ -250,9 +253,10 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
         'id="btn-save-and-run"',
         "Obrigatório",
         "Recomendado",
-        "Opcional",
+        "Demais campos são opcionais",
     ):
         assert token in first, token
+    assert 'class="req-badge req-required"' not in first
     assert 'id="cv-reimport-details"' not in first
 
     assert (
@@ -358,7 +362,7 @@ def test_modality_aware_source_queries_and_hints(tmp_path: Path, monkeypatch: py
     for token in (
         'id="badge-city-req"',
         'id="badge-state-req"',
-        "Opcional (só remoto)",
+        "(opcional — só remoto)",
         "descrições completas, prazos e modalidade",
         "foco em remoto e híbrido",
         "exclusivo Tech",

@@ -89,14 +89,19 @@
     </details>
     {% endif %}
 
+    <p class="form-legend" id="setup-form-legend">
+      <span><span class="req-star" aria-hidden="true">*</span> Obrigatório</span>
+      <span><span class="rec-star" aria-hidden="true">★</span> Recomendado (impacta o Fit)</span>
+      <span>Demais campos são opcionais</span>
+    </p>
+
     <section class="card" aria-labelledby="scope-title">
       <div class="section-head">
         <h2 id="scope-title" style="margin:0">1. Sua área e especialidade</h2>
-        <span class="req-badge req-required">Obrigatório</span>
       </div>
       <div class="setup-grid">
         <label class="setup-field">
-          <span class="field-label">Sua área <span class="req-badge req-required">Obrigatório</span></span>
+          <span class="field-label">Sua área{% if first_run %} <span class="req-star" aria-hidden="true">*</span>{% endif %}</span>
           <select id="s-area" name="area" form="setup-form" aria-describedby="scope-help err-area"{% if first_run %} required{% endif %}>
             <option value="">{% if first_run %}Escolha sua área{% else %}Manter áreas da configuração anterior{% endif %}</option>
             {% for p in packs %}
@@ -111,7 +116,7 @@
           <span class="field-error" id="err-area" role="alert" hidden></span>
         </label>
         <label class="setup-field">
-          <span class="field-label">Especialidade que mais interessa <span class="req-badge req-optional">Opcional</span></span>
+          <span class="field-label">Especialidade que mais interessa</span>
           <select id="s-specialty" name="specialty" form="setup-form" aria-describedby="scope-help"{% if not form.area %} disabled{% endif %}>
             <option value="">Todas, sem preferência</option>
             {% for area in packs_meta[form.pack].areas if area.key == form.area %}
@@ -140,11 +145,10 @@
       <section class="card" aria-label="Nível, modalidade e localização">
         <div class="section-head">
           <h2 style="margin:0">2. Nível, modalidade e localização</h2>
-          <span class="req-badge req-required">Obrigatório</span>
         </div>
 
         <div class="setup-field" style="margin-top:8px">
-          <span class="field-label">Níveis / cargos que você busca <span class="req-badge req-required">Obrigatório</span></span>
+          <span class="field-label">Níveis / cargos que você busca <span class="req-star" aria-hidden="true">*</span></span>
           <div class="check-grid" style="margin-top:4px" id="levels-grid" aria-describedby="err-levels">
             {% for lv in level_options %}
             <label class="check-pill">
@@ -157,7 +161,7 @@
         </div>
 
         <div class="setup-field" style="margin-top:14px">
-          <span class="field-label">Modalidade preferida <span class="req-badge req-optional">Opcional · padrão: Tanto faz</span></span>
+          <span class="field-label">Modalidade preferida <span class="field-opt-note">(padrão: Tanto faz)</span></span>
           <div class="check-grid" style="margin-top:4px" id="modalities-grid">
             <label class="check-pill">
               <input type="checkbox" id="mod-any" value="any"{% if not form.preferred_modalities %} checked{% endif %}>
@@ -174,11 +178,11 @@
 
         <div class="setup-grid" style="margin-top:14px">
           <label class="setup-field">
-            <span class="field-label">Cidade principal <span class="req-badge {% if remote_only %}req-optional{% else %}req-required{% endif %}" id="badge-city-req">{% if remote_only %}Opcional (só remoto){% else %}Obrigatório{% endif %}</span></span>
+            <span class="field-label">Cidade principal <span id="badge-city-req" class="{% if remote_only %}field-opt-note{% else %}req-star{% endif %}">{% if remote_only %}(opcional — só remoto){% else %}*{% endif %}</span></span>
             <input type="text" id="s-city" name="city" value="{{ form.city }}" placeholder="Ex.: São Paulo" maxlength="80" aria-describedby="err-location"{% if not remote_only %} required{% endif %}>
           </label>
           <label class="setup-field">
-            <span class="field-label">Estado (UF) <span class="req-badge {% if remote_only %}req-optional{% else %}req-required{% endif %}" id="badge-state-req">{% if remote_only %}Opcional (só remoto){% else %}Obrigatório{% endif %}</span></span>
+            <span class="field-label">Estado (UF) <span id="badge-state-req" class="{% if remote_only %}field-opt-note{% else %}req-star{% endif %}">{% if remote_only %}(opcional — só remoto){% else %}*{% endif %}</span></span>
             <input type="text" id="s-state" name="state_code" value="{{ form.state_code }}" placeholder="Ex.: SP" maxlength="4" aria-describedby="err-location"{% if not remote_only %} required{% endif %}>
           </label>
         </div>
@@ -187,8 +191,8 @@
 
       <section class="card" aria-label="Competências, inglês e Excel">
         <div class="section-head">
-          <h2 style="margin:0">3. Suas competências, inglês e Excel</h2>
-          <span class="req-badge req-recommended">Recomendado · 45/100 do Fit</span>
+          <h2 style="margin:0">3. Suas competências, inglês e Excel <span class="rec-star" aria-hidden="true">★</span></h2>
+          <span class="muted" style="font-size:0.82rem">vale 45/100 do Fit</span>
         </div>
         <p class="subtitle">Marque ou digite apenas o que você realmente usa/praticou. O Fit usa essas evidências em 45 dos 100 pontos. Escolher uma especialidade não adiciona competências automaticamente.</p>
         <div hidden>
@@ -203,7 +207,7 @@
         </div>
 
         <div class="setup-field" style="margin-top:10px">
-          <span class="field-label">Atalhos sugeridos da área <span class="req-badge req-optional">Clique para marcar</span></span>
+          <span class="field-label">Atalhos sugeridos da área</span>
           <div class="skill-chips-wrap" id="area-skill-chips" aria-label="Competências sugeridas para a área escolhida"></div>
         </div>
 
@@ -218,7 +222,6 @@
         <div class="proficiency-block">
           <div class="section-head" style="margin-bottom:8px">
             <h3 style="margin:0;font-size:0.98rem">Competências coringa e idiomas</h3>
-            <span class="req-badge req-optional">Opcional</span>
           </div>
           <p class="subtitle" style="margin-top:0">Níveis de inglês e Excel geram alertas quando a vaga pede acima do seu nível (sem alterar a fórmula 45/20/20/15 do Fit).</p>
           <div class="setup-grid">
@@ -252,8 +255,7 @@
 
       <details class="card advanced-setup" id="advanced-setup-details"{% if not first_run %} open{% endif %}>
         <summary>
-          <span>Opções avançadas (nome, cidades vizinhas, contrato, filtros extras e fontes)</span>
-          <span class="req-badge req-optional">Opcional</span>
+          <span>Opções avançadas (opcional)</span>
         </summary>
         <div class="setup-grid" style="margin-top:14px">
           <label class="setup-field">
@@ -261,7 +263,7 @@
             <input type="text" id="s-name" name="display_name" value="{{ form.display_name }}" placeholder="Ex.: Alex Silva" maxlength="120">
           </label>
           <label class="setup-field">
-            <span>Cidades vizinhas / região metropolitana (opcional)</span>
+            <span>Cidades vizinhas / região metropolitana</span>
             <input type="text" id="s-metro" name="metro_cities" value="{{ form.metro_cities }}" placeholder="Ex.: Osasco, Barueri, Campinas">
           </label>
         </div>
@@ -283,13 +285,13 @@
             </div>
           </div>
           <label class="setup-field">
-            <span>Palavras para ignorar no título (opcional, vírgula)</span>
+            <span>Palavras para ignorar no título (vírgula)</span>
             <input type="text" id="s-exclusions" name="extra_exclusions" value="{{ form.extra_exclusions }}" placeholder="Ex.: suporte, comercial, vendas">
           </label>
         </div>
 
         <div class="setup-field" style="margin-top:14px">
-          <span>Destacar vagas afirmativas (opcional, não infla o Fit)</span>
+          <span>Destacar vagas afirmativas (não infla o Fit)</span>
           <div class="check-grid" style="margin-top:4px">
             {% for grp in affirmative_options %}
             <label class="check-pill">
@@ -697,9 +699,8 @@
       ['badge-city-req', 'badge-state-req'].forEach((id) => {
         const badge = document.getElementById(id);
         if (!badge) return;
-        badge.textContent = remoteOnly ? 'Opcional (só remoto)' : 'Obrigatório';
-        badge.classList.toggle('req-optional', remoteOnly);
-        badge.classList.toggle('req-required', !remoteOnly);
+        badge.textContent = remoteOnly ? '(opcional — só remoto)' : '*';
+        badge.className = remoteOnly ? 'field-opt-note' : 'req-star';
       });
       if (cityEl) cityEl.required = !remoteOnly;
       if (stateEl) stateEl.required = !remoteOnly;
