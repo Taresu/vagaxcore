@@ -50,6 +50,7 @@ from vagaxcore.pipeline import (
     evaluate_single_job,
     run_pipeline,
     safe_http_url,
+    select_today_jobs,
 )
 from vagaxcore.scoring import fit_engine, proficiency
 
@@ -700,10 +701,16 @@ def create_app(
         if not (resolved_dir / "config.yml").exists():
             return redirect("/configurar")
         jobs = _load_jobs()
+        handled_ids = {
+            jid
+            for jid, rec in app_store.all().items()
+            if str(rec.get("status") or "") in {"applied", "rejected", "archived"}
+        }
         return render_template(
             "hoje.html.j2",
             **_common_ctx("hoje"),
-            top_jobs=jobs[:25],
+            top_jobs=select_today_jobs(jobs, handled_ids=handled_ids, limit=30),
+            recommended_count=sum(1 for j in jobs if j.get("is_recommended")),
             jobs_json=jobs[:200],
             is_local_desktop=_is_local_desktop(),
         )

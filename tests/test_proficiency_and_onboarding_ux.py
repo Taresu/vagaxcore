@@ -364,3 +364,123 @@ def test_modality_aware_source_queries_and_hints(tmp_path: Path, monkeypatch: py
         "exclusivo Tech",
     ):
         assert token in html, token
+
+
+def test_select_today_jobs_and_hoje_vagas_ux(tmp_path: Path) -> None:
+    sample_jobs = [
+        {
+            "id": "talent",
+            "title": "Banco de Talentos Dev",
+            "score": 95,
+            "talent_pool": True,
+            "days_ago": 0,
+            "seniority": 15,
+            "role": 20,
+            "location_score": 20,
+        },
+        {
+            "id": "handled",
+            "title": "Backend Júnior Já Candidatada",
+            "score": 92,
+            "talent_pool": False,
+            "days_ago": 1,
+            "seniority": 15,
+            "role": 20,
+            "location_score": 20,
+        },
+        {
+            "id": "fresh_top",
+            "title": "Backend Júnior Recente",
+            "score": 84,
+            "talent_pool": False,
+            "days_ago": 1,
+            "deadline_days": 2,
+            "seniority": 15,
+            "role": 20,
+            "location_score": 20,
+            "is_recommended": True,
+        },
+        {
+            "id": "old_mid",
+            "title": "Backend Pleno Antiga",
+            "score": 68,
+            "talent_pool": False,
+            "days_ago": 15,
+            "seniority": 10,
+            "role": 10,
+            "location_score": 15,
+        },
+    ]
+    selected = pipeline.select_today_jobs(sample_jobs, handled_ids={"handled"}, limit=10)
+    assert [j["id"] for j in selected] == ["fresh_top", "old_mid", "talent", "handled"]
+    assert "today_reasons" not in sample_jobs[2]  # Does not mutate input dicts.
+    reasons_text = " ".join(selected[0]["today_reasons"])
+    assert "Fit alto (84)" in reasons_text
+    assert "Prazo curto" in reasons_text
+
+    # Render Hoje with 14 jobs and verify first 10 visible + pagination + reasons.
+    many_jobs = [
+        {
+            "id": f"job_{i}",
+            "source": "Gupy",
+            "title": f"Dev Backend Júnior {i}",
+            "company": f"Empresa {i}",
+            "location": "Remoto",
+            "modality_label": "Remota",
+            "track": "backend",
+            "track_label": "Backend",
+            "score": 85 - i,
+            "seniority": 15,
+            "role": 20,
+            "location_score": 20,
+            "days_ago": 1,
+            "is_recommended": (85 - i) >= 75,
+        }
+        for i in range(14)
+    ]
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "area": "programming",
+                "target_levels": ["junior"],
+                "city": "São Paulo",
+                "state_code": "SP",
+                "skills": ["Python"],
+            },
+        ).status_code
+        == 200
+    )
+    write_json(tmp_path / "output" / "jobs.json", many_jobs)
+
+    hoje_html = client.get("/").get_data(as_text=True)
+    assert "Seleção estratégica para Hoje" in hoje_html
+    assert "Por que está em Hoje:" in hoje_html
+    assert 'id="btn-today-more"' in hoje_html
+    assert 'id="hoje-no-alerts"' in hoje_html
+    assert 'data-today-index="9"' in hoje_html
+    assert 'data-today-index="10"\n' in hoje_html or 'data-today-index="10"' in hoje_html
+    assert hoje_html.count(" hidden\n        >") == 4
+
+    vagas_html = client.get("/vagas").get_data(as_text=True)
+    for token in (
+        'class="filters-shell"',
+        'id="btn-more-filters"',
+        'id="filters-drawer"',
+        'id="active-filters"',
+        'class="results-bar"',
+        'id="f-sort"',
+        'id="btn-vagas-more"',
+        'id="f-level"',
+        'id="f-modality"',
+        'id="f-min"',
+        'id="f-source"',
+        'id="f-track"',
+        'id="f-contract"',
+        'id="f-hide-talent"',
+        'id="f-no-alerts"',
+        'id="btn-clear-filters"',
+    ):
+        assert token in vagas_html, token

@@ -26,72 +26,106 @@
       Clique em <strong>Raio-X do Fit</strong> em qualquer cartão para ver exatamente como cada ponto (Requisitos /45, Área /20, Local /20, Nível /15) avalia a aderência da vaga ao seu perfil. Triagem local ATS-aware, sem algoritmo fechado.
     </div>
 
-    <section class="filters-bar" aria-label="Filtros de vagas">
-      <label>
-        Buscar texto
-        <input type="search" id="f-q" placeholder="Cargo, empresa ou stack">
-      </label>
-      <label>
-        Fonte
-        <select id="f-source">
-          <option value="">Todas</option>
-          {% for src in sources %}<option value="{{ src }}">{{ src }}</option>{% endfor %}
-        </select>
-      </label>
-      <label>
-        Trilha
-        <select id="f-track">
-          <option value="">Todas</option>
-          {% for tr in tracks %}<option value="{{ tr.key }}">{{ tr.label }}</option>{% endfor %}
-          <option value="other">Outros</option>
-        </select>
-      </label>
-      <label>
-        Modalidade
-        <select id="f-modality">
-          <option value="">Todas</option>
-          <option value="Remota">Remota</option>
-          <option value="Híbrida">Híbrida</option>
-          <option value="Presencial">Presencial</option>
-          <option value="Não identificada">Não identificada</option>
-        </select>
-      </label>
-      <label>
-        Fit mínimo
-        <select id="f-min">
-          <option value="0">Qualquer</option>
-          <option value="45">≥ 45 (Médio+)</option>
-          <option value="60">≥ 60 (Bom+)</option>
-          <option value="75">≥ 75 (Alto)</option>
-        </select>
-      </label>
-      <label>
-        Nível
-        <select id="f-level">
-          <option value="">Todos</option>
-          <option value="internship">Estágio</option>
-          <option value="junior">Júnior / Trainee</option>
-          <option value="misleading_junior">Júnior (exige mais exp.)</option>
-          <option value="mid">Pleno</option>
-          <option value="senior">Sênior</option>
-          <option value="specialist">Especialista / Liderança</option>
-          <option value="unspecified">Não informado</option>
-          <option value="non-internship">Excluir estágio</option>
-        </select>
-      </label>
-      <label>
-        Contrato
-        <select id="f-contract">
-          <option value="">Todos</option>
-          <option value="CLT">CLT</option>
-          <option value="PJ">PJ</option>
-          <option value="Estágio">Estágio</option>
-          <option value="Trainee">Trainee</option>
-          <option value="Não informado">Não informado</option>
-        </select>
-      </label>
-      <label>
-        Ordenar por
+    <section class="filters-shell" aria-label="Filtros de vagas">
+      <div class="filters-primary">
+        <label class="filter-search">
+          <span class="sr-only">Buscar texto</span>
+          <input type="search" id="f-q" placeholder="Buscar por cargo, empresa ou stack...">
+        </label>
+        <label class="filter-field">
+          <span>Nível</span>
+          <select id="f-level">
+            <option value="">Todos</option>
+            <option value="internship">Estágio</option>
+            <option value="junior">Júnior / Trainee</option>
+            <option value="misleading_junior">Júnior (exige mais exp.)</option>
+            <option value="mid">Pleno</option>
+            <option value="senior">Sênior</option>
+            <option value="specialist">Especialista / Liderança</option>
+            <option value="unspecified">Não informado</option>
+            <option value="non-internship">Excluir estágio</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Modalidade</span>
+          <select id="f-modality">
+            <option value="">Todas</option>
+            <option value="Remota">Remota</option>
+            <option value="Híbrida">Híbrida</option>
+            <option value="Presencial">Presencial</option>
+            <option value="Não identificada">Não identificada</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Fit mínimo</span>
+          <select id="f-min">
+            <option value="0">Qualquer</option>
+            <option value="45">≥ 45 (Médio+)</option>
+            <option value="60">≥ 60 (Bom+)</option>
+            <option value="75">≥ 75 (Alto)</option>
+          </select>
+        </label>
+        <button type="button" class="btn filter-more-btn" id="btn-more-filters" aria-expanded="false" aria-controls="filters-drawer">
+          Mais filtros <span class="filter-count-badge" id="more-filters-count" hidden>0</span>
+        </button>
+      </div>
+
+      <div class="filters-drawer" id="filters-drawer" hidden>
+        <div class="filters-secondary">
+          <label class="filter-field">
+            <span>Fonte</span>
+            <select id="f-source">
+              <option value="">Todas</option>
+              {% for src in sources %}<option value="{{ src }}">{{ src }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Trilha</span>
+            <select id="f-track">
+              <option value="">Todas</option>
+              {% for tr in tracks %}<option value="{{ tr.key }}">{{ tr.label }}</option>{% endfor %}
+              <option value="other">Outros</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Contrato</span>
+            <select id="f-contract">
+              <option value="">Todos</option>
+              <option value="CLT">CLT</option>
+              <option value="PJ">PJ</option>
+              <option value="Estágio">Estágio</option>
+              <option value="Trainee">Trainee</option>
+              <option value="Não informado">Não informado</option>
+            </select>
+          </label>
+        </div>
+        <div class="filters-quick" aria-label="Filtros rápidos">
+          <label class="check-pill">
+            <input type="checkbox" id="f-hide-talent">
+            <span>Ocultar banco de talentos</span>
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="f-no-alerts">
+            <span>Sem alertas de desvio</span>
+          </label>
+          {% if profile.get('english_level') %}
+          <label class="check-pill">
+            <input type="checkbox" id="f-english-ok">
+            <span>Ocultar acima do meu inglês</span>
+          </label>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <div class="results-meta">
+        <p class="results-count" id="result-count">Mostrando {{ jobs | length }} vaga(s).</p>
+        <div class="active-filters" id="active-filters" hidden></div>
+        <button type="button" class="btn btn-sm" id="btn-clear-filters" hidden>Limpar filtros</button>
+      </div>
+      <div class="sort-control">
+        <label for="f-sort">Ordenar</label>
         <select id="f-sort">
           <option value="fit">Maior Fit</option>
           <option value="priority">Prioridade de ação</option>
@@ -101,28 +135,8 @@
           <option value="most-covered">Mais requisitos cobertos</option>
           <option value="company">Empresa (A–Z)</option>
         </select>
-      </label>
-    </section>
-
-    <div class="filters-quick" aria-label="Filtros rápidos">
-      <label class="check-pill">
-        <input type="checkbox" id="f-hide-talent">
-        <span>Ocultar banco de talentos</span>
-      </label>
-      <label class="check-pill">
-        <input type="checkbox" id="f-no-alerts">
-        <span>Sem alertas de desvio</span>
-      </label>
-      {% if profile.get('english_level') %}
-      <label class="check-pill">
-        <input type="checkbox" id="f-english-ok">
-        <span>Ocultar acima do meu inglês</span>
-      </label>
-      {% endif %}
-      <button type="button" class="btn btn-sm" id="btn-clear-filters" hidden>Limpar filtros</button>
+      </div>
     </div>
-
-    <p class="subtitle" id="result-count">Mostrando {{ jobs | length }} vaga(s).</p>
 
     <section id="jobs-list">
       {% set level_labels = {
@@ -224,6 +238,10 @@
       </div>
       {% endfor %}
     </section>
+    <div class="vagas-more-bar" id="vagas-more-bar" hidden>
+      <button type="button" class="btn" id="btn-vagas-more">Mostrar mais vagas</button>
+      <button type="button" class="btn btn-sm" id="btn-vagas-all">Mostrar todas</button>
+    </div>
   </main>
 
   <dialog class="fit-dialog" id="fit-dialog" aria-labelledby="diag-title">
@@ -328,10 +346,116 @@
   <script>
     const filterIds = ['f-q', 'f-source', 'f-track', 'f-modality', 'f-min', 'f-level', 'f-contract', 'f-sort'];
     const inputs = filterIds.map((id) => document.getElementById(id));
+    const qEl = document.getElementById('f-q');
+    const sourceEl = document.getElementById('f-source');
+    const trackEl = document.getElementById('f-track');
+    const modalityEl = document.getElementById('f-modality');
+    const minEl = document.getElementById('f-min');
+    const levelEl = document.getElementById('f-level');
+    const contractEl = document.getElementById('f-contract');
+    const sortEl = document.getElementById('f-sort');
     const hideTalentEl = document.getElementById('f-hide-talent');
     const noAlertsEl = document.getElementById('f-no-alerts');
     const englishOkEl = document.getElementById('f-english-ok');
     const clearFiltersBtn = document.getElementById('btn-clear-filters');
+    const moreBtn = document.getElementById('btn-more-filters');
+    const moreCountBadge = document.getElementById('more-filters-count');
+    const drawerEl = document.getElementById('filters-drawer');
+    const activeFiltersEl = document.getElementById('active-filters');
+    const moreBarEl = document.getElementById('vagas-more-bar');
+    const vagasMoreBtn = document.getElementById('btn-vagas-more');
+    const vagasAllBtn = document.getElementById('btn-vagas-all');
+    const VAGAS_PAGE_SIZE = 20;
+    let vagasLimit = VAGAS_PAGE_SIZE;
+
+    function setDrawerOpen(open) {
+      if (!drawerEl || !moreBtn) return;
+      drawerEl.hidden = !open;
+      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    if (moreBtn && drawerEl) {
+      moreBtn.addEventListener('click', () => setDrawerOpen(drawerEl.hidden));
+    }
+
+    function labelForSelect(selectEl) {
+      if (!selectEl) return '';
+      const opt = selectEl.options[selectEl.selectedIndex];
+      return opt ? (opt.dataset.baseLabel || opt.textContent || selectEl.value) : selectEl.value;
+    }
+
+    function populateOptionCounts() {
+      const cards = Array.from(document.querySelectorAll('.job-item'));
+      const countMatchers = [
+        [levelEl, (card, val) => (val === 'non-internship' ? card.dataset.internship === '0' : card.dataset.level === val)],
+        [modalityEl, (card, val) => (card.dataset.modality || '').toLowerCase() === val.toLowerCase()],
+        [sourceEl, (card, val) => (card.dataset.source || '').toLowerCase() === val.toLowerCase()],
+        [trackEl, (card, val) => (card.dataset.track || '').toLowerCase() === val.toLowerCase()],
+        [contractEl, (card, val) => (card.dataset.contract || '').toLowerCase() === val.toLowerCase()],
+        [minEl, (card, val) => Number(card.dataset.score || 0) >= Number(val || 0)],
+      ];
+      countMatchers.forEach(([selectEl, matches]) => {
+        if (!selectEl) return;
+        Array.from(selectEl.options).forEach((opt) => {
+          if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent;
+          if (!opt.value || (selectEl === minEl && opt.value === '0')) return;
+          const total = cards.reduce((acc, card) => acc + (matches(card, opt.value) ? 1 : 0), 0);
+          opt.textContent = `${opt.dataset.baseLabel} (${total})`;
+        });
+      });
+    }
+
+    function restoreFiltersFromUrl() {
+      if (window.location.protocol === 'file:') return;
+      const params = new URLSearchParams(window.location.search);
+      const map = [
+        ['q', qEl],
+        ['level', levelEl],
+        ['modality', modalityEl],
+        ['min', minEl],
+        ['source', sourceEl],
+        ['track', trackEl],
+        ['contract', contractEl],
+        ['sort', sortEl],
+      ];
+      map.forEach(([key, el]) => {
+        const val = params.get(key);
+        if (val !== null && el) el.value = val;
+      });
+      if (hideTalentEl && params.get('no_talent') === '1') hideTalentEl.checked = true;
+      if (noAlertsEl && params.get('no_alerts') === '1') noAlertsEl.checked = true;
+      if (englishOkEl && params.get('english_ok') === '1') englishOkEl.checked = true;
+
+      if (
+        (sourceEl && sourceEl.value)
+        || (trackEl && trackEl.value)
+        || (contractEl && contractEl.value)
+        || (hideTalentEl && hideTalentEl.checked)
+        || (noAlertsEl && noAlertsEl.checked)
+        || (englishOkEl && englishOkEl.checked)
+      ) {
+        setDrawerOpen(true);
+      }
+    }
+
+    function syncFiltersToUrl() {
+      if (window.location.protocol === 'file:' || !window.history || !window.history.replaceState) return;
+      const params = new URLSearchParams();
+      if (qEl && qEl.value.trim()) params.set('q', qEl.value.trim());
+      if (levelEl && levelEl.value) params.set('level', levelEl.value);
+      if (modalityEl && modalityEl.value) params.set('modality', modalityEl.value);
+      if (minEl && minEl.value && minEl.value !== '0') params.set('min', minEl.value);
+      if (sourceEl && sourceEl.value) params.set('source', sourceEl.value);
+      if (trackEl && trackEl.value) params.set('track', trackEl.value);
+      if (contractEl && contractEl.value) params.set('contract', contractEl.value);
+      if (sortEl && sortEl.value && sortEl.value !== 'fit') params.set('sort', sortEl.value);
+      if (hideTalentEl && hideTalentEl.checked) params.set('no_talent', '1');
+      if (noAlertsEl && noAlertsEl.checked) params.set('no_alerts', '1');
+      if (englishOkEl && englishOkEl.checked) params.set('english_ok', '1');
+      const qs = params.toString();
+      const target = `${window.location.pathname}${qs ? '?' + qs : ''}${window.location.hash || ''}`;
+      window.history.replaceState(null, '', target);
+    }
 
     function sortCards(mode) {
       const container = document.getElementById('jobs-list');
@@ -390,14 +514,34 @@
       cards.forEach((card) => container.appendChild(card));
     }
 
-    function applyFilters() {
+    function renderActiveChips(chips) {
+      if (!activeFiltersEl) return;
+      activeFiltersEl.replaceChildren();
+      chips.forEach(([label, onRemove]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'active-filter-chip';
+        btn.textContent = `${label} ×`;
+        btn.addEventListener('click', () => {
+          onRemove();
+          applyFilters({ resetPage: true });
+        });
+        activeFiltersEl.append(btn);
+      });
+      activeFiltersEl.hidden = chips.length === 0;
+    }
+
+    function applyFilters({ resetPage = false } = {}) {
+      if (resetPage) vagasLimit = VAGAS_PAGE_SIZE;
       const [q, source, track, modality, minScore, level, contract, sortMode] = inputs.map((el) => el.value.trim().toLowerCase());
       const hideTalent = Boolean(hideTalentEl && hideTalentEl.checked);
       const noAlerts = Boolean(noAlertsEl && noAlertsEl.checked);
       const englishOk = Boolean(englishOkEl && englishOkEl.checked);
       sortCards(sortMode || 'fit');
-      let visible = 0;
-      document.querySelectorAll('.job-item').forEach((card) => {
+
+      const matched = [];
+      const allCards = Array.from(document.querySelectorAll('.job-item'));
+      allCards.forEach((card) => {
         const levelOk = !level || (level === 'non-internship' ? card.dataset.internship === '0' : card.dataset.level === level);
         const ok =
           (!q || card.dataset.search.includes(q)) &&
@@ -410,23 +554,77 @@
           (!hideTalent || card.dataset.talentPool !== '1') &&
           (!noAlerts || card.dataset.hasAlerts !== '1') &&
           (!englishOk || card.dataset.englishGap !== '1');
-        card.hidden = !ok;
-        if (ok) visible++;
+        if (ok) matched.push(card);
+        else card.hidden = true;
       });
-      document.getElementById('result-count').textContent = `Mostrando ${visible} vaga(s).`;
+
+      // Ensure deep-linked card (#job-<id>) is visible immediately.
+      if (window.location.hash && window.location.hash.startsWith('#job-')) {
+        const targetId = window.location.hash.slice(5);
+        const idx = matched.findIndex((card) => card.dataset.id === targetId);
+        if (idx >= vagasLimit) vagasLimit = idx + 1;
+      }
+
+      const shownCards = matched.slice(0, vagasLimit);
+      const shownSet = new Set(shownCards);
+      matched.forEach((card) => {
+        card.hidden = !shownSet.has(card);
+      });
+
+      const countEl = document.getElementById('result-count');
+      if (countEl) {
+        countEl.textContent = matched.length > shownCards.length
+          ? `Mostrando ${shownCards.length} de ${matched.length} vaga(s) (${allCards.length} no total).`
+          : `Mostrando ${matched.length} de ${allCards.length} vaga(s).`;
+      }
+
+      if (moreBarEl) {
+        const remaining = matched.length - shownCards.length;
+        moreBarEl.hidden = remaining <= 0;
+        if (remaining > 0 && vagasMoreBtn) {
+          const step = Math.min(VAGAS_PAGE_SIZE, remaining);
+          vagasMoreBtn.textContent = `Mostrar mais ${step} vaga${step !== 1 ? 's' : ''} (${remaining} restante${remaining !== 1 ? 's' : ''})`;
+        }
+      }
+
+      const chips = [];
+      if (q) chips.push([`Busca: ${qEl.value.trim()}`, () => { qEl.value = ''; }]);
+      if (level) chips.push([`Nível: ${labelForSelect(levelEl)}`, () => { levelEl.value = ''; }]);
+      if (modality) chips.push([`Modalidade: ${labelForSelect(modalityEl)}`, () => { modalityEl.value = ''; }]);
+      if (minScore && minScore !== '0') chips.push([`Fit: ${labelForSelect(minEl)}`, () => { minEl.value = '0'; }]);
+      if (source) chips.push([`Fonte: ${labelForSelect(sourceEl)}`, () => { sourceEl.value = ''; }]);
+      if (track) chips.push([`Trilha: ${labelForSelect(trackEl)}`, () => { trackEl.value = ''; }]);
+      if (contract) chips.push([`Contrato: ${labelForSelect(contractEl)}`, () => { contractEl.value = ''; }]);
+      if (hideTalent) chips.push(['Sem banco de talentos', () => { hideTalentEl.checked = false; }]);
+      if (noAlerts) chips.push(['Sem alertas de desvio', () => { noAlertsEl.checked = false; }]);
+      if (englishOk) chips.push(['Até meu nível de inglês', () => { englishOkEl.checked = false; }]);
+      renderActiveChips(chips);
+
+      const secondaryActive = [source, track, contract, hideTalent, noAlerts, englishOk].filter(Boolean).length;
+      if (moreCountBadge) {
+        moreCountBadge.textContent = String(secondaryActive);
+        moreCountBadge.hidden = secondaryActive === 0;
+      }
+
       if (clearFiltersBtn) {
-        const hasAny = Boolean(q || source || track || modality || (minScore && minScore !== '0') || level || contract || hideTalent || noAlerts || englishOk || (sortMode && sortMode !== 'fit'));
+        const hasAny = chips.length > 0 || (sortMode && sortMode !== 'fit');
         clearFiltersBtn.hidden = !hasAny;
       }
+      syncFiltersToUrl();
     }
+
     inputs.forEach((el) => {
-      el.addEventListener('input', applyFilters);
-      el.addEventListener('change', applyFilters);
+      if (!el) return;
+      el.addEventListener('input', () => applyFilters({ resetPage: true }));
+      el.addEventListener('change', () => applyFilters({ resetPage: true }));
     });
-    [hideTalentEl, noAlertsEl, englishOkEl].filter(Boolean).forEach((el) => el.addEventListener('change', applyFilters));
+    [hideTalentEl, noAlertsEl, englishOkEl].filter(Boolean).forEach((el) => {
+      el.addEventListener('change', () => applyFilters({ resetPage: true }));
+    });
     if (clearFiltersBtn) {
       clearFiltersBtn.addEventListener('click', () => {
         inputs.forEach((el) => {
+          if (!el) return;
           if (el.id === 'f-min') el.value = '0';
           else if (el.id === 'f-sort') el.value = 'fit';
           else el.value = '';
@@ -434,9 +632,25 @@
         if (hideTalentEl) hideTalentEl.checked = false;
         if (noAlertsEl) noAlertsEl.checked = false;
         if (englishOkEl) englishOkEl.checked = false;
+        applyFilters({ resetPage: true });
+      });
+    }
+    if (vagasMoreBtn) {
+      vagasMoreBtn.addEventListener('click', () => {
+        vagasLimit += VAGAS_PAGE_SIZE;
         applyFilters();
       });
     }
+    if (vagasAllBtn) {
+      vagasAllBtn.addEventListener('click', () => {
+        vagasLimit = Number.MAX_SAFE_INTEGER;
+        applyFilters();
+      });
+    }
+
+    populateOptionCounts();
+    restoreFiltersFromUrl();
+    applyFilters();
 
     function toggleDesc(idx) {
       const box = document.getElementById('desc-' + idx);

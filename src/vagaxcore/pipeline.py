@@ -1226,6 +1226,86 @@ def _standalone_html(html: str, server_url: str) -> str:
     return re.sub(r'href="(/[^"#]*)(#[^"]*)?"', _link, html)
 
 
+def select_today_jobs(
+    jobs: list[dict[str, Any]],
+    *,
+    handled_ids: set[str] | None = None,
+    limit: int = 30,
+) -> list[dict[str, Any]]:
+    """Rank and annotate jobs strategically for the Hoje view without altering Fit score."""
+    handled = handled_ids or set()
+
+    def _int_or_none(value: object) -> int | None:
+        if value is None or value == "":
+            return None
+        try:
+            return int(value)  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            return None
+
+    def _key(job: dict[str, Any]) -> tuple[Any, ...]:
+        job_id = str(job.get("id") or "")
+        score = int(job.get("score") or 0)
+        days_ago = _int_or_none(job.get("days_ago"))
+        dl_days = _int_or_none(job.get("deadline_days"))
+        eligible = (
+            not job.get("talent_pool")
+            and not job.get("closed_at_source")
+            and (dl_days is None or dl_days >= 0)
+        )
+        fit_tier = 0 if (eligible and score >= 75) else (1 if (eligible and score >= 55) else 2)
+        recency = 0 if (days_ago is not None and days_ago <= 3) else (1 if (days_ago is not None and days_ago <= 7) else 2)
+        return (
+            1 if job_id in handled else 0,
+            fit_tier,
+            -(score // 10),
+            recency,
+            0 if job.get("affirmative") else 1,
+            -score,
+            1 if job.get("reposter") else 0,
+            dl_days if (dl_days is not None and dl_days >= 0) else 99999,
+            job_id,
+        )
+
+    def _reasons(job: dict[str, Any]) -> list[str]:
+        reasons: list[str] = []
+        score = int(job.get("score") or 0)
+        days_ago = _int_or_none(job.get("days_ago"))
+        dl_days = _int_or_none(job.get("deadline_days"))
+
+        if score >= 75:
+            reasons.append(f"Fit alto ({score})")
+        elif score >= 60:
+            reasons.append(f"Bom Fit ({score})")
+
+        if dl_days == 0:
+            reasons.append("Prazo termina hoje")
+        elif dl_days is not None and 0 < dl_days <= 5:
+            reasons.append(f"Prazo curto (vence em {dl_days} dia{'s' if dl_days != 1 else ''})")
+        elif days_ago == 0:
+            reasons.append("Publicada hoje")
+        elif days_ago is not None and 0 < days_ago <= 3:
+            reasons.append(f"Publicada há {days_ago}d")
+        elif days_ago is not None and days_ago <= 7:
+            reasons.append("Publicada esta semana")
+
+        if int(job.get("seniority") or 0) == 15 and len(reasons) < 3:
+            reasons.append("Nível alinhado")
+        if int(job.get("role") or 0) == 20 and len(reasons) < 3:
+            reasons.append("Especialidade/área prioritária")
+        if int(job.get("location_score") or 0) == 20 and len(reasons) < 3:
+            reasons.append("Remoto ou na sua região")
+        if job.get("affirmative") and len(reasons) < 3:
+            reasons.append("Vaga afirmativa")
+
+        if not reasons:
+            reasons.append("Entre as mais próximas do seu perfil nesta coleta")
+        return reasons[:3]
+
+    ordered = sorted(jobs, key=_key)[: max(limit, 0)]
+    return [{**job, "today_reasons": _reasons(job)} for job in ordered]
+
+
 def render_static_pages(
     output_dir: Path,
     jobs: list[dict[str, Any]],
@@ -1248,7 +1328,8 @@ def render_static_pages(
     hoje_html = env.get_template("hoje.html.j2").render(
         **common,
         active_tab="hoje",
-        top_jobs=jobs[:25],
+        top_jobs=select_today_jobs(jobs, limit=30),
+        recommended_count=sum(1 for j in jobs if j.get("is_recommended")),
         jobs_json=jobs[:200],
     )
     vagas_html = env.get_template("vagas.html.j2").render(

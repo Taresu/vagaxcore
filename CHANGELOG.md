@@ -17,6 +17,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Modificado
 
+- A barra de filtros da tela Vagas foi reorganizada (busca larga, 3 filtros principais, gaveta recolhível `Mais filtros`, ordenação separada na barra de resultados, chips removíveis dos filtros ativos, contagem por opção, persistência na URL e paginação em lotes de 20).
+- A tela Hoje agora exibe uma curadoria estratégica das **10 principais vagas** (por Fit, recência, prazo próximo e fora de banco de talentos), com o motivo de cada escolha (**Por que está em Hoje**), filtro rápido para ocultar alertas de desvio e botão **Mostrar mais 10 vagas**.
 - Os coletores agora respeitam a modalidade escolhida (Gupy e Catho consultam só as passadas compatíveis, LinkedIn público pula a busca por cidade quando é só remoto e MeuHome é pulado quando é só presencial), a tela Configurar traz dicas estratégicas para cada fonte e Cidade/UF vira opcional quando a busca é só remota.
 - Os arquivos `.zip` por sistema (`vagaxcore-windows.zip`, `vagaxcore-macos.zip` e `vagaxcore-linux.zip`) trazem apenas o iniciador, `LICENSE` e a pasta `app/` na raiz, enquanto `vagaxcore.zip` mantém o formato anterior para atualização automática segura a partir da v0.8.0. O site detecta o sistema automaticamente e oferece links diretos para os outros sistemas.
 
