@@ -143,7 +143,7 @@
             <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="shortlisted" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Priorizar</button>
             <button type="button" class="btn btn-sm btn-primary" data-job-id="{{ job.id or '' }}" data-status="applied" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Marcar candidatada</button>
             <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="archived" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Arquivar</button>
-            <a class="btn btn-sm" href="/vagas#job-{{ job.id }}">Ver raio-X</a>
+            <a class="btn btn-sm" href="/vagas#job-{{ job.id }}">Nota detalhada</a>
           </div>
         </article>
         {% endfor %}

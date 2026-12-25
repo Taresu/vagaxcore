@@ -71,7 +71,7 @@ Searching for a job or internship already demands enough time, planning, and ene
 | Screen | What it provides |
 | --- | --- |
 | <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
-| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, `+N cidade(s)` multi-city grouping badges, **Prioridade de ação** sorting, and the **Raio-X do Fit** modal. The **+ Analisar vaga avulsa** button evaluates a posting you got by message or referral. |
+| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, `+N cidade(s)` multi-city grouping badges, **Prioridade de ação** sorting, and the **Nota detalhada** (Detailed score) modal. The **+ Analisar vaga avulsa** button evaluates a posting you got by message or referral. |
 | <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
 | <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
 | <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Area, specialty, resume (`.pdf`/`.docx`/`.txt`/`.md`), level, work model, contract, cities, sources, scheduling, and updates. Opens by itself the first time. |
@@ -79,11 +79,11 @@ Searching for a job or internship already demands enough time, planning, and ene
 In initial setup, **Sua área** defines the search scope; **Especialidade que mais interessa** (the specialty you are most interested in) adjusts the Fit. It means interest, not mastery: no experience in it is required. For example, Design with UX/UI still searches graphic design, branding, video, social media, and UX research jobs. The preferred specialty can receive 20 area points; others receive 10 and remain listed, subject to the other filters. Selecting an area does not add skills to a resume.
 
 <details>
-<summary><strong>View more screens (Raio-X do Fit, Applications Kanban, Market, and Configurar)</strong></summary>
+<summary><strong>View more screens (Detailed score, Applications Kanban, Market, and Configurar)</strong></summary>
 
-**Vagas with Raio-X do Fit modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
+**Vagas with Detailed score modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
 
-![VagaXcore Raio-X do Fit modal open over the jobs list showing requirements, area, location, and level scores](docs/screenshots/vagas-diagnostico.png)
+![VagaXcore Detailed score modal open over the jobs list showing requirements, area, location, and level scores](docs/screenshots/vagas-diagnostico.png)
 
 **Candidaturas: local Kanban (dark theme):** track status, deadlines, notes, and feedback locally.
 
@@ -291,7 +291,7 @@ The contribution workflow is in [CONTRIBUTING.md](CONTRIBUTING.md), and the exte
 | **Local-first & private** | Yes (100% on your machine) | Usually cloud-hosted | Yes | No (stored on employer servers) |
 | **Mass auto-apply** | No (human decisions only) | Yes (high noise and risk) | No | N/A |
 | **Requires LinkedIn login / cookie** | No (zero `li_at`) | Often yes | No | Account required per board |
-| **Transparent scoring criteria** | Full (`Raio-X do Fit` breakdown) | Low or opaque | Manual | Closed proprietary algorithm |
+| **Transparent scoring criteria** | Full (`Nota detalhada` breakdown) | Low or opaque | Manual | Closed proprietary algorithm |
 | **Cost & license** | Free (MIT, open source) | Usually paid | Free | Free for candidates |
 
 ### What is an ATS and why it matters

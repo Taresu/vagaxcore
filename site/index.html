@@ -73,7 +73,7 @@
           <ul id="xray-you"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li>ETL</li></ul>
         </div>
         <p class="xray-sum"><span>Requisitos <b id="xray-points">?</b> + Área <b>20</b> + Cidade <b>20</b> + Nível <b>15</b></span> <span class="xray-total">= Fit <b id="xray-score">?</b> de 100</span></p>
-        <figcaption><span id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</span> <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/TERMOS_DO_SITE.md">Termos das vagas da Gupy em 22/12/2026</a>.</figcaption>
+        <figcaption><span id="xray-note">Exemplo da nota detalhada, que abre em qualquer vaga.</span> <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/TERMOS_DO_SITE.md">Termos das vagas da Gupy em 22/12/2026</a>.</figcaption>
       </figure>
       <p class="sr" id="xray-status" role="status"></p>
     </section>
@@ -84,7 +84,7 @@
       <div class="tour-bar">
       <div class="tabs tabs-scroll" role="tablist" aria-label="Telas do VagaXcore">
         <button role="tab" type="button" id="tab-tela-hoje" aria-controls="tela-hoje">Hoje</button>
-        <button role="tab" type="button" id="tab-tela-raio-x" aria-controls="tela-raio-x">Raio-X</button>
+        <button role="tab" type="button" id="tab-tela-raio-x" aria-controls="tela-raio-x">Nota detalhada</button>
         <button role="tab" type="button" id="tab-tela-candidaturas" aria-controls="tela-candidaturas">Candidaturas</button>
         <button role="tab" type="button" id="tab-tela-mercado" aria-controls="tela-mercado">Mercado</button>
         <button role="tab" type="button" id="tab-tela-configurar" aria-controls="tela-configurar">Configurar</button>
@@ -108,14 +108,14 @@
       </div>
 
       <div class="panel" role="tabpanel" id="tela-raio-x" aria-labelledby="tab-tela-raio-x">
-        <h3 class="panel-name">Raio-X</h3>
+        <h3 class="panel-name">Nota detalhada</h3>
         <p>De onde veio o Fit, o que falta e se estão pedindo dois cargos em um. Vaga do WhatsApp? Cole o texto.</p>
-        <a class="shot" href="./telas/raio-x.webp" aria-label="Ampliar a tela Raio-X">
+        <a class="shot" href="./telas/raio-x.webp" aria-label="Ampliar a tela Nota detalhada">
           <picture>
             <source srcset="./telas/raio-x-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
             <source srcset="./telas/raio-x-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/raio-x-escuro.webp" media="(prefers-color-scheme: dark)">
-            <img src="./telas/raio-x.webp" width="1280" height="820" loading="lazy" alt="Raio-X de uma vaga com Fit 90 de 100, os quatro critérios e um alerta de acúmulo de função com suporte de TI.">
+            <img src="./telas/raio-x.webp" width="1280" height="820" loading="lazy" alt="Nota detalhada de uma vaga com Fit 90 de 100, os quatro critérios e um alerta de acúmulo de função com suporte de TI.">
           </picture>
         </a>
       </div>
@@ -304,7 +304,7 @@ docker compose up -d --build</code></pre>
       <details><summary>Quais currículos funcionam?</summary><p>PDF com texto selecionável, Word (<code>.docx</code>), TXT ou Markdown. PDF escaneado como imagem ou com senha não funciona. Depois de enviar, confira as competências encontradas em <b>Configurar</b>.</p></details>
       <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p><strong>Sim</strong>. Em <b>Configurar</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
       <details><summary>Posso abrir no celular ou no tablet?</summary><p><strong>Sim</strong>, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a> explica como, em <b>Acessar pelo celular</b>.</p></details>
-      <details><summary>Ele usa IA?</summary><p>Para calcular o Fit, não. Ele é uma soma com os mesmos pesos para todas as vagas, e você vê cada parte no Raio-X. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança.</p></details>
+      <details><summary>Ele usa IA?</summary><p>Para calcular o Fit, não. Ele é uma soma com os mesmos pesos para todas as vagas, e você vê cada parte na Nota detalhada. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança.</p></details>
       <details><summary>Ele se candidata por mim?</summary><p><strong>Não</strong>. Já tem robô demais fazendo isso. Ele ajuda a escolher, e a candidatura é sua, no site da vaga.</p></details>
       <details><summary>E se eu atuo em mais de uma área?</summary><p>Em <b>Configurar</b>, você pode marcar várias. Quem é de DevSecOps, por exemplo, marca <b>Cloud / DevOps / SRE</b> e <b>Segurança da Informação</b>. Suas habilidades formam uma lista só, então Linux ou Git contam em qualquer vaga que peça. Tecnologia e Design são conjuntos separados: escolha um por vez.</p></details>
       <details><summary>Sou de programação e quero ir para UX/UI. Como faço?</summary><p>Em <b>Configurar</b>, escolha <b>Design</b> e a especialidade <b>UX/UI</b>. HTML, CSS e React que estiverem no seu currículo também contam nas vagas de design, e vagas de <i>design engineer</i>, que juntam as duas coisas, entram na busca. Disciplinas como Interação Humano-Computador valem: escreva no currículo o que você fez nelas, como protótipos, testes de usabilidade e acessibilidade.</p></details>

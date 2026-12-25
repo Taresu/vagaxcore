@@ -71,7 +71,7 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 | Tela | O que resolve na prática |
 | --- | --- |
 | <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Prioridades diárias de leitura, alertas de saúde das fontes e atalhos diretos para busca manual. |
-| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, selo `+N cidade(s)` para anúncios multi-cidade, ordenação por **Prioridade de ação** e painel **Raio-X do Fit**. O botão **+ Analisar vaga avulsa** avalia uma vaga recebida por WhatsApp ou indicação. |
+| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, selo `+N cidade(s)` para anúncios multi-cidade, ordenação por **Prioridade de ação** e painel **Nota detalhada**. O botão **+ Analisar vaga avulsa** avalia uma vaga recebida por WhatsApp ou indicação. |
 | <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
 | <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
 | <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Área, especialidade, currículo (`.pdf`/`.docx`/`.txt`/`.md`), nível, modalidade, contrato, cidades, fontes, agendamento e atualizações. Abre sozinha na primeira vez. |
@@ -79,11 +79,11 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 Na configuração inicial, **Sua área** define o universo da busca; **Especialidade que mais interessa** ajusta o Fit. Ela indica interesse, não domínio: não é preciso ter experiência nela. Por exemplo, Design com UX/UI continua buscando vagas de Design gráfico, marca, vídeo, redes sociais e pesquisa UX. A especialidade escolhida pode receber 20 pontos de área; as demais recebem 10 e continuam na lista, respeitando os outros filtros. Selecionar a área não acrescenta competências ao currículo.
 
 <details>
-<summary><strong>Ver mais telas (Raio-X do Fit, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
+<summary><strong>Ver mais telas (Nota detalhada, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
 
-**Vagas com modal Raio-X do Fit (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
+**Vagas com modal Nota detalhada (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
 
-![Modal Raio-X do Fit do VagaXcore aberto sobre a lista de vagas, detalhando requisitos, área, localização e nível](docs/screenshots/vagas-diagnostico.png)
+![Modal Nota detalhada do VagaXcore aberto sobre a lista de vagas, detalhando requisitos, área, localização e nível](docs/screenshots/vagas-diagnostico.png)
 
 **Candidaturas: Kanban local (tema escuro):** acompanhamento de status, prazos, notas e retornos sem sair da máquina.
 
@@ -291,7 +291,7 @@ O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pont
 | **Execução local e privacidade** | Sim (100% na sua máquina) | Geralmente em nuvem | Sim | Não (dados no servidor da empresa) |
 | **Envio automático em massa** | Não (decisão sempre humana) | Sim (alto ruído e risco) | Não | Não se aplica |
 | **Pede login / cookie do LinkedIn** | Não (zero `li_at`) | Frequentemente sim | Não | Conta obrigatória por plataforma |
-| **Transparência do critério** | Total (`Raio-X do Fit` aberto) | Baixa ou inexistente | Manual | Algoritmo proprietário fechado |
+| **Transparência do critério** | Total (`Nota detalhada` aberta) | Baixa ou inexistente | Manual | Algoritmo proprietário fechado |
 | **Custo e licença** | Gratuito (MIT, open source) | Em geral pago | Gratuito | Gratuito para candidato |
 
 ### O que é um ATS e por que isso importa
