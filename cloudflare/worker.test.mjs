@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import worker, { SECURITY_HEADERS } from './worker.js';
-import { detectSystem } from '../site/system.js';
+import { detectSystem, downloadAsset } from '../site/system.js';
 import { requirementPoints } from '../site/score.js';
 
 const site = new URL('../site/', import.meta.url);
@@ -52,6 +52,15 @@ test('recognizes each system, including phones that look like computers', () => 
   assert.equal(detectSystem({ userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel)' }), 'phone');
   assert.equal(detectSystem({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)' }), 'phone');
   assert.equal(detectSystem({ userAgent: '' }), null);
+  assert.equal(detectSystem({ userAgentData: { platform: 'Windows', mobile: false } }), 'windows');
+  assert.equal(detectSystem({ userAgentData: { platform: 'macOS', mobile: false } }), 'mac');
+  assert.equal(detectSystem({ userAgentData: { platform: 'Linux', mobile: false } }), 'linux');
+  assert.equal(detectSystem({ userAgentData: { platform: 'Android', mobile: true } }), 'phone');
+  assert.equal(downloadAsset('windows'), 'vagaxcore-windows.zip');
+  assert.equal(downloadAsset('mac'), 'vagaxcore-macos.zip');
+  assert.equal(downloadAsset('linux'), 'vagaxcore-linux.zip');
+  assert.equal(downloadAsset('phone'), 'vagaxcore.zip');
+  assert.equal(downloadAsset(null), 'vagaxcore.zip');
 });
 
 test('the example score follows the program', () => {

@@ -42,7 +42,7 @@
           <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
           <a href="#instalar">Ver como instalar</a>
         </p>
-        <p class="small" id="download-note">O mesmo arquivo serve para Windows, macOS e Linux.</p>
+        <p class="small" id="download-note">Escolha o seu sistema: <a data-os="windows" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore-windows.zip">Windows</a> · <a data-os="mac" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore-macos.zip">macOS</a> · <a data-os="linux" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore-linux.zip">Linux</a>.</p>
         <p class="small" id="version"></p>
       </div>
 
@@ -231,30 +231,31 @@
       <div class="panel" role="tabpanel" id="passos-windows" aria-labelledby="tab-windows">
         <h3 class="panel-name">Windows</h3>
         <ol class="steps">
-          <li><strong>Baixe e extraia.</strong> Na pasta Downloads, clique com o botão direito em <code>vagaxcore.zip</code> e escolha <b>Extrair tudo</b>. Escolha um lugar fixo, como Documentos: seus dados ficarão nessa pasta.</li>
+          <li><strong>Baixe e extraia.</strong> Na pasta Downloads, clique com o botão direito em <code>vagaxcore-windows.zip</code> e escolha <b>Extrair tudo</b>. Escolha uma pasta fixa fora do OneDrive, como <code>C:\vagaxcore</code>: seus dados ficarão nela.</li>
           <li><strong>Abra.</strong> Na pasta <code>vagaxcore</code>, dê dois cliques em <code>iniciar-windows.bat</code>. O navegador abre sozinho quando estiver pronto.</li>
           <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
         </ol>
         <details><summary>Apareceu “O Windows protegeu o computador”</summary><p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga. Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>.</p></details>
+        <details><summary>Pediu para instalar o uv ou Python</summary><p>Se o computador ainda não tiver <code>uv</code> nem Python 3.12+, abra o Terminal do Windows uma única vez e rode:</p><p class="command"><code id="cmd-win-uv">winget install --id=astral-sh.uv -e</code><button type="button" data-copy="cmd-win-uv" hidden>Copiar</button></p><p>Depois, abra novamente o <code>iniciar-windows.bat</code>.</p></details>
       </div>
 
       <div class="panel" role="tabpanel" id="passos-mac" aria-labelledby="tab-mac">
         <h3 class="panel-name">macOS</h3>
         <ol class="steps">
-          <li><strong>Baixe e extraia.</strong> Em Downloads, dê dois cliques em <code>vagaxcore.zip</code> (o Safari pode já ter extraído). Arraste a pasta <code>vagaxcore</code> para a sua pasta pessoal, a que tem o ícone de casa.</li>
+          <li><strong>Baixe e extraia.</strong> Em Downloads, dê dois cliques em <code>vagaxcore-macos.zip</code> (o Safari pode já ter extraído). Arraste a pasta <code>vagaxcore</code> para a sua pasta pessoal, a que tem o ícone de casa.</li>
           <li><strong>Abra.</strong> Dentro dela, dê dois cliques em <code>iniciar-mac.command</code>. O navegador abre sozinho quando estiver pronto.</li>
           <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
         </ol>
         <details><summary>O Mac não deixou abrir</summary>
           <p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga da Apple. Vá em <b>Ajustes do Sistema</b>, <b>Privacidade e Segurança</b>, e clique em <b>Abrir Mesmo Assim</b>. Ou abra o Terminal e cole:</p>
-          <p class="command"><code id="cmd-mac">bash ~/vagaxcore/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-mac" hidden>Copiar</button></p>
+          <p class="command"><code id="cmd-mac">bash ~/vagaxcore/app/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-mac" hidden>Copiar</button></p>
         </details>
       </div>
 
       <div class="panel" role="tabpanel" id="passos-linux" aria-labelledby="tab-linux">
         <h3 class="panel-name">Linux</h3>
         <ol class="steps">
-          <li><strong>Baixe e extraia.</strong> Extraia <code>vagaxcore.zip</code> na sua pasta pessoal. Seus dados ficarão nessa pasta.</li>
+          <li><strong>Baixe e extraia.</strong> Extraia <code>vagaxcore-linux.zip</code> na sua pasta pessoal. Seus dados ficarão nessa pasta.</li>
           <li><strong>Abra.</strong> No terminal, rode o comando abaixo. O navegador abre sozinho quando estiver pronto.
             <span class="command"><code id="cmd-linux">bash ~/vagaxcore/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-linux" hidden>Copiar</button></span></li>
           <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>

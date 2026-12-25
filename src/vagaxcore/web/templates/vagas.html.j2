@@ -15,7 +15,7 @@
     <header class="page-header">
       <div>
         <h1>Vagas triadas (<span id="jobs-total">{{ jobs | length }}</span>)</h1>
-        <p class="subtitle">Filtre por trilha, modalidade, fonte, frescor e faixa de Fit.</p>
+        <p class="subtitle">Filtre por nível, trilha, modalidade, contrato, fonte, texto e faixa de Fit.</p>
       </div>
       <div class="header-actions">
         <button type="button" class="btn btn-primary" id="btn-open-manual-job">+ Analisar vaga avulsa</button>
@@ -69,8 +69,25 @@
         Nível
         <select id="f-level">
           <option value="">Todos</option>
-          <option value="internship">Somente estágio</option>
+          <option value="internship">Estágio</option>
+          <option value="junior">Júnior / Trainee</option>
+          <option value="misleading_junior">Júnior (exige mais exp.)</option>
+          <option value="mid">Pleno</option>
+          <option value="senior">Sênior</option>
+          <option value="specialist">Especialista / Liderança</option>
+          <option value="unspecified">Não informado</option>
           <option value="non-internship">Excluir estágio</option>
+        </select>
+      </label>
+      <label>
+        Contrato
+        <select id="f-contract">
+          <option value="">Todos</option>
+          <option value="CLT">CLT</option>
+          <option value="PJ">PJ</option>
+          <option value="Estágio">Estágio</option>
+          <option value="Trainee">Trainee</option>
+          <option value="Não informado">Não informado</option>
         </select>
       </label>
       <label>
@@ -80,14 +97,39 @@
           <option value="priority">Prioridade de ação</option>
           <option value="recent">Mais recentes</option>
           <option value="deadline">Prazo mais próximo</option>
+          <option value="fewest-gaps">Menos lacunas (gaps)</option>
+          <option value="most-covered">Mais requisitos cobertos</option>
+          <option value="company">Empresa (A–Z)</option>
         </select>
       </label>
     </section>
 
+    <div class="filters-quick" aria-label="Filtros rápidos">
+      <label class="check-pill">
+        <input type="checkbox" id="f-hide-talent">
+        <span>Ocultar banco de talentos</span>
+      </label>
+      <label class="check-pill">
+        <input type="checkbox" id="f-no-alerts">
+        <span>Sem alertas de desvio</span>
+      </label>
+      <button type="button" class="btn btn-sm" id="btn-clear-filters" hidden>Limpar filtros</button>
+    </div>
+
     <p class="subtitle" id="result-count">Mostrando {{ jobs | length }} vaga(s).</p>
 
     <section id="jobs-list">
+      {% set level_labels = {
+        'internship': 'Estágio',
+        'junior': 'Júnior / Trainee',
+        'misleading_junior': 'Júnior (exige +exp.)',
+        'mid': 'Pleno',
+        'senior': 'Sênior',
+        'specialist': 'Especialista / Liderança',
+        'unspecified': 'Nível não informado',
+      } %}
       {% for job in jobs %}
+      {% set job_level = job.seniority_level or ('internship' if job.is_internship else 'unspecified') %}
       <article
         class="card job-item"
         id="job-{{ job.id }}"
@@ -98,6 +140,13 @@
         data-modality="{{ job.modality_label }}"
         data-score="{{ job.score }}"
         data-internship="{{ '1' if job.is_internship else '0' }}"
+        data-level="{{ job_level }}"
+        data-contract="{{ job.contract_label or 'Não informado' }}"
+        data-gaps="{{ (job.gaps or []) | length }}"
+        data-covered="{{ (job.covered_terms or []) | length }}"
+        data-company="{{ (job.company or '') | lower }}"
+        data-talent-pool="{{ '1' if job.talent_pool else '0' }}"
+        data-has-alerts="{{ '1' if (job.scope_alerts or []) else '0' }}"
         data-priority='{{ {"id": job.id or "", "score": job.score or 0, "freshness_date": job.freshness_date or "", "deadline_days": job.deadline_days if job.deadline_days is defined else none, "talent_pool": (true if job.talent_pool else false), "affirmative": (true if job.affirmative else false), "closed_at_source": (true if job.closed_at_source else false), "reposter": (true if job.reposter else false)} | tojson | forceescape }}'
         data-search="{{ (job.title ~ ' ' ~ job.company ~ ' ' ~ job.location ~ ' ' ~ ((job.multi_city_locations or []) | join(' ')) ~ ' ' ~ (job.covered_terms | join(' ')) ~ ' ' ~ (job.gaps | join(' '))) | lower }}"
       >
@@ -116,6 +165,7 @@
         <div class="job-meta">
           <span class="badge">{{ job.source }}</span>
           <span class="badge badge-accent">{{ job.track_label }}</span>
+          {% if job_level != 'unspecified' %}<span class="badge{% if job_level == 'misleading_junior' %} badge-warn{% endif %}">{{ level_labels.get(job_level, job_level) }}</span>{% endif %}
           <span class="badge">{{ job.modality_label }}</span>
           {% if job.contract_label %}<span class="badge">{{ job.contract_label }}</span>{% endif %}
           {% if job.multi_city_locations %}<span class="badge badge-accent" title="Também em: {{ job.multi_city_locations | join(', ') }}">+{{ job.multi_city_locations | length }} cidade(s): {{ job.multi_city_locations[:3] | join(', ') }}{% if job.multi_city_locations | length > 3 %}…{% endif %}</span>{% endif %}
@@ -229,6 +279,10 @@
         </label>
       </div>
       <label class="setup-field" style="margin-top:10px">
+        <span>Ou importe a descrição (.pdf, .docx, .txt ou .md)</span>
+        <input type="file" id="mj-file" accept=".pdf,.docx,.txt,.md,.markdown,application/pdf">
+      </label>
+      <label class="setup-field" style="margin-top:10px">
         <span>Descrição completa da vaga *</span>
         <textarea id="mj-desc" rows="6" required maxlength="25000" placeholder="Cole aqui os requisitos e responsabilidades da vaga..."></textarea>
       </label>
@@ -264,7 +318,12 @@
   <script src="/static/job_priority.js"></script>
   <script src="/static/collect.js"></script>
   <script>
-    const inputs = ['f-q', 'f-source', 'f-track', 'f-modality', 'f-min', 'f-level', 'f-sort'].map((id) => document.getElementById(id));
+    const filterIds = ['f-q', 'f-source', 'f-track', 'f-modality', 'f-min', 'f-level', 'f-contract', 'f-sort'];
+    const inputs = filterIds.map((id) => document.getElementById(id));
+    const hideTalentEl = document.getElementById('f-hide-talent');
+    const noAlertsEl = document.getElementById('f-no-alerts');
+    const clearFiltersBtn = document.getElementById('btn-clear-filters');
+
     function sortCards(mode) {
       const container = document.getElementById('jobs-list');
       if (!container) return;
@@ -297,32 +356,75 @@
           if (dla !== dlb) return dla - dlb;
           return Number(mb.score || 0) - Number(ma.score || 0);
         }
+        if (mode === 'fewest-gaps') {
+          const ga = Number(a.dataset.gaps || 0);
+          const gb = Number(b.dataset.gaps || 0);
+          if (ga !== gb) return ga - gb;
+          return Number(mb.score || 0) - Number(ma.score || 0);
+        }
+        if (mode === 'most-covered') {
+          const ca = Number(a.dataset.covered || 0);
+          const cb = Number(b.dataset.covered || 0);
+          if (ca !== cb) return cb - ca;
+          return Number(mb.score || 0) - Number(ma.score || 0);
+        }
+        if (mode === 'company') {
+          const ea = String(a.dataset.company || '');
+          const eb = String(b.dataset.company || '');
+          if (!!ea !== !!eb) return ea ? -1 : 1;
+          const cmp = ea.localeCompare(eb, 'pt-BR');
+          if (cmp !== 0) return cmp;
+          return Number(mb.score || 0) - Number(ma.score || 0);
+        }
         return Number(a.dataset.index || 0) - Number(b.dataset.index || 0);
       });
       cards.forEach((card) => container.appendChild(card));
     }
 
     function applyFilters() {
-      const [q, source, track, modality, minScore, level, sortMode] = inputs.map((el) => el.value.trim().toLowerCase());
+      const [q, source, track, modality, minScore, level, contract, sortMode] = inputs.map((el) => el.value.trim().toLowerCase());
+      const hideTalent = Boolean(hideTalentEl && hideTalentEl.checked);
+      const noAlerts = Boolean(noAlertsEl && noAlertsEl.checked);
       sortCards(sortMode || 'fit');
       let visible = 0;
       document.querySelectorAll('.job-item').forEach((card) => {
+        const levelOk = !level || (level === 'non-internship' ? card.dataset.internship === '0' : card.dataset.level === level);
         const ok =
           (!q || card.dataset.search.includes(q)) &&
           (!source || card.dataset.source.toLowerCase() === source) &&
           (!track || card.dataset.track.toLowerCase() === track) &&
           (!modality || card.dataset.modality.toLowerCase() === modality) &&
           (Number(card.dataset.score) >= Number(minScore || 0)) &&
-          (!level || (level === 'internship' ? card.dataset.internship === '1' : card.dataset.internship === '0'));
+          levelOk &&
+          (!contract || (card.dataset.contract || '').toLowerCase() === contract) &&
+          (!hideTalent || card.dataset.talentPool !== '1') &&
+          (!noAlerts || card.dataset.hasAlerts !== '1');
         card.hidden = !ok;
         if (ok) visible++;
       });
       document.getElementById('result-count').textContent = `Mostrando ${visible} vaga(s).`;
+      if (clearFiltersBtn) {
+        const hasAny = Boolean(q || source || track || modality || (minScore && minScore !== '0') || level || contract || hideTalent || noAlerts || (sortMode && sortMode !== 'fit'));
+        clearFiltersBtn.hidden = !hasAny;
+      }
     }
     inputs.forEach((el) => {
       el.addEventListener('input', applyFilters);
       el.addEventListener('change', applyFilters);
     });
+    [hideTalentEl, noAlertsEl].filter(Boolean).forEach((el) => el.addEventListener('change', applyFilters));
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener('click', () => {
+        inputs.forEach((el) => {
+          if (el.id === 'f-min') el.value = '0';
+          else if (el.id === 'f-sort') el.value = 'fit';
+          else el.value = '';
+        });
+        if (hideTalentEl) hideTalentEl.checked = false;
+        if (noAlertsEl) noAlertsEl.checked = false;
+        applyFilters();
+      });
+    }
 
     function toggleDesc(idx) {
       const box = document.getElementById('desc-' + idx);
@@ -617,6 +719,28 @@
       closeBtn.addEventListener('click', () => dialog.close());
       analyzeBtn.addEventListener('click', () => submit('/api/jobs/analyze', false));
       saveBtn.addEventListener('click', () => submit('/api/jobs/manual', true));
+
+      const mjFile = document.getElementById('mj-file');
+      if (mjFile) {
+        mjFile.addEventListener('change', async () => {
+          if (!mjFile.files || !mjFile.files.length) return;
+          const fd = new FormData();
+          fd.append('file', mjFile.files[0]);
+          msgEl.textContent = 'Lendo arquivo localmente...';
+          try {
+            const res = await fetch('/api/extract-text', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!res.ok) {
+              msgEl.textContent = data.error || 'Não foi possível extrair texto deste arquivo.';
+              return;
+            }
+            document.getElementById('mj-desc').value = data.text || '';
+            msgEl.textContent = `Texto carregado (${data.chars || 0} caractere(s)). Revise e clique em Analisar Fit agora.`;
+          } catch (_err) {
+            msgEl.textContent = 'Erro ao comunicar com o servidor local.';
+          }
+        });
+      }
 
       if (new URLSearchParams(window.location.search).get('analisar') === '1') {
         dialog.showModal();

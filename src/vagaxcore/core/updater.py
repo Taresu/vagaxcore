@@ -30,7 +30,28 @@ SITE_URL = "https://vagaxcore.thales-salata.dev"
 RELEASE_API_URL = "https://api.github.com/repos/Taresu/vagaxcore/releases/latest"
 RELEASE_TAG_URL = "https://api.github.com/repos/Taresu/vagaxcore/releases/tags/v{version}"
 ZIP_ASSET = "vagaxcore.zip"
+OS_ZIP_ASSETS = {
+    "win32": "vagaxcore-windows.zip",
+    "darwin": "vagaxcore-macos.zip",
+}
+LINUX_ZIP_ASSET = "vagaxcore-linux.zip"
 RESTART_EXIT_CODE = 75
+
+
+def platform_zip_asset(platform_name: str | None = None) -> str:
+    plat = sys.platform if platform_name is None else platform_name
+    return OS_ZIP_ASSETS.get(plat, LINUX_ZIP_ASSET)
+
+
+def _select_zip_asset(
+    release: dict[str, Any],
+    platform_name: str | None = None,
+    *,
+    app_layout: bool = False,
+) -> str:
+    if app_layout:
+        return platform_zip_asset(platform_name)
+    return ZIP_ASSET
 MAX_DOWNLOAD_BYTES = 60 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 200 * 1024 * 1024
 KEPT_BACKUPS = 3
@@ -50,6 +71,11 @@ class Install:
 
     kind: str
     root: Path | None = None
+    project_dir: Path | None = None
+
+    @property
+    def is_app_layout(self) -> bool:
+        return bool(self.root and self.project_dir and self.project_dir != self.root)
 
     @property
     def can_apply(self) -> bool:
@@ -71,9 +97,18 @@ def detect_install(package_dir: Path | None = None, *, in_container: bool | None
     if _in_container() if in_container is None else in_container:
         return Install("docker")
     package = (package_dir or Path(__file__).resolve().parents[1]).resolve()
-    root = package.parent.parent
-    if package.parent.name == "src" and (root / "pyproject.toml").is_file():
-        return Install("git" if (root / ".git").exists() else "zip", root)
+    project = package.parent.parent
+    if package.parent.name == "src" and (project / "pyproject.toml").is_file():
+        if (project / ".git").exists():
+            return Install("git", project, project)
+        parent = project.parent
+        if (
+            project.name == "app"
+            and not (parent / "pyproject.toml").is_file()
+            and any((parent / name).is_file() for name in ("iniciar-windows.bat", "iniciar-mac.command", "iniciar-mac-linux.sh"))
+        ):
+            return Install("zip", parent, project)
+        return Install("zip", project, project)
     return Install("package")
 
 
@@ -141,7 +176,7 @@ def _verified(release: dict[str, Any], name: str, download: Callable[[str], byte
     return data
 
 
-def _extract(data: bytes, target: Path, version: str) -> Path:
+def _extract(data: bytes, target: Path, version: str, *, app_layout: bool = False) -> Path:
     """Extract a release archive safely and return its single top-level folder."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -160,17 +195,22 @@ def _extract(data: bytes, target: Path, version: str) -> Path:
                     if (member.external_attr >> 16) & 0o111 and not member.is_dir():
                         (target / member.filename).chmod(0o755)
         folder = target / "vagaxcore"
-        project = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        project_root = folder / "app" if app_layout else folder
+        project = tomllib.loads((project_root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     except (zipfile.BadZipFile, OSError, KeyError, tomllib.TOMLDecodeError) as exc:
         raise UpdateError("O arquivo da atualização está corrompido. Nada foi alterado.") from exc
     if project.get("name") != "vagaxcore" or project.get("version") != version:
         raise UpdateError("O arquivo da atualização é de outra versão. Nada foi alterado.")
-    for name in _USER_ITEMS:
-        item = folder / name
-        if item.is_dir():
-            shutil.rmtree(item)
-        elif item.exists():
-            item.unlink()
+    roots_to_clean = (folder, folder / "app") if app_layout else (folder,)
+    for base in roots_to_clean:
+        if not base.is_dir():
+            continue
+        for name in _USER_ITEMS:
+            item = base / name
+            if item.is_dir():
+                shutil.rmtree(item)
+            elif item.exists():
+                item.unlink()
     return folder
 
 
@@ -208,7 +248,11 @@ def _find_uv() -> str | None:
         str(Path.home() / ".cargo" / "bin" / name),
     ]
     if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
-        candidates.append(str(Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet" / "Links" / name))
+        winget_root = Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet"
+        candidates.append(
+            str(winget_root / "Packages" / "astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe" / name)
+        )
+        candidates.append(str(winget_root / "Links" / name))
     for candidate in candidates:
         if candidate and Path(candidate).is_file():
             return candidate
@@ -307,15 +351,18 @@ def prepare_update(
         })
     elif install.kind == "zip" and install.root:
         root = install.root
+        project_dir = install.project_dir or root
+        app_layout = install.is_app_layout
         if not os.access(root, os.W_OK):
             raise UpdateError("Sem permissão para alterar a pasta do VagaXcore.")
-        payload = _verified(release, ZIP_ASSET, download)
+        asset_name = _select_zip_asset(release, app_layout=app_layout)
+        payload = _verified(release, asset_name, download)
         shutil.rmtree(work / "new", ignore_errors=True)
-        staged = _extract(payload, work / "new", version)
-        sync = _source_commands(root)
+        staged = _extract(payload, work / "new", version, app_layout=app_layout)
+        sync = _source_commands(project_dir)
         job.update({
             "root": str(root), "cwd": str(root), "staged": str(staged), "previous": str(work / "previous"),
-            "commands": sync, "undo": sync,
+            "app_layout": app_layout, "commands": sync, "undo": sync,
         })
     else:
         name = f"vagaxcore-{version}-py3-none-any.whl"

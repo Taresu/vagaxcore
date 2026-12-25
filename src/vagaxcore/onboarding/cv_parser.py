@@ -107,6 +107,38 @@ def _extract_docx_data(path: Path) -> tuple[str, bool, bool]:
     return "\n".join(paragraphs).strip(), has_tables, has_textboxes
 
 
+def _extract_pdf_text(target: Path) -> str:
+    """Extract text from a PDF, unlocking empty user-password files and falling back to layout mode."""
+    try:
+        reader = PdfReader(str(target))
+        if reader.is_encrypted:
+            try:
+                unlocked = reader.decrypt("")
+            except Exception as exc:
+                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
+            if not unlocked:
+                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.")
+        pages: list[str] = []
+        for page in reader.pages:
+            try:
+                page_text = page.extract_text() or ""
+                if not page_text.strip():
+                    page_text = page.extract_text(extraction_mode="layout") or ""
+            except FileNotDecryptedError as exc:
+                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
+            except Exception:
+                page_text = ""
+            if page_text.strip():
+                pages.append(page_text)
+    except ValueError:
+        raise
+    except FileNotDecryptedError as exc:
+        raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
+    except (PdfReadError, Exception) as exc:
+        raise ValueError("PDF inválido ou corrompido. Exporte novamente o currículo.") from exc
+    return "\n".join(pages).strip()
+
+
 def extract_cv_text(path: Path) -> str:
     """Extract plain text from a ``.pdf``, ``.docx``, ``.txt``, or ``.md`` resume file."""
     target = Path(path)
@@ -114,14 +146,7 @@ def extract_cv_text(path: Path) -> str:
         raise FileNotFoundError(f"CV file not found: {target}")
     suffix = target.suffix.lower()
     if suffix == ".pdf":
-        try:
-            reader = PdfReader(str(target))
-            pages = [page.extract_text() or "" for page in reader.pages]
-        except FileNotDecryptedError as exc:
-            raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
-        except PdfReadError as exc:
-            raise ValueError("PDF inválido ou corrompido. Exporte novamente o currículo.") from exc
-        text = "\n".join(pages).strip()
+        text = _extract_pdf_text(target)
     elif suffix == ".docx":
         text, _has_tables, _has_textboxes = _extract_docx_data(target)
     elif suffix in (".txt", ".md", ".markdown"):

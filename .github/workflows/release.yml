@@ -66,4 +66,4 @@ jobs:
             tag_option="--target=$GITHUB_SHA"
           fi
           gh release create "$TAG" "$tag_option" --title "VagaXcore $TAG" \
-            --notes-file dist/NOTES.md dist/vagaxcore.zip dist/vagaxcore-*.whl dist/SHA256SUMS.txt
+            --notes-file dist/NOTES.md dist/vagaxcore.zip dist/vagaxcore-*.zip dist/vagaxcore-*.whl dist/SHA256SUMS.txt

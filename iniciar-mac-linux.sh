@@ -1,7 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$SCRIPT_DIR"
+if [ "$(basename "$SCRIPT_DIR")" = "app" ] && [ -f "$SCRIPT_DIR/pyproject.toml" ]; then
+  ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+fi
+cd "$ROOT_DIR"
+PROJECT_DIR="$ROOT_DIR"
+if [ -f "$ROOT_DIR/app/pyproject.toml" ]; then
+  PROJECT_DIR="$ROOT_DIR/app"
+fi
 
 echo "=================================================="
 echo "  VagaXcore - Inicio rapido (macOS / Linux)"
@@ -33,7 +42,7 @@ fi
 
 echo "[2/3] Preparando o ambiente local..."
 # --inexact keeps optional extras that were installed by hand.
-"$UV_CMD" sync --inexact
+"$UV_CMD" sync --inexact --project "$PROJECT_DIR"
 
 echo "[3/3] Abrindo o VagaXcore. O navegador abre quando ele estiver pronto."
 echo "Mantenha esta janela aberta enquanto usar o navegador. Para encerrar: Ctrl+C."
@@ -43,4 +52,4 @@ if [ -z "${VAGAXCORE_NO_BROWSER:-}" ]; then
   export VAGAXCORE_OPEN_BROWSER=1
 fi
 
-exec "$UV_CMD" run vxcore serve "$@"
+exec "$UV_CMD" run --no-sync --project "$PROJECT_DIR" vxcore serve "$@"

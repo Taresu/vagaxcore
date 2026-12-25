@@ -86,6 +86,11 @@ def test_windows_launcher_finishes_the_update_inside_one_block() -> None:
     lower = text.lower()
     for pattern in ("bypass", "| iex", "irm ", "%random%", "vagaxcore_launcher"):
         assert pattern not in lower, pattern
+    for line in text.splitlines():
+        stripped = line.strip().lower()
+        if not stripped or stripped.startswith(("echo", "rem ")):
+            continue
+        assert "winget install" not in stripped, line
 
 
 def test_mac_launcher_is_executable_and_uses_unix_line_endings() -> None:
@@ -100,13 +105,45 @@ def test_mac_launcher_is_executable_and_uses_unix_line_endings() -> None:
 
 
 def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path: Path) -> None:
+    expected_common = {"LICENSE", "README.md", "pyproject.toml", "uv.lock", "packs/", "src/"}
     builder.build_zip(REPO_ROOT, tmp_path / "vagaxcore.zip")
     with zipfile.ZipFile(tmp_path / "vagaxcore.zip") as archive:
         names = {name.removeprefix("vagaxcore/") for name in archive.namelist()}
         modes = {info.filename: info.external_attr >> 16 for info in archive.infolist()}
-    assert {"iniciar-windows.bat", "iniciar-mac.command", "iniciar-mac-linux.sh", "uv.lock", "packs/tech-br.yml"} <= names
-    assert not [name for name in names if name.startswith(("data/", ".env", "tests/", "site/", ".github/")) and name != ".env.example"]
+    top_level = {name.split("/")[0] + ("/" if "/" in name else "") for name in names}
+    assert top_level == expected_common | set(builder.ALL_LAUNCHERS)
     assert modes["vagaxcore/iniciar-mac.command"] & 0o111
+    assert modes["vagaxcore/iniciar-mac-linux.sh"] & 0o111
+
+    app_common = {"README.md", "pyproject.toml", "uv.lock", "packs/", "src/"}
+    for filename, (root_launchers, app_launchers) in builder.OS_ZIPS.items():
+        os_zip = tmp_path / filename
+        builder.build_zip(
+            REPO_ROOT,
+            os_zip,
+            launchers=root_launchers + app_launchers,
+            root_launchers=root_launchers,
+            app_layout=True,
+        )
+        with zipfile.ZipFile(os_zip) as archive:
+            os_names = {name.removeprefix("vagaxcore/") for name in archive.namelist()}
+            os_modes = {info.filename: info.external_attr >> 16 for info in archive.infolist()}
+        os_top = {name.split("/")[0] + ("/" if "/" in name else "") for name in os_names}
+        assert os_top == set(root_launchers) | {"LICENSE", "app/"}, (filename, os_top)
+        app_items = {
+            name.removeprefix("app/").split("/")[0] + ("/" if "/" in name.removeprefix("app/") else "")
+            for name in os_names
+            if name.startswith("app/")
+        }
+        assert app_items == app_common | set(app_launchers), (filename, app_items)
+        for launcher in root_launchers:
+            if launcher.endswith((".sh", ".command")):
+                assert os_modes[f"vagaxcore/{launcher}"] & 0o111, (filename, launcher)
+        for launcher in app_launchers:
+            if launcher.endswith((".sh", ".command")):
+                assert os_modes[f"vagaxcore/app/{launcher}"] & 0o111, (filename, launcher)
+        for excluded in set(builder.ALL_LAUNCHERS) - set(root_launchers) - set(app_launchers):
+            assert excluded not in os_names and f"app/{excluded}" not in os_names, (filename, excluded)
 
 
 def test_release_notes_come_from_the_changelog(builder) -> None:

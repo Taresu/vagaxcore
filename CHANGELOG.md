@@ -6,9 +6,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Adicionado
+
+- A tela Vagas agora permite filtrar por todos os níveis classificados (`Estágio`, `Júnior / Trainee`, `Júnior (exige mais exp.)`, `Pleno`, `Sênior`, `Especialista / Liderança`, `Não informado` e `Excluir estágio`), por tipo de contrato, ocultar banco de talentos, ocultar alertas de desvio, limpar filtros com um clique e ordenar também por menos lacunas, mais requisitos cobertos e empresa (A–Z).
+- A tela Configurar analisa o currículo automaticamente assim que o arquivo é selecionado, e a janela **Analisar vaga avulsa** agora também aceita anexar a descrição da vaga em `.pdf`, `.docx`, `.txt` ou `.md`.
+
+### Modificado
+
+- Os arquivos `.zip` por sistema (`vagaxcore-windows.zip`, `vagaxcore-macos.zip` e `vagaxcore-linux.zip`) trazem apenas o iniciador, `LICENSE` e a pasta `app/` na raiz, enquanto `vagaxcore.zip` mantém o formato anterior para atualização automática segura a partir da v0.8.0. O site detecta o sistema automaticamente e oferece links diretos para os outros sistemas.
+
 ### Corrigido
 
-- O `iniciar-windows.bat` não baixa mais o `uv` via `powershell ... irm | iex`, não gera `.cmd` temporário em `%TEMP%` na atualização e roda `python -m vagaxcore.cli serve`, evitando falsos positivos em antivírus como o Avast.
+- A leitura de PDFs com `pypdf` agora tenta desbloquear arquivos com senha de usuário vazia (comuns em exportações do Canva, Word e LinkedIn), usa fallback em modo `layout` quando a página vem vazia e ignora páginas malformadas em vez de falhar o arquivo inteiro.
+
+- O `iniciar-windows.bat` não baixa nem instala mais o `uv` de dentro do `.bat` (evitando falsos positivos como `IDP.Generic` no Avast), encontra o `uv` instalado pelo WinGet (`Packages` e `Links`), usa Python 3.12+ (`venv` + `pip`) como alternativa quando não há `uv`, não gera `.cmd` temporário em `%TEMP%` na atualização e roda `python -m vagaxcore.cli serve`.
 - Recarregar o servidor ao detectar mudanças em arquivos `.py` mantém o processo preso à mesma janela/terminal (e usa reinício interno no `iniciar-windows.bat`), sem deixar o VagaXcore aberto em segundo plano depois de fechar a janela.
 
 ## [0.8.0] - 2026-12-22

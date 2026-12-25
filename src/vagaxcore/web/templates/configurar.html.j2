@@ -74,7 +74,7 @@
       <h2 style="margin-top:0">2. Importar currículo (opcional)</h2>
       <p class="subtitle">O arquivo é lido localmente para sugerir competências e nível. Sua escolha de área e especialidade é mantida. PDFs escaneados como imagem não possuem OCR integrado.</p>
       <div class="setup-upload-row">
-        <input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
+        <input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown,application/pdf" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
         <button type="button" class="btn" id="btn-parse-cv">Analisar currículo</button>
       </div>
       <p class="subtitle" id="cv-status" role="status" aria-live="polite" style="margin-top:8px"></p>
@@ -502,7 +502,7 @@
       box.hidden = false;
     }
 
-    document.getElementById('btn-parse-cv').addEventListener('click', async () => {
+    async function parseSelectedCv() {
       const fileInput = document.getElementById('cv-file');
       const statusEl = document.getElementById('cv-status');
       if (!fileInput.files || !fileInput.files.length) {
@@ -544,6 +544,11 @@
       } catch (_err) {
         statusEl.textContent = 'Erro ao comunicar com o servidor local.';
       }
+    }
+
+    document.getElementById('btn-parse-cv').addEventListener('click', parseSelectedCv);
+    document.getElementById('cv-file').addEventListener('change', () => {
+      if (document.getElementById('cv-file').files?.length) parseSelectedCv();
     });
 
     document.getElementById('setup-form').addEventListener('submit', async (ev) => {

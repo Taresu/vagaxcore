@@ -42,7 +42,7 @@ from vagaxcore.core.config import assemble_config, list_packs, load_config, load
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.onboarding import wizard
-from vagaxcore.onboarding.cv_parser import inspect_cv_file
+from vagaxcore.onboarding.cv_parser import extract_cv_text, inspect_cv_file
 from vagaxcore.pipeline import (
     MANUAL_JOBS_FILE,
     MANUAL_SOURCE,
@@ -1017,6 +1017,26 @@ def create_app(
             rerendered = False
         return jsonify({"deleted": job_id, "application_removed": application_removed, "rerendered": rerendered})
 
+    @app.route("/api/extract-text", methods=["POST"])
+    def api_extract_text():
+        uploaded = request.files.get("file") or request.files.get("cv")
+        if uploaded is None or not uploaded.filename:
+            return jsonify({"error": "Envie um arquivo (.pdf, .docx, .txt ou .md)."}), 400
+        safe_filename = _safe_cv_filename(uploaded.filename)
+        if safe_filename is None:
+            return jsonify({"error": "Formato não suportado. Use .pdf, .docx, .txt ou .md."}), 400
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                safe_path = Path(tmpdir) / safe_filename
+                uploaded.save(str(safe_path))
+                text = extract_cv_text(safe_path)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        except OSError:
+            return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
+        capped = text[:25000]
+        return jsonify({"text": capped, "chars": len(capped)})
+
     @app.route("/api/setup/parse-cv", methods=["POST"])
     def api_setup_parse_cv():
         uploaded = request.files.get("cv")
@@ -1038,14 +1058,13 @@ def create_app(
                 safe_path = Path(tmpdir) / safe_filename
                 uploaded.save(str(safe_path))
                 inspected = inspect_cv_file(safe_path, pack)
-        except ValueError:
-            return jsonify({
-                "error": (
-                    "Não foi possível extrair texto deste currículo. "
-                    "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
-                    "envie uma cópia com texto selecionável, .docx, .txt ou .md."
-                )
-            }), 400
+        except ValueError as exc:
+            message = str(exc).strip() or (
+                "Não foi possível extrair texto deste currículo. "
+                "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
+                "envie uma cópia com texto selecionável, .docx, .txt ou .md."
+            )
+            return jsonify({"error": message}), 400
         except OSError:
             return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
 

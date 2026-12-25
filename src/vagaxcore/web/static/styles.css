@@ -604,6 +604,14 @@ textarea {
   color: var(--muted);
 }
 
+.filters-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -10px 0 14px;
+}
+
 /* Bars */
 .bar-row {
   display: grid;

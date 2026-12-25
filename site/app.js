@@ -1,8 +1,9 @@
 import { ALIASES, AREAS } from './areas.js';
 import { OTHER_POINTS, requirementPoints } from './score.js';
-import { detectSystem } from './system.js';
+import { detectSystem, downloadAsset } from './system.js';
 
 const NAMES = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
+const RELEASE_BASE = 'https://github.com/Taresu/vagaxcore/releases/latest/download';
 const button = document.getElementById('download');
 const note = document.getElementById('download-note');
 
@@ -119,7 +120,26 @@ for (const shot of document.querySelectorAll('.shot')) {
   shot.addEventListener('click', () => { shot.href = shot.querySelector('img').currentSrc; });
 }
 
-if (NAMES[system]) button.textContent = `Baixar para ${NAMES[system]}`;
+function renderOtherSystems(current) {
+  const others = Object.keys(NAMES).filter((key) => key !== current);
+  const nodes = ['Outro sistema: '];
+  others.forEach((key, index) => {
+    if (index > 0) nodes.push(' · ');
+    const link = document.createElement('a');
+    link.dataset.os = key;
+    link.href = `${RELEASE_BASE}/${downloadAsset(key)}`;
+    link.textContent = NAMES[key];
+    nodes.push(link);
+  });
+  nodes.push('.');
+  note.replaceChildren(...nodes);
+}
+
+if (NAMES[system]) {
+  button.textContent = `Baixar para ${NAMES[system]}`;
+  button.href = `${RELEASE_BASE}/${downloadAsset(system)}`;
+  renderOtherSystems(system);
+}
 if (system === 'phone') {
   note.textContent = 'O VagaXcore roda no computador. Abra esta página nele para baixar: vagaxcore.thales-salata.dev';
 }
@@ -141,8 +161,16 @@ for (const copy of document.querySelectorAll('[data-copy]')) {
 fetch('https://api.github.com/repos/Taresu/vagaxcore/releases/latest')
   .then((response) => (response.ok ? response.json() : null))
   .then((release) => {
-    const file = release?.assets?.find((asset) => asset.name === 'vagaxcore.zip');
+    const assets = release?.assets || [];
+    const fallback = assets.find((asset) => asset.name === 'vagaxcore.zip');
+    const findAsset = (name) => assets.find((asset) => asset.name === name) || fallback;
+    const file = findAsset(downloadAsset(system));
     if (!file || !/^v\d+\.\d+\.\d+$/.test(release.tag_name)) return;
+    button.href = file.browser_download_url;
+    for (const link of document.querySelectorAll('a[data-os]')) {
+      const osFile = findAsset(downloadAsset(link.dataset.os));
+      if (osFile) link.href = osFile.browser_download_url;
+    }
     const size = (file.size / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
     const date = new Date(release.published_at).toLocaleDateString('pt-BR', { dateStyle: 'long' });
     document.getElementById('version').textContent = `Versão ${release.tag_name.slice(1)}, de ${date}. Arquivo .zip de ${size} MB.`;
