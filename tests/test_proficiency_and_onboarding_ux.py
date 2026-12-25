@@ -245,6 +245,8 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
         'id="setup-form-legend"',
         'class="req-star"',
         'class="rec-star"',
+        'class="details-chevron"',
+        'viewBox="0 0 12 12"',
         'id="setup-flow-chooser"',
         'id="area-skill-chips"',
         'id="transversal-skill-chips"',
@@ -521,3 +523,5 @@ def test_group_shortcuts_by_platform_and_hoje_render(tmp_path: Path) -> None:
     assert 'class="shortcut-groups"' in hoje_html
     assert 'data-platform="gupy"' in hoje_html
     assert 'data-platform="linkedin"' in hoje_html
+    assert "Atualizado em sem coleta ainda" not in hoje_html
+    assert "Sem coleta ainda" in hoje_html

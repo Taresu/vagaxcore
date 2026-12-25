@@ -18,7 +18,7 @@
         <p class="subtitle">
           Perfil: <strong>{{ profile.display_name or 'Candidato(a)' }}</strong> ·
           Modo: <strong>{% if seniority_mode == 'internship' %}Estágio{% elif seniority_mode == 'mid' %}Pleno{% elif seniority_mode == 'senior' %}Sênior{% else %}Formado / Júnior{% endif %}</strong> ·
-          Atualizado em {{ generated_at or 'sem coleta ainda' }}
+          {% if generated_at %}Atualizado em {{ generated_at }}{% else %}Sem coleta ainda{% endif %}
         </p>
       </div>
       <div class="header-actions">

@@ -11,6 +11,9 @@
 </head>
 <body>
   {% include '_nav.html.j2' %}
+  {% macro req_icon() -%}<span class="req-star" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 1.5v9M2.1 3.75l7.8 4.5M9.9 3.75l-7.8 4.5"/></svg></span>{%- endmacro %}
+  {% macro rec_icon() -%}<span class="rec-star" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 1.4l1.4 2.9 3.2.45-2.3 2.25.55 3.15L6 8.65 3.15 10.15l.55-3.15L1.4 4.75l3.2-.45z"/></svg></span>{%- endmacro %}
+  {% macro chevron_icon() -%}<svg class="details-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>{%- endmacro %}
   <main class="container">
     <header class="page-header">
       <div>
@@ -76,7 +79,7 @@
     </p>
     {% else %}
     <details class="card cv-reimport-box" id="cv-reimport-details">
-      <summary>Atualizar competências a partir de um currículo (.pdf, .docx, .txt, .md)</summary>
+      <summary>{{ chevron_icon() }}<span>Atualizar competências a partir de um currículo (.pdf, .docx, .txt, .md)</span></summary>
       <div id="cv-import-section" style="margin-top:12px">
         <p class="subtitle">O arquivo é lido localmente para sugerir competências, nível, inglês e Excel. Sua escolha de área e especialidade é mantida. PDFs escaneados como imagem não possuem OCR integrado.</p>
         <div class="setup-upload-row">
@@ -90,8 +93,8 @@
     {% endif %}
 
     <p class="form-legend" id="setup-form-legend">
-      <span><span class="req-star" aria-hidden="true">*</span> Obrigatório</span>
-      <span><span class="rec-star" aria-hidden="true">★</span> Recomendado (impacta o Fit)</span>
+      <span>{{ req_icon() }} Obrigatório</span>
+      <span>{{ rec_icon() }} Recomendado (impacta o Fit)</span>
       <span>Demais campos são opcionais</span>
     </p>
 
@@ -101,7 +104,7 @@
       </div>
       <div class="setup-grid">
         <label class="setup-field">
-          <span class="field-label">Sua área{% if first_run %} <span class="req-star" aria-hidden="true">*</span>{% endif %}</span>
+          <span class="field-label">Sua área{% if first_run %} {{ req_icon() }}{% endif %}</span>
           <select id="s-area" name="area" form="setup-form" aria-describedby="scope-help err-area"{% if first_run %} required{% endif %}>
             <option value="">{% if first_run %}Escolha sua área{% else %}Manter áreas da configuração anterior{% endif %}</option>
             {% for p in packs %}
@@ -148,7 +151,7 @@
         </div>
 
         <div class="setup-field" style="margin-top:8px">
-          <span class="field-label">Níveis / cargos que você busca <span class="req-star" aria-hidden="true">*</span></span>
+          <span class="field-label">Níveis / cargos que você busca {{ req_icon() }}</span>
           <div class="check-grid" style="margin-top:4px" id="levels-grid" aria-describedby="err-levels">
             {% for lv in level_options %}
             <label class="check-pill">
@@ -178,11 +181,11 @@
 
         <div class="setup-grid" style="margin-top:14px">
           <label class="setup-field">
-            <span class="field-label">Cidade principal <span id="badge-city-req" class="{% if remote_only %}field-opt-note{% else %}req-star{% endif %}">{% if remote_only %}(opcional — só remoto){% else %}*{% endif %}</span></span>
+            <span class="field-label">Cidade principal <span id="badge-city-req"><span data-req-marker{% if remote_only %} hidden{% endif %}>{{ req_icon() }}</span><span class="field-opt-note" data-opt-marker{% if not remote_only %} hidden{% endif %}>(opcional — só remoto)</span></span></span>
             <input type="text" id="s-city" name="city" value="{{ form.city }}" placeholder="Ex.: São Paulo" maxlength="80" aria-describedby="err-location"{% if not remote_only %} required{% endif %}>
           </label>
           <label class="setup-field">
-            <span class="field-label">Estado (UF) <span id="badge-state-req" class="{% if remote_only %}field-opt-note{% else %}req-star{% endif %}">{% if remote_only %}(opcional — só remoto){% else %}*{% endif %}</span></span>
+            <span class="field-label">Estado (UF) <span id="badge-state-req"><span data-req-marker{% if remote_only %} hidden{% endif %}>{{ req_icon() }}</span><span class="field-opt-note" data-opt-marker{% if not remote_only %} hidden{% endif %}>(opcional — só remoto)</span></span></span>
             <input type="text" id="s-state" name="state_code" value="{{ form.state_code }}" placeholder="Ex.: SP" maxlength="4" aria-describedby="err-location"{% if not remote_only %} required{% endif %}>
           </label>
         </div>
@@ -191,7 +194,7 @@
 
       <section class="card" aria-label="Competências, inglês e Excel">
         <div class="section-head">
-          <h2 style="margin:0">3. Suas competências, inglês e Excel <span class="rec-star" aria-hidden="true">★</span></h2>
+          <h2 style="margin:0;display:inline-flex;align-items:center;gap:6px">3. Suas competências, inglês e Excel {{ rec_icon() }}</h2>
           <span class="muted" style="font-size:0.82rem">vale 45/100 do Fit</span>
         </div>
         <p class="subtitle">Marque ou digite apenas o que você realmente usa/praticou. O Fit usa essas evidências em 45 dos 100 pontos. Escolher uma especialidade não adiciona competências automaticamente.</p>
@@ -255,6 +258,7 @@
 
       <details class="card advanced-setup" id="advanced-setup-details"{% if not first_run %} open{% endif %}>
         <summary>
+          {{ chevron_icon() }}
           <span>Opções avançadas (opcional)</span>
         </summary>
         <div class="setup-grid" style="margin-top:14px">
@@ -699,8 +703,10 @@
       ['badge-city-req', 'badge-state-req'].forEach((id) => {
         const badge = document.getElementById(id);
         if (!badge) return;
-        badge.textContent = remoteOnly ? '(opcional — só remoto)' : '*';
-        badge.className = remoteOnly ? 'field-opt-note' : 'req-star';
+        const reqEl = badge.querySelector('[data-req-marker]');
+        const optEl = badge.querySelector('[data-opt-marker]');
+        if (reqEl) reqEl.hidden = remoteOnly;
+        if (optEl) optEl.hidden = !remoteOnly;
       });
       if (cityEl) cityEl.required = !remoteOnly;
       if (stateEl) stateEl.required = !remoteOnly;

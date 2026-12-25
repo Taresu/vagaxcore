@@ -1399,18 +1399,28 @@ th {
   gap: 4px;
 }
 
+.req-star,
+.rec-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
 .req-star {
   color: var(--bad);
-  font-weight: 800;
-  font-size: 1rem;
-  line-height: 1;
 }
 
 .rec-star {
   color: var(--accent);
-  font-weight: 800;
-  font-size: 0.95rem;
-  line-height: 1;
+}
+
+[data-req-marker][hidden],
+[data-opt-marker][hidden] {
+  display: none;
 }
 
 .field-opt-note {
@@ -1525,8 +1535,6 @@ th {
 .advanced-setup > summary,
 .cv-reimport-box > summary {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
   font-weight: 700;
@@ -1539,16 +1547,15 @@ th {
   display: none;
 }
 
-.advanced-setup > summary::before,
-.cv-reimport-box > summary::before {
-  content: '▸';
+.details-chevron {
+  flex-shrink: 0;
   color: var(--accent);
-  margin-right: 6px;
+  transition: transform 0.15s ease;
 }
 
-.advanced-setup[open] > summary::before,
-.cv-reimport-box[open] > summary::before {
-  content: '▾';
+.advanced-setup[open] > summary .details-chevron,
+.cv-reimport-box[open] > summary .details-chevron {
+  transform: rotate(90deg);
 }
 
 .source-pill {
