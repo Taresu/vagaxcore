@@ -100,16 +100,16 @@ _CONTRACT_OPTIONS = (
     {"key": "pj", "label": "PJ"},
 )
 _SETUP_SOURCES = (
-    ("gupy", "Gupy", None),
-    ("solides", "Sólides", None),
-    ("quickin", "Quickin", None),
-    ("catho", "Catho", None),
-    ("linkedin_public", "LinkedIn público", None),
-    ("programathor", "ProgramaThor", None),
-    ("trampos", "Trampos.co", None),
-    ("meuhome", "MeuHome", None),
-    ("indeed", "Indeed BR", "requer extra boards"),
-    ("glassdoor", "Glassdoor", "requer extra boards"),
+    ("gupy", "Gupy", "descrições completas, prazos e modalidade", None),
+    ("solides", "Sólides", "busca por área e nível", None),
+    ("quickin", "Quickin", "vagas via páginas de carreira", None),
+    ("catho", "Catho", "busca por área e modalidade", None),
+    ("linkedin_public", "LinkedIn público", "usa sua cidade e termos da área", None),
+    ("programathor", "ProgramaThor", "exclusivo Tech", None),
+    ("trampos", "Trampos.co", "forte em Design e Comunicação", None),
+    ("meuhome", "MeuHome", "foco em remoto e híbrido", None),
+    ("indeed", "Indeed BR", "usa cidade e termos", "requer extra boards"),
+    ("glassdoor", "Glassdoor", "usa cidade e termos", "requer extra boards"),
 )
 
 _NO_KEY_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -747,10 +747,16 @@ def create_app(
 
         search_cfg = cfg.get("search") or {}
         loc_cfg = search_cfg.get("location_priority") or {}
+        saved_modalities = [
+            str(m).strip().lower()
+            for m in (search_cfg.get("preferred_modalities") or [])
+            if str(m).strip().lower() in ("remoto", "hibrido", "presencial")
+        ]
+        remote_only = saved_modalities == ["remoto"]
         region_cities = [str(c).strip() for c in (loc_cfg.get("region_cities") or []) if str(c).strip()]
-        city_display = region_cities[0].title() if region_cities else "São Paulo"
+        city_display = region_cities[0].title() if region_cities else ("" if remote_only else "São Paulo")
         metro_display = ", ".join(c.title() for c in region_cities[1:])
-        state_code = str(loc_cfg.get("state_code") or "SP").upper()
+        state_code = str(loc_cfg.get("state_code") or ("" if remote_only else "SP")).upper()
 
         mode = fit_engine.resolve_seniority_mode(cfg)
         level_map = {"internship": "estagio", "mid": "pleno", "senior": "senior", "junior": "junior"}
@@ -762,11 +768,6 @@ def create_app(
         ]
         if not saved_levels:
             saved_levels = ["junior", "trainee"]
-        saved_modalities = [
-            str(m).strip().lower()
-            for m in (search_cfg.get("preferred_modalities") or [])
-            if str(m).strip().lower() in ("remoto", "hibrido", "presencial")
-        ]
         saved_contracts = [
             str(c).strip().lower()
             for c in (search_cfg.get("preferred_contracts") or [])
@@ -795,14 +796,20 @@ def create_app(
         pack_disabled = set(packs_meta[pack_name]["default_disabled_sources"])
         src_cfg = cfg.get("sources") or {}
         available_sources = []
-        for key, label, opt_note in _SETUP_SOURCES:
+        for key, label, hint, opt_note in _SETUP_SOURCES:
             default_enabled = (
                 key in ("gupy", "solides", "catho", "linkedin_public", "programathor", "meuhome")
                 or (has_jobspy and key in ("indeed", "glassdoor"))
             ) and key not in pack_disabled
             enabled = bool((src_cfg.get(key) or {}).get("enabled", default_enabled)) if not first_run else default_enabled
             note = None if (opt_note and has_jobspy) else opt_note
-            available_sources.append({"key": key, "label": label, "enabled": enabled, "optional_note": note})
+            available_sources.append({
+                "key": key,
+                "label": label,
+                "hint": hint,
+                "enabled": enabled,
+                "optional_note": note,
+            })
 
         form = {
             "pack": pack_name,
@@ -1221,9 +1228,12 @@ def create_app(
         if any(c not in wizard.CONTRACT_PREF_MAP and c not in _ANY_PREFERENCE_TOKENS for c in preferred_contracts):
             return jsonify({"error": "Tipo de contrato preferido inválido."}), 400
 
+        remote_only = preferred_modalities == ["remoto"]
         display_name = str(payload.get("display_name") or "Candidato(a)").strip()[:120] or "Candidato(a)"
-        city = str(payload.get("city") or "São Paulo").strip()[:80] or "São Paulo"
-        state_code = str(payload.get("state_code") or "SP").strip()[:4] or "SP"
+        raw_city = str(payload.get("city") or "").strip()[:80]
+        raw_state = str(payload.get("state_code") or "").strip()[:4]
+        city = raw_city if remote_only else (raw_city or "São Paulo")
+        state_code = raw_state if remote_only else (raw_state or "SP")
         metro_cities = [str(c).strip()[:80] for c in (payload.get("metro_cities") or []) if str(c).strip()][:20]
         raw_tracks = [str(t).strip() for t in (payload.get("tracks") or []) if str(t).strip()][:12]
         valid_track_keys = {

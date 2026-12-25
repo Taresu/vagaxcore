@@ -67,6 +67,14 @@ def parse_cards(html: str, area: str, today: datetime | None = None) -> list[dic
 
 
 def fetch(config: dict[str, Any]) -> list[dict[str, Any]]:
+    preferred = [
+        str(m).strip().lower()
+        for m in ((config.get("search") or {}).get("preferred_modalities") or [])
+        if str(m).strip()
+    ]
+    if preferred == ["presencial"]:
+        print("  [MeuHome] pulado (fonte focada em remoto/híbrido)")
+        return []
     source_config = config.get("sources", {}).get("meuhome", {})
     areas = source_config.get("areas") or DEFAULT_AREAS
     limit = int(source_config.get("limit", 100))

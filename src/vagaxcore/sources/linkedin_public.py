@@ -76,8 +76,19 @@ def build_searches(config: dict[str, Any], query: str, page: int) -> list[dict[s
     days = source_config.get("posted_within_days")
     if days:
         common["f_TPR"] = f"r{int(days) * 86400}"
-    searches = [{**common, "location": place} for place in source_config.get("locations", [])]
-    if source_config.get("include_country", True):
+    preferred = [
+        str(m).strip().lower()
+        for m in ((config.get("search") or {}).get("preferred_modalities") or [])
+        if str(m).strip()
+    ]
+    remote_only = preferred == ["remoto"]
+    include_country = bool(source_config.get("include_country", True))
+    searches = (
+        []
+        if (remote_only and include_country)
+        else [{**common, "location": place} for place in source_config.get("locations", [])]
+    )
+    if include_country:
         searches.append({**common, "geoId": source_config.get("geo_id", BRAZIL_GEO_ID)})
     return searches
 

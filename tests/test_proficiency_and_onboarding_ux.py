@@ -285,3 +285,82 @@ def test_recalculation_is_collecting_property(tmp_path: Path) -> None:
     with recalc.collection():
         assert recalc.is_collecting is True
     assert recalc.is_collecting is False
+
+
+def test_modality_aware_source_queries_and_hints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from vagaxcore.sources import catho, gupy, linkedin_public, meuhome
+
+    # Gupy filters workplaceType by preferred_modalities.
+    cfg_remote = {"search": {"preferred_modalities": ["remoto"], "queries": ["python"]}}
+    cfg_all = {"search": {"preferred_modalities": [], "queries": ["python"]}}
+    assert gupy._workplace_filters(cfg_remote) == ("remote",)
+    assert gupy._workplace_filters(cfg_all) == ("remote", "hybrid", "on-site")
+    seen_workplaces: list[str] = []
+
+    def fake_get(_url, params=None, **_k):
+        seen_workplaces.append(params["workplaceType"])
+        return SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"data": [], "pagination": {"total": 0}})
+
+    gupy.fetch(cfg_remote, get=fake_get, sleep=lambda _s: None)
+    assert seen_workplaces == ["remote"]
+
+    # Catho filters work_model passes when the filter works.
+    monkeypatch.setattr(catho, "work_model_filter_works", lambda: True)
+    assert catho._passes(cfg_remote) == (("remote", "remoto"),)
+    assert catho._passes(cfg_all) == catho.WORK_MODEL_PASSES
+
+    # LinkedIn skips city locations for remote-only when include_country is True.
+    li_remote = {
+        "search": {"preferred_modalities": ["remoto"]},
+        "sources": {"linkedin_public": {"locations": ["Curitiba, PR"], "include_country": True}},
+    }
+    li_hybrid = {
+        "search": {"preferred_modalities": ["hibrido"]},
+        "sources": {"linkedin_public": {"locations": ["Curitiba, PR"], "include_country": True}},
+    }
+    assert all("location" not in s and "geoId" in s for s in linkedin_public.build_searches(li_remote, "python", 0))
+    assert any("location" in s for s in linkedin_public.build_searches(li_hybrid, "python", 0))
+
+    # MeuHome skips HTTP calls completely for presencial-only searches.
+    called = False
+
+    def fail_get(*_a, **_k):
+        nonlocal called
+        called = True
+        raise AssertionError("MeuHome should not be fetched for presencial-only")
+
+    monkeypatch.setattr(meuhome.requests, "get", fail_get)
+    assert meuhome.fetch({"search": {"preferred_modalities": ["presencial"]}}) == []
+    assert called is False
+
+    # /api/setup allows empty city/state for remote-only and /configurar shows strategic source hints.
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    saved = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "area": "programming",
+            "target_levels": ["junior"],
+            "preferred_modalities": ["remoto"],
+            "city": "",
+            "state_code": "",
+            "skills": ["Python"],
+        },
+    )
+    assert saved.status_code == 200
+    loaded = load_config(tmp_path)
+    assert loaded["search"]["location_priority"]["region_cities"] == []
+    assert loaded["search"]["location_priority"]["state_code"] == ""
+
+    html = client.get("/configurar").get_data(as_text=True)
+    for token in (
+        'id="badge-city-req"',
+        'id="badge-state-req"',
+        "Opcional (só remoto)",
+        "descrições completas, prazos e modalidade",
+        "foco em remoto e híbrido",
+        "exclusivo Tech",
+    ):
+        assert token in html, token

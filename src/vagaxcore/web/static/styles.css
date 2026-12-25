@@ -1290,3 +1290,30 @@ th {
 .cv-reimport-box[open] > summary::before {
   content: '▾';
 }
+
+.source-pill {
+  align-items: flex-start;
+  padding: 8px 10px;
+}
+
+.source-pill input {
+  margin-top: 3px;
+}
+
+.source-pill-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.source-pill-text strong {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.source-hint {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 400;
+}

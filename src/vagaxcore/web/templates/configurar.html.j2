@@ -136,9 +136,10 @@
         </select>
       </label>
 
-      <section class="card" aria-label="Nível e localização">
+      {% set remote_only = form.preferred_modalities == ['remoto'] %}
+      <section class="card" aria-label="Nível, modalidade e localização">
         <div class="section-head">
-          <h2 style="margin:0">2. Nível e localização</h2>
+          <h2 style="margin:0">2. Nível, modalidade e localização</h2>
           <span class="req-badge req-required">Obrigatório</span>
         </div>
 
@@ -155,14 +156,30 @@
           <span class="field-error" id="err-levels" role="alert" hidden></span>
         </div>
 
+        <div class="setup-field" style="margin-top:14px">
+          <span class="field-label">Modalidade preferida <span class="req-badge req-optional">Opcional · padrão: Tanto faz</span></span>
+          <div class="check-grid" style="margin-top:4px" id="modalities-grid">
+            <label class="check-pill">
+              <input type="checkbox" id="mod-any" value="any"{% if not form.preferred_modalities %} checked{% endif %}>
+              <span>Tanto faz</span>
+            </label>
+            {% for mod in modality_options %}
+            <label class="check-pill">
+              <input type="checkbox" name="preferred_modalities" value="{{ mod.key }}"{% if mod.key in form.preferred_modalities %} checked{% endif %}>
+              <span>{{ mod.label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
         <div class="setup-grid" style="margin-top:14px">
           <label class="setup-field">
-            <span class="field-label">Cidade principal <span class="req-badge req-required">Obrigatório</span></span>
-            <input type="text" id="s-city" name="city" value="{{ form.city }}" placeholder="Ex.: São Paulo" maxlength="80" aria-describedby="err-location" required>
+            <span class="field-label">Cidade principal <span class="req-badge {% if remote_only %}req-optional{% else %}req-required{% endif %}" id="badge-city-req">{% if remote_only %}Opcional (só remoto){% else %}Obrigatório{% endif %}</span></span>
+            <input type="text" id="s-city" name="city" value="{{ form.city }}" placeholder="Ex.: São Paulo" maxlength="80" aria-describedby="err-location"{% if not remote_only %} required{% endif %}>
           </label>
           <label class="setup-field">
-            <span class="field-label">Estado (UF) <span class="req-badge req-required">Obrigatório</span></span>
-            <input type="text" id="s-state" name="state_code" value="{{ form.state_code }}" placeholder="Ex.: SP" maxlength="4" aria-describedby="err-location" required>
+            <span class="field-label">Estado (UF) <span class="req-badge {% if remote_only %}req-optional{% else %}req-required{% endif %}" id="badge-state-req">{% if remote_only %}Opcional (só remoto){% else %}Obrigatório{% endif %}</span></span>
+            <input type="text" id="s-state" name="state_code" value="{{ form.state_code }}" placeholder="Ex.: SP" maxlength="4" aria-describedby="err-location"{% if not remote_only %} required{% endif %}>
           </label>
         </div>
         <span class="field-error" id="err-location" role="alert" hidden></span>
@@ -235,7 +252,7 @@
 
       <details class="card advanced-setup" id="advanced-setup-details"{% if not first_run %} open{% endif %}>
         <summary>
-          <span>Opções avançadas (nome, cidades vizinhas, modalidade, contrato, filtros extras e fontes)</span>
+          <span>Opções avançadas (nome, cidades vizinhas, contrato, filtros extras e fontes)</span>
           <span class="req-badge req-optional">Opcional</span>
         </summary>
         <div class="setup-grid" style="margin-top:14px">
@@ -251,22 +268,6 @@
 
         <div class="setup-grid" style="margin-top:14px">
           <div class="setup-field">
-            <span>Modalidade preferida</span>
-            <div class="check-grid" style="margin-top:4px" id="modalities-grid">
-              <label class="check-pill">
-                <input type="checkbox" id="mod-any" value="any"{% if not form.preferred_modalities %} checked{% endif %}>
-                <span>Tanto faz</span>
-              </label>
-              {% for mod in modality_options %}
-              <label class="check-pill">
-                <input type="checkbox" name="preferred_modalities" value="{{ mod.key }}"{% if mod.key in form.preferred_modalities %} checked{% endif %}>
-                <span>{{ mod.label }}</span>
-              </label>
-              {% endfor %}
-            </div>
-          </div>
-
-          <div class="setup-field">
             <span>Tipo de contrato / vínculo</span>
             <div class="check-grid" style="margin-top:4px" id="contracts-grid">
               <label class="check-pill">
@@ -281,23 +282,21 @@
               {% endfor %}
             </div>
           </div>
-        </div>
-
-        <div class="setup-grid" style="margin-top:14px">
           <label class="setup-field">
             <span>Palavras para ignorar no título (opcional, vírgula)</span>
             <input type="text" id="s-exclusions" name="extra_exclusions" value="{{ form.extra_exclusions }}" placeholder="Ex.: suporte, comercial, vendas">
           </label>
-          <div class="setup-field">
-            <span>Destacar vagas afirmativas (opcional, não infla o Fit)</span>
-            <div class="check-grid" style="margin-top:4px">
-              {% for grp in affirmative_options %}
-              <label class="check-pill">
-                <input type="checkbox" name="affirmative_groups" value="{{ grp.key }}"{% if grp.key in form.affirmative_groups %} checked{% endif %}>
-                <span>{{ grp.label }}</span>
-              </label>
-              {% endfor %}
-            </div>
+        </div>
+
+        <div class="setup-field" style="margin-top:14px">
+          <span>Destacar vagas afirmativas (opcional, não infla o Fit)</span>
+          <div class="check-grid" style="margin-top:4px">
+            {% for grp in affirmative_options %}
+            <label class="check-pill">
+              <input type="checkbox" name="affirmative_groups" value="{{ grp.key }}"{% if grp.key in form.affirmative_groups %} checked{% endif %}>
+              <span>{{ grp.label }}</span>
+            </label>
+            {% endfor %}
           </div>
         </div>
 
@@ -305,9 +304,12 @@
           <span>Fontes públicas sem login</span>
           <div class="check-grid" style="margin-top:4px">
             {% for src in available_sources %}
-            <label class="check-pill">
+            <label class="check-pill source-pill">
               <input type="checkbox" name="enabled_sources" value="{{ src.key }}"{% if src.enabled %} checked{% endif %}>
-              <span>{{ src.label }}{% if src.optional_note %} ({{ src.optional_note }}){% endif %}</span>
+              <span class="source-pill-text">
+                <strong>{{ src.label }}{% if src.optional_note %} ({{ src.optional_note }}){% endif %}</strong>
+                {% if src.hint %}<span class="source-hint">{{ src.hint }}</span>{% endif %}
+              </span>
             </label>
             {% endfor %}
           </div>
@@ -683,6 +685,32 @@
     document.getElementById('s-state')?.addEventListener('input', () => clearFieldError('err-location', document.getElementById('s-state')));
     document.getElementById('levels-grid')?.addEventListener('change', () => clearFieldError('err-levels', document.getElementById('levels-grid')));
 
+    function isRemoteOnly() {
+      const checked = Array.from(document.querySelectorAll('input[name="preferred_modalities"]:checked')).map((el) => el.value);
+      return checked.length === 1 && checked[0] === 'remoto';
+    }
+
+    function syncLocationRequirement() {
+      const remoteOnly = isRemoteOnly();
+      const cityEl = document.getElementById('s-city');
+      const stateEl = document.getElementById('s-state');
+      ['badge-city-req', 'badge-state-req'].forEach((id) => {
+        const badge = document.getElementById(id);
+        if (!badge) return;
+        badge.textContent = remoteOnly ? 'Opcional (só remoto)' : 'Obrigatório';
+        badge.classList.toggle('req-optional', remoteOnly);
+        badge.classList.toggle('req-required', !remoteOnly);
+      });
+      if (cityEl) cityEl.required = !remoteOnly;
+      if (stateEl) stateEl.required = !remoteOnly;
+      if (remoteOnly) {
+        clearFieldError('err-location', cityEl);
+        stateEl?.classList.remove('field-invalid');
+      }
+    }
+    document.getElementById('modalities-grid')?.addEventListener('change', syncLocationRequirement);
+    syncLocationRequirement();
+
     function validateSetupForm() {
       let firstInvalid = null;
       const targetLevels = Array.from(document.querySelectorAll('input[name="target_levels"]:checked'));
@@ -703,7 +731,7 @@
         setFieldError('err-levels', levelsGrid, 'Marque pelo menos um nível de vaga.');
         firstInvalid = firstInvalid || levelsGrid;
       }
-      if (!cityEl.value.trim() || !stateEl.value.trim()) {
+      if (!isRemoteOnly() && (!cityEl.value.trim() || !stateEl.value.trim())) {
         const msg = 'Informe a cidade principal e a sigla do estado (UF).';
         setFieldError('err-location', !cityEl.value.trim() ? cityEl : stateEl, msg);
         if (!cityEl.value.trim() && !stateEl.value.trim()) stateEl.classList.add('field-invalid');
