@@ -195,7 +195,7 @@ def test_starter_scripts_exist_and_shell_syntax_is_valid() -> None:
     assert sh_script.is_file()
 
     win_text = win_script.read_text(encoding="utf-8")
-    assert "vxcore serve" in win_text
+    assert "python -m vagaxcore.cli serve" in win_text
     assert '"%UV_CMD%" sync --inexact' in win_text
 
     sh_text = sh_script.read_bytes().decode("utf-8")

@@ -1410,6 +1410,9 @@ def _watch_for_changes(recalculation: _Recalculation, server_args: list[str], in
     while True:
         time.sleep(interval)
         if _py_mtimes(package_root) != code_mtime and _code_is_valid(package_root):
+            reload_code = os.environ.get("VAGAXCORE_RELOAD_EXIT_CODE")
+            if reload_code and reload_code.isdigit():
+                os._exit(int(reload_code))
             if os.environ.get("VAGAXCORE_SUPERVISED"):
                 os._exit(0)
             respawn_self(server_args, delay=1.0)

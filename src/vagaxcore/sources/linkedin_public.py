@@ -192,7 +192,17 @@ def extract_apply_url(soup: BeautifulSoup) -> str:
     code_el = soup.select_one("code#applyUrl")
     if code_el is not None:
         comment = code_el.find(string=lambda text: isinstance(text, Comment))
-        raw = str(comment).strip() if comment is not None else code_el.get_text(" ", strip=True)
+        if comment is not None:
+            raw = str(comment).strip()
+        else:
+            raw = code_el.get_text(" ", strip=True)
+            if raw.startswith("<!--"):
+                raw = raw.removeprefix("<!--")
+                if raw.endswith("--!>"):
+                    raw = raw.removesuffix("--!>")
+                elif raw.endswith("-->"):
+                    raw = raw.removesuffix("-->")
+                raw = raw.strip()
         resolved = _unwrap_external_url(raw)
         if resolved:
             return resolved

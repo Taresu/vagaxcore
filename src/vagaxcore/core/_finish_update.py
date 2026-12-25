@@ -136,6 +136,12 @@ def finish(job: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str]) -> int:
     job = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+    handoff = job.get("handoff")
+    if handoff:
+        try:
+            Path(handoff).unlink(missing_ok=True)
+        except OSError:
+            pass
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")

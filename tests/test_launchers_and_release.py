@@ -70,15 +70,22 @@ def test_macos_schedule_install_status_and_remove(tmp_path: Path, monkeypatch) -
 
 
 def test_windows_launcher_finishes_the_update_inside_one_block() -> None:
-    raw = (REPO_ROOT / "iniciar-windows.bat").read_bytes().decode("utf-8")
-    text = raw.replace("\r\n", "\n")
+    raw_bytes = (REPO_ROOT / "iniciar-windows.bat").read_bytes()
+    assert not raw_bytes.startswith(b"\xef\xbb\xbf")
+    assert raw_bytes.count(b"\r\n") == raw_bytes.count(b"\n")
+    text = raw_bytes.decode("utf-8").replace("\r\n", "\n")
     # cmd reads the file while running it, and the update replaces it: nothing may be read in between.
     block = text[text.index(f'if "%EXIT_CODE%"=="{updater.RESTART_EXIT_CODE}" ('):]
     block = block[: block.index("\n)")]
-    assert 'call "%VAGAXCORE_LAUNCHER%"' in block
+    assert 'for /f "usebackq tokens=1-3 delims=|" %%A in ("%VAGAXCORE_UPDATE_FILE%") do "%%A" -I "%%B" "%%C"' in block
     assert block.rstrip().endswith("goto run")
+    assert 'set "VAGAXCORE_RELOAD_EXIT_CODE=76"' in text
+    assert 'if "%EXIT_CODE%"=="76"' in text
     assert "\n:run\n" in text
     assert "sync --inexact" in text
+    lower = text.lower()
+    for pattern in ("bypass", "| iex", "irm ", "%random%", "vagaxcore_launcher"):
+        assert pattern not in lower, pattern
 
 
 def test_mac_launcher_is_executable_and_uses_unix_line_endings() -> None:

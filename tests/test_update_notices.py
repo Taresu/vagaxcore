@@ -158,6 +158,10 @@ def test_desktop_notification_on_each_system(platform: str, binary: str, monkeyp
     assert platform_utils.notify("Título", 'texto "com aspas"; $(x)') is True
     command, options = calls[0]
     assert command[0].endswith(binary)
+    assert "-WindowStyle" not in command
+    assert "Hidden" not in command
+    if platform == "win32":
+        assert options.get("creationflags") == getattr(platform_utils.subprocess, "CREATE_NO_WINDOW", 0x08000000)
     # The text travels as an argument or variable, never inside a script.
     scripts = [part for part in command if "display notification" in part or "ToastNotification" in part]
     assert all("$(x)" not in script for script in scripts)

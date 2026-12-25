@@ -6,6 +6,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Corrigido
+
+- O `iniciar-windows.bat` não baixa mais o `uv` via `powershell ... irm | iex`, não gera `.cmd` temporário em `%TEMP%` na atualização e roda `python -m vagaxcore.cli serve`, evitando falsos positivos em antivírus como o Avast.
+- Recarregar o servidor ao detectar mudanças em arquivos `.py` mantém o processo preso à mesma janela/terminal (e usa reinício interno no `iniciar-windows.bat`), sem deixar o VagaXcore aberto em segundo plano depois de fechar a janela.
+
 ## [0.8.0] - 2026-12-22
 
 ### Adicionado

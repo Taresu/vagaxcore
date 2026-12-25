@@ -13,18 +13,26 @@ echo.
 set "UV_CMD="
 where uv >nul 2>nul && set "UV_CMD=uv"
 if not defined UV_CMD if exist "%USERPROFILE%\.local\bin\uv.exe" set "UV_CMD=%USERPROFILE%\.local\bin\uv.exe"
+if not defined UV_CMD if exist "%LOCALAPPDATA%\Microsoft\WinGet\Links\uv.exe" set "UV_CMD=%LOCALAPPDATA%\Microsoft\WinGet\Links\uv.exe"
+if not defined UV_CMD if exist "%USERPROFILE%\.cargo\bin\uv.exe" set "UV_CMD=%USERPROFILE%\.cargo\bin\uv.exe"
 
 if not defined UV_CMD (
-    echo [1/3] Instalando o uv ^(gerenciador rapido de Python^)...
-    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-    if exist "%USERPROFILE%\.local\bin\uv.exe" set "UV_CMD=%USERPROFILE%\.local\bin\uv.exe"
+    where winget >nul 2>nul
+    if not errorlevel 1 (
+        echo [1/3] Instalando o uv pelo Windows ^(winget^)...
+        winget install --id=astral-sh.uv -e --source winget --accept-source-agreements --accept-package-agreements
+        where uv >nul 2>nul && set "UV_CMD=uv"
+        if not defined UV_CMD if exist "%LOCALAPPDATA%\Microsoft\WinGet\Links\uv.exe" set "UV_CMD=%LOCALAPPDATA%\Microsoft\WinGet\Links\uv.exe"
+        if not defined UV_CMD if exist "%USERPROFILE%\.local\bin\uv.exe" set "UV_CMD=%USERPROFILE%\.local\bin\uv.exe"
+    )
 )
 
 if not defined UV_CMD (
     echo.
     echo Nao foi possivel localizar o uv automaticamente.
-    echo Feche esta janela, abra novamente o iniciar-windows.bat ou instale manualmente em:
+    echo Instale o uv manualmente seguindo o guia oficial:
     echo   https://docs.astral.sh/uv/getting-started/installation/
+    echo Depois, abra novamente o iniciar-windows.bat.
     pause
     exit /b 1
 )
@@ -45,16 +53,20 @@ echo.
 if not defined VAGAXCORE_NO_BROWSER set "VAGAXCORE_OPEN_BROWSER=1"
 
 :run
-set "VAGAXCORE_LAUNCHER=%TEMP%\vagaxcore-update-%RANDOM%%RANDOM%.cmd"
-"%UV_CMD%" run vxcore serve %*
+set "VAGAXCORE_UPDATE_FILE=%CD%\.update\handoff.txt"
+set "VAGAXCORE_RELOAD_EXIT_CODE=76"
+"%UV_CMD%" run --no-sync python -m vagaxcore.cli serve %*
 set "EXIT_CODE=%ERRORLEVEL%"
-rem Exit code 75 means "finish the update and open again". The update replaces this file
-rem while it runs, so everything until the jump must stay inside a single block.
+rem Exit code 75 means "finish the update and open again". Exit code 76 means "reload in place".
+rem The update replaces this file while it runs, so everything until the jump must stay inside a single block.
 if "%EXIT_CODE%"=="75" (
     set "VAGAXCORE_OPEN_BROWSER="
-    if not exist "%VAGAXCORE_LAUNCHER%" goto lost
-    call "%VAGAXCORE_LAUNCHER%"
-    del "%VAGAXCORE_LAUNCHER%" >nul 2>nul
+    if not exist "%VAGAXCORE_UPDATE_FILE%" goto lost
+    for /f "usebackq tokens=1-3 delims=|" %%A in ("%VAGAXCORE_UPDATE_FILE%") do "%%A" -I "%%B" "%%C"
+    goto run
+)
+if "%EXIT_CODE%"=="76" (
+    set "VAGAXCORE_OPEN_BROWSER="
     goto run
 )
 rem Ctrl+C is the normal way to close it.
@@ -64,8 +76,8 @@ goto failed
 
 :lost
 echo.
-echo A atualizacao nao foi concluida: o arquivo temporario dela sumiu.
-echo O antivirus pode ter removido. Abra o VagaXcore de novo para continuar na versao atual.
+echo A atualizacao nao foi concluida: o arquivo da atualizacao nao foi encontrado.
+echo Abra o VagaXcore de novo para continuar na versao atual.
 pause
 exit /b 1
 

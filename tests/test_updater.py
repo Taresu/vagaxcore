@@ -244,3 +244,87 @@ def test_finish_script_runs_standalone(tmp_path: Path) -> None:
     proc = subprocess.run([sys.executable, "-I", str(script), str(job_path)], check=False)  # noqa: S603
     assert proc.returncode == 0
     assert json.loads(result_path.read_text(encoding="utf-8"))["ok"] is True
+
+
+def test_hand_over_writes_update_file_and_finisher_removes_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    handoff = tmp_path / ".update" / "handoff.txt"
+    result_path = tmp_path / "cache" / "update_result.json"
+    job = {
+        "kind": "git",
+        "version": "0.9.0",
+        "previous_version": "0.8.0",
+        "result": str(result_path),
+        "commands": [[sys.executable, "-c", "pass"]],
+        "check": [sys.executable, "-c", "pass"],
+        "undo": [],
+    }
+    exited: list[int] = []
+
+    def fake_exit(code: int) -> None:
+        exited.append(code)
+        raise SystemExit(code)
+
+    monkeypatch.setattr(updater.os, "name", "nt")
+    monkeypatch.setenv("VAGAXCORE_UPDATE_FILE", str(handoff))
+    monkeypatch.delenv("VAGAXCORE_LAUNCHER", raising=False)
+    monkeypatch.setattr(updater.os, "_exit", fake_exit)
+
+    with pytest.raises(SystemExit):
+        updater.hand_over(job, restart=["dummy"])
+
+    assert exited == [updater.RESTART_EXIT_CODE]
+    python_path, script_path, job_path = handoff.read_text(encoding="utf-8").strip().split("|")
+    assert Path(python_path).is_file()
+    assert Path(script_path).is_file()
+    assert Path(job_path).is_file()
+    saved_job = json.loads(Path(job_path).read_text(encoding="utf-8"))
+    assert saved_job["handoff"] == str(handoff)
+
+    assert _finish_update.main([job_path]) == 0
+    assert not handoff.exists()
+    assert json.loads(result_path.read_text(encoding="utf-8"))["ok"] is True
+
+
+def test_hand_over_keeps_legacy_launcher_compatibility(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    launcher = tmp_path / "legacy-update.cmd"
+    job = {
+        "kind": "git",
+        "version": "0.9.0",
+        "previous_version": "0.8.0",
+        "result": str(tmp_path / "cache" / "update_result.json"),
+        "commands": [],
+        "check": [sys.executable, "-c", "pass"],
+        "undo": [],
+    }
+    exited: list[int] = []
+
+    def fake_exit(code: int) -> None:
+        exited.append(code)
+        raise SystemExit(code)
+
+    monkeypatch.setattr(updater.os, "name", "nt")
+    monkeypatch.delenv("VAGAXCORE_UPDATE_FILE", raising=False)
+    monkeypatch.setenv("VAGAXCORE_LAUNCHER", str(launcher))
+    monkeypatch.setattr(updater.os, "_exit", fake_exit)
+
+    with pytest.raises(SystemExit):
+        updater.hand_over(job, restart=["dummy"])
+
+    assert exited == [updater.RESTART_EXIT_CODE]
+    content = launcher.read_text(encoding="utf-8")
+    assert content.startswith('@"')
+    assert "finish_update.py" in content
+
+
+def test_find_uv_detects_winget_links_on_windows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    winget_uv = tmp_path / "Microsoft" / "WinGet" / "Links" / "uv.exe"
+    winget_uv.parent.mkdir(parents=True)
+    winget_uv.write_bytes(b"")
+
+    monkeypatch.setattr(updater.os, "name", "nt")
+    monkeypatch.delenv("UV", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(updater.shutil, "which", lambda _name: None)
+    monkeypatch.setattr(updater.Path, "home", classmethod(lambda _cls: tmp_path / "empty-home"))
+
+    assert updater._find_uv() == str(winget_uv)

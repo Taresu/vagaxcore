@@ -23,6 +23,7 @@ from urllib.parse import urlparse
 
 from vagaxcore import __version__
 from vagaxcore.core import _finish_update
+from vagaxcore.core.platform_utils import atomic_write_text
 from vagaxcore.core.storage import read_json
 
 SITE_URL = "https://vagaxcore.thales-salata.dev"
@@ -200,7 +201,15 @@ def backup_data(data_dir: Path, *, label: str) -> Path | None:
 
 def _find_uv() -> str | None:
     name = "uv.exe" if os.name == "nt" else "uv"
-    for candidate in (os.environ.get("UV"), shutil.which("uv"), str(Path.home() / ".local" / "bin" / name)):
+    candidates: list[str | None] = [
+        os.environ.get("UV"),
+        shutil.which("uv"),
+        str(Path.home() / ".local" / "bin" / name),
+        str(Path.home() / ".cargo" / "bin" / name),
+    ]
+    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        candidates.append(str(Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet" / "Links" / name))
+    for candidate in candidates:
         if candidate and Path(candidate).is_file():
             return candidate
     return None
@@ -357,9 +366,15 @@ def hand_over(job: dict[str, Any], restart: list[str] | None = None) -> None:
         command = finish_command({**job, "restart": restart})
         _release_open_files()
         os.execv(command[0], command)  # noqa: S606
+    update_file = os.environ.get("VAGAXCORE_UPDATE_FILE")
+    if restart and update_file:
+        # iniciar-windows.bat reads these three paths and runs the finisher in the same window.
+        python, _, script, job_path = finish_command({**job, "handoff": update_file})
+        atomic_write_text(Path(update_file), f"{python}|{script}|{job_path}\n")
+        os._exit(RESTART_EXIT_CODE)
     launcher = os.environ.get("VAGAXCORE_LAUNCHER")
     if restart and launcher:
-        # iniciar-windows.bat calls this file and opens the server again in the same window.
+        # Backwards compatibility with older iniciar-windows.bat versions.
         line = " ".join(f'"{part}"' for part in finish_command(job)).replace("%", "%%")
         Path(launcher).write_text(f"@{line}\r\n", encoding="utf-8", newline="")
         os._exit(RESTART_EXIT_CODE)
