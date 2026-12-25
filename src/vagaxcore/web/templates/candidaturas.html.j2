@@ -15,9 +15,13 @@
     <header class="page-header">
       <div>
         <h1>Candidaturas: Kanban local</h1>
-        <p class="subtitle">Acompanhe status, prazos, notas e retornos sem sair da sua máquina.</p>
+        <p class="subtitle">Arraste os cartões entre colunas (ou mude o status no seletor) para acompanhar etapas, prazos, notas e retornos sem sair da sua máquina.</p>
       </div>
     </header>
+
+    <div class="disclaimer" id="kanban-empty-notice" hidden>
+      <strong>Nenhuma candidatura salva ainda.</strong> Salve, priorize ou marque vagas em <a href="/">Hoje</a> ou <a href="/vagas">Vagas</a> — depois, arraste os cartões entre as colunas abaixo.
+    </div>
 
     <section class="kanban" id="kanban" aria-label="Quadro Kanban de candidaturas"></section>
 
@@ -52,6 +56,17 @@
       ['outro', 'Outro'],
     ];
     const ORIGIN_LABELS = Object.fromEntries(ORIGIN_OPTIONS.filter(([k]) => k));
+    const BUCKET_LABELS = {
+      '0-3d': '0 a 3 dias',
+      '4-7d': '4 a 7 dias',
+      '8+d': '8 dias ou mais',
+      unverified: 'Data não verificada',
+    };
+    let currentApps = {};
+    let draggedJobId = null;
+    let dragBlocked = false;
+    document.addEventListener('pointerup', () => { dragBlocked = false; });
+    document.addEventListener('pointercancel', () => { dragBlocked = false; });
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -71,19 +86,55 @@
         return;
       }
       showToast('Alteração salva em data/applications.json');
-      await loadBoard();
+      await Promise.all([loadBoard(), loadFunnel()]);
     }
 
     async function loadBoard() {
       const res = await fetch('/api/applications');
       const apps = await res.json();
+      currentApps = apps || {};
+      const allApps = Object.values(currentApps);
+      const totalCards = allApps.length;
+      const emptyNotice = document.getElementById('kanban-empty-notice');
+      if (emptyNotice) emptyNotice.hidden = totalCards > 0;
       const board = document.getElementById('kanban');
+      board.classList.remove('is-dragging-card');
       board.textContent = '';
 
       COLUMNS.forEach(([status, label]) => {
         const col = document.createElement('section');
         col.className = 'kanban-col';
-        const items = Object.values(apps).filter((a) => a.status === status);
+        col.dataset.status = status;
+        col.addEventListener('dragover', (ev) => {
+          ev.preventDefault();
+          if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+          col.classList.add('is-drop-target');
+        });
+        col.addEventListener('dragleave', (ev) => {
+          if (!col.contains(ev.relatedTarget)) col.classList.remove('is-drop-target');
+        });
+        col.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          col.classList.remove('is-drop-target');
+          board.classList.remove('is-dragging-card');
+          const jobId = draggedJobId || (ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '');
+          draggedJobId = null;
+          const item = currentApps[jobId];
+          if (!item || item.status === status) return;
+          saveCard(jobId, {
+            status,
+            title: item.title || '',
+            company: item.company || '',
+            url: item.url || '',
+            origin: item.origin || '',
+            referred_by: item.referred_by || '',
+            deadline: item.deadline || '',
+            note: item.note || '',
+            feedback: item.feedback || '',
+          });
+        });
+
+        const items = allApps.filter((a) => a.status === status);
         const h2 = document.createElement('h2');
         const t = document.createElement('span');
         t.textContent = label;
@@ -93,9 +144,46 @@
         h2.append(t, c);
         col.append(h2);
 
+        if (!items.length && totalCards > 0) {
+          const hint = document.createElement('p');
+          hint.className = 'kanban-drop-hint';
+          hint.textContent = 'Solte aqui';
+          col.append(hint);
+        }
+
         items.forEach((item) => {
           const card = document.createElement('div');
           card.className = 'kanban-card';
+          card.draggable = true;
+          card.dataset.jobId = item.job_id;
+          card.addEventListener('pointerdown', (ev) => {
+            dragBlocked = Boolean(ev.target.closest('input, textarea, select, button, a'));
+          });
+          card.addEventListener('dragstart', (ev) => {
+            if (dragBlocked) {
+              ev.preventDefault();
+              return;
+            }
+            draggedJobId = item.job_id;
+            if (ev.dataTransfer) {
+              ev.dataTransfer.effectAllowed = 'move';
+              ev.dataTransfer.setData('text/plain', item.job_id);
+            }
+            card.classList.add('is-dragging');
+            board.classList.add('is-dragging-card');
+          });
+          card.addEventListener('dragend', () => {
+            draggedJobId = null;
+            dragBlocked = false;
+            card.classList.remove('is-dragging');
+            board.classList.remove('is-dragging-card');
+            document.querySelectorAll('.kanban-col.is-drop-target').forEach((el) => {
+              el.classList.remove('is-drop-target');
+            });
+          });
+
+          const head = document.createElement('div');
+          head.className = 'kanban-card-head';
           const h3 = document.createElement('h3');
           if (item.url && /^https?:\/\//i.test(item.url)) {
             const a = document.createElement('a');
@@ -107,6 +195,13 @@
           } else {
             h3.textContent = item.title || item.job_id;
           }
+          const grip = document.createElement('span');
+          grip.className = 'kanban-grip';
+          grip.title = 'Arraste para mover de coluna';
+          grip.setAttribute('aria-hidden', 'true');
+          grip.textContent = '⋮⋮';
+          head.append(h3, grip);
+
           const comp = document.createElement('div');
           comp.className = 'muted';
           comp.textContent = item.company || 'Empresa não informada';
@@ -153,12 +248,7 @@
           fbArea.placeholder = 'Feedback / motivo de retorno ou recusa';
           fbArea.value = item.feedback || '';
 
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn btn-sm btn-primary';
-          btn.style.marginTop = '8px';
-          btn.textContent = 'Salvar';
-          btn.addEventListener('click', () => saveCard(item.job_id, {
+          const buildPayload = () => ({
             status: statusSel.value,
             title: item.title || '',
             company: item.company || '',
@@ -168,9 +258,18 @@
             deadline: deadlineInput.value || '',
             note: noteArea.value || '',
             feedback: fbArea.value || '',
-          }));
+          });
 
-          card.append(h3, comp);
+          statusSel.addEventListener('change', () => saveCard(item.job_id, buildPayload()));
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-sm btn-primary';
+          btn.style.marginTop = '8px';
+          btn.textContent = 'Salvar';
+          btn.addEventListener('click', () => saveCard(item.job_id, buildPayload()));
+
+          card.append(head, comp);
           if (item.origin || item.referred_by) {
             const originBadge = document.createElement('span');
             originBadge.className = 'badge badge-accent';
@@ -229,11 +328,17 @@
       wrap.textContent = '';
       const table = document.createElement('table');
       const thead = document.createElement('thead');
-      thead.innerHTML = '<tr><th>Recência no envio</th><th>Candidaturas</th><th>Entrevistas/Propostas</th><th>Recusas</th><th>Taxa (mín. 5)</th></tr>';
+      const headRow = document.createElement('tr');
+      ['Recência no envio', 'Candidaturas', 'Entrevistas/Propostas', 'Recusas', 'Taxa (mín. 5)'].forEach((text) => {
+        const th = document.createElement('th');
+        th.textContent = text;
+        headRow.append(th);
+      });
+      thead.append(headRow);
       const tbody = document.createElement('tbody');
       Object.entries(data.by_age_bucket || {}).forEach(([bucket, stats]) => {
         const tr = document.createElement('tr');
-        [bucket, stats.applied, stats.interviews, stats.rejected, stats.interview_rate === null ? '-' : `${Math.round(stats.interview_rate * 100)}%`]
+        [BUCKET_LABELS[bucket] || bucket, stats.applied, stats.interviews, stats.rejected, stats.interview_rate === null ? '-' : `${Math.round(stats.interview_rate * 100)}%`]
           .forEach((val) => {
             const td = document.createElement('td');
             td.textContent = String(val);

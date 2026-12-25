@@ -33,6 +33,20 @@
       {% endif %}
     </header>
 
+    <div class="config-tabs" id="config-tabs" role="tablist" aria-label="Seções de configuração">
+      <button type="button" role="tab" class="config-tab active" id="cfg-tab-perfil" data-cfg-tab="perfil" aria-selected="true" aria-controls="cfg-panel-perfil" tabindex="0">
+        Perfil e busca
+      </button>
+      <button type="button" role="tab" class="config-tab" id="cfg-tab-sistema" data-cfg-tab="sistema" aria-selected="false" aria-controls="cfg-panel-sistema" tabindex="-1">
+        Sistema e coleta
+      </button>
+      <button type="button" role="tab" class="config-tab" id="cfg-tab-sobre" data-cfg-tab="sobre" aria-selected="false" aria-controls="cfg-panel-sobre" tabindex="-1">
+        Sobre e atualizações
+        <span class="config-tab-dot" id="cfg-tab-sobre-dot" hidden aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div role="tabpanel" id="cfg-panel-perfil" data-cfg-panel="perfil" aria-labelledby="cfg-tab-perfil">
     {% if first_run %}
     <div class="disclaimer">
       <strong>Primeira execução detectada:</strong> ainda não existe <code>data/config.yml</code>. Escolha abaixo como prefere começar — seus dados nunca saem da sua máquina.
@@ -84,12 +98,26 @@
     <section class="card" id="cv-import-section" aria-label="Importar currículo" hidden>
       <div class="section-head">
         <h2 style="margin:0">Subir currículo (CV)</h2>
-        <span class="req-badge req-recommended">Preenche os campos abaixo</span>
+        <span class="req-badge req-recommended">Preenchimento automático</span>
       </div>
-      <p class="subtitle">O arquivo é lido localmente para sugerir competências, nível, inglês e Excel. Sua escolha de área e especialidade é mantida. PDFs escaneados como imagem não possuem OCR integrado.</p>
+      <p class="subtitle">O arquivo é lido localmente e sobrescreve as preferências locais no formulário sempre que reconhecer área, especialidade, nível, localização, nome, competências, inglês e Excel. Assim que a leitura terminar, os campos abrem já atualizados para você revisar e salvar. PDFs escaneados como imagem não possuem OCR integrado.</p>
       <div class="setup-upload-row">
-        <input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown,application/pdf" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
-        <button type="button" class="btn" id="btn-parse-cv">Analisar currículo</button>
+        <label class="file-dropzone" id="cv-dropzone" for="cv-file">
+          <input type="file" class="file-input-hidden" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown,application/pdf" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
+          <span class="file-dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </span>
+          <span class="file-dropzone-text">
+            <strong id="cv-file-title">Escolher arquivo ou arrastar aqui</strong>
+            <span class="file-dropzone-meta" id="cv-file-name">Aceita .pdf, .docx, .txt ou .md · leitura 100% local</span>
+          </span>
+          <span class="btn btn-sm btn-primary file-dropzone-cta">Selecionar arquivo</span>
+        </label>
+        <button type="button" class="btn" id="btn-parse-cv" hidden>Reanalisar currículo</button>
       </div>
       <p class="subtitle" id="cv-status" role="status" aria-live="polite" style="margin-top:8px"></p>
       <div id="cv-audit" class="cv-audit" hidden aria-live="polite"></div>
@@ -105,8 +133,9 @@
     </div>
 
     <p class="form-legend" id="setup-form-legend">
+      <strong class="form-legend-title">Legenda:</strong>
       <span>{{ req_icon() }} Obrigatório</span>
-      <span>{{ rec_icon() }} Recomendado (impacta o Fit)</span>
+      <span>{{ rec_icon() }} Recomendado (impacta a nota)</span>
       <span>Demais campos são opcionais</span>
     </p>
 
@@ -351,7 +380,9 @@
 
     <section class="card setup-result" id="setup-result" hidden aria-live="polite"></section>
     <p class="subtitle" id="setup-run-status" role="status" aria-live="polite" style="margin-bottom:16px" hidden></p>
+    </div>
 
+    <div role="tabpanel" id="cfg-panel-sistema" data-cfg-panel="sistema" aria-labelledby="cfg-tab-sistema" hidden>
     <section class="card" id="schedule-section" aria-label="Agendamento automático de coletas">
       <div class="schedule-head">
         <div>
@@ -415,6 +446,20 @@
       <pre id="schedule-preview" class="schedule-preview" hidden></pre>
     </section>
 
+    <section class="card" id="system-info-section" aria-label="Funcionamento local e arquivos">
+      <h2 style="margin-top:0">Funcionamento local e arquivos</h2>
+      <p class="subtitle">O VagaXcore roda localmente no seu computador em <code>http://127.0.0.1:7433</code>. Ao fechar a janela do terminal ou do iniciador, o servidor é encerrado e não continua rodando em segundo plano.</p>
+      <p class="subtitle" style="margin-top:10px">Pasta local dos seus dados: <code>{{ data_dir_path }}</code></p>
+      <ul class="system-files-list">
+        <li><code>data/config.yml</code> — preferências de busca, filtros e fontes ativas.</li>
+        <li><code>data/candidate_profile.yml</code> — competências e evidências salvas do seu perfil.</li>
+        <li><code>data/applications.json</code> — quadro de candidaturas, notas e status.</li>
+        <li><code>data/backups/</code> — cópias automáticas criadas antes de cada atualização.</li>
+      </ul>
+    </section>
+    </div>
+
+    <div role="tabpanel" id="cfg-panel-sobre" data-cfg-panel="sobre" aria-labelledby="cfg-tab-sobre" hidden>
     <section class="card" id="atualizacoes" aria-label="Atualizações do VagaXcore">
       <h2 style="margin-top:0">Atualizações</h2>
       <p class="subtitle" id="update-summary" role="status" aria-live="polite">Consultando a versão instalada...</p>
@@ -426,6 +471,21 @@
       </div>
       <p class="subtitle" style="margin-top:12px">Antes de atualizar, seus dados são copiados para <code>data/backups</code>. Suas vagas, candidaturas e preferências são mantidas.</p>
     </section>
+
+    <section class="card" id="about-section" aria-label="Sobre o VagaXcore">
+      <div class="section-head">
+        <h2 style="margin:0">Sobre o VagaXcore</h2>
+        <span class="badge badge-accent">v{{ app_version }}</span>
+      </div>
+      <p class="subtitle">Triagem local transparente e ATS-aware que avalia a vaga para o seu perfil com regras fixas e abertas, sem IA no cálculo da nota. Ele não simula algoritmos proprietários de ATS, não pede login ou cookies, não faz candidatura automática em massa e não envia telemetria.</p>
+      <div class="about-links">
+        <a class="btn btn-sm" href="https://vagaxcore.thales-salata.dev/" target="_blank" rel="noopener noreferrer">Site oficial</a>
+        <a class="btn btn-sm" href="https://github.com/Taresu/vagaxcore" target="_blank" rel="noopener noreferrer">Repositório no GitHub</a>
+        <a class="btn btn-sm" href="https://github.com/Taresu/vagaxcore/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a class="btn btn-sm" href="https://github.com/Taresu/vagaxcore/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licença MIT</a>
+      </div>
+    </section>
+    </div>
   </main>
 
   <div class="save-bar" id="save-bar" role="region" aria-label="Alterações não salvas" hidden>
@@ -468,7 +528,9 @@
         .trim();
     }
 
-    function setSetupFlow(flow, { keepManual = false, scroll = true } = {}) {
+    let activeConfigTab = 'perfil';
+
+    function setSetupFlow(flow, { keepManual = false } = {}) {
       const isCv = flow === 'cv';
       document.querySelectorAll('[data-flow-btn]').forEach((btn) => {
         const active = btn.dataset.flowBtn === flow;
@@ -479,10 +541,6 @@
       const manualPanel = document.getElementById('setup-manual-panel');
       if (cvSection) cvSection.hidden = !isCv;
       if (manualPanel) manualPanel.hidden = isCv ? !keepManual : false;
-      if (scroll) {
-        const target = isCv ? cvSection : manualPanel;
-        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     }
 
     document.querySelectorAll('[data-flow-btn]').forEach((btn) => {
@@ -643,7 +701,7 @@
     function dismissSuggestion() {
       document.getElementById('scope-suggested')?.remove();
     }
-    areaSelect.addEventListener('change', () => {
+    function applySelectedArea() {
       dismissSuggestion();
       clearFieldError('err-area', areaSelect);
       const { packKey, area } = selectedArea();
@@ -662,7 +720,8 @@
         syncScopeTracks();
       }
       renderAreaSkillChips();
-    });
+    }
+    areaSelect.addEventListener('change', applySelectedArea);
     specialtySelect.addEventListener('change', syncScopeTracks);
 
     // The save button is far below the area: while there is something to save, keep one in sight.
@@ -671,9 +730,52 @@
     let changeCount = 0;  // Tells whether something changed while a save was on its way.
     let saveButtonInView = false;
     function updateSaveBar() {
-      saveBar.hidden = !hasUnsavedChanges || saveButtonInView;
+      saveBar.hidden = activeConfigTab !== 'perfil' || !hasUnsavedChanges || saveButtonInView;
       document.body.classList.toggle('has-save-bar', !saveBar.hidden);
     }
+
+    const configTabs = Array.from(document.querySelectorAll('#config-tabs [data-cfg-tab]'));
+    const configPanels = Array.from(document.querySelectorAll('[data-cfg-panel]'));
+
+    function setConfigTab(tabKey, { focus = false } = {}) {
+      const validKey = configTabs.some((btn) => btn.dataset.cfgTab === tabKey) ? tabKey : 'perfil';
+      activeConfigTab = validKey;
+      configTabs.forEach((btn) => {
+        const active = btn.dataset.cfgTab === validKey;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.tabIndex = active ? 0 : -1;
+        if (active && focus) btn.focus();
+      });
+      configPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.cfgPanel !== validKey;
+      });
+      updateSaveBar();
+    }
+
+    configTabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => setConfigTab(btn.dataset.cfgTab));
+      btn.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        ev.preventDefault();
+        const step = ev.key === 'ArrowRight' ? 1 : -1;
+        const nextBtn = configTabs[(idx + step + configTabs.length) % configTabs.length];
+        setConfigTab(nextBtn.dataset.cfgTab, { focus: true });
+      });
+    });
+
+    function syncConfigTabFromHash() {
+      const hash = (window.location.hash || '').toLowerCase();
+      if (['#atualizacoes', '#sobre', '#tab-sobre', '#about-section'].includes(hash)) {
+        setConfigTab('sobre');
+      } else if (['#schedule-section', '#sistema', '#tab-sistema', '#agendamento'].includes(hash)) {
+        setConfigTab('sistema');
+      } else if (['#perfil', '#tab-perfil'].includes(hash)) {
+        setConfigTab('perfil');
+      }
+    }
+    syncConfigTabFromHash();
+    window.addEventListener('hashchange', syncConfigTabFromHash);
     function setUnsavedChanges(value) {
       hasUnsavedChanges = value;
       if (value) changeCount += 1;
@@ -829,16 +931,34 @@
       box.hidden = false;
     }
 
-    async function parseSelectedCv() {
+    let selectedCvFile = null;
+
+    function setSelectedCvFile(file) {
+      if (!file) return;
+      selectedCvFile = file;
+      const titleEl = document.getElementById('cv-file-title');
+      const nameEl = document.getElementById('cv-file-name');
+      const dropzone = document.getElementById('cv-dropzone');
+      const parseBtn = document.getElementById('btn-parse-cv');
+      if (titleEl) titleEl.textContent = file.name || 'Arquivo selecionado';
+      if (nameEl) nameEl.textContent = 'Arquivo selecionado · clique ou arraste outro para trocar';
+      if (dropzone) dropzone.classList.add('has-file');
+      if (parseBtn) parseBtn.hidden = false;
+    }
+
+    async function parseSelectedCv(fileOverride) {
       const fileInput = document.getElementById('cv-file');
       const statusEl = document.getElementById('cv-status');
-      if (!fileInput.files || !fileInput.files.length) {
+      const file = fileOverride || selectedCvFile || (fileInput.files && fileInput.files[0]);
+      if (!file) {
         statusEl.textContent = 'Selecione um arquivo .pdf, .docx, .txt ou .md primeiro.';
         return;
       }
+      setSelectedCvFile(file);
       const fd = new FormData();
-      fd.append('cv', fileInput.files[0]);
+      fd.append('cv', file);
       fd.append('pack', document.getElementById('s-pack').value || 'tech-br');
+      fd.append('auto_pack', '1');
       statusEl.textContent = 'Analisando currículo localmente...';
       try {
         const res = await fetch('/api/setup/parse-cv', { method: 'POST', body: fd });
@@ -848,8 +968,32 @@
           statusEl.textContent = data.error || 'Não foi possível ler este currículo.';
           return;
         }
+        const updatedFields = [];
+        let areaApplied = false;
+        if (data.detected_pack && data.detected_area) {
+          const areaVal = `${data.detected_pack}:${data.detected_area}`;
+          const hasAreaOption = Array.from(areaSelect.options).some((opt) => opt.value === areaVal);
+          if (hasAreaOption) {
+            areaSelect.value = areaVal;
+            applySelectedArea();
+            areaApplied = true;
+            updatedFields.push('área');
+            const spVal = data.detected_specialty || '';
+            const hasSpOption = spVal && Array.from(specialtySelect.options).some((opt) => opt.value === spVal);
+            specialtySelect.value = hasSpOption ? spVal : '';
+            syncScopeTracks();
+            if (hasSpOption) updatedFields.push('especialidade');
+          }
+        }
+        if (!areaApplied && Array.isArray(data.detected_tracks) && data.detected_tracks.length) {
+          const picked = new Set(data.detected_tracks);
+          document.querySelectorAll('input[name="tracks"]').forEach((cb) => {
+            cb.checked = picked.has(cb.value);
+          });
+        }
         if (Array.isArray(data.skills) && data.skills.length) {
           skillsInput.value = data.skills.join(', ');
+          updatedFields.push('competências');
         }
         if (data.detected_level) {
           const detectedSet = data.detected_level === 'junior'
@@ -858,45 +1002,81 @@
           document.querySelectorAll('input[name="target_levels"]').forEach((cb) => {
             cb.checked = detectedSet.has(cb.value);
           });
+          clearFieldError('err-levels', document.getElementById('levels-grid'));
+          updatedFields.push('nível');
+        }
+        if (data.detected_city && data.detected_state_code) {
+          const cityEl = document.getElementById('s-city');
+          const stateEl = document.getElementById('s-state');
+          if (cityEl) cityEl.value = data.detected_city;
+          if (stateEl) stateEl.value = data.detected_state_code;
+          clearFieldError('err-location', cityEl);
+          stateEl?.classList.remove('field-invalid');
+          updatedFields.push('localização');
+        }
+        if (data.detected_display_name) {
+          const nameEl = document.getElementById('s-name');
+          if (nameEl) nameEl.value = data.detected_display_name;
+          updatedFields.push('nome');
         }
         if (data.detected_english_level) {
           const engEl = document.getElementById('s-english');
           if (engEl) engEl.value = data.detected_english_level;
+          updatedFields.push('inglês');
         }
         if (data.detected_excel_level) {
           const exEl = document.getElementById('s-excel');
           if (exEl) exEl.value = data.detected_excel_level;
-        }
-        if (!areaSelect.value && Array.isArray(data.detected_tracks) && data.detected_tracks.length) {
-          const picked = new Set(data.detected_tracks);
-          document.querySelectorAll('input[name="tracks"]').forEach((cb) => {
-            cb.checked = picked.has(cb.value);
-          });
+          updatedFields.push('Excel');
         }
         syncSkillChips();
         setUnsavedChanges(true);
-        const extras = [];
-        if (data.detected_english_level) extras.push('inglês');
-        if (data.detected_excel_level) extras.push('Excel');
-        const extraTxt = extras.length ? ` (incluindo ${extras.join(' e ')})` : '';
-        statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s)${extraTxt}. Revise os campos abaixo antes de salvar.`;
+        const summaryFields = updatedFields.length ? updatedFields.join(', ') : 'competências';
+        statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s). Preferências sobrescritas no formulário: ${summaryFields}. Revise e clique em Salvar preferências.`;
         const prefillNotice = document.getElementById('cv-prefill-notice');
         const manualPanel = document.getElementById('setup-manual-panel');
-        if (prefillNotice) prefillNotice.hidden = false;
-        if (manualPanel) {
-          manualPanel.hidden = false;
-          manualPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (prefillNotice) {
+          prefillNotice.textContent = `Preferências atualizadas a partir do currículo (${summaryFields}). Revise e ajuste o que quiser antes de salvar.`;
+          prefillNotice.hidden = false;
         }
-        showToast('Campos preenchidos a partir do currículo.');
+        if (manualPanel) manualPanel.hidden = false;
+        showToast('Preferências atualizadas a partir do currículo.');
       } catch (_err) {
         statusEl.textContent = 'Erro ao comunicar com o servidor local.';
       }
     }
 
-    document.getElementById('btn-parse-cv').addEventListener('click', parseSelectedCv);
+    document.getElementById('btn-parse-cv').addEventListener('click', () => parseSelectedCv());
     document.getElementById('cv-file').addEventListener('change', () => {
-      if (document.getElementById('cv-file').files?.length) parseSelectedCv();
+      const file = document.getElementById('cv-file').files?.[0];
+      if (file) {
+        setSelectedCvFile(file);
+        parseSelectedCv(file);
+      }
     });
+    const cvDropzone = document.getElementById('cv-dropzone');
+    if (cvDropzone) {
+      ['dragenter', 'dragover'].forEach((evName) => {
+        cvDropzone.addEventListener(evName, (ev) => {
+          ev.preventDefault();
+          cvDropzone.classList.add('is-dragover');
+        });
+      });
+      cvDropzone.addEventListener('dragleave', (ev) => {
+        if (!cvDropzone.contains(ev.relatedTarget)) {
+          cvDropzone.classList.remove('is-dragover');
+        }
+      });
+      cvDropzone.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        cvDropzone.classList.remove('is-dragover');
+        const file = ev.dataTransfer?.files?.[0];
+        if (file) {
+          setSelectedCvFile(file);
+          parseSelectedCv(file);
+        }
+      });
+    }
 
     async function submitSetup({ autoRun = false } = {}) {
       if (!validateSetupForm()) return;

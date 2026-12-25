@@ -42,7 +42,7 @@ from vagaxcore.core.config import assemble_config, list_packs, load_config, load
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.onboarding import wizard
-from vagaxcore.onboarding.cv_parser import extract_cv_text, inspect_cv_file
+from vagaxcore.onboarding.cv_parser import extract_cv_text, inspect_cv_across_packs, inspect_cv_file
 from vagaxcore.pipeline import (
     MANUAL_JOBS_FILE,
     MANUAL_SOURCE,
@@ -867,6 +867,8 @@ def create_app(
             schedule_info=schedule_info,
             schedule_frequencies=schedule_frequencies,
             schedule_weekdays=schedule_weekdays,
+            app_version=__version__,
+            data_dir_path=str(resolved_dir),
         )
 
     @app.route("/vagas")
@@ -1165,11 +1167,25 @@ def create_app(
         except (FileNotFoundError, ValueError):
             return jsonify({"error": "Pack de área inválido."}), 400
 
+        auto_pack = str(request.form.get("auto_pack") or "").strip().lower() in ("1", "true", "yes")
+        resolved_pack = pack_name
         try:
             with tempfile.TemporaryDirectory() as tmpdir:
                 safe_path = Path(tmpdir) / safe_filename
                 uploaded.save(str(safe_path))
-                inspected = inspect_cv_file(safe_path, pack)
+                if auto_pack:
+                    loaded_packs: dict[str, dict[str, Any]] = {pack_name: pack}
+                    for other_name in list_packs():
+                        if other_name in loaded_packs:
+                            continue
+                        try:
+                            loaded_packs[other_name] = load_pack(other_name)
+                        except (FileNotFoundError, ValueError):
+                            continue
+                    inspected = inspect_cv_across_packs(safe_path, loaded_packs, pack_name)
+                    resolved_pack = inspected["pack"]
+                else:
+                    inspected = inspect_cv_file(safe_path, pack)
         except ValueError as exc:
             message = str(exc).strip() or (
                 "Não foi possível extrair texto deste currículo. "
@@ -1190,10 +1206,16 @@ def create_app(
 
         return jsonify({
             "skills": match["skills"],
+            "detected_pack": resolved_pack,
+            "detected_area": match.get("detected_area", ""),
+            "detected_specialty": match.get("detected_specialty", ""),
             "detected_level": match["detected_level"],
             "detected_tracks": match["detected_tracks"],
             "detected_english_level": match.get("detected_english_level", ""),
             "detected_excel_level": match.get("detected_excel_level", ""),
+            "detected_display_name": match.get("detected_display_name", ""),
+            "detected_city": match.get("detected_city", ""),
+            "detected_state_code": match.get("detected_state_code", ""),
             "audit": audit,
         })
 

@@ -8,7 +8,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Adicionado
 
-- A tela Configurar agora abre com duas opções principais intercambiáveis — **Subir currículo (CV)** e **Escolher opções pelo sistema** — sem expandir os campos das duas de imediato; ao enviar um CV, os dados reconhecidos preenchem os campos manuais para revisão e atualização futura. O fluxo traz legenda única (`*` obrigatório, `★` recomendado), validação inline, chips clicáveis sugeridos por área, opções avançadas recolhidas na primeira vez e botão direto **Salvar e buscar vagas agora**.
+- O quadro Kanban de **Candidaturas** agora suporta arrastar e soltar cartões entre colunas (e trocar o status pelo seletor move o cartão imediatamente, atualizando a calibração do funil).
+- A tela Configurar agora abre com duas opções principais intercambiáveis — **Subir currículo (CV)** e **Escolher opções pelo sistema** — sem expandir os campos das duas de imediato e sem rolar a página ao alternar. Ao enviar um CV (por clique ou arrastar e soltar na nova área de upload), o leitor avalia todos os pacotes (Tech e Design) e sobrescreve as preferências locais no formulário sempre que reconhecer área, especialidade, nível, localização, nome, competências, inglês e Excel, abrindo os campos para revisão. As seções foram organizadas em abas internas (**Perfil e busca**, **Sistema e coleta**, **Sobre e atualizações**), com prefixo **Legenda:** (`*` obrigatório, `★` recomendado), validação inline, chips clicáveis sugeridos por área, opções avançadas recolhidas na primeira vez e botão direto **Salvar e buscar vagas agora**.
 - Suporte a competências coringa e idiomas: níveis de **Inglês** e **Excel** (configuráveis em `/configurar` e detectados no currículo junto com Pacote Office, Word, PowerPoint e Google Workspace), gerando badges e alertas nos cartões quando a vaga pede acima do seu nível e filtro rápido **Ocultar acima do meu inglês** em Vagas — sem alterar a fórmula 45/20/20/15 do Fit.
 - A busca de vagas continua rodando em segundo plano mesmo quando você sai de Configurar, com barra global de status/conclusão em todas as abas (`Atualizar página` ou `Ver vagas`), indicador no título da aba e notificação opcional do navegador quando ela está em segundo plano.
 - Esqueleto do iniciador nativo do Windows (`VagaXcore.exe` em C/Win32), instalador por usuário com Inno Setup (`VagaXcore-Setup.exe`), política de assinatura de código no `SECURITY.md` e workflow de release preparado para assinatura via SignPath Foundation.
@@ -17,6 +18,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Modificado
 
+- **"Raio-X do Fit"** foi renomeado para **"Nota detalhada"** nas telas do app, no site e nos READMEs, e o link **Ver novidades** agora aponta diretamente para a página de [Releases no GitHub](https://github.com/Taresu/vagaxcore/releases).
 - Os atalhos diretos de busca na tela Hoje agora ficam separados por plataforma de recrutamento (ex.: Gupy, LinkedIn), sem repetir o nome da plataforma em cada botão.
 - A barra de filtros da tela Vagas foi reorganizada (busca larga, 3 filtros principais, gaveta recolhível `Mais filtros`, ordenação separada na barra de resultados, chips removíveis dos filtros ativos, contagem por opção, persistência na URL e paginação em lotes de 20).
 - A tela Hoje agora exibe uma curadoria estratégica das **10 principais vagas** (por Fit, recência, prazo próximo e fora de banco de talentos), com o motivo de cada escolha (**Por que está em Hoje**), filtro rápido para ocultar alertas de desvio e botão **Mostrar mais 10 vagas**.
@@ -25,6 +27,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- A tabela **Calibração empírica do funil** em Candidaturas agora exibe rótulos em português (**0 a 3 dias**, **4 a 7 dias**, **8 dias ou mais** e **Data não verificada**) em vez de `unverified`.
 - O auto-reload do servidor agora espera uma coleta em andamento terminar antes de reiniciar, e a barra de coleta avisa claramente quando o servidor reiniciou no meio (aproveitando o cache das fontes já lidas) em vez de mostrar erro genérico.
 - A leitura de PDFs com `pypdf` agora tenta desbloquear arquivos com senha de usuário vazia (comuns em exportações do Canva, Word e LinkedIn), usa fallback em modo `layout` quando a página vem vazia e ignora páginas malformadas em vez de falhar o arquivo inteiro.
 

@@ -242,7 +242,18 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
     client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
     first = client.get("/configurar").get_data(as_text=True)
     for token in (
+        'id="config-tabs"',
+        "Perfil e busca",
+        "Sistema e coleta",
+        "Sobre e atualizações",
+        'id="cfg-panel-perfil"',
+        'id="cfg-panel-sistema" data-cfg-panel="sistema" aria-labelledby="cfg-tab-sistema" hidden',
+        'id="cfg-panel-sobre" data-cfg-panel="sobre" aria-labelledby="cfg-tab-sobre" hidden',
+        'id="system-info-section"',
+        'id="about-section"',
+        'id="atualizacoes"',
         'id="setup-form-legend"',
+        '<strong class="form-legend-title">Legenda:</strong>',
         'class="req-star"',
         'class="rec-star"',
         'class="details-chevron"',
@@ -250,6 +261,9 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
         'id="setup-flow-chooser"',
         "Subir currículo (CV)",
         "Escolher opções pelo sistema",
+        "Preenchimento automático",
+        'id="cv-dropzone"',
+        'class="file-input-hidden"',
         'id="cv-import-section" aria-label="Importar currículo" hidden',
         'id="setup-manual-panel" hidden',
         'id="area-skill-chips"',
@@ -257,13 +271,19 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
         'id="s-english"',
         'id="s-excel"',
         'id="btn-save-and-run"',
+        'href="https://github.com/Taresu/vagaxcore/releases"',
         "Obrigatório",
         "Recomendado",
         "Demais campos são opcionais",
     ):
         assert token in first, token
+    assert "Preenche os campos abaixo" not in first
     assert 'class="req-badge req-required"' not in first
     assert 'id="saved-profile-summary"' not in first
+    flow_fn = first.split("function setSetupFlow", 1)[1].split("document.querySelectorAll('[data-flow-btn]')", 1)[0]
+    assert "scrollIntoView" not in flow_fn
+    parse_fn = first.split("async function parseSelectedCv", 1)[1].split("document.getElementById('btn-parse-cv')", 1)[0]
+    assert "scrollIntoView" not in parse_fn
 
     assert (
         client.post(
@@ -533,3 +553,132 @@ def test_group_shortcuts_by_platform_and_hoje_render(tmp_path: Path) -> None:
     assert 'data-platform="linkedin"' in hoje_html
     assert "Atualizado em sem coleta ainda" not in hoje_html
     assert "Sem coleta ainda" in hoje_html
+
+
+def test_nota_detalhada_rename_and_releases_link(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "area": "programming",
+                "target_levels": ["junior"],
+                "city": "São Paulo",
+                "state_code": "SP",
+                "skills": ["Python"],
+            },
+        ).status_code
+        == 200
+    )
+    write_json(
+        tmp_path / "output" / "jobs.json",
+        [
+            {
+                "id": "nd_1",
+                "source": "Gupy",
+                "title": "Dev Backend Júnior",
+                "company": "Empresa Exemplo",
+                "location": "Remoto",
+                "modality_label": "Remota",
+                "track": "backend",
+                "track_label": "Backend",
+                "score": 82,
+                "seniority": 15,
+                "role": 20,
+                "location_score": 20,
+            }
+        ],
+    )
+    for route in ("/", "/vagas"):
+        html = client.get(route).get_data(as_text=True)
+        assert "Nota detalhada" in html
+        assert "Raio-X" not in html
+        assert "raio-X" not in html
+
+    update_js = (repo_root / "src" / "vagaxcore" / "web" / "static" / "update.js").read_text(encoding="utf-8")
+    assert "const RELEASES = 'https://github.com/Taresu/vagaxcore/releases';" in update_js
+    assert "href: RELEASES" in update_js
+    assert "byId('update-notes').href = RELEASES;" in update_js
+    assert "info.release_url" not in update_js
+
+
+def test_candidaturas_kanban_drag_drop_and_ptbr_funnel_labels(tmp_path: Path) -> None:
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    resp = client.get("/candidaturas")
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    for token in (
+        "Data não verificada",
+        "0 a 3 dias",
+        "4 a 7 dias",
+        "8 dias ou mais",
+        'id="kanban-empty-notice"',
+        "Nenhuma candidatura salva ainda.",
+        "is-dragging-card",
+        "kanban-drop-hint",
+        "card.draggable = true",
+        "is-drop-target",
+        "Arraste os cartões entre colunas",
+    ):
+        assert token in html, token
+    assert "Solte um cartão aqui" not in html
+    assert "thead.innerHTML" not in html
+
+
+def test_parse_cv_auto_pack_and_preference_overwrite_fields(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    tech_pack = load_pack("tech-br")
+    sample_cv = cv_parser.extract_cv_text(repo_root / "examples" / "tech-junior" / "sample_cv.md")
+    jr_match = cv_parser.match_cv_against_pack(sample_cv, tech_pack)
+    assert jr_match["detected_display_name"] == "Alex Silva"
+    assert jr_match["detected_city"] == "São Paulo"
+    assert jr_match["detected_state_code"] == "SP"
+    assert jr_match["detected_area"] == "programming"
+    assert jr_match["detected_level"] == "junior"
+
+    mid_match = cv_parser.match_cv_against_pack("Desenvolvedor Backend Pleno com Python e SQL.", tech_pack)
+    assert mid_match["detected_level"] == "mid"
+    sr_match = cv_parser.match_cv_against_pack("Engenheiro de Software Sênior com Go e Docker.", tech_pack)
+    assert sr_match["detected_level"] == "senior"
+
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    design_cv = (
+        "Marina Costa\n"
+        "Curitiba, PR\n"
+        "UX/UI Designer Pleno com Figma, Photoshop, Illustrator, Prototipação, Pesquisa UX, "
+        "Inglês avançado e Excel intermediário."
+    ).encode()
+    resp = client.post(
+        "/api/setup/parse-cv",
+        data={"pack": "tech-br", "auto_pack": "1", "cv": (io.BytesIO(design_cv), "marina.txt")},
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["detected_pack"] == "design-br"
+    assert data["detected_area"] == "design"
+    assert data["detected_level"] == "mid"
+    assert data["detected_display_name"] == "Marina Costa"
+    assert data["detected_city"] == "Curitiba"
+    assert data["detected_state_code"] == "PR"
+    assert data["detected_english_level"] == "advanced"
+    assert data["detected_excel_level"] == "intermediate"
+
+    page = client.get("/configurar").get_data(as_text=True)
+    parse_fn = page.split("async function parseSelectedCv", 1)[1].split("document.getElementById('btn-parse-cv')", 1)[0]
+    for token in (
+        "fd.append('auto_pack', '1');",
+        "areaSelect.value = areaVal;",
+        "applySelectedArea();",
+        "specialtySelect.value =",
+        "cityEl.value = data.detected_city;",
+        "stateEl.value = data.detected_state_code;",
+        "nameEl.value = data.detected_display_name;",
+        "skillsInput.value = data.skills.join(', ');",
+        "engEl.value = data.detected_english_level;",
+        "exEl.value = data.detected_excel_level;",
+    ):
+        assert token in parse_fn, token
+    assert "scrollIntoView" not in parse_fn
