@@ -13,6 +13,11 @@ from pypdf import PdfReader
 from pypdf.errors import FileNotDecryptedError, PdfReadError
 
 from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
+from vagaxcore.scoring.proficiency import (
+    detect_cv_transversal_skills,
+    detect_english_requirement,
+    detect_excel_requirement,
+)
 
 _MAX_DOCX_XML_BYTES = 10 * 1024 * 1024
 _EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
@@ -179,6 +184,8 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
             "detected_tracks": [],
             "concepts": {},
             "detected_level": "junior",
+            "detected_english_level": "",
+            "detected_excel_level": "",
         }
 
     # Build canonical term mapping from synonyms.
@@ -206,6 +213,14 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
         term
         for term, _ in sorted(skill_scores.items(), key=lambda item: (-item[1], item[0].casefold()))
     ]
+    existing_folded = {_fold(term) for term in skills}
+    for transversal in detect_cv_transversal_skills(cv_text):
+        t_folded = _fold(transversal)
+        if t_folded not in existing_folded:
+            skills.append(transversal)
+            existing_folded.add(t_folded)
+    detected_english_level = detect_english_requirement(cv_text)
+    detected_excel_level = detect_excel_requirement(cv_text)
 
     # Score tracks by signal hits.
     track_scores: list[tuple[str, int]] = []
@@ -253,6 +268,8 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
         "detected_tracks": detected_tracks,
         "concepts": concepts,
         "detected_level": detected_level,
+        "detected_english_level": detected_english_level,
+        "detected_excel_level": detected_excel_level,
     }
 
 

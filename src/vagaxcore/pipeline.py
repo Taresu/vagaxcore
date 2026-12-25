@@ -28,7 +28,7 @@ from vagaxcore.core.query_catalog import (
 )
 from vagaxcore.core.runtime import collect_sources
 from vagaxcore.core.storage import locked, read_json, write_json
-from vagaxcore.scoring import fit_engine, scorer
+from vagaxcore.scoring import fit_engine, proficiency, scorer
 from vagaxcore.sources import (
     catho,
     employer_page,
@@ -810,7 +810,8 @@ def score_all(
 
         labels = _priority_labels(raw, config)
         scope_alerts = _scope_alerts(raw, config)
-        info_badges = _info_badges(raw, config)
+        prof = proficiency.evaluate_proficiencies(raw, config)
+        info_badges = [*_info_badges(raw, config), *prof["info_badges"]]
         track_key = _classify_track(raw, config)
         track_info = tracks_by_key.get(track_key) or {"key": "other", "label": "Outros", "color": "#94a3b8"}
         loc_tier, _ = location_tiers.classify(raw, loc_priority)
@@ -848,6 +849,11 @@ def score_all(
             "reposter": _is_reposter(raw, config),
             "priority_labels": labels,
             "scope_alerts": scope_alerts,
+            "proficiency_alerts": prof["alerts"],
+            "required_english": prof["required_english"],
+            "required_excel": prof["required_excel"],
+            "english_gap": prof["english_gap"],
+            "excel_gap": prof["excel_gap"],
             "info_badges": info_badges,
             "affirmative": any(lbl["kind"] == "affirmative" for lbl in labels),
             "days_ago": days_ago,

@@ -51,7 +51,7 @@ from vagaxcore.pipeline import (
     run_pipeline,
     safe_http_url,
 )
-from vagaxcore.scoring import fit_engine
+from vagaxcore.scoring import fit_engine, proficiency
 
 ACCESS_COOKIE = "vagaxcore_access"
 ACCESS_DAYS = 90
@@ -197,6 +197,89 @@ def _build_manual_job_record(payload: dict[str, Any]) -> tuple[dict[str, Any] | 
     return record, None
 
 
+_ACRONYM_SKILL_TOKENS = frozenset({
+    "ai", "api", "aws", "bi", "cd", "ci", "css", "dax", "dba", "dfir", "edr", "erp", "etl",
+    "gcp", "grc", "html", "ia", "iam", "iot", "js", "kql", "llm", "mcp", "ml", "mlops",
+    "nosql", "oci", "orm", "owasp", "pam", "qa", "rag", "rest", "rpa", "sast", "seo",
+    "siem", "soc", "sql", "sre", "sso", "tdd", "tlpp", "ts", "ui", "ux", "vba", "vpn", "waf",
+    "wcag", "xd", "xdr", "xml", "3d",
+})
+_SKILL_DISPLAY_OVERRIDES = {
+    "ci/cd": "CI/CD",
+    "ux/ui": "UX/UI",
+    "ui/ux": "UI/UX",
+    "node.js": "Node.js",
+    "next.js": "Next.js",
+    "nuxt.js": "Nuxt.js",
+    "vue.js": "Vue.js",
+    "postgresql": "PostgreSQL",
+    "mysql": "MySQL",
+    "mongodb": "MongoDB",
+    "graphql": "GraphQL",
+    "fastapi": "FastAPI",
+    "typescript": "TypeScript",
+    "javascript": "JavaScript",
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "devops": "DevOps",
+    "devsecops": "DevSecOps",
+    "mlops": "MLOps",
+    "appsec": "AppSec",
+    "power bi": "Power BI",
+    "powerpoint": "PowerPoint",
+    "indesign": "InDesign",
+    "wordpress": "WordPress",
+    "webflow": "Webflow",
+    "big data": "Big Data",
+    "c#": "C#",
+    "c/c++": "C/C++",
+    ".net": ".NET",
+}
+
+
+def _pretty_skill_label(raw: str) -> str:
+    cleaned = " ".join(str(raw or "").split())
+    lowered = cleaned.casefold()
+    if lowered in _SKILL_DISPLAY_OVERRIDES:
+        return _SKILL_DISPLAY_OVERRIDES[lowered]
+    if not cleaned:
+        return ""
+    if cleaned != cleaned.lower():
+        return cleaned
+    parts: list[str] = []
+    for word in cleaned.split(" "):
+        subparts = [
+            sub.upper() if sub.lower() in _ACRONYM_SKILL_TOKENS else (sub if len(sub) <= 2 and sub.lower() in ("de", "do", "da", "e", "em") else sub.capitalize())
+            for sub in word.split("/")
+        ]
+        parts.append("/".join(subparts))
+    return " ".join(parts)
+
+
+def _suggested_skills_for_pack(pack_data: dict[str, Any], default_tracks: list[str]) -> dict[str, list[str]]:
+    keywords_map = pack_data.get("keywords") or {}
+
+    def collect(tracks: list[str], limit: int = 12) -> list[str]:
+        picked: list[str] = []
+        seen: set[str] = set()
+        for track in tracks:
+            for kw in keywords_map.get(track) or []:
+                label = _pretty_skill_label(str(kw))
+                key = label.casefold()
+                if label and key not in seen:
+                    seen.add(key)
+                    picked.append(label)
+                    if len(picked) >= limit:
+                        return picked
+        return picked
+
+    by_area: dict[str, list[str]] = {"_default": collect(default_tracks)}
+    for area in areas_for_pack(pack_data):
+        tracks = area_tracks(area)
+        by_area[str(area.get("key") or "")] = collect(tracks)
+    return by_area
+
+
 def _resolve_known_pack(requested: object) -> str | None:
     """Resolve ``requested`` against known packs, returning the server-owned name."""
     candidate = str(requested or "tech-br").strip()
@@ -226,6 +309,11 @@ class _Recalculation:
         self._collecting = False
         self._pending = False
         self._applied = self._signature()
+
+    @property
+    def is_collecting(self) -> bool:
+        with self._lock:
+            return self._collecting
 
     def _signature(self) -> list[int]:
         paths = (self._data_dir / name for name in ("config.yml", "candidate_profile.yml"))
@@ -638,6 +726,7 @@ def create_app(
             except (FileNotFoundError, ValueError):
                 p_data = {}
             loaded_packs[p_key] = p_data
+            default_tracks = wizard._default_tracks_for_pack(p_data)
             packs_meta[p_key] = {
                 "label": str(p_data.get("label") or p_key),
                 "areas": areas_for_pack(p_data),
@@ -646,7 +735,8 @@ def create_app(
                     for t in (p_data.get("tracks") or [])
                     if isinstance(t, dict) and t.get("key")
                 ],
-                "default_tracks": wizard._default_tracks_for_pack(p_data),
+                "default_tracks": default_tracks,
+                "suggested_skills_by_area": _suggested_skills_for_pack(p_data, default_tracks),
                 "default_disabled_sources": [
                     str(s).strip().lower()
                     for s in (p_data.get("default_disabled_sources") or [])
@@ -731,6 +821,8 @@ def create_app(
             "skills": ", ".join(skills),
             "extra_exclusions": ", ".join(extra_exclusions),
             "affirmative_groups": affirmative_groups,
+            "english_level": proficiency.normalize_english_level(saved_identity.get("english_level")),
+            "excel_level": proficiency.normalize_excel_level(saved_identity.get("excel_level")),
         }
         schedule_info = scheduler.schedule_status(data_dir=resolved_dir)
         schedule_frequencies = [
@@ -751,6 +843,9 @@ def create_app(
             modality_options=_MODALITY_OPTIONS,
             contract_options=_CONTRACT_OPTIONS,
             affirmative_options=_AFFIRMATIVE_OPTIONS,
+            english_options=proficiency.ENGLISH_OPTIONS,
+            excel_options=proficiency.EXCEL_OPTIONS,
+            transversal_chips=proficiency.TRANSVERSAL_SKILL_CHIPS,
             available_sources=available_sources,
             is_local_desktop=_is_local_desktop(),
             schedule_info=schedule_info,
@@ -1081,6 +1176,8 @@ def create_app(
             "skills": match["skills"],
             "detected_level": match["detected_level"],
             "detected_tracks": match["detected_tracks"],
+            "detected_english_level": match.get("detected_english_level", ""),
+            "detected_excel_level": match.get("detected_excel_level", ""),
             "audit": audit,
         })
 
@@ -1154,6 +1251,11 @@ def create_app(
             return jsonify({"error": f"São {len(skills)} competências; o limite é {MAX_SKILLS}. Remova algumas."}), 400
         extra_exclusions = [str(e).strip()[:80] for e in (payload.get("extra_exclusions") or []) if str(e).strip()][:40]
         affirmative_groups = [str(a).strip().lower()[:30] for a in (payload.get("affirmative_groups") or []) if str(a).strip()][:10]
+        try:
+            english_level = proficiency.normalize_english_level(payload.get("english_level"), strict=True)
+            excel_level = proficiency.normalize_excel_level(payload.get("excel_level"), strict=True)
+        except ValueError:
+            return jsonify({"error": "Nível de inglês ou Excel inválido."}), 400
 
         first_run = not (resolved_dir / "config.yml").exists()
         existing_cfg = _cfg() if not first_run else {}
@@ -1178,6 +1280,8 @@ def create_app(
                 specialty=specialty_key,
                 extra_exclusions=extra_exclusions,
                 affirmative_groups=affirmative_groups,
+                english_level=english_level,
+                excel_level=excel_level,
                 cv_match=cv_match,
                 port=int(existing_server.get("port", 7433)),
             )
@@ -1430,7 +1534,7 @@ def _watch_for_changes(recalculation: _Recalculation, server_args: list[str], in
 
     while True:
         time.sleep(interval)
-        if _py_mtimes(package_root) != code_mtime and _code_is_valid(package_root):
+        if not getattr(recalculation, "is_collecting", False) and _py_mtimes(package_root) != code_mtime and _code_is_valid(package_root):
             reload_code = os.environ.get("VAGAXCORE_RELOAD_EXIT_CODE")
             if reload_code and reload_code.isdigit():
                 os._exit(int(reload_code))

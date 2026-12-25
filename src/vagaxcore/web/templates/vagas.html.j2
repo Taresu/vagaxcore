@@ -113,6 +113,12 @@
         <input type="checkbox" id="f-no-alerts">
         <span>Sem alertas de desvio</span>
       </label>
+      {% if profile.get('english_level') %}
+      <label class="check-pill">
+        <input type="checkbox" id="f-english-ok">
+        <span>Ocultar acima do meu inglês</span>
+      </label>
+      {% endif %}
       <button type="button" class="btn btn-sm" id="btn-clear-filters" hidden>Limpar filtros</button>
     </div>
 
@@ -147,6 +153,8 @@
         data-company="{{ (job.company or '') | lower }}"
         data-talent-pool="{{ '1' if job.talent_pool else '0' }}"
         data-has-alerts="{{ '1' if (job.scope_alerts or []) else '0' }}"
+        data-english-gap="{{ '1' if job.english_gap else '0' }}"
+        data-excel-gap="{{ '1' if job.excel_gap else '0' }}"
         data-priority='{{ {"id": job.id or "", "score": job.score or 0, "freshness_date": job.freshness_date or "", "deadline_days": job.deadline_days if job.deadline_days is defined else none, "talent_pool": (true if job.talent_pool else false), "affirmative": (true if job.affirmative else false), "closed_at_source": (true if job.closed_at_source else false), "reposter": (true if job.reposter else false)} | tojson | forceescape }}'
         data-search="{{ (job.title ~ ' ' ~ job.company ~ ' ' ~ job.location ~ ' ' ~ ((job.multi_city_locations or []) | join(' ')) ~ ' ' ~ (job.covered_terms | join(' ')) ~ ' ' ~ (job.gaps | join(' '))) | lower }}"
       >
@@ -175,6 +183,7 @@
           {% if job.covered_terms %}<span class="badge badge-good">Cobre: {{ job.covered_terms[:4] | join(', ') }}</span>{% endif %}
           {% if job.gaps %}<span class="badge badge-warn">Gaps: {{ job.gaps[:4] | join(', ') }}</span>{% endif %}
           {% for ib in job.info_badges or [] %}<span class="badge badge-info" title="{{ ib.detail }}">{{ ib.label }}</span>{% endfor %}
+          {% for pa in job.proficiency_alerts or [] %}<span class="badge badge-warn" title="{{ pa.detail }}">⚠ {{ pa.label }}</span>{% endfor %}
           {% for sa in job.scope_alerts or [] %}<span class="badge badge-warn" title="{{ sa.detail }} ({{ sa.matches | join(', ') }})">⚠ {{ sa.label }}</span>{% endfor %}
         </div>
 
@@ -182,7 +191,7 @@
           <button
             type="button"
             class="btn btn-sm"
-            data-diag='{{ {"title": job.title or "", "score": job.score or 0, "technical": job.technical or 0, "technical_detail": job.technical_detail or "", "role": job.role or 0, "role_detail": job.role_detail or "", "location_score": job.location_score or 0, "location_detail": job.location_detail or "", "seniority": job.seniority or 0, "seniority_detail": job.seniority_detail or "", "scope_alerts": job.scope_alerts or [], "info_badges": job.info_badges or []} | tojson | forceescape }}'
+            data-diag='{{ {"title": job.title or "", "score": job.score or 0, "technical": job.technical or 0, "technical_detail": job.technical_detail or "", "role": job.role or 0, "role_detail": job.role_detail or "", "location_score": job.location_score or 0, "location_detail": job.location_detail or "", "seniority": job.seniority or 0, "seniority_detail": job.seniority_detail or "", "scope_alerts": job.scope_alerts or [], "proficiency_alerts": job.proficiency_alerts or [], "info_badges": job.info_badges or []} | tojson | forceescape }}'
             onclick="openDiagnostic(this)"
           >Raio-X do Fit</button>
           <button type="button" class="btn btn-sm" onclick="toggleDesc({{ loop.index }})">Descrição</button>
@@ -321,6 +330,7 @@
     const inputs = filterIds.map((id) => document.getElementById(id));
     const hideTalentEl = document.getElementById('f-hide-talent');
     const noAlertsEl = document.getElementById('f-no-alerts');
+    const englishOkEl = document.getElementById('f-english-ok');
     const clearFiltersBtn = document.getElementById('btn-clear-filters');
 
     function sortCards(mode) {
@@ -384,6 +394,7 @@
       const [q, source, track, modality, minScore, level, contract, sortMode] = inputs.map((el) => el.value.trim().toLowerCase());
       const hideTalent = Boolean(hideTalentEl && hideTalentEl.checked);
       const noAlerts = Boolean(noAlertsEl && noAlertsEl.checked);
+      const englishOk = Boolean(englishOkEl && englishOkEl.checked);
       sortCards(sortMode || 'fit');
       let visible = 0;
       document.querySelectorAll('.job-item').forEach((card) => {
@@ -397,13 +408,14 @@
           levelOk &&
           (!contract || (card.dataset.contract || '').toLowerCase() === contract) &&
           (!hideTalent || card.dataset.talentPool !== '1') &&
-          (!noAlerts || card.dataset.hasAlerts !== '1');
+          (!noAlerts || card.dataset.hasAlerts !== '1') &&
+          (!englishOk || card.dataset.englishGap !== '1');
         card.hidden = !ok;
         if (ok) visible++;
       });
       document.getElementById('result-count').textContent = `Mostrando ${visible} vaga(s).`;
       if (clearFiltersBtn) {
-        const hasAny = Boolean(q || source || track || modality || (minScore && minScore !== '0') || level || contract || hideTalent || noAlerts || (sortMode && sortMode !== 'fit'));
+        const hasAny = Boolean(q || source || track || modality || (minScore && minScore !== '0') || level || contract || hideTalent || noAlerts || englishOk || (sortMode && sortMode !== 'fit'));
         clearFiltersBtn.hidden = !hasAny;
       }
     }
@@ -411,7 +423,7 @@
       el.addEventListener('input', applyFilters);
       el.addEventListener('change', applyFilters);
     });
-    [hideTalentEl, noAlertsEl].filter(Boolean).forEach((el) => el.addEventListener('change', applyFilters));
+    [hideTalentEl, noAlertsEl, englishOkEl].filter(Boolean).forEach((el) => el.addEventListener('change', applyFilters));
     if (clearFiltersBtn) {
       clearFiltersBtn.addEventListener('click', () => {
         inputs.forEach((el) => {
@@ -421,6 +433,7 @@
         });
         if (hideTalentEl) hideTalentEl.checked = false;
         if (noAlertsEl) noAlertsEl.checked = false;
+        if (englishOkEl) englishOkEl.checked = false;
         applyFilters();
       });
     }
@@ -458,7 +471,7 @@
         box.append(head, p);
         body.append(box);
       });
-      (d.scope_alerts || []).forEach((sa) => {
+      [...(d.proficiency_alerts || []), ...(d.scope_alerts || [])].forEach((sa) => {
         const box = document.createElement('div');
         box.className = 'dim-box dim-box-warn';
         const head = document.createElement('div');

@@ -1,0 +1,287 @@
+"""Tests for English/Excel proficiency alerts, CV transversal detection, and two-flow onboarding UX."""
+from __future__ import annotations
+
+import io
+from pathlib import Path
+
+import pytest
+
+from vagaxcore import pipeline
+from vagaxcore.core.config import load_config, load_pack
+from vagaxcore.core.storage import write_json
+from vagaxcore.onboarding import cv_parser, wizard
+from vagaxcore.scoring import fit_engine, proficiency
+from vagaxcore.web import server as server_mod
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Inglês fluente para reuniões globais.", "fluent"),
+        ("Requisitos: Inglês avançado/fluente.", "fluent"),
+        ("Inglês para conversação e escrita.", "fluent"),
+        ("Inglês avançado obrigatório.", "advanced"),
+        ("Advanced English required.", "advanced"),
+        ("Inglês intermediário/avançado.", "advanced"),
+        ("Inglês intermediário (B1/B2).", "intermediate"),
+        ("Inglês técnico para leitura de documentação.", "basic"),
+        ("Inglês básico desejável.", "basic"),
+        ("Experiência com Python e SQL.", ""),
+    ],
+)
+def test_detect_english_requirement(text: str, expected: str) -> None:
+    assert proficiency.detect_english_requirement(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Excel avançado com VBA e macros.", "advanced"),
+        ("Advanced Excel required.", "advanced"),
+        ("Excel intermediário/avançado.", "advanced"),
+        ("Excel intermediário.", "intermediate"),
+        ("Excel básico.", "basic"),
+        ("Experiência com Figma.", ""),
+    ],
+)
+def test_detect_excel_requirement(text: str, expected: str) -> None:
+    assert proficiency.detect_excel_requirement(text) == expected
+
+
+def test_detect_cv_transversal_skills_avoids_word_false_positive() -> None:
+    assert proficiency.detect_cv_transversal_skills("Every single word matters in English.") == []
+    found = proficiency.detect_cv_transversal_skills(
+        "Domínio de Pacote Office, Excel avançado, Word, PowerPoint, Google Workspace e Planilhas Google."
+    )
+    assert found == ["Pacote Office", "Excel", "Word", "PowerPoint", "Google Workspace", "Google Sheets"]
+
+
+def test_evaluate_proficiencies_badges_and_alerts() -> None:
+    job = {
+        "title": "Analista de Dados Júnior",
+        "description": "Inglês avançado obrigatório e Excel avançado com Power Query.",
+    }
+    lower_cfg = {"profile": {"english_level": "intermediate", "excel_level": "basic"}}
+    res_gap = proficiency.evaluate_proficiencies(job, lower_cfg)
+    assert res_gap["required_english"] == "advanced"
+    assert res_gap["required_excel"] == "advanced"
+    assert (res_gap["english_gap"], res_gap["excel_gap"]) == (True, True)
+    assert {a["key"] for a in res_gap["alerts"]} == {"english_gap", "excel_gap"}
+    assert res_gap["info_badges"] == []
+
+    match_cfg = {"profile": {"english_level": "fluent", "excel_level": "advanced"}}
+    res_ok = proficiency.evaluate_proficiencies(job, match_cfg)
+    assert (res_ok["english_gap"], res_ok["excel_gap"]) == (False, False)
+    assert res_ok["alerts"] == []
+    assert [b["label"] for b in res_ok["info_badges"]] == ["Inglês: avançado ✓", "Excel: avançado ✓"]
+
+    no_pref = proficiency.evaluate_proficiencies(job, {"profile": {}})
+    assert (no_pref["english_gap"], no_pref["excel_gap"]) == (False, False)
+    assert [b["label"] for b in no_pref["info_badges"]] == ["Inglês: avançado", "Excel: avançado"]
+
+
+def test_cv_parser_detects_english_excel_and_transversal_without_inventing() -> None:
+    pack = load_pack("tech-br")
+    cv_text = "Python, SQL, Pacote Office, Excel intermediário e Inglês técnico."
+    matched = cv_parser.match_cv_against_pack(cv_text, pack)
+    assert matched["detected_english_level"] == "basic"
+    assert matched["detected_excel_level"] == "intermediate"
+    assert "pacote office" in {s.casefold() for s in matched["skills"]}
+    assert "word" not in {s.casefold() for s in matched["skills"]}
+    assert "google workspace" not in {s.casefold() for s in matched["skills"]}
+
+    plain = cv_parser.match_cv_against_pack("Experiência com Python.", pack)
+    assert plain["detected_english_level"] == ""
+    assert plain["detected_excel_level"] == ""
+    assert "Excel" not in plain["skills"]
+
+
+def test_wizard_and_api_setup_save_clear_and_validate_proficiencies(tmp_path: Path) -> None:
+    pack = load_pack("tech-br")
+    cfg, prof = wizard.build_initial_files(
+        pack_name="tech-br",
+        pack=pack,
+        display_name="Alex",
+        level="junior",
+        city="Curitiba",
+        state_code="PR",
+        area="data_ai",
+        english_level="intermediate",
+        excel_level="advanced",
+    )
+    assert cfg["profile"]["english_level"] == "intermediate"
+    assert cfg["profile"]["excel_level"] == "advanced"
+    assert "Excel" in prof["candidate"]["skills"]
+
+    cfg_none, prof_none = wizard.build_initial_files(
+        pack_name="tech-br",
+        pack=pack,
+        display_name="Alex",
+        level="junior",
+        city="Curitiba",
+        state_code="PR",
+        area="security",
+    )
+    assert "english_level" not in cfg_none["profile"]
+    assert "excel_level" not in cfg_none["profile"]
+    assert "Excel" not in prof_none["candidate"]["skills"]
+
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    bad = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "area": "security",
+            "target_levels": ["junior"],
+            "english_level": "fluente-demais",
+        },
+    )
+    assert bad.status_code == 400
+
+    saved = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "area": "data_ai",
+            "target_levels": ["junior"],
+            "city": "Curitiba",
+            "state_code": "PR",
+            "skills": ["SQL"],
+            "english_level": "basic",
+            "excel_level": "intermediate",
+        },
+    )
+    assert saved.status_code == 200
+    loaded = load_config(tmp_path)
+    assert loaded["profile"]["english_level"] == "basic"
+    assert loaded["profile"]["excel_level"] == "intermediate"
+    assert "Excel" in loaded["candidate"]["skills"]
+
+    # Clearing removes stale levels instead of keep_manual_settings restoring them.
+    cleared = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "area": "data_ai",
+            "target_levels": ["junior"],
+            "city": "Curitiba",
+            "state_code": "PR",
+            "skills": ["SQL"],
+            "english_level": "",
+            "excel_level": "",
+        },
+    )
+    assert cleared.status_code == 200
+    reloaded = load_config(tmp_path)
+    assert "english_level" not in reloaded["profile"]
+    assert "excel_level" not in reloaded["profile"]
+
+    cv_bytes = "Python, SQL, Pacote Office, Excel avançado e Inglês intermediário.".encode()
+    parsed = client.post(
+        "/api/setup/parse-cv",
+        data={"pack": "tech-br", "cv": (io.BytesIO(cv_bytes), "cv.txt")},
+        content_type="multipart/form-data",
+    )
+    assert parsed.status_code == 200
+    assert parsed.get_json()["detected_english_level"] == "intermediate"
+    assert parsed.get_json()["detected_excel_level"] == "advanced"
+
+
+def test_pipeline_and_single_job_attach_proficiency_alerts_without_changing_fit(tmp_path: Path) -> None:
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "area": "data_ai",
+                "target_levels": ["junior"],
+                "city": "São Paulo",
+                "state_code": "SP",
+                "skills": ["Python", "SQL"],
+                "english_level": "basic",
+                "excel_level": "basic",
+            },
+        ).status_code
+        == 200
+    )
+    cfg_with = load_config(tmp_path)
+    cfg_without = {**cfg_with, "profile": {k: v for k, v in cfg_with["profile"].items() if k not in ("english_level", "excel_level")}}
+    job = {
+        "id": "prof_1",
+        "source": "Gupy",
+        "title": "Analista de Dados Júnior",
+        "location": "São Paulo, SP",
+        "description": "Python, SQL, inglês avançado obrigatório e Excel avançado.",
+    }
+    scored_with = pipeline.score_all([job], cfg_with)[0]
+    scored_without = pipeline.score_all([job], cfg_without)[0]
+    assert scored_with["english_gap"] is True
+    assert scored_with["excel_gap"] is True
+    assert {a["key"] for a in scored_with["proficiency_alerts"]} == {"english_gap", "excel_gap"}
+    assert scored_with["required_english"] == "advanced"
+    assert scored_with["required_excel"] == "advanced"
+    # Fit breakdown formula (45/20/20/15) must remain unaffected by English level.
+    assert fit_engine.REQUIREMENTS_MAX == 45
+    assert scored_with["seniority"] == scored_without["seniority"]
+    assert scored_with["role"] == scored_without["role"]
+
+    single = pipeline.evaluate_single_job(job, cfg_with)
+    assert single["english_gap"] is True
+    assert single["excel_gap"] is True
+
+    write_json(tmp_path / "output" / "jobs.json", [scored_with])
+    vagas_html = client.get("/vagas").get_data(as_text=True)
+    assert 'id="f-english-ok"' in vagas_html
+    assert "Pede inglês avançado" in vagas_html
+    assert "Pede Excel avançado" in vagas_html
+    assert 'data-english-gap="1"' in vagas_html
+
+
+def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    first = client.get("/configurar").get_data(as_text=True)
+    for token in (
+        'id="setup-flow-chooser"',
+        'id="area-skill-chips"',
+        'id="transversal-skill-chips"',
+        'id="s-english"',
+        'id="s-excel"',
+        'id="btn-save-and-run"',
+        "Obrigatório",
+        "Recomendado",
+        "Opcional",
+    ):
+        assert token in first, token
+    assert 'id="cv-reimport-details"' not in first
+
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "area": "security",
+                "target_levels": ["junior"],
+                "city": "São Paulo",
+                "state_code": "SP",
+                "skills": ["Linux"],
+                "english_level": "intermediate",
+            },
+        ).status_code
+        == 200
+    )
+    edit = client.get("/configurar").get_data(as_text=True)
+    assert 'id="setup-flow-chooser"' not in edit
+    assert 'id="cv-reimport-details"' in edit
+    assert 'id="s-english"' in edit
+    assert 'id="s-excel"' in edit
+    assert 'id="area-skill-chips"' in edit
+    assert 'id="transversal-skill-chips"' in edit
+
+
+def test_recalculation_is_collecting_property(tmp_path: Path) -> None:
+    recalc = server_mod._Recalculation(tmp_path)
+    assert recalc.is_collecting is False
+    with recalc.collection():
+        assert recalc.is_collecting is True
+    assert recalc.is_collecting is False

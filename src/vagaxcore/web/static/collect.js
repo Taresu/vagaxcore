@@ -194,10 +194,16 @@
 
       if (run.statusEl) {
         run.statusEl.hidden = false;
-        run.statusEl.textContent = st.ok ? resultText(st) : (st.error || 'Falha ao executar a coleta.');
+        if (st.ok === true) {
+          run.statusEl.textContent = resultText(st);
+        } else if (st.ok === false) {
+          run.statusEl.textContent = st.error || 'Falha ao executar a coleta.';
+        } else {
+          run.statusEl.textContent = 'O servidor local foi reiniciado durante a coleta. Clique em "Buscar vagas agora" para continuar (as fontes já coletadas seguem em cache).';
+        }
         run.statusEl.scrollIntoView({ block: 'nearest' });
       }
-      if (st.ok && typeof run.onEnd === 'function') {
+      if (st.ok === true && typeof run.onEnd === 'function') {
         run.onEnd(st);
       }
       return;

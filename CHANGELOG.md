@@ -8,6 +8,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Adicionado
 
+- A configuração inicial em `/configurar` agora separa os fluxos **Começar pelo currículo** e **Configurar manualmente**, destaca o que é `Obrigatório`, `Recomendado` ou `Opcional` com validação inline, recolhe opções avançadas na primeira vez, traz chips clicáveis sugeridos por área e botão direto **Salvar e buscar vagas agora**.
+- Suporte a competências coringa e idiomas: níveis de **Inglês** e **Excel** (configuráveis em `/configurar` e detectados no currículo junto com Pacote Office, Word, PowerPoint e Google Workspace), gerando badges e alertas nos cartões quando a vaga pede acima do seu nível e filtro rápido **Ocultar acima do meu inglês** em Vagas — sem alterar a fórmula 45/20/20/15 do Fit.
 - A busca de vagas continua rodando em segundo plano mesmo quando você sai de Configurar, com barra global de status/conclusão em todas as abas (`Atualizar página` ou `Ver vagas`), indicador no título da aba e notificação opcional do navegador quando ela está em segundo plano.
 - Esqueleto do iniciador nativo do Windows (`VagaXcore.exe` em C/Win32), instalador por usuário com Inno Setup (`VagaXcore-Setup.exe`), política de assinatura de código no `SECURITY.md` e workflow de release preparado para assinatura via SignPath Foundation.
 - A tela Vagas agora permite filtrar por todos os níveis classificados (`Estágio`, `Júnior / Trainee`, `Júnior (exige mais exp.)`, `Pleno`, `Sênior`, `Especialista / Liderança`, `Não informado` e `Excluir estágio`), por tipo de contrato, ocultar banco de talentos, ocultar alertas de desvio, limpar filtros com um clique e ordenar também por menos lacunas, mais requisitos cobertos e empresa (A–Z).
@@ -19,6 +21,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- O auto-reload do servidor agora espera uma coleta em andamento terminar antes de reiniciar, e a barra de coleta avisa claramente quando o servidor reiniciou no meio (aproveitando o cache das fontes já lidas) em vez de mostrar erro genérico.
 - A leitura de PDFs com `pypdf` agora tenta desbloquear arquivos com senha de usuário vazia (comuns em exportações do Canva, Word e LinkedIn), usa fallback em modo `layout` quando a página vem vazia e ignora páginas malformadas em vez de falhar o arquivo inteiro.
 
 - O `iniciar-windows.bat` não baixa nem instala mais o `uv` de dentro do `.bat` (evitando falsos positivos como `IDP.Generic` no Avast), encontra o `uv` instalado pelo WinGet (`Packages` e `Links`), usa Python 3.12+ (`venv` + `pip`) como alternativa quando não há `uv`, não gera `.cmd` temporário em `%TEMP%` na atualização e roda `python -m vagaxcore.cli serve`.
