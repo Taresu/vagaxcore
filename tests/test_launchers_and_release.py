@@ -144,6 +144,51 @@ def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path:
                 assert os_modes[f"vagaxcore/app/{launcher}"] & 0o111, (filename, launcher)
         for excluded in set(builder.ALL_LAUNCHERS) - set(root_launchers) - set(app_launchers):
             assert excluded not in os_names and f"app/{excluded}" not in os_names, (filename, excluded)
+        assert not any(name.startswith(("windows/", "app/windows/")) for name in os_names), filename
+    assert not any(name.startswith("windows/") for name in names)
+
+
+def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> None:
+    stage = tmp_path / "stage-win"
+    copied = builder.stage_windows_app(REPO_ROOT, stage)
+    assert copied
+    assert (stage / "LICENSE").is_file()
+    assert (stage / "app" / "pyproject.toml").is_file()
+    for launcher in builder.ALL_LAUNCHERS:
+        assert not (stage / launcher).exists()
+        assert not (stage / "app" / launcher).exists()
+    assert not (stage / "windows").exists()
+    assert not (stage / "app" / "windows").exists()
+
+    launcher_c = (REPO_ROOT / "windows" / "launcher" / "vagaxcore_launcher.c").read_text(encoding="utf-8")
+    assert "VAGAXCORE_UPDATE_FILE" in launcher_c
+    assert "VAGAXCORE_RELOAD_EXIT_CODE" in launcher_c
+    assert "DETACHED_PROCESS" in launcher_c  # Mentioned only in comment explaining why it is never passed.
+    assert "CREATEPROCESS" not in launcher_c
+    assert "CreateProcessW(" in launcher_c
+    assert r"tools\\uv.exe" in launcher_c
+
+    iss = (REPO_ROOT / "windows" / "installer" / "vagaxcore.iss").read_text(encoding="utf-8")
+    assert "PrivilegesRequired=lowest" in iss
+    assert "OutputBaseFilename=VagaXcore-Setup" in iss
+    assert "{localappdata}\\VagaXcore" in iss
+
+    manifest = (REPO_ROOT / "windows" / "launcher" / "vagaxcore.manifest").read_text(encoding="utf-8")
+    assert "activeCodePage" in manifest
+    assert "asInvoker" in manifest
+
+    rc = (REPO_ROOT / "windows" / "launcher" / "vagaxcore.rc").read_text(encoding="utf-8")
+    assert "VERSIONINFO" in rc
+    assert "VagaXcore.exe" in rc
+
+    security = (REPO_ROOT / "SECURITY.md").read_text(encoding="utf-8")
+    assert "## Code Signing Policy" in security
+    assert "SignPath Foundation" in security
+    assert "SignPath.io" in security
+
+    workflow = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "signpath/github-action-submit-signing-request@v3" in workflow
+    assert "VagaXcore-Setup.exe" in workflow
 
 
 def test_release_notes_come_from_the_changelog(builder) -> None:

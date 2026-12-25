@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Adicionado
 
+- Esqueleto do iniciador nativo do Windows (`VagaXcore.exe` em C/Win32), instalador por usuário com Inno Setup (`VagaXcore-Setup.exe`), política de assinatura de código no `SECURITY.md` e workflow de release preparado para assinatura via SignPath Foundation.
 - A tela Vagas agora permite filtrar por todos os níveis classificados (`Estágio`, `Júnior / Trainee`, `Júnior (exige mais exp.)`, `Pleno`, `Sênior`, `Especialista / Liderança`, `Não informado` e `Excluir estágio`), por tipo de contrato, ocultar banco de talentos, ocultar alertas de desvio, limpar filtros com um clique e ordenar também por menos lacunas, mais requisitos cobertos e empresa (A–Z).
 - A tela Configurar analisa o currículo automaticamente assim que o arquivo é selecionado, e a janela **Analisar vaga avulsa** agora também aceita anexar a descrição da vaga em `.pdf`, `.docx`, `.txt` ou `.md`.
 

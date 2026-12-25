@@ -441,3 +441,12 @@ def test_flat_zip_install_updates_via_universal_zip(tmp_path: Path, monkeypatch:
         download=lambda u: downloaded.append(u) or payload,
     )
     assert downloaded == [assets["vagaxcore.zip"]["url"]]
+
+
+def test_detect_install_recognizes_native_windows_launcher(tmp_path: Path) -> None:
+    root = (tmp_path / "win-app").resolve()
+    app_dir = root / "app"
+    package = _checkout(app_dir)
+    (root / "VagaXcore.exe").write_bytes(b"MZ")
+    install = updater.detect_install(package, in_container=False)
+    assert (install.kind, install.root, install.project_dir, install.is_app_layout) == ("zip", root, app_dir, True)

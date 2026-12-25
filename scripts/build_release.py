@@ -19,6 +19,7 @@ LEFT_OUT = (
     "docs/",
     "examples/",
     "site/",
+    "windows/",
     "cloudflare/",
     "wrangler.jsonc",
     ".dockerignore",
@@ -122,8 +123,29 @@ def build(root: Path, output: Path) -> list[Path]:
     return [*files, output / "SHA256SUMS.txt"]
 
 
+def stage_windows_app(root: Path, target: Path) -> list[Path]:
+    """Copy ``LICENSE`` and the runtime ``app/`` tree for the Windows installer."""
+    if target.exists():
+        shutil.rmtree(target)
+    target.mkdir(parents=True, exist_ok=True)
+    copied: list[Path] = []
+    for name, _executable in tracked_files(root, launchers=()):
+        dest = target / name if name == "LICENSE" else target / "app" / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / name, dest)
+        copied.append(dest)
+    return copied
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
-    for path in build(ROOT, parser.parse_args().output.resolve()):
-        print(path)
+    parser.add_argument("--stage-windows-app", type=Path, default=None)
+    args = parser.parse_args()
+    if args.stage_windows_app is not None:
+        staged_target = args.stage_windows_app.resolve()
+        staged = stage_windows_app(ROOT, staged_target)
+        print(f"Staged {len(staged)} files into {staged_target}")
+    else:
+        for path in build(ROOT, args.output.resolve()):
+            print(path)
