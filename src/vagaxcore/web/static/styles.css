@@ -1419,8 +1419,34 @@ th {
 }
 
 [data-req-marker][hidden],
-[data-opt-marker][hidden] {
+[data-opt-marker][hidden],
+#cv-import-section[hidden],
+#setup-manual-panel[hidden],
+.cv-prefill-notice[hidden] {
   display: none;
+}
+
+.saved-profile-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.saved-profile-meta {
+  flex: 1 1 260px;
+}
+
+.cv-prefill-notice {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--good-border);
+  background: var(--good-soft);
+  color: var(--good-text);
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 
 .field-opt-note {

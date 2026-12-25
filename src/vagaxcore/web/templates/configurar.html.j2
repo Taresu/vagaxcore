@@ -37,27 +37,53 @@
     <div class="disclaimer">
       <strong>Primeira execução detectada:</strong> ainda não existe <code>data/config.yml</code>. Escolha abaixo como prefere começar — seus dados nunca saem da sua máquina.
     </div>
+    {% else %}
+    {% set saved_skill_list = form.skills.split(',') | map('trim') | select | list %}
+    <section class="card saved-profile-summary" id="saved-profile-summary" aria-label="Resumo do perfil salvo">
+      <div class="saved-profile-meta">
+        <strong>Perfil salvo localmente</strong>
+        <div class="job-meta" style="margin:6px 0 0">
+          {% if form.area %}
+            {% for area in packs_meta[form.pack].areas if area.key == form.area %}
+            <span class="badge badge-accent">{{ area.label }}{% for sp in area.specialties if sp.key == form.specialty %} · {{ sp.label }}{% endfor %}</span>
+            {% endfor %}
+          {% endif %}
+          <span class="badge">{{ form.target_levels | length }} nível(is)</span>
+          {% if form.preferred_modalities == ['remoto'] %}
+          <span class="badge">Só remoto</span>
+          {% elif form.city or form.state_code %}
+          <span class="badge">{{ form.city }}{% if form.city and form.state_code %}, {% endif %}{{ form.state_code }}</span>
+          {% endif %}
+          <span class="badge{% if saved_skill_list %} badge-good{% else %} badge-warn{% endif %}">{{ saved_skill_list | length }} competência(s)</span>
+          {% if form.english_level %}<span class="badge">Inglês: {{ (english_options | selectattr('key', 'equalto', form.english_level) | map(attribute='label') | first) }}</span>{% endif %}
+          {% if form.excel_level %}<span class="badge">Excel: {{ (excel_options | selectattr('key', 'equalto', form.excel_level) | map(attribute='label') | first) }}</span>{% endif %}
+        </div>
+      </div>
+      {% if is_local_desktop %}
+      <button type="button" class="btn btn-primary" id="btn-run-from-setup-top" data-run-trigger>Buscar vagas agora</button>
+      {% endif %}
+    </section>
+    {% endif %}
 
-    <section class="flow-chooser" id="setup-flow-chooser" role="tablist" aria-label="Como você prefere começar?">
-      <button type="button" class="flow-card active" role="tab" aria-selected="true" data-flow-btn="cv" id="flow-btn-cv">
+    <section class="flow-chooser" id="setup-flow-chooser" aria-label="Como você prefere configurar?">
+      <button type="button" class="flow-card" aria-pressed="false" aria-controls="cv-import-section" data-flow-btn="cv" id="flow-btn-cv">
         <span class="flow-card-head">
-          <strong>Começar pelo currículo</strong>
-          <span class="req-badge req-recommended">Recomendado · mais rápido</span>
+          <strong>Subir currículo (CV)</strong>
+          <span class="req-badge req-recommended">Mais rápido</span>
         </span>
-        <span class="subtitle">Envie seu arquivo (<code>.pdf</code>, <code>.docx</code>, <code>.txt</code> ou <code>.md</code>) para preencher competências, nível, inglês e Excel automaticamente e depois só revisar.</span>
+        <span class="subtitle">Envie um arquivo (<code>.pdf</code>, <code>.docx</code>, <code>.txt</code> ou <code>.md</code>) para preencher competências, nível, inglês e Excel automaticamente e depois revisar.</span>
       </button>
-      <button type="button" class="flow-card" role="tab" aria-selected="false" data-flow-btn="manual" id="flow-btn-manual">
+      <button type="button" class="flow-card" aria-pressed="false" aria-controls="setup-manual-panel" data-flow-btn="manual" id="flow-btn-manual">
         <span class="flow-card-head">
-          <strong>Configurar manualmente</strong>
-          <span class="req-badge req-optional">Sem arquivo</span>
+          <strong>Escolher opções pelo sistema</strong>
         </span>
-        <span class="subtitle">Escolha sua área, nível, cidade e marque suas competências reais com chips rápidos — sem precisar enviar currículo agora.</span>
+        <span class="subtitle">{% if first_run %}Configure área, nível, localização, competências e fontes manualmente.{% else %}Abra e ajuste diretamente suas preferências salvas.{% endif %}</span>
       </button>
     </section>
 
-    <section class="card" id="cv-import-section" aria-label="Importar currículo">
+    <section class="card" id="cv-import-section" aria-label="Importar currículo" hidden>
       <div class="section-head">
-        <h2 style="margin:0">Importar currículo</h2>
+        <h2 style="margin:0">Subir currículo (CV)</h2>
         <span class="req-badge req-recommended">Preenche os campos abaixo</span>
       </div>
       <p class="subtitle">O arquivo é lido localmente para sugerir competências, nível, inglês e Excel. Sua escolha de área e especialidade é mantida. PDFs escaneados como imagem não possuem OCR integrado.</p>
@@ -68,29 +94,15 @@
       <p class="subtitle" id="cv-status" role="status" aria-live="polite" style="margin-top:8px"></p>
       <div id="cv-audit" class="cv-audit" hidden aria-live="polite"></div>
       <p class="subtitle" style="margin-top:10px;margin-bottom:0">
-        Prefere preencher sem currículo?
-        <button type="button" class="btn-link" data-switch-flow="manual">Trocar para preenchimento manual</button>
+        Prefere preencher ou editar os campos manualmente?
+        <button type="button" class="btn-link" data-switch-flow="manual">Abrir opções pelo sistema</button>
       </p>
     </section>
 
-    <p class="subtitle" id="manual-cv-hint" hidden style="margin:0 0 14px">
-      Tem um currículo pronto?
-      <button type="button" class="btn-link" data-switch-flow="cv">Importar arquivo (.pdf, .docx, .txt ou .md)</button>
-    </p>
-    {% else %}
-    <details class="card cv-reimport-box" id="cv-reimport-details">
-      <summary>{{ chevron_icon() }}<span>Atualizar competências a partir de um currículo (.pdf, .docx, .txt, .md)</span></summary>
-      <div id="cv-import-section" style="margin-top:12px">
-        <p class="subtitle">O arquivo é lido localmente para sugerir competências, nível, inglês e Excel. Sua escolha de área e especialidade é mantida. PDFs escaneados como imagem não possuem OCR integrado.</p>
-        <div class="setup-upload-row">
-          <input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown,application/pdf" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
-          <button type="button" class="btn" id="btn-parse-cv">Analisar currículo</button>
-        </div>
-        <p class="subtitle" id="cv-status" role="status" aria-live="polite" style="margin-top:8px"></p>
-        <div id="cv-audit" class="cv-audit" hidden aria-live="polite"></div>
-      </div>
-    </details>
-    {% endif %}
+    <div id="setup-manual-panel" hidden>
+    <div class="cv-prefill-notice" id="cv-prefill-notice" role="status" aria-live="polite" hidden>
+      Campos preenchidos a partir do seu currículo. Revise e ajuste o que quiser antes de salvar.
+    </div>
 
     <p class="form-legend" id="setup-form-legend">
       <span>{{ req_icon() }} Obrigatório</span>
@@ -335,6 +347,7 @@
         <span class="muted" id="save-hint">Grava em <code>data/config.yml</code> e <code>data/candidate_profile.yml</code>.</span>
       </div>
     </form>
+    </div>
 
     <section class="card setup-result" id="setup-result" hidden aria-live="polite"></section>
     <p class="subtitle" id="setup-run-status" role="status" aria-live="polite" style="margin-bottom:16px" hidden></p>
@@ -455,18 +468,21 @@
         .trim();
     }
 
-    function setSetupFlow(flow) {
-      if (!IS_FIRST_RUN) return;
-      const isCv = flow !== 'manual';
+    function setSetupFlow(flow, { keepManual = false, scroll = true } = {}) {
+      const isCv = flow === 'cv';
       document.querySelectorAll('[data-flow-btn]').forEach((btn) => {
-        const active = btn.dataset.flowBtn === (isCv ? 'cv' : 'manual');
+        const active = btn.dataset.flowBtn === flow;
         btn.classList.toggle('active', active);
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       const cvSection = document.getElementById('cv-import-section');
-      const manualHint = document.getElementById('manual-cv-hint');
+      const manualPanel = document.getElementById('setup-manual-panel');
       if (cvSection) cvSection.hidden = !isCv;
-      if (manualHint) manualHint.hidden = isCv;
+      if (manualPanel) manualPanel.hidden = isCv ? !keepManual : false;
+      if (scroll) {
+        const target = isCv ? cvSection : manualPanel;
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     document.querySelectorAll('[data-flow-btn]').forEach((btn) => {
@@ -476,9 +492,9 @@
       btn.addEventListener('click', () => {
         setSetupFlow(btn.dataset.switchFlow);
         if (btn.dataset.switchFlow === 'cv') {
-          document.getElementById('cv-file')?.focus();
+          document.getElementById('cv-file')?.focus({ preventScroll: true });
         } else {
-          document.getElementById('s-area')?.focus();
+          document.getElementById('s-area')?.focus({ preventScroll: true });
         }
       });
     });
@@ -774,6 +790,12 @@
         startLocalRun(runFromSetupBtn, document.getElementById('setup-run-status'));
       });
     }
+    const runFromSetupTopBtn = document.getElementById('btn-run-from-setup-top');
+    if (runFromSetupTopBtn) {
+      runFromSetupTopBtn.addEventListener('click', () => {
+        startLocalRun(runFromSetupTopBtn, document.getElementById('setup-run-status'));
+      });
+    }
 
     function renderCvAudit(audit) {
       const box = document.getElementById('cv-audit');
@@ -858,6 +880,13 @@
         if (data.detected_excel_level) extras.push('Excel');
         const extraTxt = extras.length ? ` (incluindo ${extras.join(' e ')})` : '';
         statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s)${extraTxt}. Revise os campos abaixo antes de salvar.`;
+        const prefillNotice = document.getElementById('cv-prefill-notice');
+        const manualPanel = document.getElementById('setup-manual-panel');
+        if (prefillNotice) prefillNotice.hidden = false;
+        if (manualPanel) {
+          manualPanel.hidden = false;
+          manualPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         showToast('Campos preenchidos a partir do currículo.');
       } catch (_err) {
         statusEl.textContent = 'Erro ao comunicar com o servidor local.';

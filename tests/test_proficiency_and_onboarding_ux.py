@@ -248,6 +248,10 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
         'class="details-chevron"',
         'viewBox="0 0 12 12"',
         'id="setup-flow-chooser"',
+        "Subir currículo (CV)",
+        "Escolher opções pelo sistema",
+        'id="cv-import-section" aria-label="Importar currículo" hidden',
+        'id="setup-manual-panel" hidden',
         'id="area-skill-chips"',
         'id="transversal-skill-chips"',
         'id="s-english"',
@@ -259,7 +263,7 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
     ):
         assert token in first, token
     assert 'class="req-badge req-required"' not in first
-    assert 'id="cv-reimport-details"' not in first
+    assert 'id="saved-profile-summary"' not in first
 
     assert (
         client.post(
@@ -277,8 +281,12 @@ def test_onboarding_two_flows_and_edit_reimport_ui(tmp_path: Path) -> None:
         == 200
     )
     edit = client.get("/configurar").get_data(as_text=True)
-    assert 'id="setup-flow-chooser"' not in edit
-    assert 'id="cv-reimport-details"' in edit
+    assert 'id="saved-profile-summary"' in edit
+    assert 'id="setup-flow-chooser"' in edit
+    assert "Subir currículo (CV)" in edit
+    assert "Escolher opções pelo sistema" in edit
+    assert 'id="cv-import-section" aria-label="Importar currículo" hidden' in edit
+    assert 'id="setup-manual-panel" hidden' in edit
     assert 'id="s-english"' in edit
     assert 'id="s-excel"' in edit
     assert 'id="area-skill-chips"' in edit
