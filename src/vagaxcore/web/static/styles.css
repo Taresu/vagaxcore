@@ -989,6 +989,65 @@ th {
   gap: 8px;
 }
 
+.collect-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: min(1120px, calc(100% - 32px));
+  margin: 12px auto 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.collect-banner[hidden] {
+  display: none;
+}
+
+.collect-banner-running {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.collect-banner-done {
+  border-color: var(--good-border);
+  background: var(--good-soft);
+  color: var(--good-text);
+}
+
+.collect-banner-error {
+  border-color: var(--bad-border);
+  background: var(--bad-soft);
+  color: var(--bad-text);
+}
+
+.collect-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.collect-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+  animation: collect-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes collect-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
 .schedule-head {
   display: flex;
   flex-wrap: wrap;

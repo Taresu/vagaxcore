@@ -349,6 +349,7 @@ def create_app(
     # One lock for both states, so a collection and an update never start together.
     state_lock = threading.Lock()
     run_state: dict[str, Any] = {
+        "run_id": 0,
         "running": False,
         "started_at": None,
         "finished_at": None,
@@ -1354,6 +1355,7 @@ def create_app(
             if update_state["state"] in ("preparing", "restarting"):
                 return jsonify({"error": "Espere a atualização terminar."}), 400
             run_state.update({
+                "run_id": int(run_state.get("run_id") or 0) + 1,
                 "running": True,
                 "started_at": datetime.now().isoformat(timespec="seconds"),
                 "finished_at": None,
