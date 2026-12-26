@@ -943,6 +943,13 @@ def create_app(
         })
         return jsonify(record)
 
+    @app.route("/api/applications/<job_id>", methods=["DELETE"])
+    def api_delete_application(job_id: str):
+        if not app_store.remove(job_id):
+            return jsonify({"error": "Candidatura não encontrada."}), 404
+        _log_activity({"action": "remove", "job_id": job_id})
+        return jsonify({"deleted": job_id})
+
     @app.route("/api/notes", methods=["GET"])
     def api_get_notes():
         return jsonify(read_json(notes_path, {}))

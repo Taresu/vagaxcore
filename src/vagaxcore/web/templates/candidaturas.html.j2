@@ -11,40 +11,169 @@
 </head>
 <body>
   {% include '_nav.html.j2' %}
-  <main class="container">
+  <main class="container container-wide">
     <header class="page-header">
       <div>
         <h1>Candidaturas: Kanban local</h1>
-        <p class="subtitle">Arraste os cartões entre colunas (ou mude o status no seletor) para acompanhar etapas, prazos, notas e retornos sem sair da sua máquina.</p>
+        <p class="subtitle">Arraste os cartões entre colunas, avance etapas com um clique ou clique em um cartão para editar prazos, notas e histórico.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="btn-new-application">+ Nova candidatura</button>
+        <a class="btn" href="/vagas">Explorar vagas</a>
       </div>
     </header>
 
-    <div class="disclaimer" id="kanban-empty-notice" hidden>
-      <strong>Nenhuma candidatura salva ainda.</strong> Salve, priorize ou marque vagas em <a href="/">Hoje</a> ou <a href="/vagas">Vagas</a> — depois, arraste os cartões entre as colunas abaixo.
+    <section class="kpi-grid kanban-kpis" id="kanban-kpis" aria-label="Resumo do funil">
+      <div class="kpi">
+        <div class="kpi-value" id="kpi-active">0</div>
+        <div class="kpi-label">Ativas no funil</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-value" id="kpi-applied">0</div>
+        <div class="kpi-label">Aguardando retorno</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-value" id="kpi-interviews">0</div>
+        <div class="kpi-label">Entrevistas e propostas</div>
+      </div>
+      <div class="kpi" id="kpi-urgent-card">
+        <div class="kpi-value" id="kpi-urgent">0</div>
+        <div class="kpi-label">Prazos próximos (≤ 7d)</div>
+      </div>
+    </section>
+
+    <section class="kanban-toolbar" id="kanban-toolbar" aria-label="Filtros do Kanban">
+      <div class="kanban-toolbar-row">
+        <label class="filter-search">
+          <span class="sr-only">Buscar candidaturas</span>
+          <input type="search" id="k-q" placeholder="Buscar por cargo, empresa, contato ou nota...">
+        </label>
+        <label class="filter-field">
+          <span>Origem / canal</span>
+          <select id="k-origin">
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <label class="check-pill">
+          <input type="checkbox" id="k-urgent-only">
+          <span>Prazo próximo</span>
+        </label>
+        <label class="check-pill">
+          <input type="checkbox" id="k-hide-closed">
+          <span>Ocultar encerradas</span>
+        </label>
+      </div>
+      <div class="kanban-toolbar-meta">
+        <span class="results-count" id="k-filter-count"></span>
+        <button type="button" class="btn btn-sm" id="btn-k-clear" hidden>Limpar filtros</button>
+      </div>
+    </section>
+
+    <div class="kanban-empty-state" id="kanban-empty-notice" hidden>
+      <p><strong>Nenhuma candidatura salva ainda.</strong></p>
+      <p class="muted">Explore as vagas coletadas ou registre uma candidatura manual para acompanhar cada etapa neste quadro.</p>
+      <div class="kanban-empty-actions">
+        <a class="btn btn-primary" href="/vagas">Explorar vagas</a>
+        <button type="button" class="btn" id="btn-empty-new-app">+ Nova candidatura</button>
+      </div>
+    </div>
+
+    <div class="kanban-empty-state" id="kanban-no-match" hidden>
+      <p><strong>Nenhuma candidatura corresponde aos filtros ativos.</strong></p>
+      <div class="kanban-empty-actions">
+        <button type="button" class="btn" id="btn-k-clear-empty">Limpar filtros</button>
+      </div>
     </div>
 
     <section class="kanban" id="kanban" aria-label="Quadro Kanban de candidaturas"></section>
 
-    <section class="card" style="margin-top:20px" aria-label="Calibração empírica do funil">
-      <h2 style="margin-top:0">Calibração empírica do funil</h2>
-      <p class="subtitle" id="funnel-summary">Carregando métricas locais...</p>
-      <div class="table-wrap" id="funnel-table"></div>
-      <div id="origin-summary" style="margin-top:16px"></div>
-    </section>
+    <details class="card kanban-analytics" style="margin-top:20px" open aria-label="Calibração empírica do funil e origens">
+      <summary>
+        <svg class="details-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+        <span>Calibração empírica do funil e origens</span>
+      </summary>
+      <div style="margin-top:12px">
+        <p class="subtitle" id="funnel-summary">Carregando métricas locais...</p>
+        <div class="table-wrap" id="funnel-table"></div>
+        <div id="origin-summary" style="margin-top:16px"></div>
+      </div>
+    </details>
   </main>
+
+  <dialog class="fit-dialog kanban-dialog" id="kanban-card-dialog" aria-labelledby="kd-heading">
+    <h2 id="kd-heading" style="margin-top:0">Detalhes da candidatura</h2>
+    <form id="kanban-card-form">
+      <div class="manual-form-grid">
+        <label class="setup-field">
+          <span>Cargo / Título *</span>
+          <input type="text" id="kd-title" required maxlength="200" placeholder="Ex.: Desenvolvedor Backend Júnior">
+        </label>
+        <label class="setup-field">
+          <span>Empresa</span>
+          <input type="text" id="kd-company" maxlength="160" placeholder="Ex.: Empresa Exemplo">
+        </label>
+        <label class="setup-field">
+          <span>Etapa no funil</span>
+          <select id="kd-status"></select>
+        </label>
+        <label class="setup-field">
+          <span>Prazo</span>
+          <input type="date" id="kd-deadline">
+        </label>
+        <label class="setup-field">
+          <span>Origem / canal</span>
+          <select id="kd-origin"></select>
+        </label>
+        <label class="setup-field">
+          <span>Quem indicou / contato</span>
+          <input type="text" id="kd-referred-by" maxlength="120" placeholder="Quem indicou / contato (opcional)">
+        </label>
+      </div>
+      <div class="kanban-url-row">
+        <label class="setup-field" style="flex:1 1 auto">
+          <span>Link da vaga (opcional)</span>
+          <input type="url" id="kd-url" placeholder="https://...">
+        </label>
+        <a class="btn btn-sm" id="kd-open-url" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir vaga ↗</a>
+      </div>
+      <label class="setup-field" style="margin-top:10px">
+        <span>Notas / próximos passos</span>
+        <textarea id="kd-note" rows="4" maxlength="10000" placeholder="Anotações da vaga, entrevista, perguntas ou próximos passos..."></textarea>
+      </label>
+      <label class="setup-field" style="margin-top:10px">
+        <span>Feedback / motivo de retorno ou recusa</span>
+        <textarea id="kd-feedback" rows="3" maxlength="10000" placeholder="Registre retornos recebidos para calibrar seu funil..."></textarea>
+      </label>
+
+      <section class="kanban-history-wrap" id="kd-history-wrap" hidden>
+        <h3>Histórico de etapas</h3>
+        <ul class="kanban-history-list" id="kd-history"></ul>
+      </section>
+
+      <div class="kanban-dialog-footer">
+        <button type="button" class="btn btn-danger" id="kd-delete" hidden>Remover do Kanban</button>
+        <div class="kanban-dialog-actions">
+          <button type="button" class="btn" id="kd-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="kd-save">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/static/deadline.js"></script>
   <script>
     const COLUMNS = [
-      ['saved', 'Salvas'],
-      ['shortlisted', 'Prioridade'],
-      ['applied', 'Candidatada'],
-      ['interview', 'Entrevista'],
-      ['offer', 'Proposta'],
-      ['rejected', 'Recusada'],
-      ['archived', 'Arquivada'],
+      { key: 'saved', label: 'Salvas', next: 'shortlisted', nextLabel: 'Priorizar', closed: false },
+      { key: 'shortlisted', label: 'Prioridade', next: 'applied', nextLabel: 'Candidatar', closed: false },
+      { key: 'applied', label: 'Candidatada', next: 'interview', nextLabel: 'Entrevista', closed: false },
+      { key: 'interview', label: 'Entrevista', next: 'offer', nextLabel: 'Proposta', closed: false },
+      { key: 'offer', label: 'Proposta', next: null, nextLabel: '', closed: false },
+      { key: 'rejected', label: 'Recusada', next: null, nextLabel: '', closed: true },
+      { key: 'archived', label: 'Arquivada', next: null, nextLabel: '', closed: true },
     ];
+    const COLUMN_MAP = Object.fromEntries(COLUMNS.map((col) => [col.key, col]));
+    const CLOSED_STATUSES = new Set(COLUMNS.filter((col) => col.closed).map((col) => col.key));
     const ORIGIN_OPTIONS = [
       ['', 'Origem / canal...'],
       ['indicacao', 'Indicação pessoal'],
@@ -62,49 +191,272 @@
       '8+d': '8 dias ou mais',
       unverified: 'Data não verificada',
     };
+
     let currentApps = {};
     let draggedJobId = null;
     let dragBlocked = false;
+    let editingJobId = null;
+    let deleteArmed = false;
+    let toastTimer = null;
+
     document.addEventListener('pointerup', () => { dragBlocked = false; });
     document.addEventListener('pointercancel', () => { dragBlocked = false; });
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2500);
+    function safeUrl(raw) {
+      const val = String(raw || '').trim();
+      return /^https?:\/\//i.test(val) ? val : '';
     }
 
-    async function saveCard(jobId, payload) {
+    function formatShortDate(raw) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(raw || ''));
+      return match ? `${match[3]}/${match[2]}` : '';
+    }
+
+    function formatDateTime(raw) {
+      const d = new Date(String(raw || ''));
+      if (Number.isNaN(d.getTime())) return String(raw || '');
+      return d.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    function foldText(raw) {
+      return String(raw || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
+    function showToast(msg, options = {}) {
+      const el = document.getElementById('toast');
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      el.textContent = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.append(span);
+      if (options.undoLabel && typeof options.onUndo === 'function') {
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'toast-action';
+        undoBtn.textContent = options.undoLabel;
+        undoBtn.addEventListener('click', () => {
+          el.classList.remove('show');
+          options.onUndo();
+        });
+        el.append(undoBtn);
+      }
+      el.classList.add('show');
+      const delay = options.undoLabel ? 4500 : 2500;
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        toastTimer = null;
+      }, delay);
+    }
+
+    function populateStaticSelects() {
+      const filterOrigin = document.getElementById('k-origin');
+      const dialogOrigin = document.getElementById('kd-origin');
+      const dialogStatus = document.getElementById('kd-status');
+      ORIGIN_OPTIONS.forEach(([val, lb]) => {
+        if (val) {
+          const optF = document.createElement('option');
+          optF.value = val;
+          optF.textContent = lb;
+          filterOrigin.append(optF);
+        }
+        const optD = document.createElement('option');
+        optD.value = val;
+        optD.textContent = lb;
+        dialogOrigin.append(optD);
+      });
+      COLUMNS.forEach((col) => {
+        const opt = document.createElement('option');
+        opt.value = col.key;
+        opt.textContent = col.label;
+        dialogStatus.append(opt);
+      });
+    }
+
+    function payloadFromItem(item, statusOverride) {
+      return {
+        status: statusOverride || item.status,
+        title: item.title || '',
+        company: item.company || '',
+        url: item.url || '',
+        origin: item.origin || '',
+        referred_by: item.referred_by || '',
+        deadline: item.deadline || '',
+        note: item.note || '',
+        feedback: item.feedback || '',
+      };
+    }
+
+    async function saveCard(jobId, payload, toastMessage, undoInfo) {
       const res = await fetch('/api/applications/' + encodeURIComponent(jobId), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        showToast('Erro ao salvar candidatura.');
-        return;
+        let errMsg = 'Erro ao salvar candidatura.';
+        try {
+          const errData = await res.json();
+          if (errData && errData.error) errMsg = errData.error;
+        } catch (_err) { /* keep generic */ }
+        showToast(errMsg);
+        return false;
       }
-      showToast('Alteração salva em data/applications.json');
+      if (undoInfo && undoInfo.previousStatus && undoInfo.previousStatus !== payload.status) {
+        const prevPayload = { ...payload, status: undoInfo.previousStatus };
+        showToast(toastMessage || 'Status atualizado.', {
+          undoLabel: 'Desfazer',
+          onUndo: () => {
+            saveCard(jobId, prevPayload, `Movida de volta para ${COLUMN_MAP[undoInfo.previousStatus]?.label || undoInfo.previousStatus}.`);
+          },
+        });
+      } else {
+        showToast(toastMessage || 'Alteração salva em data/applications.json');
+      }
       await Promise.all([loadBoard(), loadFunnel()]);
+      return true;
     }
 
-    async function loadBoard() {
-      const res = await fetch('/api/applications');
-      const apps = await res.json();
-      currentApps = apps || {};
+    async function deleteCard(jobId) {
+      const res = await fetch('/api/applications/' + encodeURIComponent(jobId), {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        showToast('Erro ao remover candidatura.');
+        return false;
+      }
+      showToast('Candidatura removida do Kanban.');
+      await Promise.all([loadBoard(), loadFunnel()]);
+      return true;
+    }
+
+    function moveCardStatus(item, targetStatus) {
+      if (!item || !targetStatus || item.status === targetStatus) return;
+      const previousStatus = item.status;
+      const colLabel = COLUMN_MAP[targetStatus]?.label || targetStatus;
+      saveCard(
+        item.job_id,
+        payloadFromItem(item, targetStatus),
+        `Movida para ${colLabel}.`,
+        { previousStatus },
+      );
+    }
+
+    function isUrgentItem(item) {
+      if (!item || CLOSED_STATUSES.has(item.status) || !item.deadline) return false;
+      const days = deadlineDays(item.deadline);
+      return days !== null && days <= 7;
+    }
+
+    function updateKpis(allApps) {
+      const active = allApps.filter((a) => !CLOSED_STATUSES.has(a.status)).length;
+      const applied = allApps.filter((a) => a.status === 'applied').length;
+      const interviews = allApps.filter((a) => a.status === 'interview' || a.status === 'offer').length;
+      const urgent = allApps.filter(isUrgentItem).length;
+      document.getElementById('kpi-active').textContent = String(active);
+      document.getElementById('kpi-applied').textContent = String(applied);
+      document.getElementById('kpi-interviews').textContent = String(interviews);
+      document.getElementById('kpi-urgent').textContent = String(urgent);
+      document.getElementById('kpi-urgent-card').classList.toggle('kpi-warn', urgent > 0);
+    }
+
+    function getActiveFilters() {
+      return {
+        q: foldText(document.getElementById('k-q').value.trim()),
+        origin: document.getElementById('k-origin').value || '',
+        urgentOnly: Boolean(document.getElementById('k-urgent-only').checked),
+        hideClosed: Boolean(document.getElementById('k-hide-closed').checked),
+      };
+    }
+
+    function itemMatchesFilters(item, filters) {
+      if (filters.hideClosed && CLOSED_STATUSES.has(item.status)) return false;
+      if (filters.origin && (item.origin || '') !== filters.origin) return false;
+      if (filters.urgentOnly && !isUrgentItem(item)) return false;
+      if (filters.q) {
+        const haystack = foldText([
+          item.title,
+          item.company,
+          item.referred_by,
+          item.note,
+          item.feedback,
+          ORIGIN_LABELS[item.origin] || '',
+        ].join(' '));
+        if (!haystack.includes(filters.q)) return false;
+      }
+      return true;
+    }
+
+    function sortColumnItems(items) {
+      return [...items].sort((a, b) => {
+        const da = a.deadline ? deadlineDays(a.deadline) : null;
+        const db = b.deadline ? deadlineDays(b.deadline) : null;
+        const aHas = da !== null && !CLOSED_STATUSES.has(a.status);
+        const bHas = db !== null && !CLOSED_STATUSES.has(b.status);
+        if (aHas && bHas && da !== db) return da - db;
+        if (aHas !== bHas) return aHas ? -1 : 1;
+        return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+      });
+    }
+
+    function clearFilters() {
+      document.getElementById('k-q').value = '';
+      document.getElementById('k-origin').value = '';
+      document.getElementById('k-urgent-only').checked = false;
+      document.getElementById('k-hide-closed').checked = false;
+      renderBoard();
+    }
+
+    function renderBoard() {
       const allApps = Object.values(currentApps);
       const totalCards = allApps.length;
+      updateKpis(allApps);
+
+      const filters = getActiveFilters();
+      const hasFilter = Boolean(filters.q || filters.origin || filters.urgentOnly || filters.hideClosed);
+      const filtered = allApps.filter((item) => itemMatchesFilters(item, filters));
+
+      const countEl = document.getElementById('k-filter-count');
+      const clearBtn = document.getElementById('btn-k-clear');
+      clearBtn.hidden = !hasFilter;
+      if (totalCards === 0) {
+        countEl.textContent = '';
+      } else if (hasFilter) {
+        countEl.textContent = `Mostrando ${filtered.length} de ${totalCards} candidatura(s).`;
+      } else {
+        countEl.textContent = `${totalCards} candidatura(s) no quadro.`;
+      }
+
       const emptyNotice = document.getElementById('kanban-empty-notice');
-      if (emptyNotice) emptyNotice.hidden = totalCards > 0;
+      const noMatchNotice = document.getElementById('kanban-no-match');
+      emptyNotice.hidden = totalCards > 0;
+      noMatchNotice.hidden = !(totalCards > 0 && filtered.length === 0 && hasFilter);
+
       const board = document.getElementById('kanban');
       board.classList.remove('is-dragging-card');
       board.textContent = '';
 
-      COLUMNS.forEach(([status, label]) => {
+      const visibleColumns = filters.hideClosed
+        ? COLUMNS.filter((col) => !col.closed)
+        : COLUMNS;
+
+      visibleColumns.forEach((colMeta) => {
+        const { key: status, label, next, nextLabel } = colMeta;
         const col = document.createElement('section');
-        col.className = 'kanban-col';
+        col.className = `kanban-col kanban-col-${status}`;
         col.dataset.status = status;
+
         col.addEventListener('dragover', (ev) => {
           ev.preventDefault();
           if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
@@ -120,29 +472,25 @@
           const jobId = draggedJobId || (ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '');
           draggedJobId = null;
           const item = currentApps[jobId];
-          if (!item || item.status === status) return;
-          saveCard(jobId, {
-            status,
-            title: item.title || '',
-            company: item.company || '',
-            url: item.url || '',
-            origin: item.origin || '',
-            referred_by: item.referred_by || '',
-            deadline: item.deadline || '',
-            note: item.note || '',
-            feedback: item.feedback || '',
-          });
+          moveCardStatus(item, status);
         });
 
-        const items = allApps.filter((a) => a.status === status);
-        const h2 = document.createElement('h2');
+        const items = sortColumnItems(filtered.filter((a) => a.status === status));
+        const header = document.createElement('div');
+        header.className = 'kanban-col-head';
+        const titleWrap = document.createElement('h2');
+        titleWrap.className = 'kanban-col-title';
+        const dot = document.createElement('span');
+        dot.className = `stage-dot stage-${status}`;
+        dot.setAttribute('aria-hidden', 'true');
         const t = document.createElement('span');
         t.textContent = label;
+        titleWrap.append(dot, t);
         const c = document.createElement('span');
         c.className = 'badge';
         c.textContent = String(items.length);
-        h2.append(t, c);
-        col.append(h2);
+        header.append(titleWrap, c);
+        col.append(header);
 
         if (!items.length && totalCards > 0) {
           const hint = document.createElement('p');
@@ -152,10 +500,13 @@
         }
 
         items.forEach((item) => {
-          const card = document.createElement('div');
+          const card = document.createElement('article');
           card.className = 'kanban-card';
           card.draggable = true;
           card.dataset.jobId = item.job_id;
+          card.setAttribute('role', 'group');
+          card.setAttribute('aria-label', item.title || item.job_id);
+
           card.addEventListener('pointerdown', (ev) => {
             dragBlocked = Boolean(ev.target.closest('input, textarea, select, button, a'));
           });
@@ -181,20 +532,15 @@
               el.classList.remove('is-drop-target');
             });
           });
+          card.addEventListener('click', (ev) => {
+            if (ev.target.closest('a, button, input, select, textarea')) return;
+            openCardDialog(item.job_id);
+          });
 
           const head = document.createElement('div');
           head.className = 'kanban-card-head';
           const h3 = document.createElement('h3');
-          if (item.url && /^https?:\/\//i.test(item.url)) {
-            const a = document.createElement('a');
-            a.href = item.url;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.textContent = item.title || item.job_id;
-            h3.append(a);
-          } else {
-            h3.textContent = item.title || item.job_id;
-          }
+          h3.textContent = item.title || item.job_id;
           const grip = document.createElement('span');
           grip.className = 'kanban-grip';
           grip.title = 'Arraste para mover de coluna';
@@ -202,95 +548,170 @@
           grip.textContent = '⋮⋮';
           head.append(h3, grip);
 
-          const comp = document.createElement('div');
-          comp.className = 'muted';
-          comp.textContent = item.company || 'Empresa não informada';
+          const compRow = document.createElement('div');
+          compRow.className = 'kanban-card-company';
+          const compName = document.createElement('span');
+          compName.textContent = item.company || 'Empresa não informada';
+          compRow.append(compName);
+          const validUrl = safeUrl(item.url);
+          if (validUrl) {
+            const extLink = document.createElement('a');
+            extLink.className = 'kanban-ext-link';
+            extLink.href = validUrl;
+            extLink.target = '_blank';
+            extLink.rel = 'noopener noreferrer';
+            extLink.title = 'Abrir link da vaga';
+            extLink.setAttribute('aria-label', `Abrir vaga ${item.title || item.job_id}`);
+            extLink.textContent = '↗';
+            compRow.append(extLink);
+          }
 
-          const statusSel = document.createElement('select');
-          statusSel.setAttribute('aria-label', 'Mover status');
-          COLUMNS.forEach(([st, lb]) => {
-            const opt = document.createElement('option');
-            opt.value = st;
-            opt.textContent = lb;
-            opt.selected = st === item.status;
-            statusSel.append(opt);
-          });
+          card.append(head, compRow);
 
-          const originSel = document.createElement('select');
-          originSel.setAttribute('aria-label', 'Origem da candidatura');
-          ORIGIN_OPTIONS.forEach(([val, lb]) => {
-            const opt = document.createElement('option');
-            opt.value = val;
-            opt.textContent = lb;
-            opt.selected = val === (item.origin || '');
-            originSel.append(opt);
-          });
-
-          const referredInput = document.createElement('input');
-          referredInput.type = 'text';
-          referredInput.maxLength = 120;
-          referredInput.placeholder = 'Quem indicou / contato (opcional)';
-          referredInput.value = item.referred_by || '';
-          referredInput.setAttribute('aria-label', 'Quem indicou ou contato');
-
-          const deadlineInput = document.createElement('input');
-          deadlineInput.type = 'date';
-          deadlineInput.value = item.deadline || '';
-          deadlineInput.setAttribute('aria-label', 'Prazo');
-
-          const noteArea = document.createElement('textarea');
-          noteArea.rows = 2;
-          noteArea.placeholder = 'Notas / próximos passos';
-          noteArea.value = item.note || '';
-
-          const fbArea = document.createElement('textarea');
-          fbArea.rows = 2;
-          fbArea.placeholder = 'Feedback / motivo de retorno ou recusa';
-          fbArea.value = item.feedback || '';
-
-          const buildPayload = () => ({
-            status: statusSel.value,
-            title: item.title || '',
-            company: item.company || '',
-            url: item.url || '',
-            origin: originSel.value || '',
-            referred_by: referredInput.value.trim(),
-            deadline: deadlineInput.value || '',
-            note: noteArea.value || '',
-            feedback: fbArea.value || '',
-          });
-
-          statusSel.addEventListener('change', () => saveCard(item.job_id, buildPayload()));
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn btn-sm btn-primary';
-          btn.style.marginTop = '8px';
-          btn.textContent = 'Salvar';
-          btn.addEventListener('click', () => saveCard(item.job_id, buildPayload()));
-
-          card.append(head, comp);
+          const badgesWrap = document.createElement('div');
+          badgesWrap.className = 'kanban-card-badges';
+          if (item.deadline) {
+            const days = deadlineDays(item.deadline);
+            const labelText = deadlineBadge(item.deadline);
+            if (labelText) {
+              const badge = document.createElement('span');
+              badge.className = days !== null && days < 0
+                ? 'badge badge-bad'
+                : days !== null && days <= 3
+                  ? 'badge badge-warn'
+                  : 'badge badge-info';
+              badge.textContent = labelText;
+              badgesWrap.append(badge);
+            }
+          }
           if (item.origin || item.referred_by) {
             const originBadge = document.createElement('span');
             originBadge.className = 'badge badge-accent';
-            const label = ORIGIN_LABELS[item.origin] || 'Origem';
-            originBadge.textContent = item.referred_by ? `${label}: ${item.referred_by}` : label;
-            card.append(originBadge);
+            const oLabel = ORIGIN_LABELS[item.origin] || 'Origem';
+            originBadge.textContent = item.referred_by ? `${oLabel}: ${item.referred_by}` : oLabel;
+            badgesWrap.append(originBadge);
           }
-          if (item.deadline) {
-            const badge = document.createElement('span');
-            badge.className = 'badge badge-warn';
-            badge.textContent = deadlineBadge(item.deadline);
-            card.append(badge);
+          if (item.applied_at) {
+            const shortDate = formatShortDate(item.applied_at);
+            if (shortDate) {
+              const appliedBadge = document.createElement('span');
+              appliedBadge.className = 'badge';
+              appliedBadge.textContent = `Enviada ${shortDate}`;
+              badgesWrap.append(appliedBadge);
+            }
           }
-          card.append(statusSel, originSel, referredInput, deadlineInput, noteArea, fbArea, btn);
+          if (badgesWrap.childNodes.length > 0) {
+            card.append(badgesWrap);
+          }
+
+          const previewText = String(item.note || item.feedback || '').trim();
+          if (previewText) {
+            const noteEl = document.createElement('p');
+            noteEl.className = 'kanban-card-note';
+            noteEl.textContent = previewText;
+            card.append(noteEl);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'kanban-card-actions';
+          if (next) {
+            const advanceBtn = document.createElement('button');
+            advanceBtn.type = 'button';
+            advanceBtn.className = 'btn btn-sm kanban-advance-btn';
+            advanceBtn.textContent = `→ ${nextLabel}`;
+            advanceBtn.addEventListener('click', () => moveCardStatus(item, next));
+            actions.append(advanceBtn);
+          }
+          const detailBtn = document.createElement('button');
+          detailBtn.type = 'button';
+          detailBtn.className = 'btn btn-sm';
+          detailBtn.textContent = 'Detalhes';
+          detailBtn.addEventListener('click', () => openCardDialog(item.job_id));
+          actions.append(detailBtn);
+
+          card.append(actions);
           col.append(card);
         });
 
         board.append(col);
       });
 
-      renderOriginSummary(apps);
+      renderOriginSummary(currentApps);
+    }
+
+    async function loadBoard() {
+      const res = await fetch('/api/applications');
+      currentApps = (await res.json()) || {};
+      renderBoard();
+    }
+
+    function syncDialogUrlLink() {
+      const urlVal = safeUrl(document.getElementById('kd-url').value);
+      const link = document.getElementById('kd-open-url');
+      link.hidden = !urlVal;
+      link.href = urlVal || '#';
+    }
+
+    function openCardDialog(jobId) {
+      const dialog = document.getElementById('kanban-card-dialog');
+      const isNew = !jobId || !currentApps[jobId];
+      editingJobId = isNew ? null : jobId;
+      deleteArmed = false;
+
+      const deleteBtn = document.getElementById('kd-delete');
+      deleteBtn.textContent = 'Remover do Kanban';
+      deleteBtn.hidden = isNew;
+
+      const heading = document.getElementById('kd-heading');
+      heading.textContent = isNew ? 'Nova candidatura' : 'Detalhes da candidatura';
+
+      const item = isNew ? { status: 'saved' } : currentApps[jobId];
+      document.getElementById('kd-title').value = item.title || '';
+      document.getElementById('kd-company').value = item.company || '';
+      document.getElementById('kd-status').value = item.status || 'saved';
+      document.getElementById('kd-deadline').value = item.deadline || '';
+      document.getElementById('kd-origin').value = item.origin || '';
+      document.getElementById('kd-referred-by').value = item.referred_by || '';
+      document.getElementById('kd-url').value = item.url || '';
+      document.getElementById('kd-note').value = item.note || '';
+      document.getElementById('kd-feedback').value = item.feedback || '';
+      syncDialogUrlLink();
+
+      const historyWrap = document.getElementById('kd-history-wrap');
+      const historyList = document.getElementById('kd-history');
+      historyList.textContent = '';
+      const history = !isNew && Array.isArray(item.history) ? item.history : [];
+      if (history.length > 0) {
+        [...history].reverse().forEach((entry) => {
+          const li = document.createElement('li');
+          const stage = document.createElement('strong');
+          stage.textContent = COLUMN_MAP[entry.status]?.label || entry.status || '';
+          const time = document.createElement('span');
+          time.className = 'muted';
+          time.textContent = entry.at ? ` · ${formatDateTime(entry.at)}` : '';
+          li.append(stage, time);
+          historyList.append(li);
+        });
+        historyWrap.hidden = false;
+      } else {
+        historyWrap.hidden = true;
+      }
+
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+      document.getElementById('kd-title').focus();
+    }
+
+    function closeCardDialog() {
+      const dialog = document.getElementById('kanban-card-dialog');
+      if (typeof dialog.close === 'function' && dialog.open) {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
     }
 
     function renderOriginSummary(apps) {
@@ -349,6 +770,60 @@
       table.append(thead, tbody);
       wrap.append(table);
     }
+
+    populateStaticSelects();
+
+    document.getElementById('btn-new-application').addEventListener('click', () => openCardDialog(null));
+    document.getElementById('btn-empty-new-app').addEventListener('click', () => openCardDialog(null));
+    document.getElementById('kd-cancel').addEventListener('click', closeCardDialog);
+    document.getElementById('kd-url').addEventListener('input', syncDialogUrlLink);
+    document.getElementById('k-q').addEventListener('input', renderBoard);
+    document.getElementById('k-origin').addEventListener('change', renderBoard);
+    document.getElementById('k-urgent-only').addEventListener('change', renderBoard);
+    document.getElementById('k-hide-closed').addEventListener('change', renderBoard);
+    document.getElementById('btn-k-clear').addEventListener('click', clearFilters);
+    document.getElementById('btn-k-clear-empty').addEventListener('click', clearFilters);
+
+    document.getElementById('kd-delete').addEventListener('click', async () => {
+      if (!editingJobId) return;
+      const deleteBtn = document.getElementById('kd-delete');
+      if (!deleteArmed) {
+        deleteArmed = true;
+        deleteBtn.textContent = 'Confirmar remoção';
+        return;
+      }
+      const ok = await deleteCard(editingJobId);
+      if (ok) closeCardDialog();
+    });
+
+    document.getElementById('kanban-card-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const title = document.getElementById('kd-title').value.trim();
+      if (!title) {
+        document.getElementById('kd-title').focus();
+        return;
+      }
+      const jobId = editingJobId || `manual_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const payload = {
+        status: document.getElementById('kd-status').value || 'saved',
+        title,
+        company: document.getElementById('kd-company').value.trim(),
+        url: document.getElementById('kd-url').value.trim(),
+        origin: document.getElementById('kd-origin').value || '',
+        referred_by: document.getElementById('kd-referred-by').value.trim(),
+        deadline: document.getElementById('kd-deadline').value || '',
+        note: document.getElementById('kd-note').value,
+        feedback: document.getElementById('kd-feedback').value,
+      };
+      const prevStatus = editingJobId && currentApps[editingJobId] ? currentApps[editingJobId].status : null;
+      const ok = await saveCard(
+        jobId,
+        payload,
+        editingJobId ? 'Candidatura atualizada.' : 'Candidatura adicionada ao Kanban.',
+        prevStatus && prevStatus !== payload.status ? { previousStatus: prevStatus } : undefined,
+      );
+      if (ok) closeCardDialog();
+    });
 
     loadBoard();
     loadFunnel();

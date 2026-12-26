@@ -610,21 +610,50 @@ def test_candidaturas_kanban_drag_drop_and_ptbr_funnel_labels(tmp_path: Path) ->
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
     for token in (
+        'id="kanban-kpis"',
+        'id="kanban-toolbar"',
+        'id="k-q"',
+        'id="k-origin"',
+        'id="k-urgent-only"',
+        'id="k-hide-closed"',
+        'id="btn-new-application"',
+        'id="kanban-card-dialog"',
+        'id="kd-history"',
+        'id="kanban-empty-notice"',
+        'id="kanban-no-match"',
+        "Origem / canal",
+        "Quem indicou / contato",
+        "origin-summary",
         "Data não verificada",
         "0 a 3 dias",
         "4 a 7 dias",
         "8 dias ou mais",
-        'id="kanban-empty-notice"',
         "Nenhuma candidatura salva ainda.",
         "is-dragging-card",
         "kanban-drop-hint",
         "card.draggable = true",
         "is-drop-target",
-        "Arraste os cartões entre colunas",
+        "Desfazer",
     ):
         assert token in html, token
-    assert "Solte um cartão aqui" not in html
-    assert "thead.innerHTML" not in html
+    assert "innerHTML" not in html
+
+    # Create, verify deletion, 404 on repeat, and CSRF guard on DELETE /api/applications/<job_id>.
+    created = client.put(
+        "/api/applications/kb_test_1",
+        json={"status": "saved", "title": "Dev Backend Jr", "company": "Acme"},
+    )
+    assert created.status_code == 200
+    assert "kb_test_1" in client.get("/api/applications").get_json()
+    assert (
+        client.delete("/api/applications/kb_test_1", headers={"Sec-Fetch-Site": "cross-site"}).status_code
+        == 403
+    )
+    deleted = client.delete("/api/applications/kb_test_1")
+    assert deleted.status_code == 200
+    assert deleted.get_json() == {"deleted": "kb_test_1"}
+    assert "kb_test_1" not in client.get("/api/applications").get_json()
+    assert client.delete("/api/applications/kb_test_1").status_code == 404
 
 
 def test_parse_cv_auto_pack_and_preference_overwrite_fields(tmp_path: Path) -> None:
