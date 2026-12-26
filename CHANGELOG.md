@@ -11,12 +11,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - O atualizador passa a conferir a assinatura do autor (minisign, Ed25519) além do código SHA-256 do GitHub, assim que a chave pública for incluída no app. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Enquanto a chave não estiver no app, nada muda. O passo a passo está em `SECURITY.md`, na seção *Release Signatures*.
 - Link **Ir para o conteúdo** no topo de todas as telas do app, para quem navega pelo teclado pular a barra de abas.
 - O site publica `/.well-known/security.txt` (RFC 9116), um `llms.txt` com o resumo do projeto para assistentes de IA, dimensões `og:image:width`/`og:image:height` e `lastmod` nas duas URLs do `sitemap.xml`, e, na página **Como o Fit é calculado**, autor, data de atualização visível e dados estruturados `TechArticle`.
-- Código de pareamento de uso único (válido por 5 minutos) em `/parear` e painel de status/aviso de acesso pelo celular em **Configurar > Sistema e coleta**, evitando expor a chave permanente na URL (`?k=`).
+- Código de pareamento de uso único (válido por 5 minutos) em `/parear` e painel de status/aviso de acesso pelo celular em **Configurar > Sistema e coleta**, evitando expor a chave permanente na URL (`?k=`). O terminal passa a indicar o pareamento em vez do link com a chave, o Docker também gera códigos, e o botão **Desconectar todos os aparelhos** troca a chave e tira o acesso de todos.
 - O site agora traz dados estruturados (JSON-LD do schema.org) com `SoftwareApplication` e `FAQPage`, cujas perguntas repetem exatamente as **Dúvidas comuns** visíveis na página, e as tags de cartão do X/Twitter (`summary_large_image`), para buscadores e assistentes de IA entenderem o que é o VagaXcore.
 
 ### Modificado
 
-- Outros aparelhos (celular no mesmo Wi-Fi ou pelo Tailscale) agora sempre precisam da chave de acesso. Ao ligar o modo rede local, o terminal cria a chave se faltar e mostra o link para abrir uma vez no celular. No Docker, o computador onde o container roda continua abrindo sem chave. Para voltar ao comportamento anterior numa rede só sua, use `require_key_on_lan: false`.
+- Outros aparelhos (celular no mesmo Wi-Fi ou pelo Tailscale) agora sempre precisam da chave de acesso. Ao ligar o modo rede local, o terminal cria a chave se faltar e explica como parear o celular. No Docker, o computador onde o container roda continua abrindo sem chave. Para voltar ao comportamento anterior numa rede só sua, use `require_key_on_lan: false`.
 - Quando outros aparelhos podem se conectar, o VagaXcore usa o servidor Waitress no lugar do servidor de desenvolvimento do Flask.
 - O título do site termina a animação em **Encontre**, o mesmo verbo do título da página, e o leitor de tela lê só o verbo dentro do título.
 - Fontes e telas do site ficam no cache do navegador, e o HTML continua sempre atualizado.
@@ -34,6 +34,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - A leitura de páginas de empresas conecta exatamente ao endereço IP que foi verificado, sem uma segunda consulta de DNS que permitiria *DNS rebinding*.
 - A leitura de PDFs para em 40 páginas e 200 mil caracteres, para um arquivo malicioso não travar o app.
 - Os iniciadores e o atualizador instalam exatamente o que está no `uv.lock` (`uv sync --frozen`), o fallback `pip` do `iniciar-windows.bat` (sem `uv`) usa `requirements-lock.txt` com hashes SHA-256 (`--require-hashes`), e o iniciador de macOS/Linux usa uma versão fixa do instalador do uv.
+- O pareamento guarda só o hash de cada código, apaga todos os códigos ativos depois de 20 tentativas erradas em 10 minutos (vindas de qualquer endereço) e passa pela mesma checagem de origem contra CSRF que o resto do app.
+- O fallback `pip` do `iniciar-windows.bat` instala também o hatchling com hashes (`requirements-build.txt`), sem o qual a instalação falhava, e o CI confere que o `requirements-lock.txt` continua igual ao `uv.lock`.
 - As GitHub Actions estão fixadas por SHA, os checkouts não guardam o token, a imagem Docker está fixada por digest, o Dependabot acompanha Actions, pacotes do `uv.lock` e Docker, e o CI roda o axe-core nas telas do app.
 
 ## [0.9.0] - 2026-12-25

@@ -214,10 +214,10 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
    ```bash
    uv run vxcore serve --host 0.0.0.0 --port 7433
    ```
-3. The terminal shows a link with the access key (`http://<IP>:7433/?k=<KEY>`). Open it once on your phone (same Wi-Fi). The phone then stays allowed for 90 days through an HMAC-signed `HttpOnly` cookie.
+3. On the computer, open **Configurar > Sistema e coleta** and generate a pairing code (valid for 5 minutes, single use). On your phone (same Wi-Fi), open `http://<COMPUTER-IP>:7433/parear` and type the code. The phone then stays allowed for 90 days through an HMAC-signed `HttpOnly` cookie. The **Desconectar todos os aparelhos** button on the same screen removes access from every device at once.
 4. If unreachable, check your firewall (`ufw` on Linux or Windows Firewall) for port `7433`. Press `Ctrl+C` when finished.
 
-> **Access key:** by default, other devices always need the key, because anyone on the same Wi-Fi could otherwise open your profile and applications. To change the key, run `uv run vxcore serve --new-key`. To turn the requirement off on a network only you use, set `require_key_on_lan: false` under `server:` in `data/config.yml`. When other devices can connect, VagaXcore serves them with [Waitress](https://docs.pylonsproject.org/projects/waitress/) instead of Flask's development server.
+> **Access key:** by default, other devices always need the key, because anyone on the same Wi-Fi could otherwise open your profile and applications. The key stays on the computer. If it has no browser to generate a code, `uv run vxcore serve --new-key` prints a link with the key. To turn the requirement off on a network only you use, set `require_key_on_lan: false` under `server:` in `data/config.yml`. When other devices can connect, VagaXcore serves them with [Waitress](https://docs.pylonsproject.org/projects/waitress/) instead of Flask's development server.
 
 ### Option 2: Tailscale Serve (recommended away from home, with HTTPS)
 
@@ -230,7 +230,7 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
    tailscale serve --bg 7433
    ```
 3. Add the printed hostname to `server.allowed_hosts` in `data/config.yml` (for example `allowed_hosts: ["your-machine.your-tailnet.ts.net"]`) and restart the server (unknown `Host` headers are rejected by default against DNS rebinding).
-4. With Tailscale active, open once on your phone the `https://<your-domain>/?k=<KEY>` link the terminal shows. To turn it off: `tailscale serve reset`.
+4. With Tailscale active, open `https://<your-domain>/parear` on your phone and type the code generated in **Configurar > Sistema e coleta**. To turn it off: `tailscale serve reset`.
 
 </details>
 

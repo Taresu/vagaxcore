@@ -70,10 +70,13 @@ def test_lan_mode_creates_the_key_and_prints_the_link(tmp_path: Path, capsys: py
     server_mod._announce_remote_access(data_dir, "0.0.0.0", 7433, {"allow_lan": True})  # noqa: S104
     key = (data_dir / ".access_key").read_text(encoding="utf-8").strip()
     assert key
-    assert f"http://<IP-DESTE-COMPUTADOR>:7433/?k={key}" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    # The long-lived key stays on disk; the terminal points to pairing instead.
+    assert "http://<IP-DESTE-COMPUTADOR>:7433/parear" in out
+    assert key not in out and "?k=" not in out
 
     server_mod._announce_remote_access(data_dir, "127.0.0.1", 7433, {"allowed_hosts": ["pc.tailnet.ts.net"]})
-    assert f"https://pc.tailnet.ts.net/?k={key}" in capsys.readouterr().out
+    assert "https://pc.tailnet.ts.net/parear" in capsys.readouterr().out
     assert (data_dir / ".access_key").read_text(encoding="utf-8").strip() == key
 
     server_mod._announce_remote_access(data_dir, "0.0.0.0", 7433, {"require_key_on_lan": False})  # noqa: S104
@@ -253,3 +256,87 @@ def test_one_time_pairing_code_and_access_status(tmp_path: Path) -> None:
         for _ in range(server_mod.KEY_RATE_LIMIT_MAX + 1)
     ]
     assert codes[-1] == 429
+
+
+def _pairing(tmp_path: Path):
+    app = create_app(_data_dir(tmp_path), allow_lan_ips=True)
+    return app, app.test_client()
+
+
+def test_pairing_codes_expire(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    app, desktop = _pairing(tmp_path)
+    clock = [1_000_000.0]
+    monkeypatch.setattr(server_mod.time, "time", lambda: clock[0])
+    code = desktop.post("/api/access/pair").get_json()["code"]
+    clock[0] += server_mod._PAIR_TTL_SECONDS + 1
+    late = app.test_client().post("/parear", data={"code": code}, headers=LAN_HOST, environ_base=LAN_PHONE)
+    assert late.status_code == 403
+
+
+def test_many_wrong_codes_from_anywhere_drop_the_active_codes(tmp_path: Path) -> None:
+    app, desktop = _pairing(tmp_path)
+    code = desktop.post("/api/access/pair").get_json()["code"]
+    # A local proxy passes Cf-Connecting-Ip through, so each guess can claim another address.
+    for i in range(server_mod._PAIR_GLOBAL_FAILURES):
+        spoofed = {"Host": "127.0.0.1:7433", "Cf-Connecting-Ip": f"203.0.113.{i}"}
+        assert app.test_client().post("/parear", data={"code": f"ZZZZ-{i:04d}"}, headers=spoofed).status_code == 403
+    after = app.test_client().post("/parear", data={"code": code}, headers=LAN_HOST, environ_base=LAN_PHONE)
+    assert after.status_code == 403
+
+
+def test_pairing_refuses_cross_site_posts_and_odd_json(tmp_path: Path) -> None:
+    app, desktop = _pairing(tmp_path)
+    code = desktop.post("/api/access/pair").get_json()["code"]
+    phone = app.test_client()
+    cross = {**LAN_HOST, "Sec-Fetch-Site": "cross-site"}
+    assert phone.post("/parear", data={"code": code}, headers=cross, environ_base=LAN_PHONE).status_code == 403
+    assert phone.post("/parear", json=["x"], headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 403
+    # The cross-site attempt did not use the code up.
+    assert phone.post("/parear", data={"code": code}, headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 302
+
+
+def test_disconnecting_all_devices_rotates_the_key(tmp_path: Path) -> None:
+    app, desktop = _pairing(tmp_path)
+    phone = app.test_client()
+    code = desktop.post("/api/access/pair").get_json()["code"]
+    assert phone.post("/parear", data={"code": code}, headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 302
+    assert phone.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 200
+    unused = desktop.post("/api/access/pair").get_json()["code"]
+
+    assert phone.post("/api/access/revoke", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 403
+    assert desktop.post("/api/access/revoke").status_code == 200
+    assert phone.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 401
+    assert app.test_client().post("/parear", data={"code": unused}, headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 403
+
+
+def test_the_container_host_can_generate_codes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(server_mod, "_container_gateway", lambda: "172.17.0.1")
+    client = create_app(_data_dir(tmp_path), allow_lan_ips=True).test_client()
+    gateway = {"headers": {"Host": "127.0.0.1:7433"}, "environ_base": {"REMOTE_ADDR": "172.17.0.1"}}
+    assert client.post("/api/access/pair", **gateway).status_code == 200
+    assert "btn-generate-pair-code" in client.get("/configurar", **gateway).get_data(as_text=True)
+    assert client.post("/api/access/pair", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 403
+
+
+def test_pip_lockfile_matches_uv_lock() -> None:
+    """iniciar-windows.bat installs requirements-lock.txt when uv is missing; it must follow uv.lock."""
+    import shutil
+    import subprocess
+
+    uv = shutil.which("uv")
+    if not uv:
+        pytest.skip("uv is not installed")
+    exported = subprocess.run(  # noqa: S603
+        [uv, "export", "--frozen", "--no-dev", "--no-emit-project", "--no-header"],
+        cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8", check=True,
+    ).stdout
+
+    def packages(text: str) -> list[str]:
+        return [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+
+    committed = (REPO_ROOT / "requirements-lock.txt").read_text(encoding="utf-8")
+    assert packages(committed) == packages(exported), (
+        "requirements-lock.txt is out of date: uv export --frozen --no-dev --no-emit-project --output-file requirements-lock.txt"
+    )
+    build = (REPO_ROOT / "requirements-build.txt").read_text(encoding="utf-8")
+    assert "hatchling==" in build and "editables==" in build and "--hash=sha256:" in build

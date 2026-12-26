@@ -54,6 +54,21 @@ jobs:
       - name: Run unit tests
         run: uv run pytest -v
 
+      # iniciar-windows.bat falls back to pip when uv is missing; this repeats its steps.
+      - name: Install without uv, as iniciar-windows.bat does (Windows)
+        if: runner.os == 'Windows' && matrix.python-version == '3.12'
+        shell: pwsh
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP "pip-only"
+          uv venv --seed --python 3.12 $venv
+          $py = Join-Path $venv "Scripts\python.exe"
+          & $py -m pip install --disable-pip-version-check --quiet --require-hashes -r requirements-lock.txt -r requirements-build.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -m pip install --disable-pip-version-check --quiet --no-deps --no-build-isolation -e .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -c "import vagaxcore.cli, vagaxcore.web.server"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
       - name: Test download page (Linux)
         if: runner.os == 'Linux'
         run: node --test cloudflare/worker.test.mjs

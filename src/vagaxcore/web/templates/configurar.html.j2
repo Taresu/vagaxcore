@@ -529,9 +529,10 @@
       </div>
       <p class="subtitle" id="remote-access-status">Verificando configuração de acesso...</p>
       <div class="alert-banner" id="remote-access-warning" hidden style="margin-top:12px"></div>
-      {% if is_local_desktop %}
+      {% if can_manage_access %}
       <div class="setup-actions" style="margin-bottom:0;margin-top:12px">
         <button type="button" class="btn" id="btn-generate-pair-code">Gerar código de pareamento (5 min)</button>
+        <button type="button" class="btn" id="btn-revoke-devices">Desconectar todos os aparelhos</button>
       </div>
       <div id="pair-code-box" hidden style="margin-top:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
         <p class="subtitle" style="margin:0 0 6px">Abra <code>/parear</code> no celular e digite este código (vale por 5 minutos, uso único, sem expor a chave permanente na URL):</p>
@@ -599,6 +600,7 @@
       }
     })();
     const IS_LOCAL_DESKTOP = {{ 'true' if is_local_desktop else 'false' }};
+    const CAN_MANAGE_ACCESS = {{ 'true' if can_manage_access else 'false' }};
     const IS_FIRST_RUN = {{ 'true' if first_run else 'false' }};
 
     function showToast(msg) {
@@ -1446,7 +1448,8 @@
       const pairBtn = document.getElementById('btn-generate-pair-code');
       const pairBox = document.getElementById('pair-code-box');
       const pairVal = document.getElementById('pair-code-value');
-      if (!statusEl || !IS_LOCAL_DESKTOP) return;
+      const revokeBtn = document.getElementById('btn-revoke-devices');
+      if (!statusEl || !CAN_MANAGE_ACCESS) return;
 
       async function loadAccessStatus() {
         try {
@@ -1502,6 +1505,26 @@
             showToast('Erro ao comunicar com o servidor local.');
           } finally {
             pairBtn.disabled = false;
+          }
+        });
+      }
+
+      if (revokeBtn) {
+        revokeBtn.addEventListener('click', async () => {
+          if (!window.confirm('Desconectar todos os celulares e outros aparelhos? Eles vão precisar de um código novo para voltar.')) return;
+          revokeBtn.disabled = true;
+          try {
+            const res = await fetch('/api/access/revoke', { method: 'POST' });
+            if (!res.ok) {
+              showToast('Não foi possível desconectar os aparelhos.');
+              return;
+            }
+            if (pairBox) pairBox.hidden = true;
+            showToast('Aparelhos desconectados. Gere um código novo para liberar um aparelho.');
+          } catch (_err) {
+            showToast('Erro ao comunicar com o servidor local.');
+          } finally {
+            revokeBtn.disabled = false;
           }
         });
       }
