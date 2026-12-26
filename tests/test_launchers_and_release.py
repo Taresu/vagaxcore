@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import plistlib
+import re
 import subprocess
 import sys
 import zipfile
@@ -199,7 +200,7 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
         assert "SignPath Foundation" in doc, rel
 
     workflow = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    assert "signpath/github-action-submit-signing-request@v3" in workflow
+    assert re.search(r"signpath/github-action-submit-signing-request@[0-9a-f]{40} # v3", workflow)
     assert "VagaXcore-Setup.exe" in workflow
     assert '--repo "$GITHUB_REPOSITORY"' in workflow
 
