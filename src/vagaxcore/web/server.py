@@ -1196,8 +1196,8 @@ def create_app(
                     resolved_pack = inspected["pack"]
                 else:
                     inspected = inspect_cv_file(safe_path, pack)
-        except ValueError as exc:
-            message = str(exc).strip() or (
+        except ValueError:
+            message = (
                 "Não foi possível extrair texto deste currículo. "
                 "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
                 "envie uma cópia com texto selecionável, .docx, .txt ou .md."
