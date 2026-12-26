@@ -153,6 +153,29 @@ def _append_jsonl(path: Path, entry: dict[str, Any]) -> None:
         atomic_write_text(path, existing + line)
 
 
+def _container_gateway() -> str:
+    """IPv4 default gateway inside a Docker or Podman container, or "" elsewhere.
+
+    With a published port (``-p 127.0.0.1:7433:7433``), requests from the host computer reach the
+    container from this address, so the person at that computer is not asked for the access key.
+    Devices on the network keep their own address and still need it.
+    """
+    if not (Path("/.dockerenv").exists() or Path("/run/.containerenv").exists()):
+        return ""
+    try:
+        lines = Path("/proc/net/route").read_text(encoding="utf-8").splitlines()[1:]
+    except OSError:
+        return ""
+    for line in lines:
+        fields = line.split()
+        if len(fields) > 2 and fields[1] == "00000000":
+            try:
+                return str(ipaddress.IPv4Address(int(fields[2], 16).to_bytes(4, "little")))
+            except ValueError:
+                return ""
+    return ""
+
+
 def _new_access_key(key_path: Path) -> str:
     key = secrets.token_urlsafe(24)
     key_path.parent.mkdir(parents=True, exist_ok=True)
@@ -498,6 +521,13 @@ def create_app(
     def _is_local_desktop() -> bool:
         return _is_loopback_peer() and not any(request.headers.get(h) for h in _PROXY_HEADERS)
 
+    container_gateway = _container_gateway()
+
+    def _is_container_host() -> bool:
+        return bool(container_gateway) and (request.remote_addr or "") == container_gateway and not any(
+            request.headers.get(h) for h in _PROXY_HEADERS
+        )
+
     def _client_ip() -> str:
         if _is_loopback_peer():
             cf = (request.headers.get("Cf-Connecting-Ip") or "").strip()
@@ -596,7 +626,7 @@ def create_app(
         # Another device on the same Wi-Fi could read the profile and the applications, so the key is
         # needed for anything but this computer unless the user turns it off (require_key_on_lan: false).
         require_key = bool(scfg.get("require_key_on_lan", True))
-        needs_key = not _is_local_desktop() and (_is_public_request() or require_key)
+        needs_key = not (_is_local_desktop() or _is_container_host()) and (_is_public_request() or require_key)
         if not needs_key:
             return None
 

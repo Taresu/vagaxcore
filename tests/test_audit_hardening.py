@@ -54,6 +54,17 @@ def test_the_key_on_the_wifi_can_still_be_turned_off(tmp_path: Path) -> None:
     assert client.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 200
 
 
+def test_in_a_container_the_host_computer_needs_no_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(server_mod, "_container_gateway", lambda: "172.17.0.1")
+    client = create_app(_data_dir(tmp_path), allow_lan_ips=True).test_client()
+    host = {"Host": "127.0.0.1:17440"}
+    assert client.get("/api/jobs", headers=host, environ_base={"REMOTE_ADDR": "172.17.0.1"}).status_code == 200
+    # Someone on the network, or anything behind a proxy, still needs the key.
+    assert client.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 503
+    proxied = {**host, "X-Forwarded-For": "192.168.1.20"}
+    assert client.get("/api/jobs", headers=proxied, environ_base={"REMOTE_ADDR": "172.17.0.1"}).status_code == 503
+
+
 def test_lan_mode_creates_the_key_and_prints_the_link(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     data_dir = _data_dir(tmp_path)
     server_mod._announce_remote_access(data_dir, "0.0.0.0", 7433, {"allow_lan": True})  # noqa: S104
@@ -103,9 +114,9 @@ def test_every_page_runs_scripts_only_with_its_nonce(tmp_path: Path) -> None:
         nonce = re.search(r"'nonce-([\w-]+)'", policy).group(1)  # type: ignore[union-attr]
         nonces.add(nonce)
         page = response.get_data(as_text=True)
-        for tag in re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>", page):
+        for tag in re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>", page, re.IGNORECASE):
             assert f'nonce="{nonce}"' in tag, (route, tag)
-        assert not re.search(r"<[^>]+\son[a-z]+=", page), route
+        assert not re.search(r"<[^>]+\son[a-z]+=", page, re.IGNORECASE), route
         assert '<a class="skip-link" href="#conteudo">' in page and 'id="conteudo"' in page, route
     assert len(nonces) == 5
 
