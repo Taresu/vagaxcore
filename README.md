@@ -214,10 +214,10 @@ Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computado
    ```bash
    uv run vxcore serve --host 0.0.0.0 --port 7433
    ```
-3. No celular (mesmo Wi-Fi), abra `http://<IP-DO-COMPUTADOR>:7433`.
+3. O terminal mostra um link com a chave de acesso (`http://<IP>:7433/?k=<CHAVE>`). Abra esse link uma vez no celular (mesmo Wi-Fi). Depois, o celular fica liberado por 90 dias com um cookie `HttpOnly` assinado via HMAC.
 4. Se não conectar, confira o firewall (`ufw` no Linux ou Firewall do Windows) para a porta `7433`. Ao terminar, pare com `Ctrl+C`.
 
-> **Wi-Fi compartilhado:** gere uma chave com `uv run vxcore serve --new-key`, adicione `require_key_on_lan: true` em `server:` no `data/config.yml` e abra `http://<IP>:7433/?k=<CHAVE>` uma vez no celular (cookie `HttpOnly` assinado via HMAC por 90 dias).
+> **Chave de acesso:** por padrão, outros aparelhos sempre precisam da chave, porque qualquer pessoa no mesmo Wi-Fi poderia abrir seu perfil e suas candidaturas. Para trocar a chave, rode `uv run vxcore serve --new-key`. Para desligar a exigência em uma rede só sua, adicione `require_key_on_lan: false` em `server:` no `data/config.yml`. Para sair da rede local, o VagaXcore usa o servidor [Waitress](https://docs.pylonsproject.org/projects/waitress/) em vez do servidor de desenvolvimento do Flask.
 
 ### Opção 2: Tailscale Serve (recomendado fora de casa, com HTTPS)
 
@@ -230,14 +230,14 @@ Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computado
    tailscale serve --bg 7433
    ```
 3. Adicione o domínio exibido em `server.allowed_hosts` no `data/config.yml` (ex.: `allowed_hosts: ["sua-maquina.sua-tailnet.ts.net"]`) e reinicie o servidor (hosts desconhecidos são bloqueados por padrão contra *DNS rebinding*).
-4. Abra a URL HTTPS exibida no celular com o Tailscale ativo. Para desativar: `tailscale serve reset`.
+4. Abra uma vez no celular, com o Tailscale ativo, o link `https://<seu-dominio>/?k=<CHAVE>` que o terminal mostra. Para desativar: `tailscale serve reset`.
 
 </details>
 
 <details>
 <summary><strong>Como atualizar para uma nova versão</strong></summary>
 
-A partir da **v0.4.0**, o próprio VagaXcore se atualiza. Antes de trocar qualquer arquivo, ele confere o arquivo baixado pelo código SHA-256 que o GitHub informa (se for diferente, nada muda; em instalações com Git, quem confere é o próprio Git), copia seus dados para `data/backups` e, se a versão nova não iniciar, volta para a anterior.
+A partir da **v0.4.0**, o próprio VagaXcore se atualiza. Antes de trocar qualquer arquivo, ele confere o arquivo baixado pelo código SHA-256 que o GitHub informa e, nas versões que trazem a chave pública do autor, pela assinatura minisign feita fora do GitHub (se algo não conferir, nada muda; em instalações com Git, quem confere é o próprio Git), copia seus dados para `data/backups` e, se a versão nova não iniciar, volta para a anterior.
 
 | Como você instalou | Como atualizar |
 | --- | --- |
@@ -425,7 +425,7 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 <summary><strong>Ver as proteções em detalhe</strong></summary>
 
 - **Local por padrão:** escuta apenas em `127.0.0.1:7433` (zero exposição na rede).
-- **Cabeçalhos endurecidos:** `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `CSP: frame-ancestors 'self'` e `Cache-Control: no-store` nas rotas `/api/`.
+- **Cabeçalhos endurecidos:** `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, CSP que só executa os scripts do próprio app (`script-src 'self'` com *nonce* por resposta) e `Cache-Control: no-store` nas rotas `/api/`.
 - **Higienização de anúncios (`posting_guard`):** remove HTML oculto, comentários, caracteres Unicode invisíveis de ofuscação e diretivas explícitas de *prompt injection* antes da pontuação e exibição.
 - **Proteção XSS, upload e SSRF:** links restritos a `http://`/`https://`, escape HTML antes do destaque de termos, upload de currículo mapeado para nomes fixos em diretório temporário (5 MB máx.) e resolução opcional `--resolve-employer` bloqueando hosts e faixas de IP internos/reservados.
 - **Acesso remoto privado e CSRF:** suporte a [Tailscale Serve](https://tailscale.com/kb/1312/serve) com cookie HMAC, limite de tentativas e checagem de `Origin` / `Sec-Fetch-Site`.
