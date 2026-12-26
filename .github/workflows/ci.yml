@@ -28,18 +28,22 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
       - name: Set up Python
         run: uv python install ${{ matrix.python-version }}
 
+      # --locked fails when uv.lock does not match pyproject.toml, because the launchers install
+      # uv.lock as it is (--frozen).
       - name: Sync dependencies (dev)
-        run: uv sync --extra dev
+        run: uv sync --extra dev --locked
 
       - name: Lint with ruff
         run: uv run ruff check src tests
@@ -49,6 +53,21 @@ jobs:
 
       - name: Run unit tests
         run: uv run pytest -v
+
+      # iniciar-windows.bat falls back to pip when uv is missing; this repeats its steps.
+      - name: Install without uv, as iniciar-windows.bat does (Windows)
+        if: runner.os == 'Windows' && matrix.python-version == '3.12'
+        shell: pwsh
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP "pip-only"
+          uv venv --seed --python 3.12 $venv
+          $py = Join-Path $venv "Scripts\python.exe"
+          & $py -m pip install --disable-pip-version-check --quiet --require-hashes -r requirements-lock.txt -r requirements-build.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -m pip install --disable-pip-version-check --quiet --no-deps --no-build-isolation -e .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -c "import vagaxcore.cli, vagaxcore.web.server"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Test download page (Linux)
         if: runner.os == 'Linux'
@@ -83,7 +102,9 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Validate Compose and build image
         run: |
@@ -113,8 +134,9 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Anti-leak and repository hygiene check
@@ -130,12 +152,12 @@ jobs:
           fi
 
       - name: Secret scan with Gitleaks
-        uses: gitleaks/gitleaks-action@v3
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 

@@ -16,7 +16,7 @@
   {% macro req_icon() -%}<span class="req-star" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 1.5v9M2.1 3.75l7.8 4.5M9.9 3.75l-7.8 4.5"/></svg></span>{%- endmacro %}
   {% macro rec_icon() -%}<span class="rec-star" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 1.4l1.4 2.9 3.2.45-2.3 2.25.55 3.15L6 8.65 3.15 10.15l.55-3.15L1.4 4.75l3.2-.45z"/></svg></span>{%- endmacro %}
   {% macro chevron_icon() -%}<svg class="details-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>{%- endmacro %}
-  <main class="container">
+  <main id="conteudo" tabindex="-1" class="container">
     <header class="page-header">
       <div>
         <h1>{% if first_run %}Configuração inicial{% else %}Preferências locais{% endif %}</h1>
@@ -522,6 +522,27 @@
       <pre id="schedule-preview" class="schedule-preview" hidden></pre>
     </section>
 
+    <section class="card" id="remote-access-section" aria-label="Acesso pelo celular e rede local">
+      <div class="section-head">
+        <h2 style="margin:0">Acesso pelo celular e rede local</h2>
+        <span class="badge" id="remote-access-badge">Local</span>
+      </div>
+      <p class="subtitle" id="remote-access-status">Verificando configuração de acesso...</p>
+      <div class="alert-banner" id="remote-access-warning" hidden style="margin-top:12px"></div>
+      {% if can_manage_access %}
+      <div class="setup-actions" style="margin-bottom:0;margin-top:12px">
+        <button type="button" class="btn" id="btn-generate-pair-code">Gerar código de pareamento (5 min)</button>
+        <button type="button" class="btn" id="btn-revoke-devices">Desconectar todos os aparelhos</button>
+      </div>
+      <div id="pair-code-box" hidden style="margin-top:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
+        <p class="subtitle" style="margin:0 0 6px">Abra <code>/parear</code> no celular e digite este código (vale por 5 minutos, uso único, sem expor a chave permanente na URL):</p>
+        <p style="margin:0"><code id="pair-code-value" style="font-size:1.35rem;font-weight:700;letter-spacing:0.14em"></code></p>
+      </div>
+      {% else %}
+      <p class="subtitle" style="margin-top:10px">Por segurança, códigos de pareamento só podem ser gerados no computador local.</p>
+      {% endif %}
+    </section>
+
     <section class="card" id="system-info-section" aria-label="Funcionamento local e arquivos">
       <h2 style="margin-top:0">Funcionamento local e arquivos</h2>
       <p class="subtitle">O VagaXcore roda localmente no seu computador em <code>http://127.0.0.1:7433</code>. Ao fechar a janela do terminal ou do iniciador, o servidor é encerrado e não continua rodando em segundo plano.</p>
@@ -570,7 +591,7 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script id="packs-meta" type="application/json">{{ packs_meta | tojson }}</script>
-  <script>
+  <script nonce="{{ csp_nonce }}">
     const PACKS_META = (() => {
       try {
         return JSON.parse(document.getElementById('packs-meta')?.textContent || '{}');
@@ -579,6 +600,7 @@
       }
     })();
     const IS_LOCAL_DESKTOP = {{ 'true' if is_local_desktop else 'false' }};
+    const CAN_MANAGE_ACCESS = {{ 'true' if can_manage_access else 'false' }};
     const IS_FIRST_RUN = {{ 'true' if first_run else 'false' }};
 
     function showToast(msg) {
@@ -1417,6 +1439,97 @@
           }
         });
       }
+    })();
+
+    (function wireRemoteAccess() {
+      const statusEl = document.getElementById('remote-access-status');
+      const badgeEl = document.getElementById('remote-access-badge');
+      const warnEl = document.getElementById('remote-access-warning');
+      const pairBtn = document.getElementById('btn-generate-pair-code');
+      const pairBox = document.getElementById('pair-code-box');
+      const pairVal = document.getElementById('pair-code-value');
+      const revokeBtn = document.getElementById('btn-revoke-devices');
+      if (!statusEl || !CAN_MANAGE_ACCESS) return;
+
+      async function loadAccessStatus() {
+        try {
+          const res = await fetch('/api/access/status');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.remote_enabled && !data.require_key_on_lan) {
+            if (badgeEl) {
+              badgeEl.textContent = 'Sem chave';
+              badgeEl.classList.remove('badge-good');
+              badgeEl.classList.add('badge-warn');
+            }
+            statusEl.textContent = 'Outros aparelhos na rede podem acessar o VagaXcore sem autenticação.';
+            if (warnEl) {
+              warnEl.hidden = false;
+              warnEl.textContent = 'Atenção: require_key_on_lan está desligado. Qualquer aparelho na mesma rede consegue ler suas vagas e candidaturas. Remova essa opção do config.yml para voltar a exigir chave ou código de pareamento.';
+            }
+          } else if (data.remote_enabled) {
+            if (badgeEl) {
+              badgeEl.textContent = 'Protegido';
+              badgeEl.classList.remove('badge-warn');
+              badgeEl.classList.add('badge-good');
+            }
+            const where = (data.allowed_hosts && data.allowed_hosts.length)
+              ? data.allowed_hosts.join(', ')
+              : 'rede local';
+            statusEl.textContent = `Acesso remoto ativo (${where}) protegido por chave ou código de pareamento em /parear.`;
+            if (warnEl) warnEl.hidden = true;
+          } else {
+            if (badgeEl) badgeEl.textContent = 'Só local';
+            statusEl.textContent = 'Acesso restrito a este computador (127.0.0.1). Se ativar o acesso pelo celular, use um código de pareamento temporário em /parear.';
+            if (warnEl) warnEl.hidden = true;
+          }
+        } catch (_err) {
+          statusEl.textContent = 'Não foi possível verificar o status de acesso remoto.';
+        }
+      }
+
+      if (pairBtn) {
+        pairBtn.addEventListener('click', async () => {
+          pairBtn.disabled = true;
+          try {
+            const res = await fetch('/api/access/pair', { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok) {
+              showToast(data.error || 'Não foi possível gerar o código.');
+              return;
+            }
+            if (pairVal) pairVal.textContent = data.code || '';
+            if (pairBox) pairBox.hidden = false;
+            showToast('Código gerado (válido por 5 minutos).');
+          } catch (_err) {
+            showToast('Erro ao comunicar com o servidor local.');
+          } finally {
+            pairBtn.disabled = false;
+          }
+        });
+      }
+
+      if (revokeBtn) {
+        revokeBtn.addEventListener('click', async () => {
+          if (!window.confirm('Desconectar todos os celulares e outros aparelhos? Eles vão precisar de um código novo para voltar.')) return;
+          revokeBtn.disabled = true;
+          try {
+            const res = await fetch('/api/access/revoke', { method: 'POST' });
+            if (!res.ok) {
+              showToast('Não foi possível desconectar os aparelhos.');
+              return;
+            }
+            if (pairBox) pairBox.hidden = true;
+            showToast('Aparelhos desconectados. Gere um código novo para liberar um aparelho.');
+          } catch (_err) {
+            showToast('Erro ao comunicar com o servidor local.');
+          } finally {
+            revokeBtn.disabled = false;
+          }
+        });
+      }
+
+      loadAccessStatus();
     })();
   </script>
 </body>

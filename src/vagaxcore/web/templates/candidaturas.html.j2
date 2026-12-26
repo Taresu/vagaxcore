@@ -13,7 +13,7 @@
 </head>
 <body>
   {% include '_nav.html.j2' %}
-  <main class="container container-wide">
+  <main id="conteudo" tabindex="-1" class="container container-wide">
     <header class="page-header">
       <div>
         <h1>Candidaturas: Kanban local</h1>
@@ -87,7 +87,7 @@
       </div>
     </div>
 
-    <section class="kanban" id="kanban" aria-label="Quadro Kanban de candidaturas"></section>
+    <section class="kanban" id="kanban" aria-label="Quadro Kanban de candidaturas" tabindex="0"></section>
 
     <details class="card kanban-analytics" style="margin-top:20px" open aria-label="Calibração empírica do funil e origens">
       <summary>
@@ -164,7 +164,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/static/deadline.js"></script>
-  <script>
+  <script nonce="{{ csp_nonce }}">
     const COLUMNS = [
       { key: 'saved', label: 'Salvas', next: 'shortlisted', nextLabel: 'Priorizar', closed: false },
       { key: 'shortlisted', label: 'Prioridade', next: 'applied', nextLabel: 'Candidatar', closed: false },

@@ -13,7 +13,7 @@ This document defines the versioned schemas (`schema_version: 1`) and official P
 - `target_roles` (`list[str]`): target titles scored in the Area/Track dimension.
 - `search` (`dict`): `max_days`, `min_score`, `exclude_senior`, `exclude_management`, `exclude_internships`, `only_internships`, `preferred_modalities`, `preferred_contracts`, `strict_preferences` (default `false`), `enrich_details` (default `true`), `max_detail_fetch` (default `120`), `group_multicity` (default `true`), `location_priority`.
 - `sources` (`dict`): per-source toggles and options.
-- `server` (`dict`): `host`, `port`, `allow_lan`, `internal_only`, `allowed_hosts`, `require_key_on_lan`.
+- `server` (`dict`): `host`, `port`, `allow_lan`, `internal_only`, `allowed_hosts`, `require_key_on_lan` (default `true`: other devices need the access key).
 
 ### `data/output/jobs.json` & `data/output/search_status.json` (`schema_version: 1`)
 

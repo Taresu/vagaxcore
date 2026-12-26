@@ -772,12 +772,12 @@ def test_vagas_deep_link_focus_and_short_description_notice(tmp_path: Path) -> N
         "job-item-focused",
         "Ver descrição completa",
         "Ler no site (LinkedIn) ↗",
-        'onclick="toggleDesc(2)"',
+        'data-click="toggleDesc" data-arg="2"',
         'id="desc-2"',
         "Descrição completa disponível apenas no site",
     ):
         assert token in html, token
-    assert 'onclick="toggleDesc(1)"' not in html
+    assert 'data-click="toggleDesc" data-arg="1"' not in html
     assert 'id="desc-1"' not in html
 
 

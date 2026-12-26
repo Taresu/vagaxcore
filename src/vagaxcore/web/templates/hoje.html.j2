@@ -13,7 +13,7 @@
 </head>
 <body>
   {% include '_nav.html.j2' %}
-  <main class="container">
+  <main id="conteudo" tabindex="-1" class="container">
     <header class="page-header">
       <div>
         <h1>Hoje: prioridades de triagem</h1>
@@ -141,10 +141,10 @@
           <p class="job-summary">{{ job.summary }}</p>
           {% endif %}
           <div class="job-actions">
-            <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="saved" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Salvar</button>
-            <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="shortlisted" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Priorizar</button>
-            <button type="button" class="btn btn-sm btn-primary" data-job-id="{{ job.id or '' }}" data-status="applied" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Marcar candidatada</button>
-            <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="archived" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Arquivar</button>
+            <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="saved" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" data-click="setAppStatusFromBtn">Salvar</button>
+            <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="shortlisted" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" data-click="setAppStatusFromBtn">Priorizar</button>
+            <button type="button" class="btn btn-sm btn-primary" data-job-id="{{ job.id or '' }}" data-status="applied" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" data-click="setAppStatusFromBtn">Marcar candidatada</button>
+            <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="archived" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" data-click="setAppStatusFromBtn">Arquivar</button>
             <a class="btn btn-sm" href="/vagas#job-{{ job.id }}">Nota detalhada</a>
           </div>
         </article>
@@ -171,7 +171,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/static/job_priority.js"></script>
   <script src="/static/deadline.js"></script>
-  <script>
+  <script nonce="{{ csp_nonce }}">
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;

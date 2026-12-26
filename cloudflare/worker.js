@@ -20,9 +20,31 @@ export const SECURITY_HEADERS = Object.freeze({
   'X-Frame-Options': 'DENY',
 });
 
-function secured(response) {
+// RFC 9116. Renew Expires before it passes (at most a year ahead).
+export const SECURITY_TXT = [
+  'Contact: https://github.com/Taresu/vagaxcore/security/advisories/new',
+  'Expires: 2027-12-26T00:00:00.000Z',
+  'Preferred-Languages: pt-BR, en',
+  'Canonical: https://vagaxcore.thales-salata.dev/.well-known/security.txt',
+  'Policy: https://github.com/Taresu/vagaxcore/blob/main/SECURITY.md',
+  '',
+].join('\n');
+
+// Static assets default to "public, max-age=0, must-revalidate", and with run_worker_first a
+// _headers file does not apply, so repeat visits would revalidate every font and screenshot.
+// HTML, CSS and JS keep that default, so a new version of the page shows up at once.
+export function cacheControl(pathname) {
+  if (pathname.startsWith('/fonts/')) return 'public, max-age=31536000, immutable';
+  if (pathname.startsWith('/telas/') || pathname === '/hoje.png' || pathname === '/favicon.svg') {
+    return 'public, max-age=259200';
+  }
+  return null;
+}
+
+function secured(response, cache = null) {
   const copy = new Response(response.body, response);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) copy.headers.set(name, value);
+  if (cache && response.ok) copy.headers.set('Cache-Control', cache);
   return copy;
 }
 
@@ -31,6 +53,11 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return secured(new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }));
     }
-    return secured(await env.ASSETS.fetch(request));
+    const { pathname } = new URL(request.url);
+    if (pathname === '/.well-known/security.txt') {
+      const body = request.method === 'HEAD' ? null : SECURITY_TXT;
+      return secured(new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } }), 'public, max-age=86400');
+    }
+    return secured(await env.ASSETS.fetch(request), cacheControl(pathname));
   },
 };

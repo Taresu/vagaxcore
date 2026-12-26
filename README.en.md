@@ -214,10 +214,10 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
    ```bash
    uv run vxcore serve --host 0.0.0.0 --port 7433
    ```
-3. On your phone (same Wi-Fi), open `http://<COMPUTER-IP>:7433`.
+3. On the computer, open **Configurar > Sistema e coleta** and generate a pairing code (valid for 5 minutes, single use). On your phone (same Wi-Fi), open `http://<COMPUTER-IP>:7433/parear` and type the code. The phone then stays allowed for 90 days through an HMAC-signed `HttpOnly` cookie. The **Desconectar todos os aparelhos** button on the same screen removes access from every device at once.
 4. If unreachable, check your firewall (`ufw` on Linux or Windows Firewall) for port `7433`. Press `Ctrl+C` when finished.
 
-> **Shared Wi-Fi:** generate a key with `uv run vxcore serve --new-key`, set `require_key_on_lan: true` under `server:` in `data/config.yml`, and open `http://<IP>:7433/?k=<KEY>` once on your phone (HMAC-signed `HttpOnly` cookie valid for 90 days).
+> **Access key:** by default, other devices always need the key, because anyone on the same Wi-Fi could otherwise open your profile and applications. The key stays on the computer. If it has no browser to generate a code, `uv run vxcore serve --new-key` prints a link with the key. To turn the requirement off on a network only you use, set `require_key_on_lan: false` under `server:` in `data/config.yml`. When other devices can connect, VagaXcore serves them with [Waitress](https://docs.pylonsproject.org/projects/waitress/) instead of Flask's development server.
 
 ### Option 2: Tailscale Serve (recommended away from home, with HTTPS)
 
@@ -230,14 +230,14 @@ By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). T
    tailscale serve --bg 7433
    ```
 3. Add the printed hostname to `server.allowed_hosts` in `data/config.yml` (for example `allowed_hosts: ["your-machine.your-tailnet.ts.net"]`) and restart the server (unknown `Host` headers are rejected by default against DNS rebinding).
-4. Open the private HTTPS URL on your phone with Tailscale active. To turn it off: `tailscale serve reset`.
+4. With Tailscale active, open `https://<your-domain>/parear` on your phone and type the code generated in **Configurar > Sistema e coleta**. To turn it off: `tailscale serve reset`.
 
 </details>
 
 <details>
 <summary><strong>How to update to a new release</strong></summary>
 
-From **v0.4.0** on, VagaXcore updates itself. Before replacing any file it checks the downloaded file against the SHA-256 that GitHub reports (if they differ, nothing changes; in Git installs, Git itself does the checking), copies your data to `data/backups` and, if the new version does not start, goes back to the previous one.
+From **v0.4.0** on, VagaXcore updates itself. Before replacing any file it checks the downloaded file against the SHA-256 that GitHub reports and, in versions that ship the author's public key, against a minisign signature made outside GitHub (if anything does not match, nothing changes; in Git installs, Git itself does the checking), copies your data to `data/backups` and, if the new version does not start, goes back to the previous one.
 
 | How you installed | How to update |
 | --- | --- |
@@ -425,7 +425,7 @@ VagaXcore runs completely standalone from the terminal and browser. When opened 
 <summary><strong>Show the protections in detail</strong></summary>
 
 - **Local-only by default:** binds strictly to `127.0.0.1:7433` (zero network exposure).
-- **Hardened headers:** `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `CSP: frame-ancestors 'self'`, and `Cache-Control: no-store` on `/api/` routes.
+- **Hardened headers:** `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, a CSP that runs only the app's own scripts (`script-src 'self'` with a per-response nonce), and `Cache-Control: no-store` on `/api/` routes.
 - **Posting sanitization (`posting_guard`):** strips hidden HTML, comments, invisible obfuscation Unicode characters, and explicit prompt-injection directives before scoring and rendering.
 - **XSS, upload, and SSRF protection:** URLs restricted to `http://`/`https://`, HTML-escaped descriptions before highlighting, resume uploads mapped to fixed temporary filenames (5 MB limit), and optional `--resolve-employer` blocking internal/reserved hosts and IPs.
 - **Private remote access & CSRF:** supports [Tailscale Serve](https://tailscale.com/kb/1312/serve) with HMAC-signed cookies, rate limiting, and `Origin` / `Sec-Fetch-Site` checks.

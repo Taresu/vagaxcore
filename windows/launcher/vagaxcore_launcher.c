@@ -379,6 +379,7 @@ int wmain(int argc, wchar_t **argv) {
         if (!append_quoted_arg(sync_cmd, VX_MAX_CMD_BUF, uv_path) ||
             !append_quoted_arg(sync_cmd, VX_MAX_CMD_BUF, L"sync") ||
             !append_quoted_arg(sync_cmd, VX_MAX_CMD_BUF, L"--inexact") ||
+            !append_quoted_arg(sync_cmd, VX_MAX_CMD_BUF, L"--frozen") ||
             !append_quoted_arg(sync_cmd, VX_MAX_CMD_BUF, L"--project") ||
             !append_quoted_arg(sync_cmd, VX_MAX_CMD_BUF, project_dir)) {
             fwprintf(stderr, L"Erro: comando de sincronizacao excedeu o limite.\n");

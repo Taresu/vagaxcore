@@ -57,13 +57,20 @@ if not defined UV_CMD if not defined SYS_PY (
 
 echo [1/2] Preparando o ambiente local...
 if defined UV_CMD (
-    "%UV_CMD%" sync --inexact --project "%PROJECT_DIR%"
+    "%UV_CMD%" sync --inexact --frozen --project "%PROJECT_DIR%"
 ) else (
     if not exist "%PROJECT_DIR%\.venv\Scripts\python.exe" (
         "%SYS_PY%" %SYS_PY_ARGS% -m venv "%PROJECT_DIR%\.venv"
     )
     if not errorlevel 1 (
-        "%PROJECT_DIR%\.venv\Scripts\python.exe" -m pip install --disable-pip-version-check --quiet -e "%PROJECT_DIR%"
+        if exist "%PROJECT_DIR%\requirements-lock.txt" (
+            "%PROJECT_DIR%\.venv\Scripts\python.exe" -m pip install --disable-pip-version-check --quiet --require-hashes -r "%PROJECT_DIR%\requirements-lock.txt" -r "%PROJECT_DIR%\requirements-build.txt"
+            if not errorlevel 1 (
+                "%PROJECT_DIR%\.venv\Scripts\python.exe" -m pip install --disable-pip-version-check --quiet --no-deps --no-build-isolation -e "%PROJECT_DIR%"
+            )
+        ) else (
+            "%PROJECT_DIR%\.venv\Scripts\python.exe" -m pip install --disable-pip-version-check --quiet -e "%PROJECT_DIR%"
+        )
     )
 )
 if errorlevel 1 (

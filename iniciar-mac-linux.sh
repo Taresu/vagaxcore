@@ -26,7 +26,8 @@ fi
 
 if [ -z "$UV_CMD" ]; then
   echo "[1/3] Instalando o uv (gerenciador rapido de Python)..."
-  curl -LsSf https://astral.sh/uv/install.sh | sh
+  # A fixed version, so a change to the latest installer never reaches this script unseen.
+  curl -LsSf https://astral.sh/uv/0.14.0/install.sh | sh
   if [ -x "$HOME/.local/bin/uv" ]; then
     UV_CMD="$HOME/.local/bin/uv"
   elif command -v uv >/dev/null 2>&1; then
@@ -42,7 +43,8 @@ fi
 
 echo "[2/3] Preparando o ambiente local..."
 # --inexact keeps optional extras that were installed by hand.
-"$UV_CMD" sync --inexact --project "$PROJECT_DIR"
+# --frozen installs exactly what uv.lock lists and never rewrites it.
+"$UV_CMD" sync --inexact --frozen --project "$PROJECT_DIR"
 
 echo "[3/3] Abrindo o VagaXcore. O navegador abre quando ele estiver pronto."
 echo "Mantenha esta janela aberta enquanto usar o navegador. Para encerrar: Ctrl+C."

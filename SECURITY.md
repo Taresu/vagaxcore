@@ -23,7 +23,8 @@ We aim to acknowledge reports within **5 business days** and coordinate a fix be
 ## Security Model
 
 - VagaXcore runs locally by default (`127.0.0.1:7433`) with strict default `Host`-header validation (`localhost`, `127.0.0.1`, `::1`) to defend against DNS rebinding, no central server, no telemetry, and no mandatory external logins.
-- Remote/mobile access over a private network (such as Tailscale Serve) is opt-in and protected by HMAC session cookies, rate limiting, `Origin`/`Sec-Fetch-Site` CSRF checks, and hardened response headers.
+- Remote/mobile access (same Wi-Fi or a private network such as Tailscale Serve) is opt-in. By default every device other than the computer itself needs the access key (`server.require_key_on_lan`, default `true`), then gets an HMAC session cookie, with rate limiting, `Origin`/`Sec-Fetch-Site` CSRF checks and hardened response headers. Those devices are served by [Waitress](https://docs.pylonsproject.org/projects/waitress/), not Flask's development server.
+- The app's Content-Security-Policy runs only its own script files and inline scripts carrying a per-response nonce, so job text from third parties cannot run code even if escaping ever failed.
 - User data (`data/`, `.env`, `.access_key`) must never be committed to Git.
 
 ## Code Signing Policy
@@ -35,3 +36,34 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 - **Team roles:**
   - Committers and reviewers: [@Taresu](https://github.com/Taresu)
   - Approvers: [@Taresu](https://github.com/Taresu)
+
+## Release Signatures
+
+GitHub's SHA-256 digest of a release file only proves that the download was not damaged: GitHub computes it for whatever was uploaded, so a release published from a stolen account or token would pass. The automatic updater therefore also checks a [minisign](https://jedisct1.github.io/minisign/) signature made with a key that never touches GitHub.
+
+- The trusted public keys are pinned in `src/vagaxcore/core/release_signature.py` (`TRUSTED_KEYS`). While that tuple is empty, the updater keeps checking only GitHub's digest.
+- Every version that ships a key refuses updates whose files have no valid `<file>.minisig` signature by that key. The signature's trusted comment must name the file (`file:<name>`), so a signature cannot be reused for another file.
+- When the key is pinned, `release.yml` publishes each new release as a **draft**, so the updater never offers a release before it is signed.
+
+### Maintainer steps
+
+One time:
+
+1. Install minisign ([releases](https://github.com/jedisct1/minisign/releases), or `sudo apt install minisign` on Ubuntu).
+2. Create an **Ed25519** key: `minisign -G -E` (minisign 0.13+; older versions create Ed25519 keys with `minisign -G`). The updater does not accept the post-quantum SLH-DSA keys that `minisign -G` creates by default since 0.13.
+3. Keep `~/.minisign/minisign.key` and its password off GitHub, with an offline backup. Losing it means pinning a new key in a release that is still signed with the old one.
+4. Put the second line of `minisign.pub` in `TRUSTED_KEYS` and release that version. Versions before it update to it with the digest check alone; from it on, updates need the signature.
+
+Each release, after `release.yml` creates the draft:
+
+```bash
+TAG=vX.Y.Z
+gh release download "$TAG" --repo Taresu/vagaxcore --dir "sign-$TAG" --pattern 'vagaxcore*.zip' --pattern 'vagaxcore-*.whl' --pattern SHA256SUMS.txt
+cd "sign-$TAG"
+for f in vagaxcore*.zip vagaxcore-*.whl SHA256SUMS.txt; do minisign -S -s ~/.minisign/minisign.key -m "$f" -t "file:$f"; done
+for f in vagaxcore*.zip vagaxcore-*.whl; do minisign -V -P "<public key from minisign.pub>" -m "$f"; done
+gh release upload "$TAG" --repo Taresu/vagaxcore ./*.minisig
+gh release edit "$TAG" --repo Taresu/vagaxcore --draft=false
+```
+
+Anyone can check a download the same way: `minisign -V -P <public key> -m vagaxcore.zip`.

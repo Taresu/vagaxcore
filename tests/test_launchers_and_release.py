@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import plistlib
+import re
 import subprocess
 import sys
 import zipfile
@@ -105,7 +106,7 @@ def test_mac_launcher_is_executable_and_uses_unix_line_endings() -> None:
 
 
 def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path: Path) -> None:
-    expected_common = {"LICENSE", "README.md", "pyproject.toml", "uv.lock", "packs/", "src/"}
+    expected_common = {"LICENSE", "README.md", "pyproject.toml", "requirements-build.txt", "requirements-lock.txt", "uv.lock", "packs/", "src/"}
     builder.build_zip(REPO_ROOT, tmp_path / "vagaxcore.zip")
     with zipfile.ZipFile(tmp_path / "vagaxcore.zip") as archive:
         names = {name.removeprefix("vagaxcore/") for name in archive.namelist()}
@@ -115,7 +116,7 @@ def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path:
     assert modes["vagaxcore/iniciar-mac.command"] & 0o111
     assert modes["vagaxcore/iniciar-mac-linux.sh"] & 0o111
 
-    app_common = {"README.md", "pyproject.toml", "uv.lock", "packs/", "src/"}
+    app_common = {"README.md", "pyproject.toml", "requirements-build.txt", "requirements-lock.txt", "uv.lock", "packs/", "src/"}
     for filename, (root_launchers, app_launchers) in builder.OS_ZIPS.items():
         os_zip = tmp_path / filename
         builder.build_zip(
@@ -199,7 +200,7 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
         assert "SignPath Foundation" in doc, rel
 
     workflow = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    assert "signpath/github-action-submit-signing-request@v3" in workflow
+    assert re.search(r"signpath/github-action-submit-signing-request@[0-9a-f]{40} # v3", workflow)
     assert "VagaXcore-Setup.exe" in workflow
     assert '--repo "$GITHUB_REPOSITORY"' in workflow
 
@@ -294,6 +295,12 @@ def test_website_structured_data_matches_the_visible_page() -> None:
     assert lightbox
     assert 'alt=""' not in lightbox.group(0)
     assert 'name="twitter:card" content="summary_large_image"' in page
+    assert '<meta property="og:image:width" content="1280">' in page
+    assert '<meta property="og:image:height" content="820">' in page
+    sitemap = (REPO_ROOT / "site" / "sitemap.xml").read_text(encoding="utf-8")
+    assert sitemap.count("<lastmod>") == 2
+    assert "--require-hashes" in (REPO_ROOT / "iniciar-windows.bat").read_text(encoding="utf-8")
+    assert "--hash=sha256:" in (REPO_ROOT / "requirements-lock.txt").read_text(encoding="utf-8")
 
 
 def test_website_terms_have_their_published_count() -> None:

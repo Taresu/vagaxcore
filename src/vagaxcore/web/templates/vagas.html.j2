@@ -13,7 +13,7 @@
 </head>
 <body>
   {% include '_nav.html.j2' %}
-  <main class="container">
+  <main id="conteudo" tabindex="-1" class="container">
     <header class="page-header">
       <div>
         <h1>Vagas triadas (<span id="jobs-total">{{ jobs | length }}</span>)</h1>
@@ -221,14 +221,14 @@
             type="button"
             class="btn btn-sm"
             data-diag='{{ {"title": job.title or "", "source": job.source or "", "url": job.url or "", "has_full_desc": has_full_desc, "score": job.score or 0, "technical": job.technical or 0, "technical_detail": job.technical_detail or "", "role": job.role or 0, "role_detail": job.role_detail or "", "location_score": job.location_score or 0, "location_detail": job.location_detail or "", "seniority": job.seniority or 0, "seniority_detail": job.seniority_detail or "", "scope_alerts": job.scope_alerts or [], "proficiency_alerts": job.proficiency_alerts or [], "info_badges": job.info_badges or []} | tojson | forceescape }}'
-            onclick="openDiagnostic(this)"
+            data-click="openDiagnostic"
           >Nota detalhada</button>
           {% if has_full_desc %}
-          <button type="button" class="btn btn-sm" onclick="toggleDesc({{ loop.index }})">Descrição</button>
+          <button type="button" class="btn btn-sm" data-click="toggleDesc" data-arg="{{ loop.index }}">Descrição</button>
           {% elif job.url %}
           <a class="btn btn-sm" href="{{ job.url }}" target="_blank" rel="noopener noreferrer" title="O portal {{ job.source }} não disponibilizou o texto completo nesta busca pública (sem login).">Ler no site ({{ job.source }}) ↗</a>
           {% endif %}
-          <select aria-label="Alterar status da vaga {{ job.title or '' }}" data-job-id="{{ job.id or '' }}" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onchange="changeStatusFromSelect(this)">
+          <select aria-label="Alterar status da vaga {{ job.title or '' }}" data-job-id="{{ job.id or '' }}" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" data-change="changeStatusFromSelect">
             <option value="">Status…</option>
             <option value="saved">Salva</option>
             <option value="shortlisted">Prioridade</option>
@@ -369,7 +369,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script id="vagas-default-filters" type="application/json">{{ df | tojson }}</script>
   <script src="/static/job_priority.js"></script>
-  <script>
+  <script nonce="{{ csp_nonce }}">
     const DEFAULT_FILTERS = (() => {
       try {
         return JSON.parse(document.getElementById('vagas-default-filters')?.textContent || '{}');
@@ -814,7 +814,7 @@
         el.classList.remove('job-item-focused');
       });
       card.classList.add('job-item-focused');
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
       if (openDiag) {
         const diagBtn = card.querySelector('[data-diag]');
         if (diagBtn) openDiagnostic(diagBtn);
@@ -941,7 +941,7 @@
         activeDiagCard.classList.add('job-item-focused');
         if (descBox) {
           descBox.hidden = false;
-          descBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          descBox.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
         }
       });
     }

@@ -20,6 +20,11 @@ from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.connection import HTTPConnection, HTTPSConnection
+from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
+from urllib3.exceptions import NewConnectionError
+from urllib3.util.connection import create_connection
 
 from vagaxcore.core.storage import read_json, write_json
 from vagaxcore.sources.modality import detect_modality, modality_from_description
@@ -229,6 +234,87 @@ def _resolves_to_public_ip(host: str, resolver=socket.getaddrinfo) -> bool:
     return True
 
 
+def _connect_public(conn: HTTPConnection) -> socket.socket:
+    """Resolve once, refuse any non-public address and connect to exactly the address checked.
+
+    Checking the DNS first and letting the HTTP client resolve again would leave room for DNS
+    rebinding: the second answer could point at the user's router or a local service.
+    """
+    host = str(conn.host).strip("[]")
+    try:
+        infos = _PIN_RESOLVER(host, conn.port, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise NewConnectionError(conn, f"DNS lookup failed for {host}") from exc
+    addresses = [str(info[4][0]) for info in infos if len(info) > 4 and info[4]]
+    if not addresses or any(_is_disallowed_ip(address) for address in addresses):
+        raise NewConnectionError(conn, f"{host} resolves to a non-public address")
+    last_error: OSError | None = None
+    for address in addresses:
+        try:
+            return create_connection(
+                (address, conn.port), conn.timeout, source_address=conn.source_address,
+                socket_options=conn.socket_options,
+            )
+        except OSError as exc:
+            last_error = exc
+    raise NewConnectionError(conn, f"could not connect to {host}") from last_error
+
+
+_PIN_RESOLVER = socket.getaddrinfo
+
+
+class _PublicHTTPConnection(HTTPConnection):
+    def _new_conn(self) -> socket.socket:
+        return _connect_public(self)
+
+
+class _PublicHTTPSConnection(HTTPSConnection):
+    # TLS still checks the certificate against the host name, not the IP.
+    def _new_conn(self) -> socket.socket:
+        return _connect_public(self)
+
+
+class _PublicHTTPPool(HTTPConnectionPool):
+    ConnectionCls = _PublicHTTPConnection
+
+
+class _PublicHTTPSPool(HTTPSConnectionPool):
+    ConnectionCls = _PublicHTTPSConnection
+
+
+class _PublicOnlyAdapter(HTTPAdapter):
+    def init_poolmanager(self, *args: Any, **kwargs: Any) -> None:
+        super().init_poolmanager(*args, **kwargs)
+        self.poolmanager.pool_classes_by_scheme = {"http": _PublicHTTPPool, "https": _PublicHTTPSPool}
+
+
+def _public_session() -> requests.Session:
+    session = requests.Session()
+    adapter = _PublicOnlyAdapter()
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    return session
+
+
+def _public_get(url: str, **kwargs: Any) -> requests.Response:
+    """``requests.get`` that only ever connects to public IP addresses."""
+    session = _public_session()
+    try:
+        response = session.get(url, **kwargs)
+    except Exception:
+        session.close()
+        raise
+    close_response = response.close
+
+    def close() -> None:
+        # Streamed bodies still use the connection, so the session closes with the response.
+        close_response()
+        session.close()
+
+    response.close = close  # type: ignore[method-assign]
+    return response
+
+
 def is_employer_url(url: str) -> bool:
     """Return True for valid public http(s) URLs that are not known aggregator boards."""
     parts = urlsplit(str(url or ""))
@@ -426,7 +512,7 @@ def _fetch(
     url: str,
     *,
     resolver=socket.getaddrinfo,
-    http_get=requests.get,
+    http_get=_public_get,
     max_redirects: int = 3,
 ) -> str | None:
     current_url = str(url or "").strip()

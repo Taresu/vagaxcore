@@ -16,7 +16,7 @@ import tempfile
 import threading
 import time
 import webbrowser
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -24,7 +24,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import yaml
-from flask import Flask, Response, jsonify, redirect, render_template, request
+from flask import Flask, Response, g, jsonify, redirect, render_template, request
 
 from vagaxcore import __version__
 from vagaxcore.core import (
@@ -71,8 +71,28 @@ _INTERNAL_NETS = (
     ipaddress.ip_network("100.64.0.0/10"),  # Tailscale CGNAT
     ipaddress.ip_network("fc00::/7"),
 )
+_CSP = (
+    "default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; "
+    "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+)
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
-_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config", "/api/schedule", "/api/run", "/api/run/status", "/api/update", "/api/update/status"})
+_DESKTOP_ONLY_PATHS = frozenset({
+    "/api/open-config",
+    "/api/schedule",
+    "/api/run",
+    "/api/run/status",
+    "/api/update",
+    "/api/update/status",
+})
+# Managing access from the computer itself, which in Docker reaches the app through the gateway.
+_ACCESS_ADMIN_PATHS = frozenset({"/api/access/status", "/api/access/pair", "/api/access/revoke"})
+_PAIR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+_PAIR_TTL_SECONDS = 300
+_PAIR_MAX_ACTIVE = 5
+# Wrong codes from all addresses together. Past this, every active code is dropped, so rotating
+# spoofed proxy headers cannot get around the per-address limit.
+_PAIR_GLOBAL_FAILURES = 20
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
@@ -135,9 +155,56 @@ _NO_KEY_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><title>VagaXcore | Acesso restrito</title>
 <style>body{font-family:system-ui,sans-serif;background:#0f1419;color:#f8fafc;display:grid;
 place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}
-main{max-width:420px;background:#171e29;border:1px solid #2e3b4e;border-radius:14px;padding:24px}</style>
+main{max-width:420px;background:#171e29;border:1px solid #2e3b4e;border-radius:14px;padding:24px}
+a{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:8px;background:#14b8a6;color:#042f2e;text-decoration:none;font-weight:700}</style>
 </head><body><main><h1>VagaXcore</h1>
-<p>Este endereço exige o link completo com chave de acesso local.</p></main></body></html>"""
+<p>Este endereço exige autenticação local.</p>
+<a href="/parear">Conectar com código de pareamento</a></main></body></html>"""
+
+
+def _render_pair_page(error: str = "") -> str:
+    err_html = ""
+    if error:
+        safe = str(error).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        err_html = f'<p class="err" role="alert">{safe}</p>'
+    return (
+        '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="robots" content="noindex,nofollow"><title>VagaXcore | Conectar aparelho</title>'
+        '<style>body{font-family:system-ui,sans-serif;background:#0f1419;color:#f8fafc;display:grid;'
+        'place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}'
+        'main{max-width:420px;width:100%;box-sizing:border-box;background:#171e29;border:1px solid #2e3b4e;'
+        'border-radius:14px;padding:24px}h1{margin:0 0 8px;font-size:1.35rem}'
+        'p{color:#94a3b8;font-size:0.92rem;line-height:1.45;margin:0 0 16px}'
+        '.err{color:#fecaca;background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.45);'
+        'border-radius:8px;padding:8px 10px;margin-bottom:14px}'
+        'form{display:flex;flex-direction:column;gap:10px}'
+        'input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:8px;border:1px solid #2e3b4e;'
+        'background:#0e151b;color:#f8fafc;font-size:1.1rem;text-align:center;letter-spacing:0.14em;'
+        'font-family:ui-monospace,Consolas,monospace;text-transform:uppercase}'
+        'button{padding:10px 16px;border-radius:8px;border:0;background:#14b8a6;color:#042f2e;'
+        'font-size:0.95rem;font-weight:700;cursor:pointer}</style>'
+        '</head><body><main><h1>Conectar aparelho</h1>'
+        '<p>No computador, abra <strong>Configurar &gt; Sistema e coleta</strong> e gere um código de pareamento de uso único.</p>'
+        f'{err_html}'
+        '<form method="post" action="/parear">'
+        '<label for="pair-code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Código de pareamento</label>'
+        '<input id="pair-code" type="text" name="code" placeholder="XXXX-XXXX" maxlength="12" autocomplete="one-time-code" required>'
+        '<button type="submit">Conectar este aparelho</button>'
+        '</form></main></body></html>'
+    )
+
+
+def _pair_digest(code: str) -> str:
+    """Only a hash of each pairing code is kept in memory (OWASP ASVS 2.7.5)."""
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
+def _normalize_pair_code(raw: str) -> str:
+    cleaned = "".join(ch for ch in str(raw or "").upper() if ch.isalnum())
+    if len(cleaned) == 8:
+        return f"{cleaned[:4]}-{cleaned[4:]}"
+    return cleaned
 
 
 def _append_jsonl(path: Path, entry: dict[str, Any]) -> None:
@@ -146,6 +213,29 @@ def _append_jsonl(path: Path, entry: dict[str, Any]) -> None:
     with locked(path):
         existing = path.read_text(encoding="utf-8") if path.exists() else ""
         atomic_write_text(path, existing + line)
+
+
+def _container_gateway() -> str:
+    """IPv4 default gateway inside a Docker or Podman container, or "" elsewhere.
+
+    With a published port (``-p 127.0.0.1:7433:7433``), requests from the host computer reach the
+    container from this address, so the person at that computer is not asked for the access key.
+    Devices on the network keep their own address and still need it.
+    """
+    if not (Path("/.dockerenv").exists() or Path("/run/.containerenv").exists()):
+        return ""
+    try:
+        lines = Path("/proc/net/route").read_text(encoding="utf-8").splitlines()[1:]
+    except OSError:
+        return ""
+    for line in lines:
+        fields = line.split()
+        if len(fields) > 2 and fields[1] == "00000000":
+            try:
+                return str(ipaddress.IPv4Address(int(fields[2], 16).to_bytes(4, "little")))
+            except ValueError:
+                return ""
+    return ""
 
 
 def _new_access_key(key_path: Path) -> str:
@@ -402,6 +492,15 @@ def create_app(
     app.jinja_env.auto_reload = bool(auto_reload_templates)
     app.config["MAX_CONTENT_LENGTH"] = _MAX_CV_UPLOAD_BYTES
 
+    def _csp_nonce() -> str:
+        if "csp_nonce" not in g:
+            g.csp_nonce = secrets.token_urlsafe(18)
+        return str(g.csp_nonce)
+
+    @app.context_processor
+    def _inject_csp_nonce() -> dict[str, str]:
+        return {"csp_nonce": _csp_nonce()}
+
     nav_extra_tabs: list[dict[str, str]] = []
     for tab in extra_tabs or []:
         if isinstance(tab, dict):
@@ -452,6 +551,9 @@ def create_app(
     recalculation = recalculation or _Recalculation(resolved_dir)
     key_failures: dict[str, list[float]] = {}
     key_failures_lock = threading.Lock()
+    pair_codes: dict[str, float] = {}  # sha256 of the code -> expiry
+    pair_failures: list[float] = []
+    pair_codes_lock = threading.Lock()
     # One lock for both states, so a collection and an update never start together.
     state_lock = threading.Lock()
     run_state: dict[str, Any] = {
@@ -483,6 +585,16 @@ def create_app(
 
     def _is_local_desktop() -> bool:
         return _is_loopback_peer() and not any(request.headers.get(h) for h in _PROXY_HEADERS)
+
+    container_gateway = _container_gateway()
+
+    def _is_container_host() -> bool:
+        return bool(container_gateway) and (request.remote_addr or "") == container_gateway and not any(
+            request.headers.get(h) for h in _PROXY_HEADERS
+        )
+
+    def _can_manage_access() -> bool:
+        return _is_local_desktop() or _is_container_host()
 
     def _client_ip() -> str:
         if _is_loopback_peer():
@@ -566,6 +678,8 @@ def create_app(
 
         if not _is_local_desktop() and request.path in _DESKTOP_ONLY_PATHS:
             return jsonify({"error": "Disponível apenas no computador local."}), 403
+        if not _can_manage_access() and request.path in _ACCESS_ADMIN_PATHS:
+            return jsonify({"error": "Disponível apenas no computador local."}), 403
 
         if request.method in ("POST", "PUT", "DELETE", "PATCH"):
             if (request.headers.get("Sec-Fetch-Site") or "").lower() in ("cross-site", "same-site"):
@@ -579,14 +693,20 @@ def create_app(
                 if origin_netloc != (request.host or "").lower():
                     return jsonify({"error": "Origem não permitida."}), 403
 
-        require_key = bool(scfg.get("require_key_on_lan", False))
-        needs_key = not _is_local_desktop() and (_is_public_request() or require_key)
+        # The pairing page is how a device without the cookie gets one.
+        if request.path == "/parear":
+            return None
+
+        # Another device on the same Wi-Fi could read the profile and the applications, so the key is
+        # needed for anything but this computer unless the user turns it off (require_key_on_lan: false).
+        require_key = bool(scfg.get("require_key_on_lan", True))
+        needs_key = not (_is_local_desktop() or _is_container_host()) and (_is_public_request() or require_key)
         if not needs_key:
             return None
 
         key = _access_key()
         if not key:
-            return "Acesso externo desativado: chave não configurada.", 503
+            return "Acesso de outros aparelhos desativado: gere a chave no computador com `vxcore serve --new-key`.", 503
         if _has_valid_access(key):
             return None
 
@@ -626,7 +746,10 @@ def create_app(
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-        response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'self'; object-src 'none'; base-uri 'self'")
+        # Job descriptions come from third parties. If an escaping bug ever let markup through, the
+        # browser would still refuse to run it: only our files and scripts carrying this response's
+        # nonce may run. Inline style attributes stay allowed; they cannot run code.
+        response.headers.setdefault("Content-Security-Policy", _CSP.format(nonce=_csp_nonce()))
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         if request.path.startswith("/api/"):
             response.headers.setdefault("Cache-Control", "no-store")
@@ -868,6 +991,7 @@ def create_app(
         return render_template(
             "configurar.html.j2",
             **_common_ctx("configurar"),
+            can_manage_access=_can_manage_access(),
             first_run=first_run,
             packs=packs,
             packs_meta=packs_meta,
@@ -1562,6 +1686,124 @@ def create_app(
         threading.Thread(target=_worker, daemon=True).start()
         return jsonify({"ok": True, "started": True, **snapshot}), 202
 
+    def _issue_pair_code() -> tuple[str, int]:
+        now = time.time()
+        with pair_codes_lock:
+            for existing, exp in list(pair_codes.items()):
+                if exp <= now:
+                    del pair_codes[existing]
+            while len(pair_codes) >= _PAIR_MAX_ACTIVE:
+                oldest = min(pair_codes, key=pair_codes.get)  # type: ignore[arg-type]
+                del pair_codes[oldest]
+            chars = "".join(secrets.choice(_PAIR_ALPHABET) for _ in range(8))
+            code = f"{chars[:4]}-{chars[4:]}"
+            pair_codes[_pair_digest(code)] = now + _PAIR_TTL_SECONDS
+        return code, _PAIR_TTL_SECONDS
+
+    def _consume_pair_code(raw: str, now: float) -> bool:
+        candidate = _pair_digest(_normalize_pair_code(raw))
+        matched: str | None = None
+        with pair_codes_lock:
+            for existing, exp in list(pair_codes.items()):
+                if exp <= now:
+                    del pair_codes[existing]
+                    continue
+                if hmac.compare_digest(candidate, existing):
+                    matched = existing
+            if matched is not None:
+                pair_codes.pop(matched, None)
+                return True
+            pair_failures[:] = [ts for ts in pair_failures if ts > now - KEY_RATE_LIMIT_WINDOW]
+            pair_failures.append(now)
+            if len(pair_failures) >= _PAIR_GLOBAL_FAILURES:
+                pair_codes.clear()
+                pair_failures.clear()
+        return False
+
+    @app.route("/parear", methods=["GET", "POST"])
+    def pair_device():
+        if request.method == "GET":
+            resp = app.response_class(_render_pair_page(), mimetype="text/html")
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        ip = _client_ip()
+        now = time.time()
+        is_json = request.is_json
+        if _too_many_failures(ip, now):
+            if is_json:
+                return jsonify({"error": "Muitas tentativas. Aguarde alguns minutos."}), 429
+            resp = app.response_class(_render_pair_page("Muitas tentativas. Aguarde alguns minutos."), status=429, mimetype="text/html")
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        key = _access_key()
+        if not key:
+            msg = "Acesso de outros aparelhos desativado: gere a chave no computador."
+            if is_json:
+                return jsonify({"error": msg}), 503
+            resp = app.response_class(_render_pair_page(msg), status=503, mimetype="text/html")
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        payload = request.get_json(silent=True) if is_json else request.form
+        raw_code = payload.get("code", "") if isinstance(payload, Mapping) else ""
+        if _consume_pair_code(str(raw_code), now):
+            with key_failures_lock:
+                key_failures.pop(ip, None)
+            expires = int(now) + ACCESS_DAYS * 86400
+            resp = jsonify({"ok": True}) if is_json else redirect("/")
+            resp.set_cookie(
+                ACCESS_COOKIE,
+                _access_token(expires, key),
+                max_age=ACCESS_DAYS * 86400,
+                httponly=True,
+                secure=_is_https_request(),
+                samesite="Lax",
+            )
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        with key_failures_lock:
+            key_failures.setdefault(ip, []).append(now)
+        if is_json:
+            return jsonify({"error": "Código inválido ou expirado."}), 403
+        resp = app.response_class(_render_pair_page("Código inválido ou expirado."), status=403, mimetype="text/html")
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.route("/api/access/status", methods=["GET"])
+    def api_access_status():
+        scfg = _server_cfg()
+        allowed_hosts = [str(h).strip() for h in (scfg.get("allowed_hosts") or []) if str(h).strip()]
+        allow_lan = bool(allow_lan_ips or scfg.get("allow_lan", False))
+        resp = jsonify({
+            "require_key_on_lan": bool(scfg.get("require_key_on_lan", True)),
+            "allow_lan": allow_lan,
+            "allowed_hosts": allowed_hosts,
+            "has_key": bool(_access_key()),
+            "pair_path": "/parear",
+            "remote_enabled": bool(allow_lan or allowed_hosts),
+        })
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.route("/api/access/revoke", methods=["POST"])
+    def api_access_revoke():
+        """Disconnect every other device: a new key invalidates all access cookies and codes."""
+        _new_access_key(key_path)
+        with pair_codes_lock:
+            pair_codes.clear()
+            pair_failures.clear()
+        resp = jsonify({"ok": True})
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.route("/api/access/pair", methods=["POST"])
+    def api_access_pair():
+        if not _access_key():
+            _new_access_key(key_path)
+        code, ttl = _issue_pair_code()
+        resp = jsonify({"code": code, "expires_in": ttl, "pair_path": "/parear"})
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
     @app.route("/api/open-config", methods=["POST"])
     def api_open_config():
         opened = open_path(resolved_dir / "config.yml")
@@ -1677,4 +1919,49 @@ def run_server(
     if os.environ.pop("VAGAXCORE_OPEN_BROWSER", ""):
         threading.Thread(target=_open_browser_when_ready, args=(bind_host, bind_port), daemon=True).start()
     print(f"VagaXcore server -> http://{bind_host}:{bind_port}")
-    app.run(host=bind_host, port=bind_port, debug=False)
+    remote = _serves_other_devices(bind_host, scfg)
+    if remote:
+        _announce_remote_access(resolved, bind_host, bind_port, scfg)
+    _serve(app, bind_host, bind_port, remote=remote)
+
+
+def _serves_other_devices(bind_host: str, scfg: dict[str, Any]) -> bool:
+    """True when other devices can reach the server: a LAN bind, or a tunnel named in allowed_hosts."""
+    loopback = bind_host in _LOOPBACK_HOSTS or bind_host.startswith("127.")
+    return not loopback or bool(scfg.get("allow_lan")) or bool(scfg.get("allowed_hosts"))
+
+
+def _announce_remote_access(data_dir: Path, host: str, port: int, scfg: dict[str, Any]) -> None:
+    """Tell the person at the computer that other devices can connect, and with which link."""
+    if not scfg.get("require_key_on_lan", True):
+        print("[VagaXcore] Atenção: modo rede local sem chave. Qualquer aparelho nesta rede abre suas vagas e candidaturas.")
+        return
+    key_path = data_dir / ".access_key"
+    try:
+        key = key_path.read_text(encoding="utf-8").strip()
+    except OSError:
+        key = ""
+    if not key:
+        # The key stays on disk: it signs the access cookies and is never shown here.
+        _new_access_key(key_path)
+    tunnel = [str(name) for name in scfg.get("allowed_hosts") or [] if str(name).strip()]
+    if tunnel:
+        link = f"https://{tunnel[0]}/parear"
+    else:
+        shown = "<IP-DESTE-COMPUTADOR>" if host in ("0.0.0.0", "::") else host  # noqa: S104
+        link = f"http://{f'[{shown}]' if ':' in shown else shown}:{port}/parear"
+    print("[VagaXcore] Outros aparelhos podem se conectar. Para liberar um aparelho:")
+    print("[VagaXcore]   1. Neste computador, gere um código em Configurar > Sistema e coleta (vale 5 minutos, uso único).")
+    print(f"[VagaXcore]   2. No aparelho, abra {link} e digite o código.")
+    print("[VagaXcore] Sem navegador neste computador? `vxcore serve --new-key` mostra um link com a chave.")
+
+
+def _serve(app: Flask, host: str, port: int, *, remote: bool) -> None:
+    """Flask's own server is for development only, so other devices are served by Waitress."""
+    if not remote:
+        app.run(host=host, port=port, debug=False)
+        return
+    from waitress import serve
+
+    # Enough threads for the page, the collection status polling and a few phones at once.
+    serve(app, host=host, port=port, threads=16, ident="VagaXcore")
