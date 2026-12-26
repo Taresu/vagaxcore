@@ -264,6 +264,38 @@ def test_website_explains_the_real_fit_rules() -> None:
     assert fit_engine.fit({**job, "modality": "Remoto"}, config, **parts)["score"] == 85
 
 
+def test_website_structured_data_matches_the_visible_page() -> None:
+    import html
+    import json
+    import re
+
+    page = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+    assert len(blocks) == 1
+    graph = {node["@type"]: node for node in json.loads(blocks[0])["@graph"]}
+
+    app = graph["SoftwareApplication"]
+    assert app["offers"]["price"] == "0"
+    # Never mark up ratings or reviews the page does not show.
+    assert "aggregateRating" not in app
+    assert "review" not in app
+
+    def text(fragment: str) -> str:
+        return " ".join(html.unescape(re.sub(r"<[^>]+>", "", fragment)).split())
+
+    # Search engines require FAQ markup to repeat the questions and answers people can read on the page.
+    section = page.split('id="duvidas"', 1)[1].split("</section>", 1)[0]
+    visible = [(text(q), text(a)) for q, a in re.findall(r"<details><summary>(.*?)</summary>(.*?)</details>", section, re.S)]
+    marked = [(q["name"], text(q["acceptedAnswer"]["text"])) for q in graph["FAQPage"]["mainEntity"]]
+    assert visible
+    assert marked == visible
+
+    lightbox = re.search(r'<img id="lightbox-img"[^>]*>', page)
+    assert lightbox
+    assert 'alt=""' not in lightbox.group(0)
+    assert 'name="twitter:card" content="summary_large_image"' in page
+
+
 def test_website_terms_have_their_published_count() -> None:
     import json
 
