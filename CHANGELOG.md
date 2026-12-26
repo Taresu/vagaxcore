@@ -6,6 +6,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Adicionado
+
+- O site agora traz dados estruturados (JSON-LD do schema.org) com `SoftwareApplication` e `FAQPage`, cujas perguntas repetem exatamente as **Dúvidas comuns** visíveis na página, e as tags de cartão do X/Twitter (`summary_large_image`), para buscadores e assistentes de IA entenderem o que é o VagaXcore.
+
+### Corrigido
+
+- A imagem ampliada das telas do site agora tem texto alternativo desde o início e, se a tela aberta não tiver descrição, usa o nome da tela em vez de ficar vazia.
+
 ## [0.9.0] - 2026-12-25
 
 ### Adicionado

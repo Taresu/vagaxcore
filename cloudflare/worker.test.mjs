@@ -27,7 +27,8 @@ test('accepts only reads', async () => {
 
 test('the pages work under their own content policy', () => {
   for (const { base, html } of pages) {
-    assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|<script(?![^>]*\bsrc=)/);
+    // A JSON-LD data block is never run by the browser, so script-src 'self' does not need to allow it.
+    assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|<script(?![^>]*\bsrc=)(?! type="application\/ld\+json">)/);
     for (const [, path] of html.matchAll(/(?:src|href)="(\.\.?\/[^"#]*)/g)) assert.ok(existsSync(new URL(path, base)), path);
   }
 });
