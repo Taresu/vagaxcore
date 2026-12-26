@@ -106,7 +106,7 @@ def test_mac_launcher_is_executable_and_uses_unix_line_endings() -> None:
 
 
 def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path: Path) -> None:
-    expected_common = {"LICENSE", "README.md", "pyproject.toml", "requirements-lock.txt", "uv.lock", "packs/", "src/"}
+    expected_common = {"LICENSE", "README.md", "pyproject.toml", "requirements-build.txt", "requirements-lock.txt", "uv.lock", "packs/", "src/"}
     builder.build_zip(REPO_ROOT, tmp_path / "vagaxcore.zip")
     with zipfile.ZipFile(tmp_path / "vagaxcore.zip") as archive:
         names = {name.removeprefix("vagaxcore/") for name in archive.namelist()}
@@ -116,7 +116,7 @@ def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path:
     assert modes["vagaxcore/iniciar-mac.command"] & 0o111
     assert modes["vagaxcore/iniciar-mac-linux.sh"] & 0o111
 
-    app_common = {"README.md", "pyproject.toml", "requirements-lock.txt", "uv.lock", "packs/", "src/"}
+    app_common = {"README.md", "pyproject.toml", "requirements-build.txt", "requirements-lock.txt", "uv.lock", "packs/", "src/"}
     for filename, (root_launchers, app_launchers) in builder.OS_ZIPS.items():
         os_zip = tmp_path / filename
         builder.build_zip(
