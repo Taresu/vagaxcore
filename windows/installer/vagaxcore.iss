@@ -17,6 +17,9 @@
 AppId={{8D6B5E2E-4A31-4C93-9E71-3E0B2D9C6F12}
 AppName=VagaXcore
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}.0
+VersionInfoProductName=VagaXcore
+VersionInfoProductVersion={#AppVersion}
 AppPublisher=VagaXcore Contributors
 AppPublisherURL=https://vagaxcore.thales-salata.dev
 AppSupportURL=https://github.com/Taresu/vagaxcore/issues

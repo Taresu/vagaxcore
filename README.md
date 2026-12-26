@@ -433,6 +433,8 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 
 </details>
 
+- **Code signing policy:** Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
+
 ---
 
 ## Perguntas frequentes (FAQ)

@@ -433,6 +433,8 @@ VagaXcore runs completely standalone from the terminal and browser. When opened 
 
 </details>
 
+- **Code signing policy:** Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See build, privacy, and team role details in [SECURITY.md](SECURITY.md#code-signing-policy).
+
 ---
 
 ## Frequently asked questions (FAQ)

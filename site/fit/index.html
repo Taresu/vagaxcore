@@ -17,21 +17,47 @@
   <link rel="preload" href="../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
   <header class="top wrap">
-    <a class="brand" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span>VagaXcore</span></a>
+    <a class="brand" href="../">
+      <svg class="brand-mark" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop class="brand-stop-a" offset="0%"/>
+            <stop class="brand-stop-b" offset="100%"/>
+          </linearGradient>
+        </defs>
+        <rect class="brand-bg" x="1" y="1" width="62" height="62" rx="14" stroke-width="2"/>
+        <path class="brand-left" d="M19 13 C24.8 22.8 27.6 27.4 27.6 32 C27.6 36.6 24.8 41.2 19 51" fill="none" stroke-width="6.4" stroke-linecap="round"/>
+        <path class="brand-right" d="M45 13 C39.2 22.8 36.4 27.4 36.4 32 C36.4 36.6 39.2 41.2 45 51" fill="none" stroke="url(#brand-grad)" stroke-width="6.4" stroke-linecap="round"/>
+        <circle class="brand-core-ring" cx="32" cy="32" r="6.8"/>
+        <circle class="brand-core" cx="32" cy="32" r="4.3"/>
+      </svg>
+      <span>VagaXcore</span>
+    </a>
     <nav aria-label="Seções">
       <a href="../#telas">Telas</a>
       <a href="../#instalar">Instalar</a>
       <a href="../#duvidas">Dúvidas</a>
       <a class="wide" href="https://github.com/Taresu/vagaxcore">GitHub</a>
     </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
   </header>
 
   <main id="conteudo" class="doc">
     <section class="wrap">
+      <p class="back-link"><a href="../">← Voltar para a página inicial</a></p>
       <h1>Como o Fit é calculado</h1>
       <p class="lead">Fit é quanto uma vaga combina com você, de 0 a 100. É uma soma de quatro partes, com as mesmas regras para todas as vagas e sem IA. <em class="good">Ele avalia a vaga para você. Não avalia você.</em></p>
       <dl class="weights">
@@ -141,7 +167,7 @@
       <h2 id="limites-titulo">Onde ele erra</h2>
       <ul>
         <li><strong>Ele compara palavras.</strong> Se o anúncio ou o currículo usa um nome que ele não conhece, isso não conta.</li>
-        <li><strong>Ele não separa o que é obrigatório do que é diferencial.</strong></li>
+        <li><strong>Só separa diferencial quando o anúncio marca isso claramente.</strong> Se o texto mistura tudo no mesmo parágrafo sem subtítulo ou marcador de “diferencial”/“desejável”, ele conta o termo como requisito.</li>
         <li>Ele não mede quanto você domina cada coisa, nem salário, cultura ou a qualidade da empresa.</li>
         <li>“3 anos” pode ser o tempo de mercado da empresa, e não a experiência pedida. Por isso a Nota detalhada mostra o que ele encontrou.</li>
         <li>Fora de tecnologia e design, não confie no Fit.</li>
@@ -154,6 +180,7 @@
 
   <footer class="wrap">
     <p>Projeto aberto, com licença MIT, feito por <a href="https://thales-salata.dev/">Thales Salata</a>.</p>
+    <p><a href="../">Início</a> <a href="https://github.com/Taresu/vagaxcore">GitHub</a> <a href="https://github.com/Taresu/vagaxcore/releases/latest">Novidades da versão</a></p>
   </footer>
 </body>
 </html>
