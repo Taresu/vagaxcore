@@ -226,6 +226,11 @@ def test_all_pages_include_collect_banner_and_script(tmp_path: Path) -> None:
         assert 'id="collect-banner"' in html, route
         assert html.count("/static/collect.js") == 1, route
 
+    collect_js = (REPO_ROOT / "src" / "vagaxcore" / "web" / "static" / "collect.js").read_text(encoding="utf-8")
+    assert "statusEpoch" in collect_js
+    assert "activeRun.starting" in collect_js
+    assert "expectedRunId" in collect_js
+
 
 def test_starter_scripts_exist_and_shell_syntax_is_valid() -> None:
     win_script = REPO_ROOT / "iniciar-windows.bat"

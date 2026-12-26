@@ -8,6 +8,7 @@
   let pollTimer = null;
   let wasRunning = false;
   let activeRun = null;
+  let statusEpoch = 0;
 
   function resultText(st) {
     if (!st.kept) return emptyResultText(st);
@@ -157,6 +158,16 @@
 
   function applyStatus(st) {
     if (!st || typeof st !== 'object') return;
+    if (activeRun && activeRun.starting) return;
+    if (
+      activeRun
+      && activeRun.expectedRunId
+      && !st.running
+      && st.ok !== null
+      && Number(st.run_id || 0) < activeRun.expectedRunId
+    ) {
+      return;
+    }
     if (st.generated_at) {
       const genEl = document.getElementById('nav-generated-at');
       if (genEl) {
@@ -241,8 +252,10 @@
 
   async function pollStatus() {
     if (window.location.protocol === 'file:') return;
+    const epoch = statusEpoch;
     try {
       const stRes = await fetch('/api/run/status');
+      if (epoch !== statusEpoch) return;
       if (!stRes.ok) {
         if (activeRun && activeRun.statusEl) {
           const statusEl = activeRun.statusEl;
@@ -253,8 +266,10 @@
         return;
       }
       const st = await stRes.json();
+      if (epoch !== statusEpoch) return;
       applyStatus(st);
     } catch (_err) {
+      if (epoch !== statusEpoch) return;
       if (activeRun && activeRun.statusEl) {
         const statusEl = activeRun.statusEl;
         activeRun = null;
@@ -275,7 +290,9 @@
       } catch (_err) { /* Ignore notification permission errors. */ }
     }
 
-    activeRun = { btn, statusEl, onEnd };
+    statusEpoch += 1;
+    clearPoll();
+    activeRun = { btn, statusEl, onEnd, starting: true, expectedRunId: 0 };
     statusEl.hidden = false;
     statusEl.textContent = 'Iniciando coleta local de vagas...';
     setRunButtonsDisabled(true);
@@ -290,11 +307,13 @@
         statusEl.scrollIntoView({ block: 'nearest' });
         return;
       }
+      activeRun.starting = false;
+      activeRun.expectedRunId = Number(data.run_id || 0);
       wasRunning = true;
       renderRunningBanner();
       statusEl.textContent = 'Coletando e avaliando vagas nas fontes públicas. Isso pode levar 1 a 3 minutos...';
       statusEl.scrollIntoView({ block: 'nearest' });
-      schedulePoll(1500);
+      schedulePoll(1000);
     } catch (_err) {
       activeRun = null;
       setRunButtonsDisabled(false);
@@ -339,10 +358,11 @@
     });
 
     if (window.location.protocol !== 'file:') {
+      const epoch = statusEpoch;
       fetch('/api/run/status')
         .then((res) => (res.ok ? res.json() : null))
         .then((st) => {
-          if (st) applyStatus(st);
+          if (st && epoch === statusEpoch && !activeRun) applyStatus(st);
         })
         .catch(() => { /* Remote access or offline: keep silent. */ });
     }
