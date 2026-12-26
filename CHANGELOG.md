@@ -23,6 +23,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 - Na descrição da vaga, o que você tem e o que falta não dependem mais só da cor: o que você tem vem com sublinhado contínuo, o que falta com tracejado, há uma legenda, e o leitor de tela anuncia "(você tem)" e "(falta)".
 - O app respeita a preferência do sistema por menos movimento e desliga animações e transições.
+- O quadro Kanban de **Candidaturas**, que rola para os lados, agora recebe o foco do teclado para rolar com as setas.
 
 ### Segurança
 

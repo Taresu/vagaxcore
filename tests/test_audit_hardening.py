@@ -119,6 +119,8 @@ def test_every_page_runs_scripts_only_with_its_nonce(tmp_path: Path) -> None:
         assert not re.search(r"<[^>]+\son[a-z]+=", page, re.IGNORECASE), route
         assert '<a class="skip-link" href="#conteudo">' in page and 'id="conteudo"' in page, route
     assert len(nonces) == 5
+    # The Kanban board scrolls sideways, so keyboard users must be able to focus it.
+    assert re.search(r'id="kanban"[^>]*tabindex="0"', client.get("/candidaturas").get_data(as_text=True))
 
 
 def test_actions_script_only_calls_known_handlers() -> None:

@@ -1326,6 +1326,12 @@ textarea {
   margin-top: 14px;
 }
 
+/* The board scrolls sideways, so it takes keyboard focus for the arrow keys (axe scrollable-region-focusable). */
+.kanban:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .kanban {
   display: flex;
   gap: 12px;
