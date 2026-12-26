@@ -22,7 +22,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from vagaxcore import __version__
-from vagaxcore.core import _finish_update
+from vagaxcore.core import _finish_update, release_signature
 from vagaxcore.core.platform_utils import atomic_write_text
 from vagaxcore.core.storage import read_json
 
@@ -181,7 +181,31 @@ def _verified(release: dict[str, Any], name: str, download: Callable[[str], byte
     data = download(asset["url"])
     if hashlib.sha256(data).hexdigest() != asset["sha256"]:
         raise UpdateError("O arquivo baixado não confere com o original. Nada foi alterado; tente de novo.")
+    _check_signature(release, name, data, download)
     return data
+
+
+def _check_signature(release: dict[str, Any], name: str, data: bytes, download: Callable[[str], bytes]) -> None:
+    """Refuse files not signed by the maintainer's key, once a key is pinned in this version."""
+    keys = release_signature.TRUSTED_KEYS
+    if not keys:
+        return
+    asset = release["assets"].get(name + release_signature.SIGNATURE_SUFFIX)
+    if not asset:
+        raise UpdateError(
+            "Esta versão ainda não tem a assinatura do autor, então não foi instalada. "
+            f"Nada foi alterado; tente mais tarde ou baixe em {SITE_URL}"
+        )
+    raw = download(asset["url"])
+    if len(raw) > release_signature.MAX_SIGNATURE_BYTES or hashlib.sha256(raw).hexdigest() != asset["sha256"]:
+        raise UpdateError("A assinatura da atualização não confere. Nada foi alterado.")
+    try:
+        release_signature.verify(data, raw.decode("utf-8"), name, keys)
+    except (release_signature.SignatureError, UnicodeDecodeError) as exc:
+        raise UpdateError(
+            "A assinatura da atualização não confere com a chave do autor. Nada foi alterado. "
+            f"Baixe a versão nova em {SITE_URL} e avise em github.com/Taresu/vagaxcore/security."
+        ) from exc
 
 
 # Keep _is_windows() as a module helper so tests never mutate global os.name.
@@ -286,7 +310,8 @@ def _source_commands(root: Path) -> list[list[str]]:
     uv = _find_uv()
     if uv and Path(sys.prefix).resolve() == (root / ".venv").resolve():
         # --inexact keeps optional extras (Indeed, Playwright) that the user installed.
-        return [[uv, "sync", "--inexact", "--project", str(root)]]
+        # --frozen installs exactly the release's uv.lock and never rewrites it.
+        return [[uv, "sync", "--inexact", "--frozen", "--project", str(root)]]
     return [_install_command("-e", str(root))]
 
 
