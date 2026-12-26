@@ -11,6 +11,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - O atualizador passa a conferir a assinatura do autor (minisign, Ed25519) além do código SHA-256 do GitHub, assim que a chave pública for incluída no app. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Enquanto a chave não estiver no app, nada muda. O passo a passo está em `SECURITY.md`, na seção *Release Signatures*.
 - Link **Ir para o conteúdo** no topo de todas as telas do app, para quem navega pelo teclado pular a barra de abas.
 - O site publica `/.well-known/security.txt` (RFC 9116), um `llms.txt` com o resumo do projeto para assistentes de IA e, na página **Como o Fit é calculado**, autor, data de atualização visível e dados estruturados `TechArticle`.
+- O site agora traz dados estruturados (JSON-LD do schema.org) com `SoftwareApplication` e `FAQPage`, cujas perguntas repetem exatamente as **Dúvidas comuns** visíveis na página, e as tags de cartão do X/Twitter (`summary_large_image`), para buscadores e assistentes de IA entenderem o que é o VagaXcore.
 
 ### Modificado
 
@@ -24,6 +25,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Na descrição da vaga, o que você tem e o que falta não dependem mais só da cor: o que você tem vem com sublinhado contínuo, o que falta com tracejado, há uma legenda, e o leitor de tela anuncia "(você tem)" e "(falta)".
 - O app respeita a preferência do sistema por menos movimento e desliga animações e transições.
 - O quadro Kanban de **Candidaturas**, que rola para os lados, agora recebe o foco do teclado para rolar com as setas.
+- A imagem ampliada das telas do site agora tem texto alternativo desde o início e, se a tela aberta não tiver descrição, usa o nome da tela em vez de ficar vazia.
 
 ### Segurança
 

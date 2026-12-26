@@ -184,7 +184,7 @@ for (const shot of document.querySelectorAll('.shot')) {
     const panelName = shot.closest('.panel')?.querySelector('.panel-name')?.textContent;
     lightboxTitle.textContent = panelName || shot.getAttribute('aria-label') || 'Tela do VagaXcore';
     lightboxImg.src = src;
-    lightboxImg.alt = img?.alt || '';
+    lightboxImg.alt = img?.alt || lightboxTitle.textContent;
     lightbox.showModal();
   });
 }

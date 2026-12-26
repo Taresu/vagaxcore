@@ -14,6 +14,158 @@
   <meta property="og:title" content="VagaXcore: encontre vagas que combinam com o seu currículo">
   <meta property="og:description" content="Lê vagas públicas, compara com o que você sabe e mostra quanto cada uma combina com você, de 0 a 100. De graça, sem login, no seu computador.">
   <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
+  <meta property="og:image:alt" content="Tela Hoje, com as vagas do dia ordenadas pelo Fit.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VagaXcore: encontre vagas que combinam com o seu currículo">
+  <meta name="twitter:description" content="Lê vagas públicas, compara com o que você sabe e mostra quanto cada uma combina com você, de 0 a 100. De graça, sem login, no seu computador.">
+  <meta name="twitter:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
+  <meta name="twitter:image:alt" content="Tela Hoje, com as vagas do dia ordenadas pelo Fit.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://vagaxcore.thales-salata.dev/#app",
+        "name": "VagaXcore",
+        "description": "Lê vagas públicas, compara com o que você sabe e mostra quanto cada uma combina com você, de 0 a 100. Sem login, de graça, no seu computador. Windows, macOS e Linux.",
+        "url": "https://vagaxcore.thales-salata.dev/",
+        "inLanguage": "pt-BR",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "BRL"
+        },
+        "license": "https://github.com/Taresu/vagaxcore/blob/main/LICENSE",
+        "downloadUrl": "https://github.com/Taresu/vagaxcore/releases/latest",
+        "screenshot": "https://vagaxcore.thales-salata.dev/hoje.png",
+        "sameAs": [
+          "https://github.com/Taresu/vagaxcore"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Thales Salata",
+          "url": "https://thales-salata.dev/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://vagaxcore.thales-salata.dev/#duvidas",
+        "url": "https://vagaxcore.thales-salata.dev/",
+        "inLanguage": "pt-BR",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Meu currículo vai para algum servidor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Não. O currículo, as vagas e as candidaturas ficam na pasta data, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Quais currículos funcionam?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PDF com texto selecionável, Word (.docx), TXT ou Markdown. PDF escaneado como imagem ou com senha não funciona. Depois de enviar, confira as competências encontradas em Configurar."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Posso receber vagas todo dia sem abrir o programa?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim. Em Configurar, Sistema e coleta, Agendamento automático, escolha a frequência e o horário. O computador precisa estar ligado."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Posso abrir no celular ou no tablet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href=\"https://github.com/Taresu/vagaxcore#primeiros-passos\">README</a> explica como, em Acessar pelo celular."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Ele usa IA?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Para calcular o Fit, não. Ele é uma soma com os mesmos pesos para todas as vagas, e você vê cada parte na Nota detalhada. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Ele se candidata por mim?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Não. Já tem robô demais fazendo isso. Ele ajuda a escolher, e a candidatura é sua, no site da vaga."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "E se eu atuo em mais de uma área?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Em Configurar, você pode marcar várias. Quem é de DevSecOps, por exemplo, marca Cloud / DevOps / SRE e Segurança da Informação. Suas habilidades formam uma lista só, então Linux ou Git contam em qualquer vaga que peça. Tecnologia e Design são conjuntos separados: escolha um por vez."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Sou de programação e quero ir para UX/UI. Como faço?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Em Configurar, escolha Design e a especialidade UX/UI. HTML, CSS e React que estiverem no seu currículo também contam nas vagas de design, e vagas de design engineer, que juntam as duas coisas, entram na busca. Disciplinas como Interação Humano-Computador valem: escreva no currículo o que você fez nelas, como protótipos, testes de usabilidade e acessibilidade."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "O que é um ATS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "É o sistema que as empresas usam para receber currículos, fazer perguntas eliminatórias e filtrar candidatos, como Gupy, Sólides e Quickin. Há dicas para o seu currículo ser lido direito no <a href=\"https://github.com/Taresu/vagaxcore/blob/main/docs/ATS.md#5-checklist-prático-de-formatação-canva-word-e-gupy\">guia sobre ATS</a>."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "O Fit é a nota que a empresa vê?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Não. Ninguém de fora vê a nota da empresa. O Fit avalia a vaga para você, e não imita o sistema de ninguém."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Serve para a minha área?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hoje ele reconhece os termos de tecnologia (programação, dados, testes, infraestrutura e segurança) e de design (UX, gráfico, marca, vídeo e redes sociais). Em outras áreas, não confie no Fit. Quem programa pode criar a lista de outra profissão e <a href=\"https://github.com/Taresu/vagaxcore/blob/main/CONTRIBUTING.md\">contribuir</a>."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Em quais sistemas foi testado?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "O uso diário é no Linux Mint. A instalação e a atualização passam por testes automáticos em Windows, macOS e Ubuntu a cada mudança. Encontrou um problema? <a href=\"https://github.com/Taresu/vagaxcore/issues\">Conte no GitHub</a>."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Como remover?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Se agendou buscas, desative o agendamento em Configurar. Depois feche a janela do VagaXcore e apague a pasta vagaxcore. Seus dados estão dentro dela."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -416,7 +568,7 @@ docker compose up -d --build</code></pre><button type="button" data-copy="cmd-do
       <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Fechar ampliação">✕</button>
     </div>
     <div class="lightbox-body">
-      <img id="lightbox-img" src="./telas/hoje.webp" alt="">
+      <img id="lightbox-img" src="./telas/hoje.webp" alt="Tela Hoje, com as vagas do dia ordenadas pelo Fit.">
     </div>
   </dialog>
 </body>
