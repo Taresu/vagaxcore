@@ -47,6 +47,7 @@ from vagaxcore.pipeline import (
     MANUAL_JOBS_FILE,
     MANUAL_SOURCE,
     build_market_context,
+    build_vagas_default_filters,
     evaluate_single_job,
     group_shortcuts_by_platform,
     run_pipeline,
@@ -831,6 +832,7 @@ def create_app(
             "target_levels": saved_levels,
             "preferred_modalities": saved_modalities,
             "preferred_contracts": saved_contracts,
+            "strict_preferences": bool(search_cfg.get("strict_preferences", False)),
             "city": city_display,
             "state_code": state_code,
             "metro_cities": metro_display,
@@ -881,6 +883,7 @@ def create_app(
             jobs=jobs,
             tracks=cfg.get("tracks") or [],
             sources=sorted({str(j.get("source") or "") for j in jobs if j.get("source")}),
+            default_filters=build_vagas_default_filters(cfg),
             is_local_desktop=_is_local_desktop(),
         )
 
@@ -1265,6 +1268,7 @@ def create_app(
         )
         if any(c not in wizard.CONTRACT_PREF_MAP and c not in _ANY_PREFERENCE_TOKENS for c in preferred_contracts):
             return jsonify({"error": "Tipo de contrato preferido inválido."}), 400
+        strict_preferences = bool(payload.get("strict_preferences", False))
 
         remote_only = preferred_modalities == ["remoto"]
         display_name = str(payload.get("display_name") or "Candidato(a)").strip()[:120] or "Candidato(a)"
@@ -1320,6 +1324,7 @@ def create_app(
                 target_levels=target_levels,
                 preferred_modalities=preferred_modalities,
                 preferred_contracts=preferred_contracts,
+                strict_preferences=strict_preferences,
                 city=city,
                 state_code=state_code,
                 metro_cities=metro_cities,

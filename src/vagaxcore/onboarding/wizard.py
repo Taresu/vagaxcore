@@ -353,6 +353,7 @@ def build_initial_files(
     target_levels: list[str] | None = None,
     preferred_modalities: list[str] | None = None,
     preferred_contracts: list[str] | None = None,
+    strict_preferences: bool = False,
     english_level: str = "",
     excel_level: str = "",
     cv_match: dict[str, Any] | None = None,
@@ -489,6 +490,7 @@ def build_initial_files(
         "only_internships": only_internships,
         "preferred_modalities": norm_modalities,
         "preferred_contracts": norm_contracts,
+        "strict_preferences": bool(strict_preferences),
         "location_priority": {
             "region_label": region_label,
             "region_cities": [c for c in region_cities if c],
@@ -598,8 +600,8 @@ _LINKEDIN_GROUP_SIZES = {"design": 5}
 # What the form decides. Everything else in config.yml may have been written by hand.
 _FORM_PROFILE = frozenset({"selected_area", "selected_specialty", "english_level", "excel_level"})
 _FORM_SEARCH = frozenset({
-    "exclude_internships", "only_internships", "preferred_modalities", "preferred_contracts", "exclude_title_terms",
-    "location_priority",
+    "exclude_internships", "only_internships", "preferred_modalities", "preferred_contracts",
+    "strict_preferences", "exclude_title_terms", "location_priority",
 })
 _FORM_SOURCES = frozenset({"query_tiers", "languages", "type_sweeps"})
 # Suggested values that differ between internship-only searches and the others.

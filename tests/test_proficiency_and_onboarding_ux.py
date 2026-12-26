@@ -937,3 +937,154 @@ def test_nav_shows_app_version_and_minimal_update_badge(tmp_path: Path) -> None:
     cfg_html = client.get("/configurar").get_data(as_text=True)
     assert 'aria-controls="schedule-preview"' in cfg_html
     assert "Ocultar pré-visualização" in cfg_html
+
+
+def test_strict_preferences_and_vagas_default_filters(tmp_path: Path) -> None:
+    sample_jobs = [
+        {
+            "id": "jr_rem_clt",
+            "title": "Desenvolvedor Python Júnior",
+            "description": "Trabalho remoto CLT com Python.",
+            "location": "Remoto",
+            "modality": "remoto",
+            "modality_label": "Remota",
+            "contract_label": "CLT",
+            "source": "Gupy",
+        },
+        {
+            "id": "unspec_rem_clt",
+            "title": "Desenvolvedor Python",
+            "description": "Atuação remota CLT com Python e APIs.",
+            "location": "Remoto",
+            "modality": "remoto",
+            "modality_label": "Remota",
+            "contract_label": "CLT",
+            "source": "Gupy",
+        },
+        {
+            "id": "mid_rem_clt",
+            "title": "Desenvolvedor Python Pleno",
+            "description": "Trabalho remoto CLT.",
+            "location": "Remoto",
+            "modality": "remoto",
+            "modality_label": "Remota",
+            "contract_label": "CLT",
+            "source": "Gupy",
+        },
+        {
+            "id": "sr_rem_clt",
+            "title": "Desenvolvedor Python Sênior",
+            "description": "Trabalho remoto CLT.",
+            "location": "Remoto",
+            "modality": "remoto",
+            "modality_label": "Remota",
+            "contract_label": "CLT",
+            "source": "Gupy",
+        },
+        {
+            "id": "jr_unknown_mod",
+            "title": "Desenvolvedor Python Júnior",
+            "description": "Contrato CLT com Python.",
+            "location": "Brasil",
+            "modality": "",
+            "modality_label": "Não identificada",
+            "contract_label": "CLT",
+            "source": "Catho",
+        },
+        {
+            "id": "jr_unknown_ct",
+            "title": "Desenvolvedor Python Júnior",
+            "description": "Atuação remota com Python.",
+            "location": "Remoto",
+            "modality": "remoto",
+            "modality_label": "Remota",
+            "contract_label": "",
+            "source": "LinkedIn",
+        },
+    ]
+
+    strict_cfg = {
+        "profile": {"target_levels": ["junior"]},
+        "search": {
+            "strict_preferences": True,
+            "exclude_senior": False,
+            "preferred_modalities": ["remoto"],
+            "preferred_contracts": ["clt"],
+        },
+    }
+    dropped: list[dict] = []
+    kept = pipeline.filter_jobs(sample_jobs, strict_cfg, dropped=dropped)
+    assert [j["id"] for j in kept] == ["jr_rem_clt", "unspec_rem_clt"]
+    reasons = {d["id"]: d["reason"] for d in dropped}
+    assert reasons["mid_rem_clt"] == pipeline.DROP_LEVEL_MISMATCH
+    assert reasons["sr_rem_clt"] == pipeline.DROP_LEVEL_MISMATCH
+    assert reasons["jr_unknown_mod"] == pipeline.DROP_MODALITY_MISMATCH
+    assert reasons["jr_unknown_ct"] == pipeline.DROP_CONTRACT_MISMATCH
+
+    non_strict_cfg = {
+        "profile": {"target_levels": ["junior"]},
+        "search": {
+            "strict_preferences": False,
+            "exclude_senior": False,
+            "preferred_modalities": ["remoto"],
+            "preferred_contracts": ["clt"],
+        },
+    }
+    kept_relaxed = pipeline.filter_jobs(sample_jobs, non_strict_cfg)
+    assert {j["id"] for j in kept_relaxed} == {
+        "jr_rem_clt",
+        "unspec_rem_clt",
+        "mid_rem_clt",
+        "sr_rem_clt",
+        "jr_unknown_mod",
+        "jr_unknown_ct",
+    }
+    relaxed_defaults = pipeline.build_vagas_default_filters(non_strict_cfg)
+    assert relaxed_defaults["levels"] == ["junior"]
+    assert relaxed_defaults["include_unspecified"] is True
+    assert relaxed_defaults["modalities"] == ["Remota"]
+    assert relaxed_defaults["contracts"] == ["CLT"]
+    assert relaxed_defaults["english_ok"] is False
+
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    saved = client.post(
+        "/api/setup",
+        json={
+            "pack": "tech-br",
+            "area": "programming",
+            "target_levels": ["junior", "mid"],
+            "preferred_modalities": ["remoto", "hibrido"],
+            "preferred_contracts": ["clt"],
+            "strict_preferences": True,
+            "english_level": "intermediario",
+            "city": "São Paulo",
+            "state_code": "SP",
+            "skills": ["Python"],
+        },
+    )
+    assert saved.status_code == 200
+    loaded = load_config(tmp_path)
+    assert loaded["search"]["strict_preferences"] is True
+
+    strict_defaults = pipeline.build_vagas_default_filters(loaded)
+    assert strict_defaults["levels"] == ["junior", "mid"]
+    assert strict_defaults["include_unspecified"] is False
+    assert strict_defaults["modalities"] == ["Remota", "Híbrida"]
+    assert strict_defaults["contracts"] == ["CLT"]
+    assert strict_defaults["english_ok"] is True
+
+    cfg_html = client.get("/configurar").get_data(as_text=True)
+    assert 'id="s-strict-prefs"' in cfg_html
+    assert 'name="strict_preferences" checked' in cfg_html
+
+    vagas_html = client.get("/vagas").get_data(as_text=True)
+    for token in (
+        'id="vagas-default-filters"',
+        'id="btn-apply-prefs"',
+        '<option value="preferred">Meus níveis (',
+        '<option value="preferred">Minhas modalidades (',
+        "applyDefaultFilterValues",
+        "isMatchingDefaultFilters",
+        'params.set(\'all\', \'1\')',
+    ):
+        assert token in vagas_html, token

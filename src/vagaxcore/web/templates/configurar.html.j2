@@ -222,6 +222,14 @@
           </div>
         </div>
 
+        <div class="setup-field" style="margin-top:12px">
+          <label class="check-pill" for="s-strict-prefs" title="Quando ativado, a coleta descarta vagas com nível fora do seu alvo e exige modalidade e contrato compatíveis com suas escolhas.">
+            <input type="checkbox" id="s-strict-prefs" name="strict_preferences"{% if form.strict_preferences %} checked{% endif %}>
+            <span>Modo estrito na coleta (descartar vagas fora dos níveis, modalidade e contrato escolhidos)</span>
+          </label>
+          <p class="subtitle" style="margin:4px 0 0;font-size:0.82rem">Mesmo sem modo estrito, a tela <strong>Vagas</strong> já abre filtrada pelas suas preferências padrão (com opção de <strong>Limpar filtros</strong> em 1 clique).</p>
+        </div>
+
         <div class="setup-grid" style="margin-top:14px">
           <label class="setup-field">
             <span class="field-label">Cidade principal <span id="badge-city-req"><span data-req-marker{% if remote_only %} hidden{% endif %}>{{ req_icon() }}</span><span class="field-opt-note" data-opt-marker{% if not remote_only %} hidden{% endif %}>(opcional — só remoto)</span></span></span>
@@ -1257,6 +1265,7 @@
         target_levels: targetLevels,
         preferred_modalities: preferredModalities,
         preferred_contracts: preferredContracts,
+        strict_preferences: Boolean(document.getElementById('s-strict-prefs')?.checked),
         city: document.getElementById('s-city').value.trim(),
         state_code: document.getElementById('s-state').value.trim(),
         metro_cities: splitCsvOrLines(document.getElementById('s-metro').value),

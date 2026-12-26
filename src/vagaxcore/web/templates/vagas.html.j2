@@ -28,6 +28,7 @@
       Clique em <strong>Nota detalhada</strong> em qualquer cartão para ver exatamente como cada ponto (Requisitos /45, Área /20, Local /20, Nível /15) avalia a aderência da vaga ao seu perfil. Triagem local ATS-aware, sem algoritmo fechado.
     </div>
 
+    {% set df = default_filters if default_filters is defined else {} %}
     <section class="filters-shell" aria-label="Filtros de vagas">
       <div class="filters-primary">
         <label class="filter-search">
@@ -38,6 +39,9 @@
           <span>Nível</span>
           <select id="f-level">
             <option value="">Todos</option>
+            {% if df.get('levels') %}
+            <option value="preferred">Meus níveis ({{ df.level_label }}{% if df.include_unspecified %} + sem nível{% endif %})</option>
+            {% endif %}
             <option value="internship">Estágio</option>
             <option value="junior">Júnior / Trainee</option>
             <option value="misleading_junior">Júnior (exige mais exp.)</option>
@@ -52,6 +56,9 @@
           <span>Modalidade</span>
           <select id="f-modality">
             <option value="">Todas</option>
+            {% if (df.get('modalities') or []) | length > 1 %}
+            <option value="preferred">Minhas modalidades ({{ df.modality_label }})</option>
+            {% endif %}
             <option value="Remota">Remota</option>
             <option value="Híbrida">Híbrida</option>
             <option value="Presencial">Presencial</option>
@@ -93,6 +100,9 @@
             <span>Contrato</span>
             <select id="f-contract">
               <option value="">Todos</option>
+              {% if (df.get('contracts') or []) | length > 1 %}
+              <option value="preferred">Meus contratos ({{ df.contract_label }})</option>
+              {% endif %}
               <option value="CLT">CLT</option>
               <option value="PJ">PJ</option>
               <option value="Estágio">Estágio</option>
@@ -125,6 +135,7 @@
         <p class="results-count" id="result-count">Mostrando {{ jobs | length }} vaga(s).</p>
         <div class="active-filters" id="active-filters" hidden></div>
         <button type="button" class="btn btn-sm" id="btn-clear-filters" hidden>Limpar filtros</button>
+        <button type="button" class="btn btn-sm" id="btn-apply-prefs" hidden>Usar minhas preferências</button>
       </div>
       <div class="sort-control">
         <label for="f-sort">Ordenar</label>
@@ -356,8 +367,21 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script id="vagas-default-filters" type="application/json">{{ df | tojson }}</script>
   <script src="/static/job_priority.js"></script>
   <script>
+    const DEFAULT_FILTERS = (() => {
+      try {
+        return JSON.parse(document.getElementById('vagas-default-filters')?.textContent || '{}');
+      } catch (_err) {
+        return {};
+      }
+    })();
+    const DEFAULT_LEVEL_SET = new Set(DEFAULT_FILTERS.levels || []);
+    const DEFAULT_MODALITY_SET = new Set((DEFAULT_FILTERS.modalities || []).map((m) => String(m).toLowerCase()));
+    const DEFAULT_CONTRACT_SET = new Set((DEFAULT_FILTERS.contracts || []).map((c) => String(c).toLowerCase()));
+    let showingAllExplicit = false;
+
     const filterIds = ['f-q', 'f-source', 'f-track', 'f-modality', 'f-min', 'f-level', 'f-contract', 'f-sort'];
     const inputs = filterIds.map((id) => document.getElementById(id));
     const qEl = document.getElementById('f-q');
@@ -372,6 +396,7 @@
     const noAlertsEl = document.getElementById('f-no-alerts');
     const englishOkEl = document.getElementById('f-english-ok');
     const clearFiltersBtn = document.getElementById('btn-clear-filters');
+    const applyPrefsBtn = document.getElementById('btn-apply-prefs');
     const moreBtn = document.getElementById('btn-more-filters');
     const moreCountBadge = document.getElementById('more-filters-count');
     const drawerEl = document.getElementById('filters-drawer');
@@ -398,14 +423,82 @@
       return opt ? (opt.dataset.baseLabel || opt.textContent || selectEl.value) : selectEl.value;
     }
 
+    function matchesLevel(card, val) {
+      if (!val) return true;
+      if (val === 'preferred') {
+        return DEFAULT_LEVEL_SET.has(card.dataset.level)
+          || (Boolean(DEFAULT_FILTERS.include_unspecified) && card.dataset.level === 'unspecified');
+      }
+      if (val === 'non-internship') return card.dataset.internship === '0';
+      return card.dataset.level === val;
+    }
+
+    function matchesModality(card, val) {
+      if (!val) return true;
+      const cardMod = (card.dataset.modality || '').toLowerCase();
+      if (val === 'preferred') return DEFAULT_MODALITY_SET.has(cardMod);
+      return cardMod === val.toLowerCase();
+    }
+
+    function matchesContract(card, val) {
+      if (!val) return true;
+      const cardCt = (card.dataset.contract || '').toLowerCase();
+      if (val === 'preferred') return DEFAULT_CONTRACT_SET.has(cardCt);
+      return cardCt === val.toLowerCase();
+    }
+
+    function getDefaultTargetValues() {
+      const mods = DEFAULT_FILTERS.modalities || [];
+      const cts = DEFAULT_FILTERS.contracts || [];
+      return {
+        level: (DEFAULT_FILTERS.levels || []).length ? 'preferred' : '',
+        modality: mods.length === 1 ? mods[0] : (mods.length > 1 ? 'preferred' : ''),
+        contract: cts.length === 1 ? cts[0] : (cts.length > 1 ? 'preferred' : ''),
+        englishOk: Boolean(DEFAULT_FILTERS.english_ok && englishOkEl),
+      };
+    }
+
+    function applyDefaultFilterValues() {
+      const def = getDefaultTargetValues();
+      if (qEl) qEl.value = '';
+      if (minEl) minEl.value = '0';
+      if (sourceEl) sourceEl.value = '';
+      if (trackEl) trackEl.value = '';
+      if (sortEl) sortEl.value = 'fit';
+      if (levelEl) levelEl.value = def.level;
+      if (modalityEl) modalityEl.value = def.modality;
+      if (contractEl) contractEl.value = def.contract;
+      if (hideTalentEl) hideTalentEl.checked = false;
+      if (noAlertsEl) noAlertsEl.checked = false;
+      if (englishOkEl) englishOkEl.checked = def.englishOk;
+    }
+
+    function isMatchingDefaultFilters() {
+      if (!DEFAULT_FILTERS.has_defaults) return true;
+      const def = getDefaultTargetValues();
+      return (
+        (!qEl || !qEl.value.trim()) &&
+        (!minEl || minEl.value === '0') &&
+        (!sourceEl || !sourceEl.value) &&
+        (!trackEl || !trackEl.value) &&
+        (!sortEl || !sortEl.value || sortEl.value === 'fit') &&
+        (!levelEl || levelEl.value === def.level) &&
+        (!modalityEl || modalityEl.value === def.modality) &&
+        (!contractEl || contractEl.value === def.contract) &&
+        (!hideTalentEl || !hideTalentEl.checked) &&
+        (!noAlertsEl || !noAlertsEl.checked) &&
+        (!englishOkEl || Boolean(englishOkEl.checked) === def.englishOk)
+      );
+    }
+
     function populateOptionCounts() {
       const cards = Array.from(document.querySelectorAll('.job-item'));
       const countMatchers = [
-        [levelEl, (card, val) => (val === 'non-internship' ? card.dataset.internship === '0' : card.dataset.level === val)],
-        [modalityEl, (card, val) => (card.dataset.modality || '').toLowerCase() === val.toLowerCase()],
+        [levelEl, matchesLevel],
+        [modalityEl, matchesModality],
         [sourceEl, (card, val) => (card.dataset.source || '').toLowerCase() === val.toLowerCase()],
         [trackEl, (card, val) => (card.dataset.track || '').toLowerCase() === val.toLowerCase()],
-        [contractEl, (card, val) => (card.dataset.contract || '').toLowerCase() === val.toLowerCase()],
+        [contractEl, matchesContract],
         [minEl, (card, val) => Number(card.dataset.score || 0) >= Number(val || 0)],
       ];
       countMatchers.forEach(([selectEl, matches]) => {
@@ -420,8 +513,22 @@
     }
 
     function restoreFiltersFromUrl() {
-      if (window.location.protocol === 'file:') return;
+      if (window.location.protocol === 'file:') {
+        if (DEFAULT_FILTERS.has_defaults) applyDefaultFilterValues();
+        return;
+      }
       const params = new URLSearchParams(window.location.search);
+      if (params.get('all') === '1') {
+        showingAllExplicit = true;
+        return;
+      }
+      const explicitKeys = ['q', 'level', 'modality', 'min', 'source', 'track', 'contract', 'sort', 'no_talent', 'no_alerts', 'english_ok'];
+      const hasExplicit = explicitKeys.some((k) => params.has(k));
+      if (!hasExplicit) {
+        if (DEFAULT_FILTERS.has_defaults) applyDefaultFilterValues();
+        return;
+      }
+      showingAllExplicit = false;
       const map = [
         ['q', qEl],
         ['level', levelEl],
@@ -455,6 +562,11 @@
     function syncFiltersToUrl() {
       if (window.location.protocol === 'file:' || !window.history || !window.history.replaceState) return;
       const params = new URLSearchParams();
+      if (DEFAULT_FILTERS.has_defaults && !showingAllExplicit && isMatchingDefaultFilters()) {
+        const target = `${window.location.pathname}${window.location.hash || ''}`;
+        window.history.replaceState(null, '', target);
+        return;
+      }
       if (qEl && qEl.value.trim()) params.set('q', qEl.value.trim());
       if (levelEl && levelEl.value) params.set('level', levelEl.value);
       if (modalityEl && modalityEl.value) params.set('modality', modalityEl.value);
@@ -466,6 +578,9 @@
       if (hideTalentEl && hideTalentEl.checked) params.set('no_talent', '1');
       if (noAlertsEl && noAlertsEl.checked) params.set('no_alerts', '1');
       if (englishOkEl && englishOkEl.checked) params.set('english_ok', '1');
+      if (!Array.from(params.keys()).length && DEFAULT_FILTERS.has_defaults) {
+        params.set('all', '1');
+      }
       const qs = params.toString();
       const target = `${window.location.pathname}${qs ? '?' + qs : ''}${window.location.hash || ''}`;
       window.history.replaceState(null, '', target);
@@ -556,15 +671,14 @@
       const matched = [];
       const allCards = Array.from(document.querySelectorAll('.job-item'));
       allCards.forEach((card) => {
-        const levelOk = !level || (level === 'non-internship' ? card.dataset.internship === '0' : card.dataset.level === level);
         const ok =
           (!q || card.dataset.search.includes(q)) &&
           (!source || card.dataset.source.toLowerCase() === source) &&
           (!track || card.dataset.track.toLowerCase() === track) &&
-          (!modality || card.dataset.modality.toLowerCase() === modality) &&
+          matchesModality(card, modalityEl ? modalityEl.value : '') &&
           (Number(card.dataset.score) >= Number(minScore || 0)) &&
-          levelOk &&
-          (!contract || (card.dataset.contract || '').toLowerCase() === contract) &&
+          matchesLevel(card, levelEl ? levelEl.value : '') &&
+          matchesContract(card, contractEl ? contractEl.value : '') &&
           (!hideTalent || card.dataset.talentPool !== '1') &&
           (!noAlerts || card.dataset.hasAlerts !== '1') &&
           (!englishOk || card.dataset.englishGap !== '1');
@@ -587,9 +701,13 @@
 
       const countEl = document.getElementById('result-count');
       if (countEl) {
-        countEl.textContent = matched.length > shownCards.length
-          ? `Mostrando ${shownCards.length} de ${matched.length} vaga(s) (${allCards.length} no total).`
-          : `Mostrando ${matched.length} de ${allCards.length} vaga(s).`;
+        if (matched.length === 0 && allCards.length > 0) {
+          countEl.textContent = `0 de ${allCards.length} vaga(s) com os filtros ativos — clique em "Limpar filtros" para ver todas.`;
+        } else if (matched.length > shownCards.length) {
+          countEl.textContent = `Mostrando ${shownCards.length} de ${matched.length} vaga(s) (${allCards.length} no total).`;
+        } else {
+          countEl.textContent = `Mostrando ${matched.length} de ${allCards.length} vaga(s).`;
+        }
       }
 
       if (moreBarEl) {
@@ -624,16 +742,19 @@
         const hasAny = chips.length > 0 || (sortMode && sortMode !== 'fit');
         clearFiltersBtn.hidden = !hasAny;
       }
+      if (applyPrefsBtn) {
+        applyPrefsBtn.hidden = !(DEFAULT_FILTERS.has_defaults && !isMatchingDefaultFilters());
+      }
       syncFiltersToUrl();
     }
 
     inputs.forEach((el) => {
       if (!el) return;
-      el.addEventListener('input', () => applyFilters({ resetPage: true }));
-      el.addEventListener('change', () => applyFilters({ resetPage: true }));
+      el.addEventListener('input', () => { showingAllExplicit = false; applyFilters({ resetPage: true }); });
+      el.addEventListener('change', () => { showingAllExplicit = false; applyFilters({ resetPage: true }); });
     });
     [hideTalentEl, noAlertsEl, englishOkEl].filter(Boolean).forEach((el) => {
-      el.addEventListener('change', () => applyFilters({ resetPage: true }));
+      el.addEventListener('change', () => { showingAllExplicit = false; applyFilters({ resetPage: true }); });
     });
     if (clearFiltersBtn) {
       clearFiltersBtn.addEventListener('click', () => {
@@ -646,6 +767,14 @@
         if (hideTalentEl) hideTalentEl.checked = false;
         if (noAlertsEl) noAlertsEl.checked = false;
         if (englishOkEl) englishOkEl.checked = false;
+        showingAllExplicit = Boolean(DEFAULT_FILTERS.has_defaults);
+        applyFilters({ resetPage: true });
+      });
+    }
+    if (applyPrefsBtn) {
+      applyPrefsBtn.addEventListener('click', () => {
+        showingAllExplicit = false;
+        applyDefaultFilterValues();
         applyFilters({ resetPage: true });
       });
     }

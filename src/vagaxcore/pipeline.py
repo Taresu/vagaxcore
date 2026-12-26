@@ -54,6 +54,7 @@ DROP_INTERNSHIP = "Estágio excluído (perfil formado/júnior)"
 DROP_NOT_INTERNSHIP = "Não é estágio (modo apenas estágio)"
 DROP_MODALITY_MISMATCH = "Modalidade fora da preferência"
 DROP_CONTRACT_MISMATCH = "Tipo de contrato fora da preferência"
+DROP_LEVEL_MISMATCH = "Nível fora das preferências configuradas"
 DROP_EXPIRED_DATE = "Fora da janela de dias configurada"
 
 CONTRACT_LABELS = {
@@ -356,6 +357,89 @@ def _detect_contract_kind(job: dict[str, Any]) -> str:
     return ""
 
 
+def _allowed_seniority_levels(config: dict[str, Any]) -> set[str]:
+    """Map profile target_levels to the set of detected seniority buckets allowed in strict mode."""
+    allowed: set[str] = set()
+    for raw in (config.get("profile") or {}).get("target_levels") or []:
+        lv = _norm(raw)
+        if lv == "internship":
+            allowed.add("internship")
+        elif lv in {"trainee", "junior"}:
+            allowed.add("junior")
+        elif lv == "mid":
+            allowed.add("mid")
+        elif lv == "senior":
+            allowed.update({"senior", "specialist"})
+    return allowed
+
+
+def build_vagas_default_filters(config: dict[str, Any]) -> dict[str, Any]:
+    """Derive non-destructive default filter settings for /vagas from saved preferences."""
+    profile = config.get("profile") or {}
+    search = config.get("search") or {}
+    strict_preferences = bool(search.get("strict_preferences", False))
+
+    target_set = {_norm(lv) for lv in (profile.get("target_levels") or []) if _norm(lv)}
+    levels: list[str] = []
+    level_labels: list[str] = []
+    buckets: set[str] = set()
+    if "internship" in target_set:
+        levels.append("internship")
+        level_labels.append("Estágio")
+        buckets.add("internship")
+    if target_set & {"junior", "trainee"}:
+        levels.append("junior")
+        level_labels.append("Júnior / Trainee")
+        buckets.add("junior")
+    if "mid" in target_set:
+        levels.append("mid")
+        level_labels.append("Pleno")
+        buckets.add("mid")
+    if "senior" in target_set:
+        levels.extend(["senior", "specialist"])
+        level_labels.append("Sênior+")
+        buckets.add("senior")
+    if buckets == {"internship", "junior", "mid", "senior"}:
+        levels = []
+        level_labels = []
+    include_unspecified = bool(levels) and not strict_preferences
+
+    mod_map = {"remoto": "Remota", "hibrido": "Híbrida", "presencial": "Presencial"}
+    modalities: list[str] = []
+    for raw in search.get("preferred_modalities") or []:
+        label = mod_map.get(_norm(raw))
+        if label and label not in modalities:
+            modalities.append(label)
+    if len(modalities) == len(mod_map):
+        modalities = []
+    modality_label = ", ".join(modalities)
+
+    contract_map = {"clt": "CLT", "pj": "PJ", "estagio": "Estágio", "trainee": "Trainee"}
+    contracts: list[str] = []
+    for raw in search.get("preferred_contracts") or []:
+        label = contract_map.get(_norm(raw))
+        if label and label not in contracts:
+            contracts.append(label)
+    if len(contracts) == len(contract_map):
+        contracts = []
+    contract_label = ", ".join(contracts)
+
+    english_ok = bool(str(profile.get("english_level") or "").strip())
+
+    return {
+        "levels": levels,
+        "level_label": ", ".join(level_labels),
+        "include_unspecified": include_unspecified,
+        "modalities": modalities,
+        "modality_label": modality_label,
+        "contracts": contracts,
+        "contract_label": contract_label,
+        "english_ok": english_ok,
+        "strict_preferences": strict_preferences,
+        "has_defaults": bool(levels or modalities or contracts or english_ok),
+    }
+
+
 def filter_jobs(
     jobs: list[dict[str, Any]],
     config: dict[str, Any],
@@ -372,6 +456,8 @@ def filter_jobs(
     exclude_mgmt = bool(search.get("exclude_management", False))
     exclude_internships = bool(search.get("exclude_internships", False))
     only_internships = bool(search.get("only_internships", False))
+    strict_preferences = bool(search.get("strict_preferences", False))
+    allowed_levels = _allowed_seniority_levels(config) if strict_preferences else set()
     preferred_modalities = {
         _norm(m)
         for m in (search.get("preferred_modalities") or [])
@@ -405,15 +491,23 @@ def filter_jobs(
             reason = DROP_SENIOR
         elif exclude_mgmt and _is_management_title(title):
             reason = DROP_MANAGEMENT
-        elif preferred_modalities:
+        if reason is None and strict_preferences and allowed_levels:
+            detected_level, _ = fit_engine.detect_seniority(job, config)
+            if detected_level != "unspecified" and detected_level not in allowed_levels:
+                reason = DROP_LEVEL_MISMATCH
+        if reason is None and preferred_modalities:
             detected_mod = _detect_modality_kind(job)
-            if detected_mod and detected_mod not in preferred_modalities:
+            if (detected_mod and detected_mod not in preferred_modalities) or (
+                strict_preferences and not detected_mod
+            ):
                 reason = DROP_MODALITY_MISMATCH
         if reason is None and preferred_contracts:
             detected_contract = _detect_contract_kind(job)
             if preferred_contracts == {"estagio"} and detected_contract != "estagio":
                 reason = DROP_NOT_INTERNSHIP
-            elif detected_contract and detected_contract not in preferred_contracts:
+            elif (detected_contract and detected_contract not in preferred_contracts) or (
+                strict_preferences and not detected_contract
+            ):
                 reason = DROP_CONTRACT_MISMATCH
         if reason is None and max_days > 0:
             days = _parse_date_days(job.get("posted_at") or job.get("freshness_date"), today)
@@ -1468,6 +1562,7 @@ def render_static_pages(
         jobs=jobs,
         tracks=config.get("tracks") or [],
         sources=sorted({str(j.get("source") or "") for j in jobs if j.get("source")}),
+        default_filters=build_vagas_default_filters(config),
     )
     mercado_html = env.get_template("mercado.html.j2").render(
         **common,
