@@ -218,6 +218,8 @@ def test_pages_have_no_serious_accessibility_violations(app: tuple[str, Path]) -
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("VAGAXCORE_CHROMIUM") or None)
         page = browser.new_page(viewport={"width": 1366, "height": 768}, locale="pt-BR")
+        saved = page.request.post(f"{url}/api/setup", data={**PROFILE, "pack": "tech-br", "tracks": ["backend"]})
+        assert saved.ok, saved.text()
         added = page.request.post(f"{url}/api/jobs/manual", data={
             "title": "Designer Gráfico Júnior", "company": "Empresa Exemplo", "location": "Curitiba, PR",
             "description": "Criação de peças em Figma, ilustração e design gráfico.",
