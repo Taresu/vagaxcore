@@ -1154,8 +1154,8 @@ def create_app(
                 safe_path = Path(tmpdir) / safe_filename
                 uploaded.save(str(safe_path))
                 text = extract_cv_text(safe_path)
-        except ValueError as exc:
-            return jsonify({"error": str(exc)}), 400
+        except ValueError:
+            return jsonify({"error": "Não foi possível processar o arquivo enviado."}), 400
         except OSError:
             return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
         capped = text[:25000]
