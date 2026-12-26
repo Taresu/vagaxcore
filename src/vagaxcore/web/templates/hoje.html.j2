@@ -94,9 +94,9 @@
               Mostrando as <strong>{{ [top_jobs | length, 10] | min }}</strong> prioridades de <strong>{{ top_jobs | length }}</strong> selecionadas (por Fit, recência, prazo próximo e fora de banco de talentos).
             </p>
           </div>
-          <label class="check-pill">
+          <label class="check-pill" title="Oculta vagas que misturam tarefas fora da sua área (ex.: suporte de TI, vendas ou rotina administrativa).">
             <input type="checkbox" id="hoje-no-alerts">
-            <span>Sem alertas de desvio</span>
+            <span>Ocultar acúmulo de função</span>
           </label>
         </div>
         {% for job in top_jobs %}

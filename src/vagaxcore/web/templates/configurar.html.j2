@@ -383,6 +383,48 @@
     </div>
 
     <div role="tabpanel" id="cfg-panel-sistema" data-cfg-panel="sistema" aria-labelledby="cfg-tab-sistema" hidden>
+    <section class="card" id="appearance-section" aria-label="Aparência e paleta de cores">
+      <h2 style="margin-top:0">Aparência e cores</h2>
+      <p class="subtitle">Escolha o modo de tema e a paleta de destaque. Todas as paletas são ajustadas para manter bom contraste tanto no modo escuro quanto no modo claro.</p>
+      <div class="setup-field" style="margin-top:12px">
+        <span class="field-label">Modo de tema</span>
+        <div class="appearance-modes" id="theme-mode-group" role="group" aria-label="Modo de tema">
+          <button type="button" class="appearance-mode-btn" data-theme-mode="dark" aria-pressed="false">Escuro</button>
+          <button type="button" class="appearance-mode-btn" data-theme-mode="light" aria-pressed="false">Claro</button>
+          <button type="button" class="appearance-mode-btn" data-theme-mode="system" aria-pressed="false">Automático (sistema)</button>
+        </div>
+      </div>
+      <div class="setup-field" style="margin-top:14px">
+        <span class="field-label">Paleta de destaque</span>
+        <div class="palette-grid" id="palette-picker-grid" role="group" aria-label="Paleta de destaque">
+          <button type="button" class="palette-card" data-palette-pick="teal" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#14b8a6;--swatch-light:#0f766e" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Turquesa</strong><span>Padrão</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="ocean" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#60a5fa;--swatch-light:#1d4ed8" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Oceano</strong><span>Azul</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="indigo" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#818cf8;--swatch-light:#4f46e5" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Índigo</strong><span>Violeta</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="emerald" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#10b981;--swatch-light:#047857" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Esmeralda</strong><span>Verde</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="amber" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#f59e0b;--swatch-light:#b45309" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Âmbar</strong><span>Quente</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="rose" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#fb7185;--swatch-light:#be123c" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Coral</strong><span>Rosa</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section class="card" id="schedule-section" aria-label="Agendamento automático de coletas">
       <div class="schedule-head">
         <div>
@@ -768,7 +810,7 @@
       const hash = (window.location.hash || '').toLowerCase();
       if (['#atualizacoes', '#sobre', '#tab-sobre', '#about-section'].includes(hash)) {
         setConfigTab('sobre');
-      } else if (['#schedule-section', '#sistema', '#tab-sistema', '#agendamento'].includes(hash)) {
+      } else if (['#schedule-section', '#sistema', '#tab-sistema', '#agendamento', '#appearance-section', '#aparencia'].includes(hash)) {
         setConfigTab('sistema');
       } else if (['#perfil', '#tab-perfil'].includes(hash)) {
         setConfigTab('perfil');
@@ -1181,6 +1223,51 @@
     });
 
     renderAreaSkillChips();
+
+    (function wireAppearanceControls() {
+      const modeBtns = Array.from(document.querySelectorAll('[data-theme-mode]'));
+      const paletteBtns = Array.from(document.querySelectorAll('[data-palette-pick]'));
+      if (!modeBtns.length && !paletteBtns.length) return;
+
+      function syncAppearanceUi() {
+        const mode = typeof window.getVagaXcoreThemeMode === 'function' ? window.getVagaXcoreThemeMode() : 'system';
+        const palette = typeof window.getVagaXcorePalette === 'function' ? window.getVagaXcorePalette() : 'teal';
+        modeBtns.forEach((btn) => {
+          const active = btn.dataset.themeMode === mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        paletteBtns.forEach((btn) => {
+          const active = btn.dataset.palettePick === palette;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (typeof window.setVagaXcoreThemeMode === 'function') {
+            window.setVagaXcoreThemeMode(btn.dataset.themeMode);
+          }
+          syncAppearanceUi();
+          showToast(`Tema atualizado: ${btn.textContent.trim()}.`);
+        });
+      });
+
+      paletteBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (typeof window.setVagaXcorePalette === 'function') {
+            window.setVagaXcorePalette(btn.dataset.palettePick);
+          }
+          syncAppearanceUi();
+          const label = btn.querySelector('strong')?.textContent || btn.dataset.palettePick;
+          showToast(`Paleta aplicada: ${label}.`);
+        });
+      });
+
+      window.addEventListener('vagaxcore:appearance-change', syncAppearanceUi);
+      syncAppearanceUi();
+    })();
 
     (function wireScheduleControls() {
       const freqEl = document.getElementById('sched-frequency');

@@ -104,9 +104,9 @@
             <input type="checkbox" id="f-hide-talent">
             <span>Ocultar banco de talentos</span>
           </label>
-          <label class="check-pill">
+          <label class="check-pill" title="Oculta vagas que misturam tarefas fora da sua área (ex.: suporte de TI, vendas ou rotina administrativa).">
             <input type="checkbox" id="f-no-alerts">
-            <span>Sem alertas de desvio</span>
+            <span>Ocultar acúmulo de função</span>
           </label>
           {% if profile.get('english_level') %}
           <label class="check-pill">
@@ -155,6 +155,7 @@
         id="job-{{ job.id }}"
         data-index="{{ loop.index0 }}"
         data-id="{{ job.id }}"
+        data-desc-id="desc-{{ loop.index }}"
         data-source="{{ job.source }}"
         data-track="{{ job.track }}"
         data-modality="{{ job.modality_label }}"
@@ -223,6 +224,12 @@
 
         <div class="job-desc-box" id="desc-{{ loop.index }}" hidden>
           {{ job.role_html | safe }}
+          {% if (job.description or '') | length < 160 %}
+          <div class="desc-incomplete-note">
+            <span>Esta fonte retornou apenas o resumo curto (título/empresa/local) nesta coleta.</span>
+            {% if job.url %}<a class="btn btn-sm" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">Abrir anúncio original ↗</a>{% endif %}
+          </div>
+          {% endif %}
         </div>
       </article>
       {% else %}
@@ -250,9 +257,12 @@
     <div class="disclaimer" style="margin-top:12px">
       Este Fit é uma triagem local transparente que avalia a vaga para o candidato. Não é simulador oficial de algoritmos fechados de ATS nem score de candidato.
     </div>
-    <form method="dialog" style="text-align:right;margin-top:10px">
-      <button class="btn btn-primary" value="close">Fechar</button>
-    </form>
+    <div class="fit-dialog-actions">
+      <button type="button" class="btn" id="btn-diag-open-desc" hidden>Ver descrição completa</button>
+      <form method="dialog" style="margin:0">
+        <button class="btn btn-primary" value="close">Fechar</button>
+      </form>
+    </div>
   </dialog>
 
   <dialog class="fit-dialog" id="manual-job-dialog" aria-labelledby="manual-job-title">
@@ -596,7 +606,7 @@
       if (track) chips.push([`Trilha: ${labelForSelect(trackEl)}`, () => { trackEl.value = ''; }]);
       if (contract) chips.push([`Contrato: ${labelForSelect(contractEl)}`, () => { contractEl.value = ''; }]);
       if (hideTalent) chips.push(['Sem banco de talentos', () => { hideTalentEl.checked = false; }]);
-      if (noAlerts) chips.push(['Sem alertas de desvio', () => { noAlertsEl.checked = false; }]);
+      if (noAlerts) chips.push(['Sem acúmulo de função', () => { noAlertsEl.checked = false; }]);
       if (englishOk) chips.push(['Até meu nível de inglês', () => { englishOkEl.checked = false; }]);
       renderActiveChips(chips);
 
@@ -652,14 +662,46 @@
     restoreFiltersFromUrl();
     applyFilters();
 
+    let activeDiagCard = null;
+
+    function focusDeepLinkedJob({ openDiag = true } = {}) {
+      if (!window.location.hash || !window.location.hash.startsWith('#job-')) return;
+      let targetId = '';
+      try {
+        targetId = decodeURIComponent(window.location.hash.slice(5));
+      } catch (_err) {
+        targetId = window.location.hash.slice(5);
+      }
+      if (!targetId) return;
+      const card = document.getElementById('job-' + targetId)
+        || Array.from(document.querySelectorAll('.job-item')).find((el) => el.dataset.id === targetId);
+      if (!card) return;
+      card.hidden = false;
+      document.querySelectorAll('.job-item.job-item-focused').forEach((el) => {
+        el.classList.remove('job-item-focused');
+      });
+      card.classList.add('job-item-focused');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (openDiag) {
+        const diagBtn = card.querySelector('[data-diag]');
+        if (diagBtn) openDiagnostic(diagBtn);
+      }
+    }
+
     function toggleDesc(idx) {
       const box = document.getElementById('desc-' + idx);
       if (box) box.hidden = !box.hidden;
     }
 
     function openDiagnostic(btn) {
+      activeDiagCard = btn.closest('.job-item');
       const d = JSON.parse(btn.dataset.diag);
       document.getElementById('diag-title').textContent = `Nota detalhada: ${d.title} (${d.score}/100)`;
+      const openDescBtn = document.getElementById('btn-diag-open-desc');
+      if (openDescBtn) {
+        const descId = activeDiagCard && activeDiagCard.dataset ? activeDiagCard.dataset.descId : '';
+        openDescBtn.hidden = !(descId && document.getElementById(descId));
+      }
       const body = document.getElementById('diag-body');
       body.textContent = '';
       const dims = [
@@ -721,8 +763,37 @@
         box.append(head, p);
         body.append(box);
       });
-      document.getElementById('fit-dialog').showModal();
+      const dialog = document.getElementById('fit-dialog');
+      if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
+        dialog.showModal();
+      }
     }
+
+    const diagOpenDescBtn = document.getElementById('btn-diag-open-desc');
+    if (diagOpenDescBtn) {
+      diagOpenDescBtn.addEventListener('click', () => {
+        const dialog = document.getElementById('fit-dialog');
+        if (dialog && dialog.open) dialog.close();
+        if (!activeDiagCard) return;
+        const descBox = activeDiagCard.dataset.descId
+          ? document.getElementById(activeDiagCard.dataset.descId)
+          : null;
+        document.querySelectorAll('.job-item.job-item-focused').forEach((el) => {
+          el.classList.remove('job-item-focused');
+        });
+        activeDiagCard.classList.add('job-item-focused');
+        if (descBox) {
+          descBox.hidden = false;
+          descBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    focusDeepLinkedJob({ openDiag: true });
+    window.addEventListener('hashchange', () => {
+      applyFilters();
+      focusDeepLinkedJob({ openDiag: true });
+    });
 
     function showToast(msg) {
       const el = document.getElementById('toast');

@@ -711,3 +711,137 @@ def test_parse_cv_auto_pack_and_preference_overwrite_fields(tmp_path: Path) -> N
     ):
         assert token in parse_fn, token
     assert "scrollIntoView" not in parse_fn
+
+
+def test_vagas_deep_link_focus_and_short_description_notice(tmp_path: Path) -> None:
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "area": "programming",
+                "target_levels": ["junior"],
+                "city": "São Paulo",
+                "state_code": "SP",
+                "skills": ["Python"],
+            },
+        ).status_code
+        == 200
+    )
+    short_desc = "Dev Backend Jr Acme São Paulo, SP"
+    full_desc = "Requisitos: Python, SQL, FastAPI, Docker, Git e testes automatizados. " * 4
+    write_json(
+        tmp_path / "output" / "jobs.json",
+        [
+            {
+                "id": "li_short_1",
+                "source": "LinkedIn",
+                "title": "Dev Backend Jr",
+                "company": "Acme",
+                "location": "São Paulo, SP",
+                "modality_label": "Remota",
+                "track": "backend",
+                "track_label": "Backend",
+                "score": 80,
+                "description": short_desc,
+                "role_html": short_desc,
+                "url": "https://br.linkedin.com/jobs/view/dev-backend-jr-123456",
+            },
+            {
+                "id": "gupy_full_1",
+                "source": "Gupy",
+                "title": "Dev Python Jr",
+                "company": "Beta",
+                "location": "Remoto",
+                "modality_label": "Remota",
+                "track": "backend",
+                "track_label": "Backend",
+                "score": 85,
+                "description": full_desc,
+                "role_html": full_desc,
+                "url": "https://beta.gupy.io/job/999",
+            },
+        ],
+    )
+    html = client.get("/vagas").get_data(as_text=True)
+    for token in (
+        "focusDeepLinkedJob",
+        'id="btn-diag-open-desc"',
+        "job-item-focused",
+        'data-desc-id="desc-1"',
+        "Ver descrição completa",
+    ):
+        assert token in html, token
+    assert html.count('class="desc-incomplete-note"') == 1
+    assert html.count("Abrir anúncio original") == 1
+
+
+def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "area": "programming",
+                "target_levels": ["junior"],
+                "city": "São Paulo",
+                "state_code": "SP",
+                "skills": ["Python"],
+            },
+        ).status_code
+        == 200
+    )
+    write_json(
+        tmp_path / "output" / "jobs.json",
+        [
+            {
+                "id": "lbl_1",
+                "source": "Gupy",
+                "title": "Dev Python Jr",
+                "company": "Acme",
+                "location": "Remoto",
+                "modality_label": "Remota",
+                "track": "backend",
+                "track_label": "Backend",
+                "score": 82,
+            }
+        ],
+    )
+    for route in ("/", "/vagas"):
+        html = client.get(route).get_data(as_text=True)
+        assert "Ocultar acúmulo de função" in html
+        assert "Sem alertas de desvio" not in html
+
+    cfg_html = client.get("/configurar").get_data(as_text=True)
+    for token in (
+        'id="appearance-section"',
+        'id="theme-mode-group"',
+        'id="palette-picker-grid"',
+        'data-theme-mode="dark"',
+        'data-theme-mode="light"',
+        'data-theme-mode="system"',
+        'data-palette-pick="teal"',
+        'data-palette-pick="ocean"',
+        'data-palette-pick="indigo"',
+        'data-palette-pick="emerald"',
+        'data-palette-pick="amber"',
+        'data-palette-pick="rose"',
+    ):
+        assert token in cfg_html, token
+
+    theme_js = (repo_root / "src" / "vagaxcore" / "web" / "static" / "theme.js").read_text(encoding="utf-8")
+    for token in (
+        "toggleVagaXcoreTheme = function",
+        "setVagaXcoreThemeMode",
+        "setVagaXcorePalette",
+        "vagaxcore-palette",
+    ):
+        assert token in theme_js, token
+
+    styles_css = (repo_root / "src" / "vagaxcore" / "web" / "static" / "styles.css").read_text(encoding="utf-8")
+    for palette in ("ocean", "indigo", "emerald", "amber", "rose"):
+        assert f'[data-palette="{palette}"]' in styles_css
+        assert f'[data-theme="light"][data-palette="{palette}"]' in styles_css
