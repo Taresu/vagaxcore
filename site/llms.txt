@@ -1,0 +1,16 @@
+# VagaXcore
+
+> Agregador local de vagas para o Brasil, gratuito e open source (MIT). Lê vagas públicas de tecnologia e design, sem login, compara cada uma com o currículo da pessoa e mostra o Fit, uma nota de 0 a 100 com as regras abertas. Roda no computador da pessoa (Windows, macOS e Linux), sem envio automático de currículos.
+
+O Fit avalia a vaga para a pessoa, não a pessoa. Ele não é a nota de nenhum sistema de recrutamento (ATS) e não garante entrevista.
+
+## Páginas
+
+- [Página inicial](https://vagaxcore.thales-salata.dev/): o que o VagaXcore faz, telas, instalação e dúvidas comuns
+- [Como o Fit é calculado](https://vagaxcore.thales-salata.dev/fit/): as regras da nota de 0 a 100, um exemplo e onde ela erra
+
+## Projeto
+
+- [Código no GitHub](https://github.com/Taresu/vagaxcore): README com instalação, fontes de vagas e privacidade
+- [Versões publicadas](https://github.com/Taresu/vagaxcore/releases/latest): downloads e novidades de cada versão
+- [Política de segurança](https://github.com/Taresu/vagaxcore/blob/main/SECURITY.md): como relatar falhas e como as versões são assinadas

@@ -435,17 +435,15 @@ function setupXray() {
 setupXray();
 
 // The title goes through the workflow verbs once in ~4.2s (WCAG 2.2.2), then lets the visitor
-// cycle them by click, touch or keyboard.
-const VERB_CYCLE = ['Filtre', 'Encontre', 'Compare', 'Acompanhe'];
+// cycle them by click, touch or keyboard. It ends on "Encontre", the verb of the page title and
+// description, so the rendered H1 that search engines index says the same thing.
+// The button's name is only the verb: an aria-label would be read as part of the heading.
+const VERB_CYCLE = ['Filtre', 'Compare', 'Acompanhe', 'Encontre'];
 const verb = document.getElementById('verb');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let verbIndex = reducedMotion ? 1 : 0;
+let verbIndex = reducedMotion ? VERB_CYCLE.length - 1 : 0;
 let verbAuto = !reducedMotion;
 let verbAnim = null;
-
-function updateVerbLabel() {
-  verb.setAttribute('aria-label', `${VERB_CYCLE[verbIndex]}, clique para alternar`);
-}
 
 async function setVerb(nextIndex, animate = true, duration = 180) {
   verbIndex = (nextIndex + VERB_CYCLE.length) % VERB_CYCLE.length;
@@ -456,7 +454,6 @@ async function setVerb(nextIndex, animate = true, duration = 180) {
   const nextText = VERB_CYCLE[verbIndex];
   if (!animate || reducedMotion) {
     verb.textContent = nextText;
-    updateVerbLabel();
     return;
   }
   const timing = { duration, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' };
@@ -468,7 +465,6 @@ async function setVerb(nextIndex, animate = true, duration = 180) {
     return;
   }
   verb.textContent = nextText;
-  updateVerbLabel();
   const enter = verb.animate({ transform: ['translateY(115%)', 'none'] }, timing);
   verbAnim = enter;
   try {
@@ -481,7 +477,6 @@ async function setVerb(nextIndex, animate = true, duration = 180) {
 
 async function showVerbs() {
   verb.textContent = VERB_CYCLE[0];
-  updateVerbLabel();
   for (let i = 1; i < VERB_CYCLE.length; i += 1) {
     await new Promise((resolve) => { setTimeout(resolve, 950); });
     if (!verbAuto) return;
@@ -499,7 +494,6 @@ if (verb) {
   });
   if (reducedMotion) {
     verb.classList.add('verb-ready');
-    updateVerbLabel();
   } else {
     showVerbs();
   }

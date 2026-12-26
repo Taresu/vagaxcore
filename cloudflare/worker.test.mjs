@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import worker, { SECURITY_HEADERS } from './worker.js';
+import worker, { SECURITY_HEADERS, SECURITY_TXT, cacheControl } from './worker.js';
 import { detectSystem, downloadAsset } from '../site/system.js';
 import { requirementPoints } from '../site/score.js';
 
@@ -27,7 +27,8 @@ test('accepts only reads', async () => {
 
 test('the pages work under their own content policy', () => {
   for (const { base, html } of pages) {
-    assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|<script(?![^>]*\bsrc=)/);
+    // A JSON-LD data block is never run by the browser, so script-src 'self' does not need to allow it.
+    assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|<script(?![^>]*\bsrc=)(?! type="application\/ld\+json">)/);
     for (const [, path] of html.matchAll(/(?:src|href)="(\.\.?\/[^"#]*)/g)) assert.ok(existsSync(new URL(path, base)), path);
   }
 });
@@ -68,4 +69,26 @@ test('the example score follows the program', () => {
   const points = (total) => Array.from({ length: total + 1 }, (_, known) => requirementPoints(known, total));
   assert.deepEqual(points(5), [1, 10, 18, 27, 35, 44]);
   assert.deepEqual(points(6), [0, 8, 15, 22, 30, 38, 45]);
+});
+
+test('fonts and screenshots are cached, pages are revalidated', async () => {
+  assert.equal(cacheControl('/fonts/jetbrains-mono-latin-wght-normal.woff2'), 'public, max-age=31536000, immutable');
+  assert.equal(cacheControl('/telas/hoje.webp'), 'public, max-age=259200');
+  assert.equal(cacheControl('/hoje.png'), 'public, max-age=259200');
+  for (const path of ['/', '/fit/', '/app.js', '/styles.css', '/sitemap.xml']) assert.equal(cacheControl(path), null, path);
+  const font = await worker.fetch(new Request('https://example.test/fonts/a.woff2'), env);
+  assert.equal(font.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+  const missing = { ASSETS: { fetch: async () => new Response('no', { status: 404 }) } };
+  assert.equal((await worker.fetch(new Request('https://example.test/fonts/x.woff2'), missing)).headers.get('Cache-Control'), null);
+});
+
+test('publishes security.txt with a contact and a future expiry', async () => {
+  const response = await worker.fetch(new Request('https://example.test/.well-known/security.txt'), env);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('Content-Type'), /^text\/plain/);
+  const text = await response.text();
+  assert.equal(text, SECURITY_TXT);
+  assert.match(text, /^Contact: https:\/\//m);
+  const expires = Date.parse(text.match(/^Expires: (.+)$/m)[1]);
+  assert.ok(expires > Date.parse('2026-12-26'));
 });
