@@ -824,7 +824,6 @@ def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> No
         'id="appearance-section"',
         'id="theme-mode-group"',
         'id="palette-picker-grid"',
-        'id="font-picker-grid"',
         'data-theme-mode="dark"',
         'data-theme-mode="light"',
         'data-theme-mode="system"',
@@ -840,23 +839,16 @@ def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> No
         'data-palette-pick="red"',
         'data-palette-pick="rose"',
         'data-palette-pick="mono"',
-        'data-font-pick="system"',
-        'data-font-pick="ibm-plex"',
-        'data-font-pick="space-jakarta"',
-        'data-font-pick="geist"',
-        'data-font-pick="jakarta"',
     ):
         assert token in cfg_html, token
+    assert 'id="font-picker-grid"' not in cfg_html
 
     theme_js = (repo_root / "src" / "vagaxcore" / "web" / "static" / "theme.js").read_text(encoding="utf-8")
     for token in (
         "toggleVagaXcoreTheme = function",
         "setVagaXcoreThemeMode",
         "setVagaXcorePalette",
-        "setVagaXcoreFont",
-        "getVagaXcoreFont",
         "vagaxcore-palette",
-        "vagaxcore-font",
         "'purple'",
         "'fuchsia'",
         "'lime'",
@@ -872,14 +864,16 @@ def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> No
         assert f'[data-theme="light"][data-palette="{palette}"]' in styles_css
 
     assert "@font-face" in styles_css
-    for font_preset in ("ibm-plex", "space-jakarta", "geist", "jakarta"):
-        assert f'[data-font="{font_preset}"]' in styles_css
+    assert '"Space Grotesk"' in styles_css
+    assert '"Plus Jakarta Sans"' in styles_css
+    assert '"JetBrains Mono"' in styles_css
 
     import re
 
     font_files = sorted(set(re.findall(r'url\("\./fonts/([^"]+\.woff2)"\)', styles_css)))
-    assert len(font_files) == 16
+    assert len(font_files) == 6
     fonts_dir = repo_root / "src" / "vagaxcore" / "web" / "static" / "fonts"
+    assert {p.name for p in fonts_dir.glob("*.woff2")} == set(font_files)
     for fname in font_files:
         assert (fonts_dir / fname).is_file(), fname
         assert client.get(f"/static/fonts/{fname}").status_code == 200, fname

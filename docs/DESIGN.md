@@ -37,6 +37,14 @@ Rules:
 - Respect OS preference on first load and persist explicit selection in `localStorage` under `vagaxcore-theme` (`src/vagaxcore/web/static/theme.js`).
 - Keep UI chrome neutral so color carries real triage meaning rather than decoration.
 
+### Typography
+
+Default typography uses self-hosted SIL Open Font License 1.1 variable `.woff2` files bundled under `src/vagaxcore/web/static/fonts/` with zero external CDN requests or telemetry:
+
+- **Display, wordmark, headings, and Fit scores:** `Space Grotesk` (geometric precision that highlights the central `X`).
+- **Body and UI copy:** `Plus Jakarta Sans` (calm, legible reading across long job descriptions).
+- **Versions, ratios, commands, and tabular numerals:** `JetBrains Mono` with `font-variant-numeric: tabular-nums`.
+
 ## 4. Navigation Iconography
 
 - Use crisp inline SVG stroke icons (`17px`, `stroke-width="1.75"`, `stroke-linecap="round"`, `stroke-linejoin="round"`) in `src/vagaxcore/web/templates/_nav.html.j2`.

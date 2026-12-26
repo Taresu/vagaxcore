@@ -2,9 +2,7 @@
 (function () {
   var STORAGE_KEY = 'vagaxcore-theme';
   var PALETTE_KEY = 'vagaxcore-palette';
-  var FONT_KEY = 'vagaxcore-font';
   var VALID_PALETTES = ['teal', 'ocean', 'indigo', 'purple', 'fuchsia', 'emerald', 'lime', 'amber', 'orange', 'red', 'rose', 'mono'];
-  var VALID_FONTS = ['system', 'ibm-plex', 'space-jakarta', 'geist', 'jakarta'];
   var PALETTE_BRAND = {
     teal: ['#14b8a6', '#2dd4bf'],
     ocean: ['#60a5fa', '#93c5fd'],
@@ -70,12 +68,6 @@
     return 'teal';
   }
 
-  function getFont() {
-    var saved = readStorage(FONT_KEY);
-    if (saved && VALID_FONTS.indexOf(saved) >= 0) return saved;
-    return 'system';
-  }
-
   function updateToggleLabel(theme) {
     var btn = document.getElementById('theme-toggle');
     if (!btn) return;
@@ -88,16 +80,14 @@
     var mode = getThemeMode();
     var theme = resolveTheme(mode);
     var palette = getPalette();
-    var font = getFont();
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     document.documentElement.dataset.palette = palette;
-    document.documentElement.dataset.font = font;
     updateFavicon(palette);
     updateToggleLabel(theme);
     try {
       window.dispatchEvent(new CustomEvent('vagaxcore:appearance-change', {
-        detail: { mode: mode, theme: theme, palette: palette, font: font },
+        detail: { mode: mode, theme: theme, palette: palette },
       }));
     } catch (_err) {
       // Ignore environments without CustomEvent.
@@ -128,16 +118,6 @@
 
   window.getVagaXcorePalette = function () {
     return getPalette();
-  };
-
-  window.setVagaXcoreFont = function (font) {
-    if (VALID_FONTS.indexOf(font) < 0) return;
-    writeStorage(FONT_KEY, font);
-    applyAppearance();
-  };
-
-  window.getVagaXcoreFont = function () {
-    return getFont();
   };
 
   applyAppearance();
