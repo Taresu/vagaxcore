@@ -205,3 +205,51 @@ def test_employer_pages_connect_only_to_the_address_that_was_checked(
     with employer_page._public_get(f"http://jobs.example:{local_page}/", timeout=3, stream=True) as response:
         assert response.status_code == 200
         assert response.content == b"<html>ok</html>"
+
+
+def test_one_time_pairing_code_and_access_status(tmp_path: Path) -> None:
+    data_dir = _data_dir(tmp_path)
+    app = create_app(data_dir, allow_lan_ips=True)
+    desktop = app.test_client()
+    phone = app.test_client()
+
+    # Desktop-only endpoints refuse LAN peers.
+    assert phone.get("/api/access/status", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 403
+    assert phone.post("/api/access/pair", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 403
+
+    status = desktop.get("/api/access/status").get_json()
+    assert status["require_key_on_lan"] is True
+    assert status["pair_path"] == "/parear"
+
+    issued = desktop.post("/api/access/pair")
+    assert issued.status_code == 200
+    code = issued.get_json()["code"]
+    assert re.fullmatch(r"[A-Z2-9]{4}-[A-Z2-9]{4}", code)
+
+    # Pairing page opens from LAN without cookie, with strict CSP and no inline event handlers.
+    pair_get = phone.get("/parear", headers=LAN_HOST, environ_base=LAN_PHONE)
+    assert pair_get.status_code == 200
+    assert "Content-Security-Policy" in pair_get.headers
+    assert not re.search(r"<[^>]+\son[a-z]+=", pair_get.get_data(as_text=True), re.IGNORECASE)
+
+    # Valid code (case/hyphen insensitive) sets session cookie and unlocks API.
+    ok_pair = phone.post(
+        "/parear",
+        data={"code": code.lower().replace("-", " ")},
+        headers=LAN_HOST,
+        environ_base=LAN_PHONE,
+    )
+    assert ok_pair.status_code == 302
+    assert phone.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 200
+
+    # Replaying the exact same code fails.
+    replay = app.test_client().post("/parear", data={"code": code}, headers=LAN_HOST, environ_base=LAN_PHONE)
+    assert replay.status_code == 403
+
+    # Rate limit triggers after repeated bad codes.
+    attacker = app.test_client()
+    codes = [
+        attacker.post("/parear", json={"code": "BAD0-CODE"}, headers=LAN_HOST, environ_base=LAN_PHONE).status_code
+        for _ in range(server_mod.KEY_RATE_LIMIT_MAX + 1)
+    ]
+    assert codes[-1] == 429

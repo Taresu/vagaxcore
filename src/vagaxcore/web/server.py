@@ -77,7 +77,19 @@ _CSP = (
     "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
 )
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
-_DESKTOP_ONLY_PATHS = frozenset({"/api/open-config", "/api/schedule", "/api/run", "/api/run/status", "/api/update", "/api/update/status"})
+_DESKTOP_ONLY_PATHS = frozenset({
+    "/api/open-config",
+    "/api/schedule",
+    "/api/run",
+    "/api/run/status",
+    "/api/update",
+    "/api/update/status",
+    "/api/access/status",
+    "/api/access/pair",
+})
+_PAIR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+_PAIR_TTL_SECONDS = 300
+_PAIR_MAX_ACTIVE = 5
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
@@ -140,9 +152,51 @@ _NO_KEY_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><title>VagaXcore | Acesso restrito</title>
 <style>body{font-family:system-ui,sans-serif;background:#0f1419;color:#f8fafc;display:grid;
 place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}
-main{max-width:420px;background:#171e29;border:1px solid #2e3b4e;border-radius:14px;padding:24px}</style>
+main{max-width:420px;background:#171e29;border:1px solid #2e3b4e;border-radius:14px;padding:24px}
+a{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:8px;background:#14b8a6;color:#042f2e;text-decoration:none;font-weight:700}</style>
 </head><body><main><h1>VagaXcore</h1>
-<p>Este endereço exige o link completo com chave de acesso local.</p></main></body></html>"""
+<p>Este endereço exige autenticação local.</p>
+<a href="/parear">Conectar com código de pareamento</a></main></body></html>"""
+
+
+def _render_pair_page(error: str = "") -> str:
+    err_html = ""
+    if error:
+        safe = str(error).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        err_html = f'<p class="err" role="alert">{safe}</p>'
+    return (
+        '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="robots" content="noindex,nofollow"><title>VagaXcore | Conectar aparelho</title>'
+        '<style>body{font-family:system-ui,sans-serif;background:#0f1419;color:#f8fafc;display:grid;'
+        'place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center}'
+        'main{max-width:420px;width:100%;box-sizing:border-box;background:#171e29;border:1px solid #2e3b4e;'
+        'border-radius:14px;padding:24px}h1{margin:0 0 8px;font-size:1.35rem}'
+        'p{color:#94a3b8;font-size:0.92rem;line-height:1.45;margin:0 0 16px}'
+        '.err{color:#fecaca;background:rgba(248,113,113,0.14);border:1px solid rgba(248,113,113,0.45);'
+        'border-radius:8px;padding:8px 10px;margin-bottom:14px}'
+        'form{display:flex;flex-direction:column;gap:10px}'
+        'input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:8px;border:1px solid #2e3b4e;'
+        'background:#0e151b;color:#f8fafc;font-size:1.1rem;text-align:center;letter-spacing:0.14em;'
+        'font-family:ui-monospace,Consolas,monospace;text-transform:uppercase}'
+        'button{padding:10px 16px;border-radius:8px;border:0;background:#14b8a6;color:#042f2e;'
+        'font-size:0.95rem;font-weight:700;cursor:pointer}</style>'
+        '</head><body><main><h1>Conectar aparelho</h1>'
+        '<p>No computador, abra <strong>Configurar &gt; Sistema e coleta</strong> e gere um código de pareamento de uso único.</p>'
+        f'{err_html}'
+        '<form method="post" action="/parear">'
+        '<label for="pair-code" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Código de pareamento</label>'
+        '<input id="pair-code" type="text" name="code" placeholder="XXXX-XXXX" maxlength="12" autocomplete="one-time-code" required>'
+        '<button type="submit">Conectar este aparelho</button>'
+        '</form></main></body></html>'
+    )
+
+
+def _normalize_pair_code(raw: str) -> str:
+    cleaned = "".join(ch for ch in str(raw or "").upper() if ch.isalnum())
+    if len(cleaned) == 8:
+        return f"{cleaned[:4]}-{cleaned[4:]}"
+    return cleaned
 
 
 def _append_jsonl(path: Path, entry: dict[str, Any]) -> None:
@@ -489,6 +543,8 @@ def create_app(
     recalculation = recalculation or _Recalculation(resolved_dir)
     key_failures: dict[str, list[float]] = {}
     key_failures_lock = threading.Lock()
+    pair_codes: dict[str, float] = {}
+    pair_codes_lock = threading.Lock()
     # One lock for both states, so a collection and an update never start together.
     state_lock = threading.Lock()
     run_state: dict[str, Any] = {
@@ -605,7 +661,7 @@ def create_app(
                 return jsonify({"error": "Acesso restrito à rede interna."}), 403
             return "Acesso restrito à rede interna.", 403
 
-        if request.path in ("/robots.txt", "/health") or request.path.startswith("/static/"):
+        if request.path in ("/robots.txt", "/health", "/parear") or request.path.startswith("/static/"):
             return None
 
         if not _is_local_desktop() and request.path in _DESKTOP_ONLY_PATHS:
@@ -1611,6 +1667,109 @@ def create_app(
         threading.Thread(target=_worker, daemon=True).start()
         return jsonify({"ok": True, "started": True, **snapshot}), 202
 
+    def _issue_pair_code() -> tuple[str, int]:
+        now = time.time()
+        with pair_codes_lock:
+            for existing, exp in list(pair_codes.items()):
+                if exp <= now:
+                    del pair_codes[existing]
+            while len(pair_codes) >= _PAIR_MAX_ACTIVE:
+                oldest = min(pair_codes, key=pair_codes.get)  # type: ignore[arg-type]
+                del pair_codes[oldest]
+            chars = "".join(secrets.choice(_PAIR_ALPHABET) for _ in range(8))
+            code = f"{chars[:4]}-{chars[4:]}"
+            pair_codes[code] = now + _PAIR_TTL_SECONDS
+        return code, _PAIR_TTL_SECONDS
+
+    def _consume_pair_code(raw: str, now: float) -> bool:
+        candidate = _normalize_pair_code(raw)
+        if not candidate:
+            return False
+        matched: str | None = None
+        with pair_codes_lock:
+            for existing, exp in list(pair_codes.items()):
+                if exp <= now:
+                    del pair_codes[existing]
+                    continue
+                if hmac.compare_digest(candidate, existing):
+                    matched = existing
+            if matched is not None:
+                pair_codes.pop(matched, None)
+                return True
+        return False
+
+    @app.route("/parear", methods=["GET", "POST"])
+    def pair_device():
+        if request.method == "GET":
+            resp = app.response_class(_render_pair_page(), mimetype="text/html")
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        ip = _client_ip()
+        now = time.time()
+        is_json = request.is_json
+        if _too_many_failures(ip, now):
+            if is_json:
+                return jsonify({"error": "Muitas tentativas. Aguarde alguns minutos."}), 429
+            resp = app.response_class(_render_pair_page("Muitas tentativas. Aguarde alguns minutos."), status=429, mimetype="text/html")
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        key = _access_key()
+        if not key:
+            msg = "Acesso de outros aparelhos desativado: gere a chave no computador."
+            if is_json:
+                return jsonify({"error": msg}), 503
+            resp = app.response_class(_render_pair_page(msg), status=503, mimetype="text/html")
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        raw_code = (request.get_json(silent=True) or {}).get("code", "") if is_json else request.form.get("code", "")
+        if _consume_pair_code(str(raw_code), now):
+            with key_failures_lock:
+                key_failures.pop(ip, None)
+            expires = int(now) + ACCESS_DAYS * 86400
+            resp = jsonify({"ok": True}) if is_json else redirect("/")
+            resp.set_cookie(
+                ACCESS_COOKIE,
+                _access_token(expires, key),
+                max_age=ACCESS_DAYS * 86400,
+                httponly=True,
+                secure=_is_https_request(),
+                samesite="Lax",
+            )
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+        with key_failures_lock:
+            key_failures.setdefault(ip, []).append(now)
+        if is_json:
+            return jsonify({"error": "Código inválido ou expirado."}), 403
+        resp = app.response_class(_render_pair_page("Código inválido ou expirado."), status=403, mimetype="text/html")
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.route("/api/access/status", methods=["GET"])
+    def api_access_status():
+        scfg = _server_cfg()
+        allowed_hosts = [str(h).strip() for h in (scfg.get("allowed_hosts") or []) if str(h).strip()]
+        allow_lan = bool(allow_lan_ips or scfg.get("allow_lan", False))
+        resp = jsonify({
+            "require_key_on_lan": bool(scfg.get("require_key_on_lan", True)),
+            "allow_lan": allow_lan,
+            "allowed_hosts": allowed_hosts,
+            "has_key": bool(_access_key()),
+            "pair_path": "/parear",
+            "remote_enabled": bool(allow_lan or allowed_hosts),
+        })
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.route("/api/access/pair", methods=["POST"])
+    def api_access_pair():
+        if not _access_key():
+            _new_access_key(key_path)
+        code, ttl = _issue_pair_code()
+        resp = jsonify({"code": code, "expires_in": ttl, "pair_path": "/parear"})
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
     @app.route("/api/open-config", methods=["POST"])
     def api_open_config():
         opened = open_path(resolved_dir / "config.yml")
@@ -1758,6 +1917,7 @@ def _announce_remote_access(data_dir: Path, host: str, port: int, scfg: dict[str
         link = f"http://{f'[{shown}]' if ':' in shown else shown}:{port}/?k={key}"
     print("[VagaXcore] Outros aparelhos podem se conectar. Eles precisam abrir uma vez o link com a chave:")
     print(f"[VagaXcore]   {link}")
+    print("[VagaXcore] Ou gere um código de pareamento de uso único (5 min) em Configurar > Sistema e coleta e abra /parear no celular.")
 
 
 def _serve(app: Flask, host: str, port: int, *, remote: bool) -> None:

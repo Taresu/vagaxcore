@@ -63,7 +63,14 @@ if defined UV_CMD (
         "%SYS_PY%" %SYS_PY_ARGS% -m venv "%PROJECT_DIR%\.venv"
     )
     if not errorlevel 1 (
-        "%PROJECT_DIR%\.venv\Scripts\python.exe" -m pip install --disable-pip-version-check --quiet -e "%PROJECT_DIR%"
+        if exist "%PROJECT_DIR%\requirements-lock.txt" (
+            "%PROJECT_DIR%\.venv\Scripts\python.exe" -m pip install --disable-pip-version-check --quiet --require-hashes -r "%PROJECT_DIR%\requirements-lock.txt"
+            if not errorlevel 1 (
+                "%PROJECT_DIR%\.venv\Scripts\python.exe" -m pip install --disable-pip-version-check --quiet --no-deps --no-build-isolation -e "%PROJECT_DIR%"
+            )
+        ) else (
+            "%PROJECT_DIR%\.venv\Scripts\python.exe" -m pip install --disable-pip-version-check --quiet -e "%PROJECT_DIR%"
+        )
     )
 )
 if errorlevel 1 (

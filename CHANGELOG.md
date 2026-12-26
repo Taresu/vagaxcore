@@ -10,7 +10,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 - O atualizador passa a conferir a assinatura do autor (minisign, Ed25519) além do código SHA-256 do GitHub, assim que a chave pública for incluída no app. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Enquanto a chave não estiver no app, nada muda. O passo a passo está em `SECURITY.md`, na seção *Release Signatures*.
 - Link **Ir para o conteúdo** no topo de todas as telas do app, para quem navega pelo teclado pular a barra de abas.
-- O site publica `/.well-known/security.txt` (RFC 9116), um `llms.txt` com o resumo do projeto para assistentes de IA e, na página **Como o Fit é calculado**, autor, data de atualização visível e dados estruturados `TechArticle`.
+- O site publica `/.well-known/security.txt` (RFC 9116), um `llms.txt` com o resumo do projeto para assistentes de IA, dimensões `og:image:width`/`og:image:height` e `lastmod` nas duas URLs do `sitemap.xml`, e, na página **Como o Fit é calculado**, autor, data de atualização visível e dados estruturados `TechArticle`.
+- Código de pareamento de uso único (válido por 5 minutos) em `/parear` e painel de status/aviso de acesso pelo celular em **Configurar > Sistema e coleta**, evitando expor a chave permanente na URL (`?k=`).
 - O site agora traz dados estruturados (JSON-LD do schema.org) com `SoftwareApplication` e `FAQPage`, cujas perguntas repetem exatamente as **Dúvidas comuns** visíveis na página, e as tags de cartão do X/Twitter (`summary_large_image`), para buscadores e assistentes de IA entenderem o que é o VagaXcore.
 
 ### Modificado
@@ -32,7 +33,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - A política de conteúdo (CSP) do app só executa os arquivos de script do próprio app e os scripts da página que trazem um *nonce* novo a cada resposta. Os botões deixaram de usar `onclick` no HTML.
 - A leitura de páginas de empresas conecta exatamente ao endereço IP que foi verificado, sem uma segunda consulta de DNS que permitiria *DNS rebinding*.
 - A leitura de PDFs para em 40 páginas e 200 mil caracteres, para um arquivo malicioso não travar o app.
-- Os iniciadores e o atualizador instalam exatamente o que está no `uv.lock` (`uv sync --frozen`), e o iniciador de macOS/Linux usa uma versão fixa do instalador do uv.
+- Os iniciadores e o atualizador instalam exatamente o que está no `uv.lock` (`uv sync --frozen`), o fallback `pip` do `iniciar-windows.bat` (sem `uv`) usa `requirements-lock.txt` com hashes SHA-256 (`--require-hashes`), e o iniciador de macOS/Linux usa uma versão fixa do instalador do uv.
 - As GitHub Actions estão fixadas por SHA, os checkouts não guardam o token, a imagem Docker está fixada por digest, o Dependabot acompanha Actions, pacotes do `uv.lock` e Docker, e o CI roda o axe-core nas telas do app.
 
 ## [0.9.0] - 2026-12-25
