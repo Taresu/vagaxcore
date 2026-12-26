@@ -47,7 +47,11 @@
     {% endfor %}
   </div>
   <div class="tab-meta">
-    <span class="tab-status">Local-first · {{ generated_at or 'aguardando coleta' }}</span>
+    <span class="tab-status" data-version="v{{ app_version }}">
+      <a href="/configurar#atualizacoes" class="tab-version" id="nav-version" title="Versão instalada · clique para ver atualizações">v{{ app_version }}</a>
+      <span aria-hidden="true"> · </span>
+      <span id="nav-generated-at">{{ generated_at or 'aguardando coleta' }}</span>
+    </span>
     <button type="button" id="theme-toggle" class="theme-toggle" onclick="toggleVagaXcoreTheme()" aria-label="Alternar para tema claro" title="Alternar para tema claro">
       <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4"/>
@@ -73,4 +77,6 @@
     </a>
   </div>
 </nav>
+<div id="collect-banner" class="collect-banner" role="status" aria-live="polite" hidden></div>
 <script src="/static/update.js"></script>
+<script src="/static/collect.js"></script>

@@ -8,10 +8,10 @@ This document defines the versioned schemas (`schema_version: 1`) and official P
 
 - `schema_version` (`int`, default `1`): validated by `vagaxcore.core.schemas.normalize_config_schema`. Older configs without `schema_version` default cleanly to `1`; unsupported future integers raise a clear `ValueError`.
 - `pack` (`str`, optional): domain pack name resolved from local `packs/<name>.yml` or installed `vagaxcore.packs` entry points.
-- `profile` (`dict`): `id`, `display_name`, `language`, `target_levels` (`internship`, `junior`, `trainee`, `mid`, `senior`), optional `affirmative_groups`.
+- `profile` (`dict`): `id`, `display_name`, `language`, `target_levels` (`internship`, `junior`, `trainee`, `mid`, `senior`), optional `english_level`, `excel_level`, `affirmative_groups`.
 - `profile.selected_area` / `profile.selected_specialty` (optional strings): pack-owned search area and the specialty the person is most interested in. It expresses interest, never proficiency. Searches cover every specialty in the area. Matching the preferred specialty contributes 20 area points; other specialties in that area contribute 10. Jobs whose title shows the area remain eligible regardless of `min_score`. With no specialty preference, area matches contribute 20. Level, modality, contract, date and explicit title exclusions still apply. Existing configs without these fields keep their multi-track behavior.
 - `target_roles` (`list[str]`): target titles scored in the Area/Track dimension.
-- `search` (`dict`): `max_days`, `min_score`, `exclude_senior`, `exclude_management`, `exclude_internships`, `only_internships`, `enrich_details` (default `true`), `max_detail_fetch` (default `40`), `group_multicity` (default `true`), `location_priority`.
+- `search` (`dict`): `max_days`, `min_score`, `exclude_senior`, `exclude_management`, `exclude_internships`, `only_internships`, `preferred_modalities`, `preferred_contracts`, `strict_preferences` (default `false`), `enrich_details` (default `true`), `max_detail_fetch` (default `120`), `group_multicity` (default `true`), `location_priority`.
 - `sources` (`dict`): per-source toggles and options.
 - `server` (`dict`): `host`, `port`, `allow_lan`, `internal_only`, `allowed_hosts`, `require_key_on_lan`.
 

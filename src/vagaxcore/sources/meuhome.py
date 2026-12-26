@@ -1,6 +1,7 @@
 """MeuHome remote/hybrid job board scraper, filtered by configurable area."""
 from __future__ import annotations
 
+import json
 import re
 import time
 from datetime import UTC, datetime, timedelta
@@ -66,7 +67,89 @@ def parse_cards(html: str, area: str, today: datetime | None = None) -> list[dic
     return jobs
 
 
+def _extract_ld_job_posting(html: str) -> dict[str, Any]:
+    soup = BeautifulSoup(html or "", "html.parser")
+    for script in soup.find_all("script"):
+        script_type = str(script.get("type") or "").lower()
+        if "application/ld+json" not in script_type:
+            continue
+        block = script.string or script.get_text()
+        if not block or not block.strip():
+            continue
+        try:
+            data = json.loads(block)
+        except ValueError:
+            continue
+        items = (
+            data.get("@graph", [])
+            if isinstance(data, dict) and "@graph" in data
+            else (data if isinstance(data, list) else [data])
+        )
+        for item in items:
+            if isinstance(item, dict) and item.get("@type") == "JobPosting":
+                return item
+    return {}
+
+
+def parse_detail(html: str) -> dict[str, Any] | None:
+    """Extract full job description and metadata from a MeuHome vacancy page."""
+    ld = _extract_ld_job_posting(html)
+    description = ""
+    if ld.get("description"):
+        raw = str(ld["description"])
+        description = " ".join(BeautifulSoup(raw, "html.parser").get_text("\n", strip=True).split())
+    if len(description) < 160:
+        soup = BeautifulSoup(html or "", "html.parser")
+        container = soup.select_one("article") or soup.select_one("main")
+        if container is not None:
+            for tag in container.select("script, style, nav, header, footer"):
+                tag.decompose()
+            candidate = "\n".join(
+                " ".join(line.split())
+                for line in container.get_text("\n").splitlines()
+                if line.strip()
+            )
+            if len(candidate) >= 120 and len(candidate) > len(description):
+                description = candidate
+    if not description:
+        return None
+    org = ld.get("hiringOrganization")
+    company = str(org.get("name") or "").strip() if isinstance(org, dict) else ""
+    published = str(ld.get("datePosted") or "")[:10]
+    deadline = str(ld.get("validThrough") or "")[:10]
+    result: dict[str, Any] = {"description": description[:12000]}
+    if company:
+        result["company"] = company
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", published):
+        result["published_date"] = published
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", deadline):
+        result["deadline"] = deadline
+    return result
+
+
+def fetch_detail(url: str) -> dict[str, Any] | None:
+    resp = requests.get(url, headers=HEADERS, timeout=20)
+    if resp.status_code != 200:
+        return None
+    detail = parse_detail(resp.text)
+    if not detail:
+        return None
+    return {
+        **detail,
+        "last_checked_at": datetime.now(tz=UTC).isoformat(),
+        "check_source": "MeuHome: página da vaga",
+    }
+
+
 def fetch(config: dict[str, Any]) -> list[dict[str, Any]]:
+    preferred = [
+        str(m).strip().lower()
+        for m in ((config.get("search") or {}).get("preferred_modalities") or [])
+        if str(m).strip()
+    ]
+    if preferred == ["presencial"]:
+        print("  [MeuHome] pulado (fonte focada em remoto/híbrido)")
+        return []
     source_config = config.get("sources", {}).get("meuhome", {})
     areas = source_config.get("areas") or DEFAULT_AREAS
     limit = int(source_config.get("limit", 100))

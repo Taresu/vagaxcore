@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark light">
+  <meta name="darkreader-lock">
   <title>VagaXcore | Configurar</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <script src="/static/theme.js"></script>
@@ -11,6 +13,9 @@
 </head>
 <body>
   {% include '_nav.html.j2' %}
+  {% macro req_icon() -%}<span class="req-star" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 1.5v9M2.1 3.75l7.8 4.5M9.9 3.75l-7.8 4.5"/></svg></span>{%- endmacro %}
+  {% macro rec_icon() -%}<span class="rec-star" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 1.4l1.4 2.9 3.2.45-2.3 2.25.55 3.15L6 8.65 3.15 10.15l.55-3.15L1.4 4.75l3.2-.45z"/></svg></span>{%- endmacro %}
+  {% macro chevron_icon() -%}<svg class="details-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>{%- endmacro %}
   <main class="container">
     <header class="page-header">
       <div>
@@ -19,7 +24,7 @@
           {% if first_run %}
           Configure seu perfil 100% localmente em <code>data/</code> antes da primeira coleta. Você pode alterar tudo depois nesta mesma tela.
           {% else %}
-          Atualize área, especialidade, nível, cidades, competências reais e fontes ativas.
+          Atualize área, especialidade, nível, cidades, competências reais, inglês, Excel e fontes ativas.
           {% endif %}
         </p>
       </div>
@@ -30,19 +35,120 @@
       {% endif %}
     </header>
 
+    <div class="config-tabs" id="config-tabs" role="tablist" aria-label="Seções de configuração">
+      <button type="button" role="tab" class="config-tab active" id="cfg-tab-perfil" data-cfg-tab="perfil" aria-selected="true" aria-controls="cfg-panel-perfil" tabindex="0">
+        Perfil e busca
+      </button>
+      <button type="button" role="tab" class="config-tab" id="cfg-tab-sistema" data-cfg-tab="sistema" aria-selected="false" aria-controls="cfg-panel-sistema" tabindex="-1">
+        Sistema e coleta
+      </button>
+      <button type="button" role="tab" class="config-tab" id="cfg-tab-sobre" data-cfg-tab="sobre" aria-selected="false" aria-controls="cfg-panel-sobre" tabindex="-1">
+        Sobre e atualizações
+        <span class="config-tab-dot" id="cfg-tab-sobre-dot" hidden aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div role="tabpanel" id="cfg-panel-perfil" data-cfg-panel="perfil" aria-labelledby="cfg-tab-perfil">
     {% if first_run %}
     <div class="disclaimer">
-      <strong>Primeira execução detectada:</strong> ainda não existe <code>data/config.yml</code>. Preencha os campos abaixo (ou importe um currículo local em <code>.pdf</code>, <code>.docx</code>, <code>.txt</code> ou <code>.md</code>) e clique em <strong>Salvar preferências</strong>. Seus dados nunca saem da sua máquina.
+      <strong>Primeira execução detectada:</strong> ainda não existe <code>data/config.yml</code>. Escolha abaixo como prefere começar — seus dados nunca saem da sua máquina.
     </div>
+    {% else %}
+    {% set saved_skill_list = form.skills.split(',') | map('trim') | select | list %}
+    <section class="card saved-profile-summary" id="saved-profile-summary" aria-label="Resumo do perfil salvo">
+      <div class="saved-profile-meta">
+        <strong>Perfil salvo localmente</strong>
+        <div class="job-meta" style="margin:6px 0 0">
+          {% if form.area %}
+            {% for area in packs_meta[form.pack].areas if area.key == form.area %}
+            <span class="badge badge-accent">{{ area.label }}{% for sp in area.specialties if sp.key == form.specialty %} · {{ sp.label }}{% endfor %}</span>
+            {% endfor %}
+          {% endif %}
+          <span class="badge">{{ form.target_levels | length }} nível(is)</span>
+          {% if form.preferred_modalities == ['remoto'] %}
+          <span class="badge">Só remoto</span>
+          {% elif form.city or form.state_code %}
+          <span class="badge">{{ form.city }}{% if form.city and form.state_code %}, {% endif %}{{ form.state_code }}</span>
+          {% endif %}
+          <span class="badge{% if saved_skill_list %} badge-good{% else %} badge-warn{% endif %}">{{ saved_skill_list | length }} competência(s)</span>
+          {% if form.english_level %}<span class="badge">Inglês: {{ (english_options | selectattr('key', 'equalto', form.english_level) | map(attribute='label') | first) }}</span>{% endif %}
+          {% if form.excel_level %}<span class="badge">Excel: {{ (excel_options | selectattr('key', 'equalto', form.excel_level) | map(attribute='label') | first) }}</span>{% endif %}
+        </div>
+      </div>
+      {% if is_local_desktop %}
+      <button type="button" class="btn btn-primary" id="btn-run-from-setup-top" data-run-trigger>Buscar vagas agora</button>
+      {% endif %}
+    </section>
     {% endif %}
 
+    <section class="flow-chooser" id="setup-flow-chooser" aria-label="Como você prefere configurar?">
+      <button type="button" class="flow-card" aria-pressed="false" aria-controls="cv-import-section" data-flow-btn="cv" id="flow-btn-cv">
+        <span class="flow-card-head">
+          <strong>Subir currículo (CV)</strong>
+          <span class="req-badge req-recommended">Mais rápido</span>
+        </span>
+        <span class="subtitle">Envie um arquivo (<code>.pdf</code>, <code>.docx</code>, <code>.txt</code> ou <code>.md</code>) para preencher competências, nível, inglês e Excel automaticamente e depois revisar.</span>
+      </button>
+      <button type="button" class="flow-card" aria-pressed="false" aria-controls="setup-manual-panel" data-flow-btn="manual" id="flow-btn-manual">
+        <span class="flow-card-head">
+          <strong>Escolher opções pelo sistema</strong>
+        </span>
+        <span class="subtitle">{% if first_run %}Configure área, nível, localização, competências e fontes manualmente.{% else %}Abra e ajuste diretamente suas preferências salvas.{% endif %}</span>
+      </button>
+    </section>
+
+    <section class="card" id="cv-import-section" aria-label="Importar currículo" hidden>
+      <div class="section-head">
+        <h2 style="margin:0">Subir currículo (CV)</h2>
+        <span class="req-badge req-recommended">Preenchimento automático</span>
+      </div>
+      <p class="subtitle">O arquivo é lido localmente e sobrescreve as preferências locais no formulário sempre que reconhecer área, especialidade, nível, localização, nome, competências, inglês e Excel. Assim que a leitura terminar, os campos abrem já atualizados para você revisar e salvar. PDFs escaneados como imagem não possuem OCR integrado.</p>
+      <div class="setup-upload-row">
+        <label class="file-dropzone" id="cv-dropzone" for="cv-file">
+          <input type="file" class="file-input-hidden" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown,application/pdf" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
+          <span class="file-dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </span>
+          <span class="file-dropzone-text">
+            <strong id="cv-file-title">Escolher arquivo ou arrastar aqui</strong>
+            <span class="file-dropzone-meta" id="cv-file-name">Aceita .pdf, .docx, .txt ou .md · leitura 100% local</span>
+          </span>
+          <span class="btn btn-sm btn-primary file-dropzone-cta">Selecionar arquivo</span>
+        </label>
+        <button type="button" class="btn" id="btn-parse-cv" hidden>Reanalisar currículo</button>
+      </div>
+      <p class="subtitle" id="cv-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+      <div id="cv-audit" class="cv-audit" hidden aria-live="polite"></div>
+      <p class="subtitle" style="margin-top:10px;margin-bottom:0">
+        Prefere preencher ou editar os campos manualmente?
+        <button type="button" class="btn-link" data-switch-flow="manual">Abrir opções pelo sistema</button>
+      </p>
+    </section>
+
+    <div id="setup-manual-panel" hidden>
+    <div class="cv-prefill-notice" id="cv-prefill-notice" role="status" aria-live="polite" hidden>
+      Campos preenchidos a partir do seu currículo. Revise e ajuste o que quiser antes de salvar.
+    </div>
+
+    <p class="form-legend" id="setup-form-legend">
+      <strong class="form-legend-title">Legenda:</strong>
+      <span>{{ req_icon() }} Obrigatório</span>
+      <span>{{ rec_icon() }} Recomendado (impacta a nota)</span>
+      <span>Demais campos são opcionais</span>
+    </p>
 
     <section class="card" aria-labelledby="scope-title">
-      <h2 id="scope-title" style="margin-top:0">1. Sua área e o que mais interessa</h2>
+      <div class="section-head">
+        <h2 id="scope-title" style="margin:0">1. Sua área e especialidade</h2>
+      </div>
       <div class="setup-grid">
         <label class="setup-field">
-          <span>Sua área</span>
-          <select id="s-area" name="area" form="setup-form" aria-describedby="scope-help" required>
+          <span class="field-label">Sua área{% if first_run %} {{ req_icon() }}{% endif %}</span>
+          <select id="s-area" name="area" form="setup-form" aria-describedby="scope-help err-area"{% if first_run %} required{% endif %}>
             <option value="">{% if first_run %}Escolha sua área{% else %}Manter áreas da configuração anterior{% endif %}</option>
             {% for p in packs %}
             {% for area in packs_meta[p].areas %}
@@ -53,9 +159,10 @@
             {% endif %}
             {% endfor %}
           </select>
+          <span class="field-error" id="err-area" role="alert" hidden></span>
         </label>
         <label class="setup-field">
-          <span>Especialidade que mais interessa (opcional)</span>
+          <span class="field-label">Especialidade que mais interessa</span>
           <select id="s-specialty" name="specialty" form="setup-form" aria-describedby="scope-help"{% if not form.area %} disabled{% endif %}>
             <option value="">Todas, sem preferência</option>
             {% for area in packs_meta[form.pack].areas if area.key == form.area %}
@@ -70,50 +177,25 @@
       {% if form.scope_suggested %}<p class="subtitle" id="scope-suggested">Seleção sugerida a partir das suas preferências anteriores. Salve para aplicar a busca por essa área.</p>{% endif %}
     </section>
 
-    <section class="card" aria-label="Importar currículo opcional">
-      <h2 style="margin-top:0">2. Importar currículo (opcional)</h2>
-      <p class="subtitle">O arquivo é lido localmente para sugerir competências e nível. Sua escolha de área e especialidade é mantida. PDFs escaneados como imagem não possuem OCR integrado.</p>
-      <div class="setup-upload-row">
-        <input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
-        <button type="button" class="btn" id="btn-parse-cv">Analisar currículo</button>
-      </div>
-      <p class="subtitle" id="cv-status" role="status" aria-live="polite" style="margin-top:8px"></p>
-      <div id="cv-audit" class="cv-audit" hidden aria-live="polite"></div>
-    </section>
-
     <form id="setup-form" novalidate>
-      <section class="card" aria-label="Perfil e localização">
-        <h2 style="margin-top:0">3. Perfil e localização</h2>
-        <div class="setup-grid">
-          <label hidden>
-            <span>Pacote da área</span>
-            <select id="s-pack" name="pack">
-              {% for p in packs %}
-              <option value="{{ p }}"{% if p == form.pack %} selected{% endif %}>{{ packs_meta[p].label if packs_meta and p in packs_meta else p }}</option>
-              {% endfor %}
-            </select>
-          </label>
-          <label class="setup-field">
-            <span>Seu nome ou apelido</span>
-            <input type="text" id="s-name" name="display_name" value="{{ form.display_name }}" placeholder="Ex.: Alex Silva" maxlength="120">
-          </label>
-          <label class="setup-field">
-            <span>Cidade principal</span>
-            <input type="text" id="s-city" name="city" value="{{ form.city }}" placeholder="Ex.: São Paulo" maxlength="80">
-          </label>
-          <label class="setup-field">
-            <span>Estado (UF)</span>
-            <input type="text" id="s-state" name="state_code" value="{{ form.state_code }}" placeholder="Ex.: SP" maxlength="4">
-          </label>
-          <label class="setup-field">
-            <span>Cidades vizinhas / região metropolitana (opcional)</span>
-            <input type="text" id="s-metro" name="metro_cities" value="{{ form.metro_cities }}" placeholder="Ex.: Osasco, Barueri, Campinas">
-          </label>
+      <label hidden>
+        <span>Pacote da área</span>
+        <select id="s-pack" name="pack">
+          {% for p in packs %}
+          <option value="{{ p }}"{% if p == form.pack %} selected{% endif %}>{{ packs_meta[p].label if packs_meta and p in packs_meta else p }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      {% set remote_only = form.preferred_modalities == ['remoto'] %}
+      <section class="card" aria-label="Nível, modalidade e localização">
+        <div class="section-head">
+          <h2 style="margin:0">2. Nível, modalidade e localização</h2>
         </div>
 
-        <div class="setup-field" style="margin-top:14px">
-          <span>Níveis / cargos que você busca (marque um ou mais)</span>
-          <div class="check-grid" style="margin-top:4px" id="levels-grid">
+        <div class="setup-field" style="margin-top:8px">
+          <span class="field-label">Níveis / cargos que você busca {{ req_icon() }}</span>
+          <div class="check-grid" style="margin-top:4px" id="levels-grid" aria-describedby="err-levels">
             {% for lv in level_options %}
             <label class="check-pill">
               <input type="checkbox" name="target_levels" value="{{ lv.key }}"{% if lv.key in form.target_levels %} checked{% endif %}>
@@ -121,25 +203,127 @@
             </label>
             {% endfor %}
           </div>
+          <span class="field-error" id="err-levels" role="alert" hidden></span>
+        </div>
+
+        <div class="setup-field" style="margin-top:14px">
+          <span class="field-label">Modalidade preferida <span class="field-opt-note">(padrão: Tanto faz)</span></span>
+          <div class="check-grid" style="margin-top:4px" id="modalities-grid">
+            <label class="check-pill">
+              <input type="checkbox" id="mod-any" value="any"{% if not form.preferred_modalities %} checked{% endif %}>
+              <span>Tanto faz</span>
+            </label>
+            {% for mod in modality_options %}
+            <label class="check-pill">
+              <input type="checkbox" name="preferred_modalities" value="{{ mod.key }}"{% if mod.key in form.preferred_modalities %} checked{% endif %}>
+              <span>{{ mod.label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="setup-field" style="margin-top:12px">
+          <label class="check-pill" for="s-strict-prefs" title="Quando ativado, a coleta descarta vagas com nível fora do seu alvo e exige modalidade e contrato compatíveis com suas escolhas.">
+            <input type="checkbox" id="s-strict-prefs" name="strict_preferences"{% if form.strict_preferences %} checked{% endif %}>
+            <span>Modo estrito na coleta (descartar vagas fora dos níveis, modalidade e contrato escolhidos)</span>
+          </label>
+          <p class="subtitle" style="margin:4px 0 0;font-size:0.82rem">Mesmo sem modo estrito, a tela <strong>Vagas</strong> já abre filtrada pelas suas preferências padrão (com opção de <strong>Limpar filtros</strong> em 1 clique).</p>
         </div>
 
         <div class="setup-grid" style="margin-top:14px">
-          <div class="setup-field">
-            <span>Modalidade preferida</span>
-            <div class="check-grid" style="margin-top:4px" id="modalities-grid">
-              <label class="check-pill">
-                <input type="checkbox" id="mod-any" value="any"{% if not form.preferred_modalities %} checked{% endif %}>
-                <span>Tanto faz</span>
-              </label>
-              {% for mod in modality_options %}
-              <label class="check-pill">
-                <input type="checkbox" name="preferred_modalities" value="{{ mod.key }}"{% if mod.key in form.preferred_modalities %} checked{% endif %}>
-                <span>{{ mod.label }}</span>
-              </label>
+          <label class="setup-field">
+            <span class="field-label">Cidade principal <span id="badge-city-req"><span data-req-marker{% if remote_only %} hidden{% endif %}>{{ req_icon() }}</span><span class="field-opt-note" data-opt-marker{% if not remote_only %} hidden{% endif %}>(opcional — só remoto)</span></span></span>
+            <input type="text" id="s-city" name="city" value="{{ form.city }}" placeholder="Ex.: São Paulo" maxlength="80" aria-describedby="err-location"{% if not remote_only %} required{% endif %}>
+          </label>
+          <label class="setup-field">
+            <span class="field-label">Estado (UF) <span id="badge-state-req"><span data-req-marker{% if remote_only %} hidden{% endif %}>{{ req_icon() }}</span><span class="field-opt-note" data-opt-marker{% if not remote_only %} hidden{% endif %}>(opcional — só remoto)</span></span></span>
+            <input type="text" id="s-state" name="state_code" value="{{ form.state_code }}" placeholder="Ex.: SP" maxlength="4" aria-describedby="err-location"{% if not remote_only %} required{% endif %}>
+          </label>
+        </div>
+        <span class="field-error" id="err-location" role="alert" hidden></span>
+      </section>
+
+      <section class="card" aria-label="Competências, inglês e Excel">
+        <div class="section-head">
+          <h2 style="margin:0;display:inline-flex;align-items:center;gap:6px">3. Suas competências, inglês e Excel {{ rec_icon() }}</h2>
+          <span class="muted" style="font-size:0.82rem">vale 45/100 do Fit</span>
+        </div>
+        <p class="subtitle">Marque ou digite apenas o que você realmente usa/praticou. O Fit usa essas evidências em 45 dos 100 pontos. Escolher uma especialidade não adiciona competências automaticamente.</p>
+        <div hidden>
+          <div class="check-grid" id="tracks-grid">
+            {% for tr in available_tracks %}
+            <label class="check-pill">
+              <input type="checkbox" name="tracks" value="{{ tr.key }}"{% if tr.key in form.tracks %} checked{% endif %}>
+              <span>{{ tr.label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="setup-field" style="margin-top:10px">
+          <span class="field-label">Atalhos sugeridos da área</span>
+          <div class="skill-chips-wrap" id="area-skill-chips" aria-label="Competências sugeridas para a área escolhida"></div>
+        </div>
+
+        <label class="setup-field" style="margin-top:12px">
+          <span class="field-label">Competências do perfil (separadas por vírgula ou uma por linha)</span>
+          <textarea id="s-skills" name="skills" rows="4" placeholder="{% if form.pack == 'design-br' %}Ex.: Figma, Usabilidade, Photoshop, Illustrator{% else %}Ex.: Python, SQL, Docker, Git, React{% endif %}">{{ form.skills }}</textarea>
+        </label>
+        <p class="skills-warning" id="skills-empty-warning" hidden>
+          Sem competências preenchidas, a coleta funciona normalmente, mas o Fit fica sem os 45 pontos de requisitos (dificultando vagas com Fit ≥ 75).
+        </p>
+
+        <div class="proficiency-block">
+          <div class="section-head" style="margin-bottom:8px">
+            <h3 style="margin:0;font-size:0.98rem">Competências coringa e idiomas</h3>
+          </div>
+          <p class="subtitle" style="margin-top:0">Níveis de inglês e Excel geram alertas quando a vaga pede acima do seu nível (sem alterar a fórmula 45/20/20/15 do Fit).</p>
+          <div class="setup-grid">
+            <label class="setup-field">
+              <span>Nível de inglês</span>
+              <select id="s-english" name="english_level">
+                {% for opt in english_options %}
+                <option value="{{ opt.key }}"{% if opt.key == form.english_level %} selected{% endif %}>{{ opt.label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="setup-field">
+              <span>Nível de Excel</span>
+              <select id="s-excel" name="excel_level">
+                {% for opt in excel_options %}
+                <option value="{{ opt.key }}"{% if opt.key == form.excel_level %} selected{% endif %}>{{ opt.label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+          <div class="setup-field" style="margin-top:12px">
+            <span>Ferramentas transversais (clique para marcar no seu perfil)</span>
+            <div class="skill-chips-wrap" id="transversal-skill-chips">
+              {% for chip in transversal_chips %}
+              <button type="button" class="skill-chip" data-skill-chip="{{ chip }}" aria-pressed="false">{{ chip }}</button>
               {% endfor %}
             </div>
           </div>
+        </div>
+      </section>
 
+      <details class="card advanced-setup" id="advanced-setup-details"{% if not first_run %} open{% endif %}>
+        <summary>
+          {{ chevron_icon() }}
+          <span>Opções avançadas (opcional)</span>
+        </summary>
+        <div class="setup-grid" style="margin-top:14px">
+          <label class="setup-field">
+            <span>Seu nome ou apelido</span>
+            <input type="text" id="s-name" name="display_name" value="{{ form.display_name }}" placeholder="Ex.: Alex Silva" maxlength="120">
+          </label>
+          <label class="setup-field">
+            <span>Cidades vizinhas / região metropolitana</span>
+            <input type="text" id="s-metro" name="metro_cities" value="{{ form.metro_cities }}" placeholder="Ex.: Osasco, Barueri, Campinas">
+          </label>
+        </div>
+
+        <div class="setup-grid" style="margin-top:14px">
           <div class="setup-field">
             <span>Tipo de contrato / vínculo</span>
             <div class="check-grid" style="margin-top:4px" id="contracts-grid">
@@ -155,45 +339,21 @@
               {% endfor %}
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="card" aria-label="Competências reais">
-        <h2 style="margin-top:0">4. Suas competências</h2>
-        <p class="subtitle">Liste apenas competências realmente presentes na sua experiência. Escolher uma especialidade não adiciona competências ao seu currículo.</p>
-        <div hidden>
-        <div class="check-grid" id="tracks-grid">
-          {% for tr in available_tracks %}
-          <label class="check-pill">
-            <input type="checkbox" name="tracks" value="{{ tr.key }}"{% if tr.key in form.tracks %} checked{% endif %}>
-            <span>{{ tr.label }}</span>
-          </label>
-          {% endfor %}
-        </div>
-        </div>
-        <label class="setup-field" style="margin-top:14px">
-          <span>Competências do perfil (separadas por vírgula ou uma por linha)</span>
-          <textarea id="s-skills" name="skills" rows="4" placeholder="{% if form.pack == 'design-br' %}Ex.: Figma, Usabilidade, Photoshop, Illustrator{% else %}Ex.: Python, SQL, Docker, Git, React{% endif %}">{{ form.skills }}</textarea>
-        </label>
-      </section>
-
-      <section class="card" aria-label="Filtros extras e fontes públicas">
-        <h2 style="margin-top:0">5. Filtros e fontes públicas</h2>
-        <div class="setup-grid">
           <label class="setup-field">
-            <span>Palavras para ignorar no título (opcional, vírgula)</span>
+            <span>Palavras para ignorar no título (vírgula)</span>
             <input type="text" id="s-exclusions" name="extra_exclusions" value="{{ form.extra_exclusions }}" placeholder="Ex.: suporte, comercial, vendas">
           </label>
-          <div class="setup-field">
-            <span>Destacar vagas afirmativas (opcional, não infla o Fit)</span>
-            <div class="check-grid" style="margin-top:4px">
-              {% for grp in affirmative_options %}
-              <label class="check-pill">
-                <input type="checkbox" name="affirmative_groups" value="{{ grp.key }}"{% if grp.key in form.affirmative_groups %} checked{% endif %}>
-                <span>{{ grp.label }}</span>
-              </label>
-              {% endfor %}
-            </div>
+        </div>
+
+        <div class="setup-field" style="margin-top:14px">
+          <span>Destacar vagas afirmativas (não infla o Fit)</span>
+          <div class="check-grid" style="margin-top:4px">
+            {% for grp in affirmative_options %}
+            <label class="check-pill">
+              <input type="checkbox" name="affirmative_groups" value="{{ grp.key }}"{% if grp.key in form.affirmative_groups %} checked{% endif %}>
+              <span>{{ grp.label }}</span>
+            </label>
+            {% endfor %}
           </div>
         </div>
 
@@ -201,31 +361,108 @@
           <span>Fontes públicas sem login</span>
           <div class="check-grid" style="margin-top:4px">
             {% for src in available_sources %}
-            <label class="check-pill">
+            <label class="check-pill source-pill">
               <input type="checkbox" name="enabled_sources" value="{{ src.key }}"{% if src.enabled %} checked{% endif %}>
-              <span>{{ src.label }}{% if src.optional_note %} ({{ src.optional_note }}){% endif %}</span>
+              <span class="source-pill-text">
+                <strong>{{ src.label }}{% if src.optional_note %} ({{ src.optional_note }}){% endif %}</strong>
+                {% if src.hint %}<span class="source-hint">{{ src.hint }}</span>{% endif %}
+              </span>
             </label>
             {% endfor %}
           </div>
         </div>
-      </section>
+      </details>
 
       <div class="setup-actions">
+        {% if first_run and is_local_desktop %}
+        <button type="button" class="btn btn-primary" id="btn-save-and-run">Salvar e buscar vagas agora</button>
+        <button type="submit" class="btn" id="btn-save-setup">Só salvar preferências</button>
+        {% else %}
         <button type="submit" class="btn btn-primary" id="btn-save-setup">Salvar preferências</button>
         {% if is_local_desktop and not first_run %}
         <button type="button" class="btn" id="btn-run-from-setup" data-run-trigger>Buscar vagas agora</button>
         {% endif %}
+        {% endif %}
         <span class="muted" id="save-hint">Grava em <code>data/config.yml</code> e <code>data/candidate_profile.yml</code>.</span>
       </div>
     </form>
+    </div>
 
     <section class="card setup-result" id="setup-result" hidden aria-live="polite"></section>
     <p class="subtitle" id="setup-run-status" role="status" aria-live="polite" style="margin-bottom:16px" hidden></p>
+    </div>
+
+    <div role="tabpanel" id="cfg-panel-sistema" data-cfg-panel="sistema" aria-labelledby="cfg-tab-sistema" hidden>
+    <section class="card" id="appearance-section" aria-label="Aparência e paleta de cores">
+      <h2 style="margin-top:0">Aparência e cores</h2>
+      <p class="subtitle">Escolha o modo de tema e a paleta de destaque. Todas as paletas são ajustadas para manter bom contraste tanto no modo escuro quanto no modo claro.</p>
+      <div class="setup-field" style="margin-top:12px">
+        <span class="field-label">Modo de tema</span>
+        <div class="appearance-modes" id="theme-mode-group" role="group" aria-label="Modo de tema">
+          <button type="button" class="appearance-mode-btn" data-theme-mode="dark" aria-pressed="false">Escuro</button>
+          <button type="button" class="appearance-mode-btn" data-theme-mode="light" aria-pressed="false">Claro</button>
+          <button type="button" class="appearance-mode-btn" data-theme-mode="system" aria-pressed="false">Automático (sistema)</button>
+        </div>
+      </div>
+      <div class="setup-field" style="margin-top:14px">
+        <span class="field-label">Paleta de destaque</span>
+        <div class="palette-grid" id="palette-picker-grid" role="group" aria-label="Paleta de destaque">
+          <button type="button" class="palette-card" data-palette-pick="teal" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#14b8a6;--swatch-light:#0f766e" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Turquesa</strong><span>Padrão</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="ocean" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#60a5fa;--swatch-light:#1d4ed8" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Oceano</strong><span>Azul</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="indigo" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#818cf8;--swatch-light:#4f46e5" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Índigo</strong><span>Violeta</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="purple" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#c084fc;--swatch-light:#7e22ce" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Roxo</strong><span>Púrpura</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="fuchsia" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#e879f9;--swatch-light:#a21caf" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Fúcsia</strong><span>Magenta</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="emerald" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#10b981;--swatch-light:#047857" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Esmeralda</strong><span>Verde</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="lime" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#a3e635;--swatch-light:#4d7c0f" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Lima</strong><span>Elétrico</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="amber" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#f59e0b;--swatch-light:#b45309" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Âmbar</strong><span>Quente</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="orange" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#fb923c;--swatch-light:#c2410c" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Laranja</strong><span>Vibrante</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="red" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#f87171;--swatch-light:#b91c1c" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Vermelho</strong><span>Rubi</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="rose" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#fb7185;--swatch-light:#be123c" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Coral</strong><span>Rosa</span></span>
+          </button>
+          <button type="button" class="palette-card" data-palette-pick="mono" aria-pressed="false">
+            <span class="palette-swatch" style="--swatch-dark:#e2e8f0;--swatch-light:#111827" aria-hidden="true"></span>
+            <span class="palette-card-text"><strong>Preto e branco</strong><span>Monocromático</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
 
     <section class="card" id="schedule-section" aria-label="Agendamento automático de coletas">
       <div class="schedule-head">
         <div>
-          <h2 style="margin:0">6. Agendamento automático</h2>
+          <h2 style="margin:0">Agendamento automático</h2>
           <p class="subtitle">
             Execute coletas em segundo plano via
             {% if schedule_info.platform == 'windows' %}<strong>Windows Task Scheduler</strong>{% elif schedule_info.platform == 'macos' %}<strong>launchd</strong> (macOS){% else %}<strong>systemd --user</strong> (Linux){% endif %}.
@@ -262,7 +499,7 @@
       {% if is_local_desktop and schedule_info.available %}
       <div class="setup-actions" style="margin-bottom:0">
         <button type="button" class="btn btn-primary" id="btn-sched-install">Ativar agendamento</button>
-        <button type="button" class="btn" id="btn-sched-preview">Pré-visualizar comando</button>
+        <button type="button" class="btn" id="btn-sched-preview" aria-expanded="false" aria-controls="schedule-preview">Pré-visualizar comando</button>
         <button type="button" class="btn" id="btn-sched-remove"{% if not schedule_info.installed %} hidden{% endif %}>Desativar</button>
       </div>
       {% else %}
@@ -285,8 +522,22 @@
       <pre id="schedule-preview" class="schedule-preview" hidden></pre>
     </section>
 
+    <section class="card" id="system-info-section" aria-label="Funcionamento local e arquivos">
+      <h2 style="margin-top:0">Funcionamento local e arquivos</h2>
+      <p class="subtitle">O VagaXcore roda localmente no seu computador em <code>http://127.0.0.1:7433</code>. Ao fechar a janela do terminal ou do iniciador, o servidor é encerrado e não continua rodando em segundo plano.</p>
+      <p class="subtitle" style="margin-top:10px">Pasta local dos seus dados: <code>{{ data_dir_path }}</code></p>
+      <ul class="system-files-list">
+        <li><code>data/config.yml</code> — preferências de busca, filtros e fontes ativas.</li>
+        <li><code>data/candidate_profile.yml</code> — competências e evidências salvas do seu perfil.</li>
+        <li><code>data/applications.json</code> — quadro de candidaturas, notas e status.</li>
+        <li><code>data/backups/</code> — cópias automáticas criadas antes de cada atualização.</li>
+      </ul>
+    </section>
+    </div>
+
+    <div role="tabpanel" id="cfg-panel-sobre" data-cfg-panel="sobre" aria-labelledby="cfg-tab-sobre" hidden>
     <section class="card" id="atualizacoes" aria-label="Atualizações do VagaXcore">
-        <h2 style="margin-top:0">7. Atualizações</h2>
+      <h2 style="margin-top:0">Atualizações</h2>
       <p class="subtitle" id="update-summary" role="status" aria-live="polite">Consultando a versão instalada...</p>
       <p class="subtitle" id="update-manual" hidden>Para atualizar, use no computador: <code id="update-command"></code></p>
       <div class="setup-actions" style="margin-bottom:0">
@@ -296,6 +547,21 @@
       </div>
       <p class="subtitle" style="margin-top:12px">Antes de atualizar, seus dados são copiados para <code>data/backups</code>. Suas vagas, candidaturas e preferências são mantidas.</p>
     </section>
+
+    <section class="card" id="about-section" aria-label="Sobre o VagaXcore">
+      <div class="section-head">
+        <h2 style="margin:0">Sobre o VagaXcore</h2>
+        <span class="badge badge-accent">v{{ app_version }}</span>
+      </div>
+      <p class="subtitle">Triagem local transparente e ATS-aware que avalia a vaga para o seu perfil com regras fixas e abertas, sem IA no cálculo da nota. Ele não simula algoritmos proprietários de ATS, não pede login ou cookies, não faz candidatura automática em massa e não envia telemetria.</p>
+      <div class="about-links">
+        <a class="btn btn-sm" href="https://vagaxcore.thales-salata.dev/" target="_blank" rel="noopener noreferrer">Site oficial</a>
+        <a class="btn btn-sm" href="https://github.com/Taresu/vagaxcore" target="_blank" rel="noopener noreferrer">Repositório no GitHub</a>
+        <a class="btn btn-sm" href="https://github.com/Taresu/vagaxcore/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a class="btn btn-sm" href="https://github.com/Taresu/vagaxcore/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licença MIT</a>
+      </div>
+    </section>
+    </div>
   </main>
 
   <div class="save-bar" id="save-bar" role="region" aria-label="Alterações não salvas" hidden>
@@ -304,7 +570,6 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script id="packs-meta" type="application/json">{{ packs_meta | tojson }}</script>
-  <script src="/static/collect.js"></script>
   <script>
     const PACKS_META = (() => {
       try {
@@ -329,6 +594,44 @@
         .map((item) => item.trim())
         .filter(Boolean);
     }
+
+    function foldSkill(value) {
+      return String(value || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    let activeConfigTab = 'perfil';
+
+    function setSetupFlow(flow, { keepManual = false } = {}) {
+      const isCv = flow === 'cv';
+      document.querySelectorAll('[data-flow-btn]').forEach((btn) => {
+        const active = btn.dataset.flowBtn === flow;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const cvSection = document.getElementById('cv-import-section');
+      const manualPanel = document.getElementById('setup-manual-panel');
+      if (cvSection) cvSection.hidden = !isCv;
+      if (manualPanel) manualPanel.hidden = isCv ? !keepManual : false;
+    }
+
+    document.querySelectorAll('[data-flow-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => setSetupFlow(btn.dataset.flowBtn));
+    });
+    document.querySelectorAll('[data-switch-flow]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setSetupFlow(btn.dataset.switchFlow);
+        if (btn.dataset.switchFlow === 'cv') {
+          document.getElementById('cv-file')?.focus({ preventScroll: true });
+        } else {
+          document.getElementById('s-area')?.focus({ preventScroll: true });
+        }
+      });
+    });
 
     function wireAnyToggle(anyId, inputName) {
       const anyBox = document.getElementById(anyId);
@@ -385,18 +688,87 @@
     }
 
     const packSelect = document.getElementById('s-pack');
-    if (packSelect) {
-      packSelect.addEventListener('change', () => rebuildTracksForPack(packSelect.value));
-    }
-
     const areaSelect = document.getElementById('s-area');
     const specialtySelect = document.getElementById('s-specialty');
+    const skillsInput = document.getElementById('s-skills');
+
     function selectedArea() {
-      const [packKey, areaKey] = areaSelect.value.split(':');
-      return {packKey, area: (PACKS_META[packKey]?.areas || []).find((item) => item.key === areaKey)};
+      const [packKey, areaKey] = (areaSelect.value || '').split(':');
+      return {
+        packKey: packKey || packSelect.value || 'tech-br',
+        areaKey: areaKey || '',
+        area: (PACKS_META[packKey]?.areas || []).find((item) => item.key === areaKey),
+      };
     }
+
+    function updateSkillsEmptyWarning() {
+      const warn = document.getElementById('skills-empty-warning');
+      if (!warn || !skillsInput) return;
+      warn.hidden = splitCsvOrLines(skillsInput.value).length > 0;
+    }
+
+    function syncSkillChips() {
+      if (!skillsInput) return;
+      const present = new Set(splitCsvOrLines(skillsInput.value).map(foldSkill));
+      document.querySelectorAll('[data-skill-chip]').forEach((chip) => {
+        const active = present.has(foldSkill(chip.dataset.skillChip));
+        chip.classList.toggle('is-selected', active);
+        chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      updateSkillsEmptyWarning();
+    }
+
+    function toggleSkillInTextarea(term) {
+      if (!skillsInput || !term) return;
+      const targetKey = foldSkill(term);
+      const current = splitCsvOrLines(skillsInput.value);
+      const idx = current.findIndex((item) => foldSkill(item) === targetKey);
+      if (idx >= 0) {
+        current.splice(idx, 1);
+      } else {
+        current.push(term);
+      }
+      skillsInput.value = current.join(', ');
+      syncSkillChips();
+      setUnsavedChanges(true);
+    }
+
+    function renderAreaSkillChips() {
+      const wrap = document.getElementById('area-skill-chips');
+      if (!wrap) return;
+      const { packKey, areaKey } = selectedArea();
+      const map = PACKS_META[packKey]?.suggested_skills_by_area || {};
+      const suggestions = map[areaKey] || map._default || [];
+      wrap.textContent = '';
+      suggestions.forEach((label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'skill-chip';
+        btn.dataset.skillChip = label;
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = label;
+        btn.addEventListener('click', () => toggleSkillInTextarea(label));
+        wrap.append(btn);
+      });
+      syncSkillChips();
+    }
+
+    document.querySelectorAll('#transversal-skill-chips [data-skill-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => toggleSkillInTextarea(btn.dataset.skillChip));
+    });
+    if (skillsInput) {
+      skillsInput.addEventListener('input', syncSkillChips);
+    }
+
+    if (packSelect) {
+      packSelect.addEventListener('change', () => {
+        rebuildTracksForPack(packSelect.value);
+        renderAreaSkillChips();
+      });
+    }
+
     function syncScopeTracks() {
-      const {area} = selectedArea();
+      const { area } = selectedArea();
       if (!area) return;
       const specialty = area.specialties.find((item) => item.key === specialtySelect.value);
       const tracks = new Set(specialty ? specialty.tracks : area.specialties.flatMap((item) => item.tracks));
@@ -405,9 +777,10 @@
     function dismissSuggestion() {
       document.getElementById('scope-suggested')?.remove();
     }
-    areaSelect.addEventListener('change', () => {
+    function applySelectedArea() {
       dismissSuggestion();
-      const {packKey, area} = selectedArea();
+      clearFieldError('err-area', areaSelect);
+      const { packKey, area } = selectedArea();
       specialtySelect.replaceChildren(new Option('Todas, sem preferência', ''));
       specialtySelect.disabled = !area;
       if (!packKey) return;
@@ -415,13 +788,16 @@
         packSelect.value = packKey;
         rebuildTracksForPack(packKey);
       }
-      document.getElementById('s-skills').placeholder = packKey === 'design-br'
+      skillsInput.placeholder = packKey === 'design-br'
         ? 'Ex.: Figma, Usabilidade, Photoshop, Illustrator'
         : 'Ex.: Python, SQL, Docker, Git, React';
-      if (!area) return;
-      area.specialties.forEach((item) => specialtySelect.add(new Option(item.label, item.key)));
-      syncScopeTracks();
-    });
+      if (area) {
+        area.specialties.forEach((item) => specialtySelect.add(new Option(item.label, item.key)));
+        syncScopeTracks();
+      }
+      renderAreaSkillChips();
+    }
+    areaSelect.addEventListener('change', applySelectedArea);
     specialtySelect.addEventListener('change', syncScopeTracks);
 
     // The save button is far below the area: while there is something to save, keep one in sight.
@@ -430,9 +806,52 @@
     let changeCount = 0;  // Tells whether something changed while a save was on its way.
     let saveButtonInView = false;
     function updateSaveBar() {
-      saveBar.hidden = !hasUnsavedChanges || saveButtonInView;
+      saveBar.hidden = activeConfigTab !== 'perfil' || !hasUnsavedChanges || saveButtonInView;
       document.body.classList.toggle('has-save-bar', !saveBar.hidden);
     }
+
+    const configTabs = Array.from(document.querySelectorAll('#config-tabs [data-cfg-tab]'));
+    const configPanels = Array.from(document.querySelectorAll('[data-cfg-panel]'));
+
+    function setConfigTab(tabKey, { focus = false } = {}) {
+      const validKey = configTabs.some((btn) => btn.dataset.cfgTab === tabKey) ? tabKey : 'perfil';
+      activeConfigTab = validKey;
+      configTabs.forEach((btn) => {
+        const active = btn.dataset.cfgTab === validKey;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.tabIndex = active ? 0 : -1;
+        if (active && focus) btn.focus();
+      });
+      configPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.cfgPanel !== validKey;
+      });
+      updateSaveBar();
+    }
+
+    configTabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => setConfigTab(btn.dataset.cfgTab));
+      btn.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        ev.preventDefault();
+        const step = ev.key === 'ArrowRight' ? 1 : -1;
+        const nextBtn = configTabs[(idx + step + configTabs.length) % configTabs.length];
+        setConfigTab(nextBtn.dataset.cfgTab, { focus: true });
+      });
+    });
+
+    function syncConfigTabFromHash() {
+      const hash = (window.location.hash || '').toLowerCase();
+      if (['#atualizacoes', '#sobre', '#tab-sobre', '#about-section'].includes(hash)) {
+        setConfigTab('sobre');
+      } else if (['#schedule-section', '#sistema', '#tab-sistema', '#agendamento', '#appearance-section', '#aparencia'].includes(hash)) {
+        setConfigTab('sistema');
+      } else if (['#perfil', '#tab-perfil'].includes(hash)) {
+        setConfigTab('perfil');
+      }
+    }
+    syncConfigTabFromHash();
+    window.addEventListener('hashchange', syncConfigTabFromHash);
     function setUnsavedChanges(value) {
       hasUnsavedChanges = value;
       if (value) changeCount += 1;
@@ -441,17 +860,105 @@
     ['input', 'change'].forEach((type) => document.addEventListener(type, (ev) => {
       if (ev.target.form && ev.target.form.id === 'setup-form') setUnsavedChanges(true);
     }));
-    if ('IntersectionObserver' in window) {
+    const observeTarget = document.getElementById('btn-save-and-run') || document.getElementById('btn-save-setup');
+    if ('IntersectionObserver' in window && observeTarget) {
       new IntersectionObserver((entries) => {
         saveButtonInView = entries[entries.length - 1].isIntersecting;
         updateSaveBar();
-      }, { rootMargin: '-60px 0px -70px 0px' }).observe(document.getElementById('btn-save-setup'));
+      }, { rootMargin: '-60px 0px -70px 0px' }).observe(observeTarget);
+    }
+
+    function setFieldError(errorId, targetEl, msg) {
+      const err = document.getElementById(errorId);
+      if (err) {
+        err.textContent = msg;
+        err.hidden = !msg;
+      }
+      if (targetEl) targetEl.classList.toggle('field-invalid', Boolean(msg));
+    }
+
+    function clearFieldError(errorId, targetEl) {
+      setFieldError(errorId, targetEl, '');
+    }
+
+    document.getElementById('s-city')?.addEventListener('input', () => clearFieldError('err-location', document.getElementById('s-city')));
+    document.getElementById('s-state')?.addEventListener('input', () => clearFieldError('err-location', document.getElementById('s-state')));
+    document.getElementById('levels-grid')?.addEventListener('change', () => clearFieldError('err-levels', document.getElementById('levels-grid')));
+
+    function isRemoteOnly() {
+      const checked = Array.from(document.querySelectorAll('input[name="preferred_modalities"]:checked')).map((el) => el.value);
+      return checked.length === 1 && checked[0] === 'remoto';
+    }
+
+    function syncLocationRequirement() {
+      const remoteOnly = isRemoteOnly();
+      const cityEl = document.getElementById('s-city');
+      const stateEl = document.getElementById('s-state');
+      ['badge-city-req', 'badge-state-req'].forEach((id) => {
+        const badge = document.getElementById(id);
+        if (!badge) return;
+        const reqEl = badge.querySelector('[data-req-marker]');
+        const optEl = badge.querySelector('[data-opt-marker]');
+        if (reqEl) reqEl.hidden = remoteOnly;
+        if (optEl) optEl.hidden = !remoteOnly;
+      });
+      if (cityEl) cityEl.required = !remoteOnly;
+      if (stateEl) stateEl.required = !remoteOnly;
+      if (remoteOnly) {
+        clearFieldError('err-location', cityEl);
+        stateEl?.classList.remove('field-invalid');
+      }
+    }
+    document.getElementById('modalities-grid')?.addEventListener('change', syncLocationRequirement);
+    syncLocationRequirement();
+
+    function validateSetupForm() {
+      let firstInvalid = null;
+      const targetLevels = Array.from(document.querySelectorAll('input[name="target_levels"]:checked'));
+      const cityEl = document.getElementById('s-city');
+      const stateEl = document.getElementById('s-state');
+      const levelsGrid = document.getElementById('levels-grid');
+
+      clearFieldError('err-area', areaSelect);
+      clearFieldError('err-levels', levelsGrid);
+      clearFieldError('err-location', cityEl);
+      stateEl?.classList.remove('field-invalid');
+
+      if (IS_FIRST_RUN && !areaSelect.value) {
+        setFieldError('err-area', areaSelect, 'Escolha a área em que você busca vagas.');
+        firstInvalid = firstInvalid || areaSelect;
+      }
+      if (!targetLevels.length) {
+        setFieldError('err-levels', levelsGrid, 'Marque pelo menos um nível de vaga.');
+        firstInvalid = firstInvalid || levelsGrid;
+      }
+      if (!isRemoteOnly() && (!cityEl.value.trim() || !stateEl.value.trim())) {
+        const msg = 'Informe a cidade principal e a sigla do estado (UF).';
+        setFieldError('err-location', !cityEl.value.trim() ? cityEl : stateEl, msg);
+        if (!cityEl.value.trim() && !stateEl.value.trim()) stateEl.classList.add('field-invalid');
+        firstInvalid = firstInvalid || (!cityEl.value.trim() ? cityEl : stateEl);
+      }
+
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof firstInvalid.focus === 'function') firstInvalid.focus({ preventScroll: true });
+        return false;
+      }
+      return true;
     }
 
     function startLocalRun(triggerBtn, statusEl) {
       window.startVagaXcoreCollection(triggerBtn, statusEl, (st) => {
-        const headerStatus = document.querySelector('.tab-status');
-        if (headerStatus && st.generated_at) headerStatus.textContent = `Local-first · ${st.generated_at}`;
+        const genEl = document.getElementById('nav-generated-at');
+        if (genEl && st.generated_at) {
+          genEl.textContent = st.generated_at;
+        } else {
+          const headerStatus = document.querySelector('.tab-status');
+          if (headerStatus && st.generated_at) {
+            const ver = headerStatus.dataset.version ? `${headerStatus.dataset.version} · ` : '';
+            headerStatus.textContent = `${ver}${st.generated_at}`;
+          }
+        }
         if (!st.kept) return;
         const link = document.createElement('a');
         link.className = 'btn btn-primary';
@@ -467,6 +974,12 @@
     if (runFromSetupBtn) {
       runFromSetupBtn.addEventListener('click', () => {
         startLocalRun(runFromSetupBtn, document.getElementById('setup-run-status'));
+      });
+    }
+    const runFromSetupTopBtn = document.getElementById('btn-run-from-setup-top');
+    if (runFromSetupTopBtn) {
+      runFromSetupTopBtn.addEventListener('click', () => {
+        startLocalRun(runFromSetupTopBtn, document.getElementById('setup-run-status'));
       });
     }
 
@@ -502,16 +1015,34 @@
       box.hidden = false;
     }
 
-    document.getElementById('btn-parse-cv').addEventListener('click', async () => {
+    let selectedCvFile = null;
+
+    function setSelectedCvFile(file) {
+      if (!file) return;
+      selectedCvFile = file;
+      const titleEl = document.getElementById('cv-file-title');
+      const nameEl = document.getElementById('cv-file-name');
+      const dropzone = document.getElementById('cv-dropzone');
+      const parseBtn = document.getElementById('btn-parse-cv');
+      if (titleEl) titleEl.textContent = file.name || 'Arquivo selecionado';
+      if (nameEl) nameEl.textContent = 'Arquivo selecionado · clique ou arraste outro para trocar';
+      if (dropzone) dropzone.classList.add('has-file');
+      if (parseBtn) parseBtn.hidden = false;
+    }
+
+    async function parseSelectedCv(fileOverride) {
       const fileInput = document.getElementById('cv-file');
       const statusEl = document.getElementById('cv-status');
-      if (!fileInput.files || !fileInput.files.length) {
+      const file = fileOverride || selectedCvFile || (fileInput.files && fileInput.files[0]);
+      if (!file) {
         statusEl.textContent = 'Selecione um arquivo .pdf, .docx, .txt ou .md primeiro.';
         return;
       }
+      setSelectedCvFile(file);
       const fd = new FormData();
-      fd.append('cv', fileInput.files[0]);
+      fd.append('cv', file);
       fd.append('pack', document.getElementById('s-pack').value || 'tech-br');
+      fd.append('auto_pack', '1');
       statusEl.textContent = 'Analisando currículo localmente...';
       try {
         const res = await fetch('/api/setup/parse-cv', { method: 'POST', body: fd });
@@ -521,8 +1052,32 @@
           statusEl.textContent = data.error || 'Não foi possível ler este currículo.';
           return;
         }
+        const updatedFields = [];
+        let areaApplied = false;
+        if (data.detected_pack && data.detected_area) {
+          const areaVal = `${data.detected_pack}:${data.detected_area}`;
+          const hasAreaOption = Array.from(areaSelect.options).some((opt) => opt.value === areaVal);
+          if (hasAreaOption) {
+            areaSelect.value = areaVal;
+            applySelectedArea();
+            areaApplied = true;
+            updatedFields.push('área');
+            const spVal = data.detected_specialty || '';
+            const hasSpOption = spVal && Array.from(specialtySelect.options).some((opt) => opt.value === spVal);
+            specialtySelect.value = hasSpOption ? spVal : '';
+            syncScopeTracks();
+            if (hasSpOption) updatedFields.push('especialidade');
+          }
+        }
+        if (!areaApplied && Array.isArray(data.detected_tracks) && data.detected_tracks.length) {
+          const picked = new Set(data.detected_tracks);
+          document.querySelectorAll('input[name="tracks"]').forEach((cb) => {
+            cb.checked = picked.has(cb.value);
+          });
+        }
         if (Array.isArray(data.skills) && data.skills.length) {
-          document.getElementById('s-skills').value = data.skills.join(', ');
+          skillsInput.value = data.skills.join(', ');
+          updatedFields.push('competências');
         }
         if (data.detected_level) {
           const detectedSet = data.detected_level === 'junior'
@@ -531,36 +1086,90 @@
           document.querySelectorAll('input[name="target_levels"]').forEach((cb) => {
             cb.checked = detectedSet.has(cb.value);
           });
+          clearFieldError('err-levels', document.getElementById('levels-grid'));
+          updatedFields.push('nível');
         }
-        if (!areaSelect.value && Array.isArray(data.detected_tracks) && data.detected_tracks.length) {
-          const picked = new Set(data.detected_tracks);
-          document.querySelectorAll('input[name="tracks"]').forEach((cb) => {
-            cb.checked = picked.has(cb.value);
-          });
+        if (data.detected_city && data.detected_state_code) {
+          const cityEl = document.getElementById('s-city');
+          const stateEl = document.getElementById('s-state');
+          if (cityEl) cityEl.value = data.detected_city;
+          if (stateEl) stateEl.value = data.detected_state_code;
+          clearFieldError('err-location', cityEl);
+          stateEl?.classList.remove('field-invalid');
+          updatedFields.push('localização');
         }
+        if (data.detected_display_name) {
+          const nameEl = document.getElementById('s-name');
+          if (nameEl) nameEl.value = data.detected_display_name;
+          updatedFields.push('nome');
+        }
+        if (data.detected_english_level) {
+          const engEl = document.getElementById('s-english');
+          if (engEl) engEl.value = data.detected_english_level;
+          updatedFields.push('inglês');
+        }
+        if (data.detected_excel_level) {
+          const exEl = document.getElementById('s-excel');
+          if (exEl) exEl.value = data.detected_excel_level;
+          updatedFields.push('Excel');
+        }
+        syncSkillChips();
         setUnsavedChanges(true);
-        statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s). Revise antes de salvar.`;
-        showToast('Competências preenchidas a partir do currículo.');
+        const summaryFields = updatedFields.length ? updatedFields.join(', ') : 'competências';
+        statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s). Preferências sobrescritas no formulário: ${summaryFields}. Revise e clique em Salvar preferências.`;
+        const prefillNotice = document.getElementById('cv-prefill-notice');
+        const manualPanel = document.getElementById('setup-manual-panel');
+        if (prefillNotice) {
+          prefillNotice.textContent = `Preferências atualizadas a partir do currículo (${summaryFields}). Revise e ajuste o que quiser antes de salvar.`;
+          prefillNotice.hidden = false;
+        }
+        if (manualPanel) manualPanel.hidden = false;
+        showToast('Preferências atualizadas a partir do currículo.');
       } catch (_err) {
         statusEl.textContent = 'Erro ao comunicar com o servidor local.';
       }
-    });
+    }
 
-    document.getElementById('setup-form').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const btn = document.getElementById('btn-save-setup');
+    document.getElementById('btn-parse-cv').addEventListener('click', () => parseSelectedCv());
+    document.getElementById('cv-file').addEventListener('change', () => {
+      const file = document.getElementById('cv-file').files?.[0];
+      if (file) {
+        setSelectedCvFile(file);
+        parseSelectedCv(file);
+      }
+    });
+    const cvDropzone = document.getElementById('cv-dropzone');
+    if (cvDropzone) {
+      ['dragenter', 'dragover'].forEach((evName) => {
+        cvDropzone.addEventListener(evName, (ev) => {
+          ev.preventDefault();
+          cvDropzone.classList.add('is-dragover');
+        });
+      });
+      cvDropzone.addEventListener('dragleave', (ev) => {
+        if (!cvDropzone.contains(ev.relatedTarget)) {
+          cvDropzone.classList.remove('is-dragover');
+        }
+      });
+      cvDropzone.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        cvDropzone.classList.remove('is-dragover');
+        const file = ev.dataTransfer?.files?.[0];
+        if (file) {
+          setSelectedCvFile(file);
+          parseSelectedCv(file);
+        }
+      });
+    }
+
+    async function submitSetup({ autoRun = false } = {}) {
+      if (!validateSetupForm()) return;
+      const saveBtn = document.getElementById('btn-save-setup');
+      const saveAndRunBtn = document.getElementById('btn-save-and-run');
       const resultBox = document.getElementById('setup-result');
       const targetLevels = Array.from(document.querySelectorAll('input[name="target_levels"]:checked')).map((el) => el.value);
-      if (IS_FIRST_RUN && !areaSelect.value) {
-        showToast('Escolha sua área para definir a busca.');
-        areaSelect.focus();
-        return;
-      }
-      if (!targetLevels.length) {
-        showToast('Selecione pelo menos um nível de vaga.');
-        return;
-      }
-      btn.disabled = true;
+      if (saveBtn) saveBtn.disabled = true;
+      if (saveAndRunBtn) saveAndRunBtn.disabled = true;
       const changesAtSubmit = changeCount;
       const tracks = Array.from(document.querySelectorAll('input[name="tracks"]:checked')).map((el) => el.value);
       const preferredModalities = Array.from(document.querySelectorAll('input[name="preferred_modalities"]:checked')).map((el) => el.value);
@@ -575,11 +1184,14 @@
         target_levels: targetLevels,
         preferred_modalities: preferredModalities,
         preferred_contracts: preferredContracts,
+        strict_preferences: Boolean(document.getElementById('s-strict-prefs')?.checked),
         city: document.getElementById('s-city').value.trim(),
         state_code: document.getElementById('s-state').value.trim(),
         metro_cities: splitCsvOrLines(document.getElementById('s-metro').value),
         tracks,
-        skills: splitCsvOrLines(document.getElementById('s-skills').value),
+        skills: splitCsvOrLines(skillsInput.value),
+        english_level: document.getElementById('s-english')?.value || '',
+        excel_level: document.getElementById('s-excel')?.value || '',
         extra_exclusions: splitCsvOrLines(document.getElementById('s-exclusions').value),
         affirmative_groups: affirmative,
         enabled_sources: enabledSources,
@@ -610,15 +1222,17 @@
         p.textContent = data.rerendered
           ? `Perfil salvo (${data.skills_count} competências) e vagas locais reavaliadas com as novas preferências.`
           : IS_LOCAL_DESKTOP
-            ? `Perfil salvo (${data.skills_count} competências). Clique em "Buscar vagas agora" para começar a coleta sem usar o terminal.`
+            ? `Perfil salvo (${data.skills_count} competências). ${autoRun ? 'Iniciando a busca de vagas agora...' : 'Clique em "Buscar vagas agora" para começar a coleta sem usar o terminal.'}`
             : `Perfil salvo (${data.skills_count} competências). Execute "uv run vxcore run" no computador para coletar as vagas.`;
         const actions = document.createElement('div');
         actions.className = 'job-actions';
+        let runBtn = null;
         if (IS_LOCAL_DESKTOP) {
-          const runBtn = document.createElement('button');
+          runBtn = document.createElement('button');
           runBtn.type = 'button';
           runBtn.className = 'btn btn-primary';
           runBtn.textContent = 'Buscar vagas agora';
+          runBtn.dataset.runTrigger = '';
           runBtn.addEventListener('click', () => {
             startLocalRun(runBtn, document.getElementById('setup-run-status'));
           });
@@ -632,12 +1246,71 @@
         resultBox.append(h3, p, actions);
         resultBox.scrollIntoView({ block: 'nearest' });
         showToast('Preferências salvas em data/config.yml.');
+        if (autoRun && IS_LOCAL_DESKTOP && runBtn) {
+          startLocalRun(runBtn, document.getElementById('setup-run-status'));
+        }
       } catch (_err) {
         showToast('Erro ao salvar preferências.');
       } finally {
-        btn.disabled = false;
+        if (saveBtn) saveBtn.disabled = false;
+        if (saveAndRunBtn) saveAndRunBtn.disabled = false;
       }
+    }
+
+    document.getElementById('setup-form').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      submitSetup({ autoRun: false });
     });
+    document.getElementById('btn-save-and-run')?.addEventListener('click', () => {
+      submitSetup({ autoRun: true });
+    });
+
+    renderAreaSkillChips();
+
+    (function wireAppearanceControls() {
+      const modeBtns = Array.from(document.querySelectorAll('[data-theme-mode]'));
+      const paletteBtns = Array.from(document.querySelectorAll('[data-palette-pick]'));
+      if (!modeBtns.length && !paletteBtns.length) return;
+
+      function syncAppearanceUi() {
+        const mode = typeof window.getVagaXcoreThemeMode === 'function' ? window.getVagaXcoreThemeMode() : 'system';
+        const palette = typeof window.getVagaXcorePalette === 'function' ? window.getVagaXcorePalette() : 'teal';
+        modeBtns.forEach((btn) => {
+          const active = btn.dataset.themeMode === mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        paletteBtns.forEach((btn) => {
+          const active = btn.dataset.palettePick === palette;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (typeof window.setVagaXcoreThemeMode === 'function') {
+            window.setVagaXcoreThemeMode(btn.dataset.themeMode);
+          }
+          syncAppearanceUi();
+          showToast(`Tema atualizado: ${btn.textContent.trim()}.`);
+        });
+      });
+
+      paletteBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (typeof window.setVagaXcorePalette === 'function') {
+            window.setVagaXcorePalette(btn.dataset.palettePick);
+          }
+          syncAppearanceUi();
+          const label = btn.querySelector('strong')?.textContent || btn.dataset.palettePick;
+          showToast(`Paleta aplicada: ${label}.`);
+        });
+      });
+
+      window.addEventListener('vagaxcore:appearance-change', syncAppearanceUi);
+      syncAppearanceUi();
+    })();
 
     (function wireScheduleControls() {
       const freqEl = document.getElementById('sched-frequency');
@@ -668,6 +1341,14 @@
       dayEl.addEventListener('change', syncCommand);
       syncCommand();
 
+      function setPreviewOpen(open) {
+        if (previewEl) previewEl.hidden = !open;
+        if (previewBtn) {
+          previewBtn.textContent = open ? 'Ocultar pré-visualização' : 'Pré-visualizar comando';
+          previewBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+      }
+
       async function postSchedule(dryRun) {
         const payload = { ...syncCommand(), dry_run: dryRun };
         if (msgEl) msgEl.textContent = dryRun ? 'Gerando pré-visualização...' : 'Aplicando agendamento...';
@@ -684,7 +1365,7 @@
           }
           if (previewEl && data.preview) {
             previewEl.textContent = data.preview;
-            previewEl.hidden = false;
+            setPreviewOpen(true);
           }
           if (dryRun) {
             if (msgEl) msgEl.textContent = 'Pré-visualização gerada (nenhuma alteração feita no sistema).';
@@ -702,7 +1383,16 @@
         }
       }
 
-      if (previewBtn) previewBtn.addEventListener('click', () => postSchedule(true));
+      if (previewBtn) {
+        previewBtn.addEventListener('click', () => {
+          if (previewEl && !previewEl.hidden) {
+            setPreviewOpen(false);
+            if (msgEl) msgEl.textContent = '';
+            return;
+          }
+          postSchedule(true);
+        });
+      }
       if (installBtn) installBtn.addEventListener('click', () => postSchedule(false));
       if (removeBtn) {
         removeBtn.addEventListener('click', async () => {
@@ -720,7 +1410,7 @@
               badgeEl.classList.remove('badge-good');
             }
             removeBtn.hidden = true;
-            if (previewEl) previewEl.hidden = true;
+            setPreviewOpen(false);
             showToast('Agendamento desativado.');
           } catch (_err) {
             if (msgEl) msgEl.textContent = 'Erro ao comunicar com o servidor local.';
@@ -728,7 +1418,6 @@
         });
       }
     })();
-
   </script>
 </body>
 </html>

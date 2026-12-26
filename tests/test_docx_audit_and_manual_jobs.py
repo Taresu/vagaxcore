@@ -315,3 +315,73 @@ def test_kanban_origin_and_referred_by_persistence(tmp_path: Path) -> None:
     vagas_html = client.get("/vagas").get_data(as_text=True)
     assert 'id="mj-origin"' in vagas_html
     assert 'id="mj-referred-by"' in vagas_html
+    assert 'id="mj-file"' in vagas_html
+
+
+def _make_pdf_bytes(text: str, *, user_password: str | None = None, owner_password: str | None = None) -> bytes:
+    from pypdf import PdfWriter
+    from pypdf.generic import DictionaryObject, NameObject, StreamObject
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=612, height=792)
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })
+    font_ref = writer._add_object(font)
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref}),
+    })
+    safe_text = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    stream = StreamObject()
+    stream._data = f"BT /F1 12 Tf 50 720 Td ({safe_text}) Tj ET".encode("latin-1")
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    if user_password is not None or owner_password is not None:
+        writer.encrypt(user_password=user_password or "", owner_password=owner_password)
+    buf = io.BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
+
+
+def test_pdf_extraction_unlocks_empty_user_password_and_handles_corrupt(tmp_path: Path) -> None:
+    plain_pdf = tmp_path / "plain.pdf"
+    plain_pdf.write_bytes(_make_pdf_bytes("Desenvolvedor Python SQL Docker"))
+    assert "Python" in extract_cv_text(plain_pdf)
+
+    owner_locked_pdf = tmp_path / "owner_locked.pdf"
+    owner_locked_pdf.write_bytes(
+        _make_pdf_bytes("Analista Dados Power BI", user_password="", owner_password="secret")
+    )
+    assert "Power BI" in extract_cv_text(owner_locked_pdf)
+
+    user_locked_pdf = tmp_path / "user_locked.pdf"
+    user_locked_pdf.write_bytes(_make_pdf_bytes("Curriculo privado", user_password="locked"))
+    with pytest.raises(ValueError, match="senha"):
+        extract_cv_text(user_locked_pdf)
+
+    corrupt_pdf = tmp_path / "corrupt.pdf"
+    corrupt_pdf.write_bytes(b"not a valid pdf")
+    with pytest.raises(ValueError):
+        extract_cv_text(corrupt_pdf)
+
+
+def test_extract_text_endpoint_reads_pdf_and_rejects_bad_format(tmp_path: Path) -> None:
+    app = create_app(tmp_path, include_entry_points=False)
+    client = app.test_client()
+
+    pdf_bytes = _make_pdf_bytes("Vaga Backend Python FastAPI")
+    ok = client.post(
+        "/api/extract-text",
+        data={"file": (io.BytesIO(pdf_bytes), "vaga.pdf")},
+        content_type="multipart/form-data",
+    )
+    assert ok.status_code == 200
+    assert "FastAPI" in ok.get_json()["text"]
+
+    bad = client.post(
+        "/api/extract-text",
+        data={"file": (io.BytesIO(b"bin"), "virus.exe")},
+        content_type="multipart/form-data",
+    )
+    assert bad.status_code == 400

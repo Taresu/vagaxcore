@@ -51,3 +51,12 @@ def test_snapshot_links_between_generated_pages(output_dir: Path) -> None:
     assert 'href="vagas.html"' in html
     assert 'href="vagas.html#job-1"' in html
     assert 'href="http://127.0.0.1:7433/candidaturas"' in html
+
+
+def test_vagas_template_renders_full_level_contract_and_sort_controls(output_dir: Path) -> None:
+    html = (output_dir / "vagas.html").read_text(encoding="utf-8")
+    assert 'data-level="junior"' in html
+    for label in ("Estágio", "Júnior / Trainee", "Pleno", "Sênior", "Especialista / Liderança"):
+        assert label in html
+    for token in ("f-contract", "fewest-gaps", "most-covered", "f-hide-talent", "f-no-alerts", "btn-clear-filters"):
+        assert token in html

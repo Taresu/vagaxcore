@@ -123,11 +123,20 @@ def work_model_filter_works(get=None) -> bool:
     return bool(remote and onsite) and not (remote & onsite)
 
 
-def _passes() -> tuple[tuple[str | None, str], ...]:
-    if work_model_filter_works():
-        return WORK_MODEL_PASSES
-    print("  [Catho] filtro de modalidade não confirmado; vagas ficam sem modalidade")
-    return ((None, ""),)
+def _passes(config: dict[str, Any] | None = None) -> tuple[tuple[str | None, str], ...]:
+    if not work_model_filter_works():
+        print("  [Catho] filtro de modalidade não confirmado; vagas ficam sem modalidade")
+        return ((None, ""),)
+    preferred = {
+        str(m).strip().lower()
+        for m in (((config or {}).get("search") or {}).get("preferred_modalities") or [])
+        if str(m).strip()
+    }
+    if preferred:
+        filtered = tuple(item for item in WORK_MODEL_PASSES if item[1] in preferred)
+        if filtered:
+            return filtered
+    return WORK_MODEL_PASSES
 
 
 def fetch(config: dict[str, Any]) -> list[dict[str, Any]]:
@@ -140,7 +149,7 @@ def _fetch_requests(config: dict[str, Any]) -> list[dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
     seen: set[str] = set()
     max_pages = int(config.get("sources", {}).get("catho", {}).get("max_pages", 3))
-    passes = _passes()
+    passes = _passes(config)
 
     for query in queries_for_source(config, "catho"):
         for work_model, modality in passes:
@@ -184,7 +193,7 @@ def _fetch_playwright(config: dict[str, Any]) -> list[dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
     seen: set[str] = set()
     max_pages = int(config.get("sources", {}).get("catho", {}).get("max_pages", 3))
-    passes = _passes()
+    passes = _passes(config)
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)

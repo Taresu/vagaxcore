@@ -42,16 +42,19 @@ from vagaxcore.core.config import assemble_config, list_packs, load_config, load
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.onboarding import wizard
-from vagaxcore.onboarding.cv_parser import inspect_cv_file
+from vagaxcore.onboarding.cv_parser import extract_cv_text, inspect_cv_across_packs, inspect_cv_file
 from vagaxcore.pipeline import (
     MANUAL_JOBS_FILE,
     MANUAL_SOURCE,
     build_market_context,
+    build_vagas_default_filters,
     evaluate_single_job,
+    group_shortcuts_by_platform,
     run_pipeline,
     safe_http_url,
+    select_today_jobs,
 )
-from vagaxcore.scoring import fit_engine
+from vagaxcore.scoring import fit_engine, proficiency
 
 ACCESS_COOKIE = "vagaxcore_access"
 ACCESS_DAYS = 90
@@ -74,6 +77,21 @@ _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
 _MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024
+
+
+def _safe_cv_error_message(exc: ValueError) -> str:
+    raw = " ".join(str(a) for a in exc.args).lower()
+    if "senha" in raw:
+        return "PDF protegido por senha. Exporte uma cópia sem senha para importar."
+    if "corrompido" in raw or "inválido" in raw:
+        return "PDF inválido ou corrompido. Exporte novamente o arquivo."
+    if "não suportado" in raw:
+        return "Formato não suportado. Use .pdf, .docx, .txt ou .md."
+    return (
+        "Não foi possível extrair texto deste arquivo. "
+        "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
+        "envie uma cópia com texto selecionável, .docx, .txt ou .md."
+    )
 _AFFIRMATIVE_OPTIONS = (
     {"key": "mulheres", "label": "Mulheres"},
     {"key": "pcd", "label": "PcD"},
@@ -100,16 +118,16 @@ _CONTRACT_OPTIONS = (
     {"key": "pj", "label": "PJ"},
 )
 _SETUP_SOURCES = (
-    ("gupy", "Gupy", None),
-    ("solides", "Sólides", None),
-    ("quickin", "Quickin", None),
-    ("catho", "Catho", None),
-    ("linkedin_public", "LinkedIn público", None),
-    ("programathor", "ProgramaThor", None),
-    ("trampos", "Trampos.co", None),
-    ("meuhome", "MeuHome", None),
-    ("indeed", "Indeed BR", "requer extra boards"),
-    ("glassdoor", "Glassdoor", "requer extra boards"),
+    ("gupy", "Gupy", "descrições completas, prazos e modalidade", None),
+    ("solides", "Sólides", "busca por área e nível", None),
+    ("quickin", "Quickin", "vagas via páginas de carreira", None),
+    ("catho", "Catho", "busca por área e modalidade", None),
+    ("linkedin_public", "LinkedIn público", "usa sua cidade e termos da área", None),
+    ("programathor", "ProgramaThor", "exclusivo Tech", None),
+    ("trampos", "Trampos.co", "forte em Design e Comunicação", None),
+    ("meuhome", "MeuHome", "foco em remoto e híbrido", None),
+    ("indeed", "Indeed BR", "usa cidade e termos", "requer extra boards"),
+    ("glassdoor", "Glassdoor", "usa cidade e termos", "requer extra boards"),
 )
 
 _NO_KEY_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -197,6 +215,89 @@ def _build_manual_job_record(payload: dict[str, Any]) -> tuple[dict[str, Any] | 
     return record, None
 
 
+_ACRONYM_SKILL_TOKENS = frozenset({
+    "ai", "api", "aws", "bi", "cd", "ci", "css", "dax", "dba", "dfir", "edr", "erp", "etl",
+    "gcp", "grc", "html", "ia", "iam", "iot", "js", "kql", "llm", "mcp", "ml", "mlops",
+    "nosql", "oci", "orm", "owasp", "pam", "qa", "rag", "rest", "rpa", "sast", "seo",
+    "siem", "soc", "sql", "sre", "sso", "tdd", "tlpp", "ts", "ui", "ux", "vba", "vpn", "waf",
+    "wcag", "xd", "xdr", "xml", "3d",
+})
+_SKILL_DISPLAY_OVERRIDES = {
+    "ci/cd": "CI/CD",
+    "ux/ui": "UX/UI",
+    "ui/ux": "UI/UX",
+    "node.js": "Node.js",
+    "next.js": "Next.js",
+    "nuxt.js": "Nuxt.js",
+    "vue.js": "Vue.js",
+    "postgresql": "PostgreSQL",
+    "mysql": "MySQL",
+    "mongodb": "MongoDB",
+    "graphql": "GraphQL",
+    "fastapi": "FastAPI",
+    "typescript": "TypeScript",
+    "javascript": "JavaScript",
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "devops": "DevOps",
+    "devsecops": "DevSecOps",
+    "mlops": "MLOps",
+    "appsec": "AppSec",
+    "power bi": "Power BI",
+    "powerpoint": "PowerPoint",
+    "indesign": "InDesign",
+    "wordpress": "WordPress",
+    "webflow": "Webflow",
+    "big data": "Big Data",
+    "c#": "C#",
+    "c/c++": "C/C++",
+    ".net": ".NET",
+}
+
+
+def _pretty_skill_label(raw: str) -> str:
+    cleaned = " ".join(str(raw or "").split())
+    lowered = cleaned.casefold()
+    if lowered in _SKILL_DISPLAY_OVERRIDES:
+        return _SKILL_DISPLAY_OVERRIDES[lowered]
+    if not cleaned:
+        return ""
+    if cleaned != cleaned.lower():
+        return cleaned
+    parts: list[str] = []
+    for word in cleaned.split(" "):
+        subparts = [
+            sub.upper() if sub.lower() in _ACRONYM_SKILL_TOKENS else (sub if len(sub) <= 2 and sub.lower() in ("de", "do", "da", "e", "em") else sub.capitalize())
+            for sub in word.split("/")
+        ]
+        parts.append("/".join(subparts))
+    return " ".join(parts)
+
+
+def _suggested_skills_for_pack(pack_data: dict[str, Any], default_tracks: list[str]) -> dict[str, list[str]]:
+    keywords_map = pack_data.get("keywords") or {}
+
+    def collect(tracks: list[str], limit: int = 12) -> list[str]:
+        picked: list[str] = []
+        seen: set[str] = set()
+        for track in tracks:
+            for kw in keywords_map.get(track) or []:
+                label = _pretty_skill_label(str(kw))
+                key = label.casefold()
+                if label and key not in seen:
+                    seen.add(key)
+                    picked.append(label)
+                    if len(picked) >= limit:
+                        return picked
+        return picked
+
+    by_area: dict[str, list[str]] = {"_default": collect(default_tracks)}
+    for area in areas_for_pack(pack_data):
+        tracks = area_tracks(area)
+        by_area[str(area.get("key") or "")] = collect(tracks)
+    return by_area
+
+
 def _resolve_known_pack(requested: object) -> str | None:
     """Resolve ``requested`` against known packs, returning the server-owned name."""
     candidate = str(requested or "tech-br").strip()
@@ -226,6 +327,11 @@ class _Recalculation:
         self._collecting = False
         self._pending = False
         self._applied = self._signature()
+
+    @property
+    def is_collecting(self) -> bool:
+        with self._lock:
+            return self._collecting
 
     def _signature(self) -> list[int]:
         paths = (self._data_dir / name for name in ("config.yml", "candidate_profile.yml"))
@@ -349,6 +455,7 @@ def create_app(
     # One lock for both states, so a collection and an update never start together.
     state_lock = threading.Lock()
     run_state: dict[str, Any] = {
+        "run_id": 0,
         "running": False,
         "started_at": None,
         "finished_at": None,
@@ -571,8 +678,10 @@ def create_app(
         health = source_health.load_source_health(health_path)
         return {
             "active_tab": active_tab,
+            "app_version": __version__,
             "profile": cfg.get("profile", {}),
             "shortcuts": cfg.get("search_shortcuts", []),
+            "shortcut_groups": group_shortcuts_by_platform(cfg.get("search_shortcuts")),
             "generated_at": status.get("generated_at", ""),
             "health": health,
             "seniority_mode": fit_engine.resolve_seniority_mode(cfg),
@@ -611,10 +720,16 @@ def create_app(
         if not (resolved_dir / "config.yml").exists():
             return redirect("/configurar")
         jobs = _load_jobs()
+        handled_ids = {
+            jid
+            for jid, rec in app_store.all().items()
+            if str(rec.get("status") or "") in {"applied", "rejected", "archived"}
+        }
         return render_template(
             "hoje.html.j2",
             **_common_ctx("hoje"),
-            top_jobs=jobs[:25],
+            top_jobs=select_today_jobs(jobs, handled_ids=handled_ids, limit=30),
+            recommended_count=sum(1 for j in jobs if j.get("is_recommended")),
             jobs_json=jobs[:200],
             is_local_desktop=_is_local_desktop(),
         )
@@ -637,6 +752,7 @@ def create_app(
             except (FileNotFoundError, ValueError):
                 p_data = {}
             loaded_packs[p_key] = p_data
+            default_tracks = wizard._default_tracks_for_pack(p_data)
             packs_meta[p_key] = {
                 "label": str(p_data.get("label") or p_key),
                 "areas": areas_for_pack(p_data),
@@ -645,7 +761,8 @@ def create_app(
                     for t in (p_data.get("tracks") or [])
                     if isinstance(t, dict) and t.get("key")
                 ],
-                "default_tracks": wizard._default_tracks_for_pack(p_data),
+                "default_tracks": default_tracks,
+                "suggested_skills_by_area": _suggested_skills_for_pack(p_data, default_tracks),
                 "default_disabled_sources": [
                     str(s).strip().lower()
                     for s in (p_data.get("default_disabled_sources") or [])
@@ -656,10 +773,16 @@ def create_app(
 
         search_cfg = cfg.get("search") or {}
         loc_cfg = search_cfg.get("location_priority") or {}
+        saved_modalities = [
+            str(m).strip().lower()
+            for m in (search_cfg.get("preferred_modalities") or [])
+            if str(m).strip().lower() in ("remoto", "hibrido", "presencial")
+        ]
+        remote_only = saved_modalities == ["remoto"]
         region_cities = [str(c).strip() for c in (loc_cfg.get("region_cities") or []) if str(c).strip()]
-        city_display = region_cities[0].title() if region_cities else "São Paulo"
+        city_display = region_cities[0].title() if region_cities else ("" if remote_only else "São Paulo")
         metro_display = ", ".join(c.title() for c in region_cities[1:])
-        state_code = str(loc_cfg.get("state_code") or "SP").upper()
+        state_code = str(loc_cfg.get("state_code") or ("" if remote_only else "SP")).upper()
 
         mode = fit_engine.resolve_seniority_mode(cfg)
         level_map = {"internship": "estagio", "mid": "pleno", "senior": "senior", "junior": "junior"}
@@ -671,11 +794,6 @@ def create_app(
         ]
         if not saved_levels:
             saved_levels = ["junior", "trainee"]
-        saved_modalities = [
-            str(m).strip().lower()
-            for m in (search_cfg.get("preferred_modalities") or [])
-            if str(m).strip().lower() in ("remoto", "hibrido", "presencial")
-        ]
         saved_contracts = [
             str(c).strip().lower()
             for c in (search_cfg.get("preferred_contracts") or [])
@@ -704,14 +822,20 @@ def create_app(
         pack_disabled = set(packs_meta[pack_name]["default_disabled_sources"])
         src_cfg = cfg.get("sources") or {}
         available_sources = []
-        for key, label, opt_note in _SETUP_SOURCES:
+        for key, label, hint, opt_note in _SETUP_SOURCES:
             default_enabled = (
                 key in ("gupy", "solides", "catho", "linkedin_public", "programathor", "meuhome")
                 or (has_jobspy and key in ("indeed", "glassdoor"))
             ) and key not in pack_disabled
             enabled = bool((src_cfg.get(key) or {}).get("enabled", default_enabled)) if not first_run else default_enabled
             note = None if (opt_note and has_jobspy) else opt_note
-            available_sources.append({"key": key, "label": label, "enabled": enabled, "optional_note": note})
+            available_sources.append({
+                "key": key,
+                "label": label,
+                "hint": hint,
+                "enabled": enabled,
+                "optional_note": note,
+            })
 
         form = {
             "pack": pack_name,
@@ -723,6 +847,7 @@ def create_app(
             "target_levels": saved_levels,
             "preferred_modalities": saved_modalities,
             "preferred_contracts": saved_contracts,
+            "strict_preferences": bool(search_cfg.get("strict_preferences", False)),
             "city": city_display,
             "state_code": state_code,
             "metro_cities": metro_display,
@@ -730,6 +855,8 @@ def create_app(
             "skills": ", ".join(skills),
             "extra_exclusions": ", ".join(extra_exclusions),
             "affirmative_groups": affirmative_groups,
+            "english_level": proficiency.normalize_english_level(saved_identity.get("english_level")),
+            "excel_level": proficiency.normalize_excel_level(saved_identity.get("excel_level")),
         }
         schedule_info = scheduler.schedule_status(data_dir=resolved_dir)
         schedule_frequencies = [
@@ -750,11 +877,15 @@ def create_app(
             modality_options=_MODALITY_OPTIONS,
             contract_options=_CONTRACT_OPTIONS,
             affirmative_options=_AFFIRMATIVE_OPTIONS,
+            english_options=proficiency.ENGLISH_OPTIONS,
+            excel_options=proficiency.EXCEL_OPTIONS,
+            transversal_chips=proficiency.TRANSVERSAL_SKILL_CHIPS,
             available_sources=available_sources,
             is_local_desktop=_is_local_desktop(),
             schedule_info=schedule_info,
             schedule_frequencies=schedule_frequencies,
             schedule_weekdays=schedule_weekdays,
+            data_dir_path=str(resolved_dir),
         )
 
     @app.route("/vagas")
@@ -767,6 +898,7 @@ def create_app(
             jobs=jobs,
             tracks=cfg.get("tracks") or [],
             sources=sorted({str(j.get("source") or "") for j in jobs if j.get("source")}),
+            default_filters=build_vagas_default_filters(cfg),
             is_local_desktop=_is_local_desktop(),
         )
 
@@ -828,6 +960,13 @@ def create_app(
             "priority_evidence": record.get("priority_evidence"),
         })
         return jsonify(record)
+
+    @app.route("/api/applications/<job_id>", methods=["DELETE"])
+    def api_delete_application(job_id: str):
+        if not app_store.remove(job_id):
+            return jsonify({"error": "Candidatura não encontrada."}), 404
+        _log_activity({"action": "remove", "job_id": job_id})
+        return jsonify({"deleted": job_id})
 
     @app.route("/api/notes", methods=["GET"])
     def api_get_notes():
@@ -1017,6 +1156,26 @@ def create_app(
             rerendered = False
         return jsonify({"deleted": job_id, "application_removed": application_removed, "rerendered": rerendered})
 
+    @app.route("/api/extract-text", methods=["POST"])
+    def api_extract_text():
+        uploaded = request.files.get("file") or request.files.get("cv")
+        if uploaded is None or not uploaded.filename:
+            return jsonify({"error": "Envie um arquivo (.pdf, .docx, .txt ou .md)."}), 400
+        safe_filename = _safe_cv_filename(uploaded.filename)
+        if safe_filename is None:
+            return jsonify({"error": "Formato não suportado. Use .pdf, .docx, .txt ou .md."}), 400
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                safe_path = Path(tmpdir) / safe_filename
+                uploaded.save(str(safe_path))
+                text = extract_cv_text(safe_path)
+        except ValueError as exc:
+            return jsonify({"error": _safe_cv_error_message(exc)}), 400
+        except OSError:
+            return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
+        capped = text[:25000]
+        return jsonify({"text": capped, "chars": len(capped)})
+
     @app.route("/api/setup/parse-cv", methods=["POST"])
     def api_setup_parse_cv():
         uploaded = request.files.get("cv")
@@ -1033,19 +1192,27 @@ def create_app(
         except (FileNotFoundError, ValueError):
             return jsonify({"error": "Pack de área inválido."}), 400
 
+        auto_pack = str(request.form.get("auto_pack") or "").strip().lower() in ("1", "true", "yes")
+        resolved_pack = pack_name
         try:
             with tempfile.TemporaryDirectory() as tmpdir:
                 safe_path = Path(tmpdir) / safe_filename
                 uploaded.save(str(safe_path))
-                inspected = inspect_cv_file(safe_path, pack)
-        except ValueError:
-            return jsonify({
-                "error": (
-                    "Não foi possível extrair texto deste currículo. "
-                    "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
-                    "envie uma cópia com texto selecionável, .docx, .txt ou .md."
-                )
-            }), 400
+                if auto_pack:
+                    loaded_packs: dict[str, dict[str, Any]] = {pack_name: pack}
+                    for other_name in list_packs():
+                        if other_name in loaded_packs:
+                            continue
+                        try:
+                            loaded_packs[other_name] = load_pack(other_name)
+                        except (FileNotFoundError, ValueError):
+                            continue
+                    inspected = inspect_cv_across_packs(safe_path, loaded_packs, pack_name)
+                    resolved_pack = inspected["pack"]
+                else:
+                    inspected = inspect_cv_file(safe_path, pack)
+        except ValueError as exc:
+            return jsonify({"error": _safe_cv_error_message(exc)}), 400
         except OSError:
             return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
 
@@ -1059,8 +1226,16 @@ def create_app(
 
         return jsonify({
             "skills": match["skills"],
+            "detected_pack": resolved_pack,
+            "detected_area": match.get("detected_area", ""),
+            "detected_specialty": match.get("detected_specialty", ""),
             "detected_level": match["detected_level"],
             "detected_tracks": match["detected_tracks"],
+            "detected_english_level": match.get("detected_english_level", ""),
+            "detected_excel_level": match.get("detected_excel_level", ""),
+            "detected_display_name": match.get("detected_display_name", ""),
+            "detected_city": match.get("detected_city", ""),
+            "detected_state_code": match.get("detected_state_code", ""),
             "audit": audit,
         })
 
@@ -1103,10 +1278,14 @@ def create_app(
         )
         if any(c not in wizard.CONTRACT_PREF_MAP and c not in _ANY_PREFERENCE_TOKENS for c in preferred_contracts):
             return jsonify({"error": "Tipo de contrato preferido inválido."}), 400
+        strict_preferences = bool(payload.get("strict_preferences", False))
 
+        remote_only = preferred_modalities == ["remoto"]
         display_name = str(payload.get("display_name") or "Candidato(a)").strip()[:120] or "Candidato(a)"
-        city = str(payload.get("city") or "São Paulo").strip()[:80] or "São Paulo"
-        state_code = str(payload.get("state_code") or "SP").strip()[:4] or "SP"
+        raw_city = str(payload.get("city") or "").strip()[:80]
+        raw_state = str(payload.get("state_code") or "").strip()[:4]
+        city = raw_city if remote_only else (raw_city or "São Paulo")
+        state_code = raw_state if remote_only else (raw_state or "SP")
         metro_cities = [str(c).strip()[:80] for c in (payload.get("metro_cities") or []) if str(c).strip()][:20]
         raw_tracks = [str(t).strip() for t in (payload.get("tracks") or []) if str(t).strip()][:12]
         valid_track_keys = {
@@ -1134,6 +1313,11 @@ def create_app(
             return jsonify({"error": f"São {len(skills)} competências; o limite é {MAX_SKILLS}. Remova algumas."}), 400
         extra_exclusions = [str(e).strip()[:80] for e in (payload.get("extra_exclusions") or []) if str(e).strip()][:40]
         affirmative_groups = [str(a).strip().lower()[:30] for a in (payload.get("affirmative_groups") or []) if str(a).strip()][:10]
+        try:
+            english_level = proficiency.normalize_english_level(payload.get("english_level"), strict=True)
+            excel_level = proficiency.normalize_excel_level(payload.get("excel_level"), strict=True)
+        except ValueError:
+            return jsonify({"error": "Nível de inglês ou Excel inválido."}), 400
 
         first_run = not (resolved_dir / "config.yml").exists()
         existing_cfg = _cfg() if not first_run else {}
@@ -1150,6 +1334,7 @@ def create_app(
                 target_levels=target_levels,
                 preferred_modalities=preferred_modalities,
                 preferred_contracts=preferred_contracts,
+                strict_preferences=strict_preferences,
                 city=city,
                 state_code=state_code,
                 metro_cities=metro_cities,
@@ -1158,6 +1343,8 @@ def create_app(
                 specialty=specialty_key,
                 extra_exclusions=extra_exclusions,
                 affirmative_groups=affirmative_groups,
+                english_level=english_level,
+                excel_level=excel_level,
                 cv_match=cv_match,
                 port=int(existing_server.get("port", 7433)),
             )
@@ -1335,6 +1522,7 @@ def create_app(
             if update_state["state"] in ("preparing", "restarting"):
                 return jsonify({"error": "Espere a atualização terminar."}), 400
             run_state.update({
+                "run_id": int(run_state.get("run_id") or 0) + 1,
                 "running": True,
                 "started_at": datetime.now().isoformat(timespec="seconds"),
                 "finished_at": None,
@@ -1409,7 +1597,10 @@ def _watch_for_changes(recalculation: _Recalculation, server_args: list[str], in
 
     while True:
         time.sleep(interval)
-        if _py_mtimes(package_root) != code_mtime and _code_is_valid(package_root):
+        if not getattr(recalculation, "is_collecting", False) and _py_mtimes(package_root) != code_mtime and _code_is_valid(package_root):
+            reload_code = os.environ.get("VAGAXCORE_RELOAD_EXIT_CODE")
+            if reload_code and reload_code.isdigit():
+                os._exit(int(reload_code))
             if os.environ.get("VAGAXCORE_SUPERVISED"):
                 os._exit(0)
             respawn_self(server_args, delay=1.0)

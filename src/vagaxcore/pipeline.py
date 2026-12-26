@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import html as html_lib
 import json
+import random
 import re
+import time
 import unicodedata
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -13,6 +15,7 @@ from urllib.parse import parse_qsl, quote, urlsplit
 
 from jinja2 import Environment, FileSystemLoader
 
+from vagaxcore import __version__
 from vagaxcore.core import freshness, location_tiers, plugins, posting_guard, schemas, source_health
 from vagaxcore.core.applications import ApplicationStore
 from vagaxcore.core.areas import active_area, area_evidence
@@ -28,14 +31,17 @@ from vagaxcore.core.query_catalog import (
 )
 from vagaxcore.core.runtime import collect_sources
 from vagaxcore.core.storage import locked, read_json, write_json
-from vagaxcore.scoring import fit_engine, scorer
+from vagaxcore.scoring import fit_engine, proficiency, scorer
 from vagaxcore.sources import (
     catho,
     employer_page,
     get_sources,
     gupy,
     jobspy_boards,
+    linkedin_public,
+    meuhome,
     modality,
+    programathor,
     solides,
 )
 
@@ -48,6 +54,7 @@ DROP_INTERNSHIP = "Estágio excluído (perfil formado/júnior)"
 DROP_NOT_INTERNSHIP = "Não é estágio (modo apenas estágio)"
 DROP_MODALITY_MISMATCH = "Modalidade fora da preferência"
 DROP_CONTRACT_MISMATCH = "Tipo de contrato fora da preferência"
+DROP_LEVEL_MISMATCH = "Nível fora das preferências configuradas"
 DROP_EXPIRED_DATE = "Fora da janela de dias configurada"
 
 CONTRACT_LABELS = {
@@ -350,6 +357,89 @@ def _detect_contract_kind(job: dict[str, Any]) -> str:
     return ""
 
 
+def _allowed_seniority_levels(config: dict[str, Any]) -> set[str]:
+    """Map profile target_levels to the set of detected seniority buckets allowed in strict mode."""
+    allowed: set[str] = set()
+    for raw in (config.get("profile") or {}).get("target_levels") or []:
+        lv = _norm(raw)
+        if lv == "internship":
+            allowed.add("internship")
+        elif lv in {"trainee", "junior"}:
+            allowed.add("junior")
+        elif lv == "mid":
+            allowed.add("mid")
+        elif lv == "senior":
+            allowed.update({"senior", "specialist"})
+    return allowed
+
+
+def build_vagas_default_filters(config: dict[str, Any]) -> dict[str, Any]:
+    """Derive non-destructive default filter settings for /vagas from saved preferences."""
+    profile = config.get("profile") or {}
+    search = config.get("search") or {}
+    strict_preferences = bool(search.get("strict_preferences", False))
+
+    target_set = {_norm(lv) for lv in (profile.get("target_levels") or []) if _norm(lv)}
+    levels: list[str] = []
+    level_labels: list[str] = []
+    buckets: set[str] = set()
+    if "internship" in target_set:
+        levels.append("internship")
+        level_labels.append("Estágio")
+        buckets.add("internship")
+    if target_set & {"junior", "trainee"}:
+        levels.append("junior")
+        level_labels.append("Júnior / Trainee")
+        buckets.add("junior")
+    if "mid" in target_set:
+        levels.append("mid")
+        level_labels.append("Pleno")
+        buckets.add("mid")
+    if "senior" in target_set:
+        levels.extend(["senior", "specialist"])
+        level_labels.append("Sênior+")
+        buckets.add("senior")
+    if buckets == {"internship", "junior", "mid", "senior"}:
+        levels = []
+        level_labels = []
+    include_unspecified = bool(levels) and not strict_preferences
+
+    mod_map = {"remoto": "Remota", "hibrido": "Híbrida", "presencial": "Presencial"}
+    modalities: list[str] = []
+    for raw in search.get("preferred_modalities") or []:
+        label = mod_map.get(_norm(raw))
+        if label and label not in modalities:
+            modalities.append(label)
+    if len(modalities) == len(mod_map):
+        modalities = []
+    modality_label = ", ".join(modalities)
+
+    contract_map = {"clt": "CLT", "pj": "PJ", "estagio": "Estágio", "trainee": "Trainee"}
+    contracts: list[str] = []
+    for raw in search.get("preferred_contracts") or []:
+        label = contract_map.get(_norm(raw))
+        if label and label not in contracts:
+            contracts.append(label)
+    if len(contracts) == len(contract_map):
+        contracts = []
+    contract_label = ", ".join(contracts)
+
+    english_ok = bool(str(profile.get("english_level") or "").strip())
+
+    return {
+        "levels": levels,
+        "level_label": ", ".join(level_labels),
+        "include_unspecified": include_unspecified,
+        "modalities": modalities,
+        "modality_label": modality_label,
+        "contracts": contracts,
+        "contract_label": contract_label,
+        "english_ok": english_ok,
+        "strict_preferences": strict_preferences,
+        "has_defaults": bool(levels or modalities or contracts or english_ok),
+    }
+
+
 def filter_jobs(
     jobs: list[dict[str, Any]],
     config: dict[str, Any],
@@ -366,6 +456,8 @@ def filter_jobs(
     exclude_mgmt = bool(search.get("exclude_management", False))
     exclude_internships = bool(search.get("exclude_internships", False))
     only_internships = bool(search.get("only_internships", False))
+    strict_preferences = bool(search.get("strict_preferences", False))
+    allowed_levels = _allowed_seniority_levels(config) if strict_preferences else set()
     preferred_modalities = {
         _norm(m)
         for m in (search.get("preferred_modalities") or [])
@@ -399,15 +491,23 @@ def filter_jobs(
             reason = DROP_SENIOR
         elif exclude_mgmt and _is_management_title(title):
             reason = DROP_MANAGEMENT
-        elif preferred_modalities:
+        if reason is None and strict_preferences and allowed_levels:
+            detected_level, _ = fit_engine.detect_seniority(job, config)
+            if detected_level != "unspecified" and detected_level not in allowed_levels:
+                reason = DROP_LEVEL_MISMATCH
+        if reason is None and preferred_modalities:
             detected_mod = _detect_modality_kind(job)
-            if detected_mod and detected_mod not in preferred_modalities:
+            if (detected_mod and detected_mod not in preferred_modalities) or (
+                strict_preferences and not detected_mod
+            ):
                 reason = DROP_MODALITY_MISMATCH
         if reason is None and preferred_contracts:
             detected_contract = _detect_contract_kind(job)
             if preferred_contracts == {"estagio"} and detected_contract != "estagio":
                 reason = DROP_NOT_INTERNSHIP
-            elif detected_contract and detected_contract not in preferred_contracts:
+            elif (detected_contract and detected_contract not in preferred_contracts) or (
+                strict_preferences and not detected_contract
+            ):
                 reason = DROP_CONTRACT_MISMATCH
         if reason is None and max_days > 0:
             days = _parse_date_days(job.get("posted_at") or job.get("freshness_date"), today)
@@ -810,7 +910,8 @@ def score_all(
 
         labels = _priority_labels(raw, config)
         scope_alerts = _scope_alerts(raw, config)
-        info_badges = _info_badges(raw, config)
+        prof = proficiency.evaluate_proficiencies(raw, config)
+        info_badges = [*_info_badges(raw, config), *prof["info_badges"]]
         track_key = _classify_track(raw, config)
         track_info = tracks_by_key.get(track_key) or {"key": "other", "label": "Outros", "color": "#94a3b8"}
         loc_tier, _ = location_tiers.classify(raw, loc_priority)
@@ -848,6 +949,11 @@ def score_all(
             "reposter": _is_reposter(raw, config),
             "priority_labels": labels,
             "scope_alerts": scope_alerts,
+            "proficiency_alerts": prof["alerts"],
+            "required_english": prof["required_english"],
+            "required_excel": prof["required_excel"],
+            "english_gap": prof["english_gap"],
+            "excel_gap": prof["excel_gap"],
             "info_badges": info_badges,
             "affirmative": any(lbl["kind"] == "affirmative" for lbl in labels),
             "days_ago": days_ago,
@@ -990,11 +1096,17 @@ DETAIL_FETCHERS = {
     "Gupy": gupy.fetch_detail,
     "Sólides": solides.fetch_detail,
     "Catho": catho.fetch_detail,
+    "LinkedIn": linkedin_public.fetch_detail_by_url,
+    "MeuHome": meuhome.fetch_detail,
+    "ProgramaThor": programathor.fetch_detail,
 }
 _DETAIL_ALLOWED_DOMAINS = {
     "Gupy": ("gupy.io",),
     "Sólides": ("solides.com.br",),
     "Catho": ("catho.com.br",),
+    "LinkedIn": ("linkedin.com",),
+    "MeuHome": ("meuhome.com.br",),
+    "ProgramaThor": ("programathor.com.br",),
 }
 
 
@@ -1025,9 +1137,21 @@ def _merge_detail(job: dict[str, Any], detail: dict[str, Any]) -> dict[str, Any]
     detail_desc = str(detail.get("description") or "").strip()
     if detail_desc and len(detail_desc) > len(str(merged.get("description") or "").strip()):
         merged["description"] = detail_desc[:12000]
-    for field in ("company", "deadline", "updated_at", "requisition_id", "requisition_source", "about"):
+    for field in (
+        "company",
+        "deadline",
+        "updated_at",
+        "requisition_id",
+        "requisition_source",
+        "about",
+        "employment_type",
+        "apply_url",
+        "applicants",
+    ):
         if detail.get(field) and not merged.get(field):
             merged[field] = detail[field]
+    if detail.get("closed") is True:
+        merged["closed_at_source"] = True
     if detail.get("last_checked_at"):
         merged["last_checked_at"] = detail["last_checked_at"]
     if detail.get("check_source"):
@@ -1115,19 +1239,21 @@ def enrich_details(
     cache_path: Path,
     *,
     allow_network: bool = True,
-    max_fetch: int = 40,
+    max_fetch: int = 120,
     ttl_days: int = 7,
     fetchers: dict[str, Any] | None = None,
+    sleep=time.sleep,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Enrich Gupy, Sólides, and Catho jobs with cached ``fetch_detail()`` results.
+    """Enrich public board jobs with cached ``fetch_detail()`` results.
 
-    A posting without details is tried again after a few hours, because the reason is often a
-    timeout or a rate limit. The file is locked only to read and to save, never while waiting
-    for the network, and an interrupted run keeps what it had already fetched.
+    Fast ATS/board sources are fetched before LinkedIn (capped per run) so LinkedIn jitter or
+    temporary 429/999 blocks never starve other boards. A posting without details is tried again
+    after a few hours; a LinkedIn block never poisons the cache.
     """
     active_fetchers = DETAIL_FETCHERS if fetchers is None else fetchers
     now = datetime.now(UTC)
     ttl = timedelta(days=max(1, int(ttl_days)))
+    max_linkedin_fetch = min(max_fetch, 45)
 
     def _read() -> dict[str, Any]:
         stored = read_json(cache_path, {})
@@ -1136,55 +1262,88 @@ def enrich_details(
     with locked(cache_path):
         cached = _read()
     fresh: dict[str, Any] = {}
+    blocked_sources: set[str] = set()
+    linkedin_fetched = 0
+    results = list(jobs)
+    non_linkedin_queue: list[tuple[int, dict[str, Any], str, str, dict[str, Any] | None]] = []
+    linkedin_queue: list[tuple[int, dict[str, Any], str, str, dict[str, Any] | None]] = []
+
+    for idx, job in enumerate(jobs):
+        source = str(job.get("source") or "")
+        url = str(job.get("url") or "")
+        if source not in active_fetchers or not _needs_detail_enrichment(job):
+            continue
+        cache_key = _url_key(url) or f"{source}:{job.get('id', '')}"
+        entry = cached.get(cache_key)
+        detail: dict[str, Any] | None = None
+        cache_valid = False
+        if isinstance(entry, dict) and entry.get("cached_at"):
+            try:
+                ts = datetime.fromisoformat(str(entry["cached_at"]))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=UTC)
+                stored = entry.get("detail")
+                detail = stored if isinstance(stored, dict) else None
+                cache_valid = now - ts < (ttl if detail else _EMPTY_DETAIL_TTL)
+            except (ValueError, TypeError):
+                cache_valid = False
+
+        if cache_valid or not allow_network:
+            if detail:
+                results[idx] = _merge_detail(job, detail)
+            continue
+        item = (idx, job, source, cache_key, detail)
+        if source == "LinkedIn":
+            linkedin_queue.append(item)
+        else:
+            non_linkedin_queue.append(item)
 
     try:
-        enriched: list[dict[str, Any]] = []
         fetched_count = 0
-
-        for job in jobs:
-            source = str(job.get("source") or "")
+        for idx, job, source, cache_key, detail in (*non_linkedin_queue, *linkedin_queue):
             url = str(job.get("url") or "")
-            if source not in active_fetchers or not _needs_detail_enrichment(job):
-                enriched.append(job)
+            can_fetch = (
+                fetched_count < max_fetch
+                and source not in blocked_sources
+                and (source != "LinkedIn" or linkedin_fetched < max_linkedin_fetch)
+            )
+            if not can_fetch:
+                if detail:
+                    results[idx] = _merge_detail(job, detail)
                 continue
 
-            cache_key = _url_key(url) or f"{source}:{job.get('id', '')}"
-            entry = cached.get(cache_key)
-            detail: dict[str, Any] | None = None
-            cache_valid = False
-            if isinstance(entry, dict) and entry.get("cached_at"):
-                try:
-                    ts = datetime.fromisoformat(str(entry["cached_at"]))
-                    if ts.tzinfo is None:
-                        ts = ts.replace(tzinfo=UTC)
-                    stored = entry.get("detail")
-                    detail = stored if isinstance(stored, dict) else None
-                    cache_valid = now - ts < (ttl if detail else _EMPTY_DETAIL_TTL)
-                except (ValueError, TypeError):
-                    cache_valid = False
+            if source == "LinkedIn" and linkedin_fetched > 0:
+                sleep(random.uniform(0.8, 1.5))  # noqa: S311
+            fetcher = active_fetchers[source]
+            fetched_count += 1
+            try:
+                fetched = fetcher(url)
+            except linkedin_public.Blocked:
+                print(f"  [{source}] limite temporário ao detalhar vagas; mantendo as já lidas.")
+                blocked_sources.add(source)
+                if detail:
+                    results[idx] = _merge_detail(job, detail)
+                continue
+            except Exception as exc:
+                print(f"  [{source}] erro ao detalhar vaga: {type(exc).__name__}")
+                fetched = None
+            if source == "LinkedIn":
+                linkedin_fetched += 1
+            if isinstance(fetched, dict):
+                detail = fetched
+            if isinstance(fetched, dict) or detail is None:  # A failure never erases older details.
+                fresh[cache_key] = {"cached_at": now.isoformat(), "detail": detail}
+                cached[cache_key] = fresh[cache_key]
 
-            if not cache_valid and allow_network and fetched_count < max_fetch:
-                fetcher = active_fetchers[source]
-                fetched_count += 1
-                try:
-                    fetched = fetcher(url)
-                except Exception as exc:
-                    print(f"  [{source}] erro ao detalhar vaga: {type(exc).__name__}")
-                    fetched = None
-                if isinstance(fetched, dict):
-                    detail = fetched
-                if isinstance(fetched, dict) or detail is None:  # A failure never erases older details.
-                    fresh[cache_key] = {"cached_at": now.isoformat(), "detail": detail}
-                    cached[cache_key] = fresh[cache_key]
-
-            enriched.append(_merge_detail(job, detail) if detail else job)
+            if detail:
+                results[idx] = _merge_detail(job, detail)
 
     finally:
         if fresh:
             with locked(cache_path):
                 write_json(cache_path, {**_read(), **fresh})
 
-    return enriched, fetched_count
+    return results, fetched_count
 
 
 _STATIC_PAGES = {"/": "hoje.html", "/vagas": "vagas.html", "/mercado": "mercado.html"}
@@ -1220,6 +1379,155 @@ def _standalone_html(html: str, server_url: str) -> str:
     return re.sub(r'href="(/[^"#]*)(#[^"]*)?"', _link, html)
 
 
+def select_today_jobs(
+    jobs: list[dict[str, Any]],
+    *,
+    handled_ids: set[str] | None = None,
+    limit: int = 30,
+) -> list[dict[str, Any]]:
+    """Rank and annotate jobs strategically for the Hoje view without altering Fit score."""
+    handled = handled_ids or set()
+
+    def _int_or_none(value: object) -> int | None:
+        if value is None or value == "":
+            return None
+        try:
+            return int(value)  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            return None
+
+    def _key(job: dict[str, Any]) -> tuple[Any, ...]:
+        job_id = str(job.get("id") or "")
+        score = int(job.get("score") or 0)
+        days_ago = _int_or_none(job.get("days_ago"))
+        dl_days = _int_or_none(job.get("deadline_days"))
+        eligible = (
+            not job.get("talent_pool")
+            and not job.get("closed_at_source")
+            and (dl_days is None or dl_days >= 0)
+        )
+        fit_tier = 0 if (eligible and score >= 75) else (1 if (eligible and score >= 55) else 2)
+        recency = 0 if (days_ago is not None and days_ago <= 3) else (1 if (days_ago is not None and days_ago <= 7) else 2)
+        return (
+            1 if job_id in handled else 0,
+            fit_tier,
+            -(score // 10),
+            recency,
+            0 if job.get("affirmative") else 1,
+            -score,
+            1 if job.get("reposter") else 0,
+            dl_days if (dl_days is not None and dl_days >= 0) else 99999,
+            job_id,
+        )
+
+    def _reasons(job: dict[str, Any]) -> list[str]:
+        reasons: list[str] = []
+        score = int(job.get("score") or 0)
+        days_ago = _int_or_none(job.get("days_ago"))
+        dl_days = _int_or_none(job.get("deadline_days"))
+
+        if score >= 75:
+            reasons.append(f"Fit alto ({score})")
+        elif score >= 60:
+            reasons.append(f"Bom Fit ({score})")
+
+        if dl_days == 0:
+            reasons.append("Prazo termina hoje")
+        elif dl_days is not None and 0 < dl_days <= 5:
+            reasons.append(f"Prazo curto (vence em {dl_days} dia{'s' if dl_days != 1 else ''})")
+        elif days_ago == 0:
+            reasons.append("Publicada hoje")
+        elif days_ago is not None and 0 < days_ago <= 3:
+            reasons.append(f"Publicada há {days_ago}d")
+        elif days_ago is not None and days_ago <= 7:
+            reasons.append("Publicada esta semana")
+
+        if int(job.get("seniority") or 0) == 15 and len(reasons) < 3:
+            reasons.append("Nível alinhado")
+        if int(job.get("role") or 0) == 20 and len(reasons) < 3:
+            reasons.append("Especialidade/área prioritária")
+        if int(job.get("location_score") or 0) == 20 and len(reasons) < 3:
+            reasons.append("Remoto ou na sua região")
+        if job.get("affirmative") and len(reasons) < 3:
+            reasons.append("Vaga afirmativa")
+
+        if not reasons:
+            reasons.append("Entre as mais próximas do seu perfil nesta coleta")
+        return reasons[:3]
+
+    ordered = sorted(jobs, key=_key)[: max(limit, 0)]
+    return [{**job, "today_reasons": _reasons(job)} for job in ordered]
+
+
+_SHORTCUT_PLATFORM_LABELS: dict[str, str] = {
+    "gupy": "Gupy",
+    "linkedin": "LinkedIn",
+    "solides": "Sólides",
+    "catho": "Catho",
+    "indeed": "Indeed",
+    "glassdoor": "Glassdoor",
+    "programathor": "ProgramaThor",
+    "meuhome": "MeuHome",
+    "trampos": "Trampos.co",
+    "quickin": "Quickin",
+}
+_SHORTCUT_HOST_PLATFORMS: tuple[tuple[str, str], ...] = (
+    ("gupy.io", "gupy"),
+    ("linkedin.com", "linkedin"),
+    ("solides.com.br", "solides"),
+    ("catho.com.br", "catho"),
+    ("indeed.com", "indeed"),
+    ("glassdoor.com", "glassdoor"),
+    ("programathor.com.br", "programathor"),
+    ("meuhome.com.br", "meuhome"),
+    ("trampos.co", "trampos"),
+    ("quickin.io", "quickin"),
+)
+
+
+def group_shortcuts_by_platform(shortcuts: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Group validated external search shortcuts by recruiting platform in first-seen order."""
+    grouped: dict[str, dict[str, Any]] = {}
+    for entry in shortcuts or []:
+        if not isinstance(entry, dict):
+            continue
+        clean_url = safe_http_url(entry.get("url"))
+        raw_label = " ".join(str(entry.get("label") or "").split())
+        if not clean_url or not raw_label:
+            continue
+
+        raw_platform = str(entry.get("platform") or "").strip().lower()
+        platform_key = raw_platform
+        if not platform_key:
+            host = (urlsplit(clean_url).hostname or "").lower().rstrip(".")
+            platform_key = next(
+                (key for domain, key in _SHORTCUT_HOST_PLATFORMS if host == domain or host.endswith(f".{domain}")),
+                "other",
+            )
+
+        platform_label = _SHORTCUT_PLATFORM_LABELS.get(
+            platform_key,
+            "Outras plataformas" if platform_key == "other" else platform_key.capitalize(),
+        )
+
+        # Strip redundant leading "<Platform> - " / "–" / "—" / ":" prefix inside the platform group.
+        short_label = raw_label
+        if platform_key != "other":
+            prefix_re = re.compile(rf"^{re.escape(platform_label)}\s*[-–—:]\s*", re.IGNORECASE)
+            stripped = prefix_re.sub("", raw_label).strip()
+            if stripped:
+                short_label = stripped
+
+        bucket = grouped.setdefault(platform_key, {"key": platform_key, "label": platform_label, "items": []})
+        bucket["items"].append({
+            "label": short_label,
+            "full_label": raw_label,
+            "url": clean_url,
+            "level": str(entry.get("level") or "").strip(),
+        })
+    return list(grouped.values())
+
+
 def render_static_pages(
     output_dir: Path,
     jobs: list[dict[str, Any]],
@@ -1232,8 +1540,10 @@ def render_static_pages(
     output_dir.mkdir(parents=True, exist_ok=True)
     env = Environment(loader=FileSystemLoader(str(_templates_dir())), autoescape=True)
     common = {
+        "app_version": __version__,
         "profile": config.get("profile", {}),
         "shortcuts": config.get("search_shortcuts", []),
+        "shortcut_groups": group_shortcuts_by_platform(config.get("search_shortcuts")),
         "generated_at": generated_at,
         "health": health,
         "seniority_mode": fit_engine.resolve_seniority_mode(config),
@@ -1242,7 +1552,8 @@ def render_static_pages(
     hoje_html = env.get_template("hoje.html.j2").render(
         **common,
         active_tab="hoje",
-        top_jobs=jobs[:25],
+        top_jobs=select_today_jobs(jobs, limit=30),
+        recommended_count=sum(1 for j in jobs if j.get("is_recommended")),
         jobs_json=jobs[:200],
     )
     vagas_html = env.get_template("vagas.html.j2").render(
@@ -1251,6 +1562,7 @@ def render_static_pages(
         jobs=jobs,
         tracks=config.get("tracks") or [],
         sources=sorted({str(j.get("source") or "") for j in jobs if j.get("source")}),
+        default_filters=build_vagas_default_filters(config),
     )
     mercado_html = env.get_template("mercado.html.j2").render(
         **common,
@@ -1417,7 +1729,7 @@ def run_pipeline(
 
     search_cfg = config.get("search") or {}
     if search_cfg.get("enrich_details", True) and filtered:
-        max_detail_fetch = int(search_cfg.get("max_detail_fetch", 40))
+        max_detail_fetch = int(search_cfg.get("max_detail_fetch", 120))
         filtered, _ = enrich_details(
             filtered,
             cache_dir / "job_details_cache.json",

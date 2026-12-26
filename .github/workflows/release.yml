@@ -1,6 +1,6 @@
 name: Release
 
-# Runs when a version tag is pushed, for example v0.4.0, or by hand on main, including from GitHub Mobile.
+# Runs when a version tag is pushed, for example v0.9.0, or by hand on main, including from GitHub Mobile.
 # By hand, it creates the tag for the version in pyproject.toml when it publishes.
 on:
   push:
@@ -14,10 +14,11 @@ permissions:
   contents: read
 
 jobs:
-  release:
+  build-base:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -26,10 +27,12 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Check the tag and the version
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v$(uv version --short)"
+          version="$(uv version --short)"
+          tag="v$version"
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             if [ "$tag" != "$GITHUB_REF_NAME" ]; then
               echo "::error::The tag is $GITHUB_REF_NAME, but pyproject.toml says $tag."
@@ -46,19 +49,171 @@ jobs:
               exit 1
             fi
           fi
-          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Run tests
+      - name: Run linter and tests
         run: |
           uv sync --extra dev
+          uv run ruff check src tests scripts
           uv run pytest -q
 
       - name: Build release files
         run: uv run python scripts/build_release.py --output dist
 
+      - name: Upload base release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  build-windows-installer:
+    needs: build-base
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Compile VagaXcore.exe with MSVC
+        id: compile-launcher
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ needs.build-base.outputs.version }}
+        run: |
+          $parts = $env:APP_VERSION.Split('.')
+          $major = $parts[0]
+          $minor = $parts[1]
+          $patch = $parts[2]
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) { throw "MSVC Build Tools not found" }
+          $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
+          $outDir = Join-Path $PWD "build-win-launcher"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $buildScript = @(
+            "@echo off",
+            "call `"$vcvars`" || exit /b 1",
+            "rc.exe /nologo /DAPP_VERSION_MAJOR=$major /DAPP_VERSION_MINOR=$minor /DAPP_VERSION_PATCH=$patch /DAPP_VERSION_STR=\`"$env:APP_VERSION\`" /fo `"$outDir\vagaxcore.res`" windows\launcher\vagaxcore.rc || exit /b 1",
+            "cl.exe /nologo /O2 /W4 /DUNICODE /D_UNICODE windows\launcher\vagaxcore_launcher.c `"$outDir\vagaxcore.res`" /Fe:`"$outDir\VagaXcore.exe`" /Fo:`"$outDir\vagaxcore_launcher.obj`" /link /SUBSYSTEM:CONSOLE || exit /b 1"
+          ) -join "`r`n"
+          Set-Content -Path "$outDir\compile.cmd" -Value $buildScript -Encoding Ascii
+          cmd /c "$outDir\compile.cmd"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload unsigned launcher
+        id: upload-launcher
+        uses: actions/upload-artifact@v4
+        with:
+          name: vagaxcore-launcher-unsigned
+          path: build-win-launcher/VagaXcore.exe
+          if-no-files-found: error
+
+      - name: Sign VagaXcore.exe with SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'vagaxcore' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: launcher
+          github-artifact-id: ${{ steps.upload-launcher.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-launcher
+
+      - name: Stage Windows app payload
+        shell: pwsh
+        run: |
+          python scripts/build_release.py --stage-windows-app stage-win
+          if (Test-Path "signed-launcher\VagaXcore.exe") {
+            Copy-Item "signed-launcher\VagaXcore.exe" "stage-win\VagaXcore.exe" -Force
+          } else {
+            Copy-Item "build-win-launcher\VagaXcore.exe" "stage-win\VagaXcore.exe" -Force
+          }
+          $uvExe = (Get-Command uv).Source
+          New-Item -ItemType Directory -Force -Path "stage-win\tools" | Out-Null
+          Copy-Item $uvExe "stage-win\tools\uv.exe" -Force
+
+      - name: Build VagaXcore-Setup.exe with Inno Setup
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ needs.build-base.outputs.version }}
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          $stageDir = (Resolve-Path "stage-win").Path
+          $outDir = Join-Path $PWD "build-win-installer"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          & $iscc "/DAppVersion=$env:APP_VERSION" "/DStagingDir=$stageDir" "/DOutputDir=$outDir" "windows\installer\vagaxcore.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload unsigned installer
+        id: upload-installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: vagaxcore-installer-unsigned
+          path: build-win-installer/VagaXcore-Setup.exe
+          if-no-files-found: error
+
+      - name: Sign VagaXcore-Setup.exe with SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'vagaxcore' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist-win
+
+      - name: Prepare final Windows installer artifact
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID == '' }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist-win" | Out-Null
+          Copy-Item "build-win-installer\VagaXcore-Setup.exe" "dist-win\VagaXcore-Setup.exe" -Force
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-win
+          path: dist-win/VagaXcore-Setup.exe
+          if-no-files-found: error
+
+  publish:
+    needs: [build-base, build-windows-installer]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download base release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Download Windows installer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-win
+          path: dist-win
+
+      - name: Append installer checksum
+        run: |
+          (cd dist-win && sha256sum VagaXcore-Setup.exe) >> dist/SHA256SUMS.txt
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build-base.outputs.tag }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             tag_option="--verify-tag"
@@ -66,4 +221,9 @@ jobs:
             tag_option="--target=$GITHUB_SHA"
           fi
           gh release create "$TAG" "$tag_option" --title "VagaXcore $TAG" \
-            --notes-file dist/NOTES.md dist/vagaxcore.zip dist/vagaxcore-*.whl dist/SHA256SUMS.txt
+            --notes-file dist/NOTES.md \
+            dist/vagaxcore.zip \
+            dist/vagaxcore-*.zip \
+            dist-win/VagaXcore-Setup.exe \
+            dist/vagaxcore-*.whl \
+            dist/SHA256SUMS.txt

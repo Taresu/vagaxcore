@@ -117,6 +117,7 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         assert saved.ok, saved.text()
 
         page.goto(f"{url}/configurar")
+        page.locator("#flow-btn-manual").click()
         area = page.locator("#s-area")
         suggestion = page.get_by_text("Seleção sugerida a partir das suas preferências anteriores")
         expect(area).to_have_value("tech-br:programming")
@@ -152,6 +153,7 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         assert not [k for k, v in config["sources"].items() if isinstance(v, dict) and v.get("enabled")]
 
         page.reload()
+        page.locator("#flow-btn-manual").click()
         expect(area).to_have_value("design-br:design")
         expect(suggestion).to_have_count(0)
         area.scroll_into_view_if_needed()
@@ -175,6 +177,7 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         })
         assert added.status == 201, added.text()
         page.goto(f"{url}/configurar")
+        page.locator("#flow-btn-manual").click()
         page.locator("#btn-run-from-setup").click()
         expect(page.locator("#setup-run-status")).to_contain_text("Coleta concluída: 1 vaga mantida", timeout=60_000)
 
@@ -187,6 +190,7 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
 
         page.set_viewport_size({"width": 390, "height": 780})
         page.goto(f"{url}/configurar")
+        page.locator("#flow-btn-manual").click()
         area.select_option(label="QA")
         expect(bar).to_be_in_viewport()
         page.screenshot(path=shots / "10-celular.png")

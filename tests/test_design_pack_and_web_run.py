@@ -165,7 +165,9 @@ def test_api_run_security_and_background_lifecycle(
 
     start_resp = client.post("/api/run")
     assert start_resp.status_code == 202
-    assert start_resp.get_json()["started"] is True
+    start_data = start_resp.get_json()
+    assert start_data["started"] is True
+    assert start_data["run_id"] == 1
     assert started_evt.wait(timeout=2)
 
     # Concurrent POST /api/run returns 409
@@ -183,9 +185,51 @@ def test_api_run_security_and_background_lifecycle(
 
     assert status_data["running"] is False
     assert status_data["ok"] is True
+    assert status_data["run_id"] == 1
     assert status_data["kept"] == 12
     assert status_data["recommended"] == 4
     assert status_data["dropped"] == 3
+
+    # A second run increments run_id so every tab can detect the new completion.
+    second_resp = client.post("/api/run")
+    assert second_resp.status_code == 202
+    assert second_resp.get_json()["run_id"] == 2
+    for _ in range(50):
+        status_data = client.get("/api/run/status").get_json()
+        if not status_data["running"]:
+            break
+        time.sleep(0.05)
+    assert status_data["run_id"] == 2
+
+
+def test_all_pages_include_collect_banner_and_script(tmp_path: Path) -> None:
+    client = create_app(tmp_path, include_entry_points=False).test_client()
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "display_name": "Alex",
+                "target_levels": ["junior"],
+                "city": "Curitiba",
+                "state_code": "PR",
+                "tracks": ["backend"],
+                "skills": ["Python"],
+            },
+        ).status_code
+        == 200
+    )
+    for route in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar"):
+        resp = client.get(route)
+        assert resp.status_code == 200, route
+        html = resp.get_data(as_text=True)
+        assert 'id="collect-banner"' in html, route
+        assert html.count("/static/collect.js") == 1, route
+
+    collect_js = (REPO_ROOT / "src" / "vagaxcore" / "web" / "static" / "collect.js").read_text(encoding="utf-8")
+    assert "statusEpoch" in collect_js
+    assert "activeRun.starting" in collect_js
+    assert "expectedRunId" in collect_js
 
 
 def test_starter_scripts_exist_and_shell_syntax_is_valid() -> None:
@@ -195,7 +239,7 @@ def test_starter_scripts_exist_and_shell_syntax_is_valid() -> None:
     assert sh_script.is_file()
 
     win_text = win_script.read_text(encoding="utf-8")
-    assert "vxcore serve" in win_text
+    assert "python -m vagaxcore.cli serve" in win_text
     assert '"%UV_CMD%" sync --inexact' in win_text
 
     sh_text = sh_script.read_bytes().decode("utf-8")

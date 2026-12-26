@@ -15,6 +15,7 @@ from vagaxcore.core.location_tiers import UF_NAMES
 from vagaxcore.core.platform_utils import atomic_write_text
 from vagaxcore.core.schemas import CONFIG_SCHEMA_VERSION
 from vagaxcore.onboarding.cv_parser import extract_cv_text, match_cv_against_pack
+from vagaxcore.scoring.proficiency import normalize_english_level, normalize_excel_level
 
 LEVEL_ALIASES: dict[str, tuple[list[str], bool, bool]] = {
     "estagio": (["internship"], True, False),
@@ -352,10 +353,15 @@ def build_initial_files(
     target_levels: list[str] | None = None,
     preferred_modalities: list[str] | None = None,
     preferred_contracts: list[str] | None = None,
+    strict_preferences: bool = False,
+    english_level: str = "",
+    excel_level: str = "",
     cv_match: dict[str, Any] | None = None,
     port: int = 7433,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Construct validated config and candidate profile dictionaries."""
+    norm_english = normalize_english_level(english_level, strict=True)
+    norm_excel = normalize_excel_level(excel_level, strict=True)
     explicit_levels = _normalize_target_levels(target_levels)
     if explicit_levels:
         resolved_levels = explicit_levels
@@ -412,6 +418,8 @@ def build_initial_files(
         # Seed sensible pack defaults so config validates cleanly until refined.
         seed_track = selected_tracks[0]
         matched_skills = [str(k).title() for k in (pack.get("keywords", {}).get(seed_track) or [])[:6]]
+    if norm_excel and "excel" not in {s.casefold() for s in matched_skills}:
+        matched_skills.append("Excel")
 
     # Specialty changes ranking, never the area's collection breadth.
     security_only = area == "security" or (not area and selected_tracks == ["security"])
@@ -482,6 +490,7 @@ def build_initial_files(
         "only_internships": only_internships,
         "preferred_modalities": norm_modalities,
         "preferred_contracts": norm_contracts,
+        "strict_preferences": bool(strict_preferences),
         "location_priority": {
             "region_label": region_label,
             "region_cities": [c for c in region_cities if c],
@@ -565,6 +574,10 @@ def build_initial_files(
     if area:
         config["profile"]["selected_area"] = area
         config["profile"]["selected_specialty"] = specialty or ""
+    if norm_english:
+        config["profile"]["english_level"] = norm_english
+    if norm_excel:
+        config["profile"]["excel_level"] = norm_excel
     for src_name in default_disabled:
         if src_name in config["sources"] and isinstance(config["sources"][src_name], dict):
             config["sources"][src_name]["enabled"] = False
@@ -585,10 +598,10 @@ def build_initial_files(
 _LINKEDIN_GROUP_SIZES = {"design": 5}
 
 # What the form decides. Everything else in config.yml may have been written by hand.
-_FORM_PROFILE = frozenset({"selected_area", "selected_specialty"})
+_FORM_PROFILE = frozenset({"selected_area", "selected_specialty", "english_level", "excel_level"})
 _FORM_SEARCH = frozenset({
-    "exclude_internships", "only_internships", "preferred_modalities", "preferred_contracts", "exclude_title_terms",
-    "location_priority",
+    "exclude_internships", "only_internships", "preferred_modalities", "preferred_contracts",
+    "strict_preferences", "exclude_title_terms", "location_priority",
 })
 _FORM_SOURCES = frozenset({"query_tiers", "languages", "type_sweeps"})
 # Suggested values that differ between internship-only searches and the others.

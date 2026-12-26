@@ -5,6 +5,7 @@ from pathlib import Path
 from vagaxcore import pipeline
 from vagaxcore.core.platform_utils import build_respawn_command
 from vagaxcore.core.storage import write_json
+from vagaxcore.web import server as server_mod
 from vagaxcore.web.server import _new_access_key, create_app
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -125,12 +126,40 @@ def test_pure_python_respawn_command_has_no_shell() -> None:
     cmd_win, kwargs_win = build_respawn_command(["python.exe", "-m", "vagaxcore.cli", "serve"], platform_override="win32")
     assert "sh" not in cmd_win[0].lower()
     assert "-c" not in cmd_win
-    assert "creationflags" in kwargs_win
+    assert kwargs_win == {"close_fds": True}
+    assert "creationflags" not in kwargs_win
 
     cmd_linux, kwargs_linux = build_respawn_command(["python3", "-m", "vagaxcore.cli", "serve"], platform_override="linux")
     assert "sh" not in cmd_linux[0].lower()
     assert "-c" not in cmd_linux
-    assert kwargs_linux.get("start_new_session") is True
+    assert kwargs_linux == {"close_fds": True}
+    assert "start_new_session" not in kwargs_linux
+
+
+def test_watch_for_changes_uses_reload_exit_code(monkeypatch) -> None:
+    exited: list[int] = []
+    mtimes = iter([{"a.py": 1.0}, {"a.py": 2.0}])
+
+    def fake_exit(code: int) -> None:
+        exited.append(code)
+        raise SystemExit(code)
+
+    monkeypatch.setenv("VAGAXCORE_RELOAD_EXIT_CODE", "76")
+    monkeypatch.setattr(server_mod, "_py_mtimes", lambda _root: next(mtimes))
+    monkeypatch.setattr(server_mod, "_code_is_valid", lambda _root: True)
+    monkeypatch.setattr(
+        server_mod,
+        "respawn_self",
+        lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("should not respawn")),
+    )
+    monkeypatch.setattr(server_mod.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(server_mod.os, "_exit", fake_exit)
+
+    try:
+        server_mod._watch_for_changes(object(), ["python", "-m", "vagaxcore.cli", "serve"], interval=0.0)
+    except SystemExit:
+        pass
+    assert exited == [76]
 
 
 def test_safe_http_url_and_application_url_sanitization(tmp_path: Path) -> None:

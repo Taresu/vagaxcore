@@ -7,7 +7,7 @@ This document defines the conceptual, visual, and editorial identity of **VagaXc
 - **Name origin:** **VagaXcore** joins **Vaga Score** (transparent 0 to 100 Fit triage evaluating a job *for* the candidate) and **Vagas Core** (local-first job collection and pipeline core).
 - **The central `X`:** unites three concrete ideas in one symbol:
   1. **Professional identity (Chromosome / DNA):** `candidate_profile.yml` captures a candidate's real skills and evidence without fabricating keywords; each posting carries its own requirements signature.
-  2. **Transparent X-Ray (`Raio-X do Fit`):** opening a posting to inspect covered skills, gaps, work-model evidence, publication freshness, and the 4-dimension Fit breakdown without black-box scoring.
+  2. **Transparent X-Ray (`Nota detalhada`):** opening a posting to inspect covered skills, gaps, work-model evidence, publication freshness, and the 4-dimension Fit breakdown without black-box scoring.
   3. **Intersection / pairing:** finding where real candidate evidence meets genuine open roles so human attention stays focused on signal over AI-era spam.
 - **Metaphor restraint:** keep the Chromosome/DNA and X-Ray references abstract and geometric. Avoid literal medical, hospital, bone, or laboratory illustrations.
 
@@ -34,8 +34,18 @@ Calm, low-fatigue contrast designed for sustained reading during a job search:
 | Gaps / deadlines | Semantic amber | Semantic amber | Upcoming deadlines, `Banco de talentos`, and missing skills |
 
 Rules:
-- Respect OS preference on first load and persist explicit selection in `localStorage` under `vagaxcore-theme` (`src/vagaxcore/web/static/theme.js`).
-- Keep UI chrome neutral so color carries real triage meaning rather than decoration.
+- Respect OS preference on first load and persist explicit selection in `localStorage` under `vagaxcore-theme` and `vagaxcore-palette` (`src/vagaxcore/web/static/theme.js`).
+- Provide 12 calibrated color palettes (dark and light modes) synchronized with the inline SVG brand mark and dynamic favicon (`Turquesa` default, `Oceano`, `Índigo`, `Roxo`, `Fúcsia`, `Esmeralda`, `Lima`, `Âmbar`, `Laranja`, `Vermelho`, `Coral`, and `Preto e branco`).
+- Declare native `color-scheme: dark light` and `<meta name="darkreader-lock">` so browser auto-dark features and extensions do not invert UI colors or the emblem.
+- Keep UI chrome neutral so semantic green/amber badges carry real triage meaning rather than decoration.
+
+### Typography
+
+Default typography uses self-hosted SIL Open Font License 1.1 variable `.woff2` files bundled under `src/vagaxcore/web/static/fonts/` with zero external CDN requests or telemetry:
+
+- **Display, wordmark, headings, and Fit scores:** `Space Grotesk` (geometric precision that highlights the central `X`).
+- **Body and UI copy:** `Plus Jakarta Sans` (calm, legible reading across long job descriptions).
+- **Versions, ratios, commands, and tabular numerals:** `JetBrains Mono` with `font-variant-numeric: tabular-nums`.
 
 ## 4. Navigation Iconography
 

@@ -23,13 +23,40 @@ from urllib.parse import urlparse
 
 from vagaxcore import __version__
 from vagaxcore.core import _finish_update
+from vagaxcore.core.platform_utils import atomic_write_text
 from vagaxcore.core.storage import read_json
 
 SITE_URL = "https://vagaxcore.thales-salata.dev"
 RELEASE_API_URL = "https://api.github.com/repos/Taresu/vagaxcore/releases/latest"
 RELEASE_TAG_URL = "https://api.github.com/repos/Taresu/vagaxcore/releases/tags/v{version}"
 ZIP_ASSET = "vagaxcore.zip"
+OS_ZIP_ASSETS = {
+    "win32": "vagaxcore-windows.zip",
+    "darwin": "vagaxcore-macos.zip",
+}
+LINUX_ZIP_ASSET = "vagaxcore-linux.zip"
 RESTART_EXIT_CODE = 75
+
+
+# Keep _platform_name() as a module helper so tests never mutate global sys.platform.
+def _platform_name() -> str:
+    return sys.platform
+
+
+def platform_zip_asset(platform_name: str | None = None) -> str:
+    plat = _platform_name() if platform_name is None else platform_name
+    return OS_ZIP_ASSETS.get(plat, LINUX_ZIP_ASSET)
+
+
+def _select_zip_asset(
+    release: dict[str, Any],
+    platform_name: str | None = None,
+    *,
+    app_layout: bool = False,
+) -> str:
+    if app_layout:
+        return platform_zip_asset(platform_name)
+    return ZIP_ASSET
 MAX_DOWNLOAD_BYTES = 60 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 200 * 1024 * 1024
 KEPT_BACKUPS = 3
@@ -49,6 +76,11 @@ class Install:
 
     kind: str
     root: Path | None = None
+    project_dir: Path | None = None
+
+    @property
+    def is_app_layout(self) -> bool:
+        return bool(self.root and self.project_dir and self.project_dir != self.root)
 
     @property
     def can_apply(self) -> bool:
@@ -70,9 +102,21 @@ def detect_install(package_dir: Path | None = None, *, in_container: bool | None
     if _in_container() if in_container is None else in_container:
         return Install("docker")
     package = (package_dir or Path(__file__).resolve().parents[1]).resolve()
-    root = package.parent.parent
-    if package.parent.name == "src" and (root / "pyproject.toml").is_file():
-        return Install("git" if (root / ".git").exists() else "zip", root)
+    project = package.parent.parent
+    if package.parent.name == "src" and (project / "pyproject.toml").is_file():
+        if (project / ".git").exists():
+            return Install("git", project, project)
+        parent = project.parent
+        if (
+            project.name == "app"
+            and not (parent / "pyproject.toml").is_file()
+            and any(
+                (parent / name).is_file()
+                for name in ("VagaXcore.exe", "iniciar-windows.bat", "iniciar-mac.command", "iniciar-mac-linux.sh")
+            )
+        ):
+            return Install("zip", parent, project)
+        return Install("zip", project, project)
     return Install("package")
 
 
@@ -140,7 +184,12 @@ def _verified(release: dict[str, Any], name: str, download: Callable[[str], byte
     return data
 
 
-def _extract(data: bytes, target: Path, version: str) -> Path:
+# Keep _is_windows() as a module helper so tests never mutate global os.name.
+def _is_windows() -> bool:
+    return os.name == "nt"
+
+
+def _extract(data: bytes, target: Path, version: str, *, app_layout: bool = False) -> Path:
     """Extract a release archive safely and return its single top-level folder."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -154,22 +203,27 @@ def _extract(data: bytes, target: Path, version: str) -> Path:
                 if unsafe or is_link or path.parts[:1] != ("vagaxcore",):
                     raise UpdateError("O arquivo da atualização tem um conteúdo inesperado. Nada foi alterado.")
             archive.extractall(target)
-            if os.name != "nt":
+            if not _is_windows():
                 for member in members:
                     if (member.external_attr >> 16) & 0o111 and not member.is_dir():
                         (target / member.filename).chmod(0o755)
         folder = target / "vagaxcore"
-        project = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        project_root = folder / "app" if app_layout else folder
+        project = tomllib.loads((project_root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     except (zipfile.BadZipFile, OSError, KeyError, tomllib.TOMLDecodeError) as exc:
         raise UpdateError("O arquivo da atualização está corrompido. Nada foi alterado.") from exc
     if project.get("name") != "vagaxcore" or project.get("version") != version:
         raise UpdateError("O arquivo da atualização é de outra versão. Nada foi alterado.")
-    for name in _USER_ITEMS:
-        item = folder / name
-        if item.is_dir():
-            shutil.rmtree(item)
-        elif item.exists():
-            item.unlink()
+    roots_to_clean = (folder, folder / "app") if app_layout else (folder,)
+    for base in roots_to_clean:
+        if not base.is_dir():
+            continue
+        for name in _USER_ITEMS:
+            item = base / name
+            if item.is_dir():
+                shutil.rmtree(item)
+            elif item.exists():
+                item.unlink()
     return folder
 
 
@@ -199,8 +253,20 @@ def backup_data(data_dir: Path, *, label: str) -> Path | None:
 
 
 def _find_uv() -> str | None:
-    name = "uv.exe" if os.name == "nt" else "uv"
-    for candidate in (os.environ.get("UV"), shutil.which("uv"), str(Path.home() / ".local" / "bin" / name)):
+    name = "uv.exe" if _is_windows() else "uv"
+    candidates: list[str | None] = [
+        os.environ.get("UV"),
+        shutil.which("uv"),
+        str(Path.home() / ".local" / "bin" / name),
+        str(Path.home() / ".cargo" / "bin" / name),
+    ]
+    if _is_windows() and os.environ.get("LOCALAPPDATA"):
+        winget_root = Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet"
+        candidates.append(
+            str(winget_root / "Packages" / "astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe" / name)
+        )
+        candidates.append(str(winget_root / "Links" / name))
+    for candidate in candidates:
         if candidate and Path(candidate).is_file():
             return candidate
     return None
@@ -298,15 +364,18 @@ def prepare_update(
         })
     elif install.kind == "zip" and install.root:
         root = install.root
+        project_dir = install.project_dir or root
+        app_layout = install.is_app_layout
         if not os.access(root, os.W_OK):
             raise UpdateError("Sem permissão para alterar a pasta do VagaXcore.")
-        payload = _verified(release, ZIP_ASSET, download)
+        asset_name = _select_zip_asset(release, app_layout=app_layout)
+        payload = _verified(release, asset_name, download)
         shutil.rmtree(work / "new", ignore_errors=True)
-        staged = _extract(payload, work / "new", version)
-        sync = _source_commands(root)
+        staged = _extract(payload, work / "new", version, app_layout=app_layout)
+        sync = _source_commands(project_dir)
         job.update({
             "root": str(root), "cwd": str(root), "staged": str(staged), "previous": str(work / "previous"),
-            "commands": sync, "undo": sync,
+            "app_layout": app_layout, "commands": sync, "undo": sync,
         })
     else:
         name = f"vagaxcore-{version}-py3-none-any.whl"
@@ -352,14 +421,20 @@ def _release_open_files() -> None:
 def hand_over(job: dict[str, Any], restart: list[str] | None = None) -> None:
     """Leave this process so the update can be finished. Does not return."""
     sys.stdout.flush()
-    if os.name != "nt":
+    if not _is_windows():
         # Same process, same terminal: Ctrl+C and systemd keep working after the update.
         command = finish_command({**job, "restart": restart})
         _release_open_files()
         os.execv(command[0], command)  # noqa: S606
+    update_file = os.environ.get("VAGAXCORE_UPDATE_FILE")
+    if restart and update_file:
+        # iniciar-windows.bat reads these three paths and runs the finisher in the same window.
+        python, _, script, job_path = finish_command({**job, "handoff": update_file})
+        atomic_write_text(Path(update_file), f"{python}|{script}|{job_path}\n")
+        os._exit(RESTART_EXIT_CODE)
     launcher = os.environ.get("VAGAXCORE_LAUNCHER")
     if restart and launcher:
-        # iniciar-windows.bat calls this file and opens the server again in the same window.
+        # Backwards compatibility with older iniciar-windows.bat versions.
         line = " ".join(f'"{part}"' for part in finish_command(job)).replace("%", "%%")
         Path(launcher).write_text(f"@{line}\r\n", encoding="utf-8", newline="")
         os._exit(RESTART_EXIT_CODE)

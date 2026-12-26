@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark light">
+  <meta name="darkreader-lock">
   <title>VagaXcore | Hoje</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <script src="/static/theme.js"></script>
@@ -18,7 +20,7 @@
         <p class="subtitle">
           Perfil: <strong>{{ profile.display_name or 'Candidato(a)' }}</strong> ·
           Modo: <strong>{% if seniority_mode == 'internship' %}Estágio{% elif seniority_mode == 'mid' %}Pleno{% elif seniority_mode == 'senior' %}Sênior{% else %}Formado / Júnior{% endif %}</strong> ·
-          Atualizado em {{ generated_at or 'sem coleta ainda' }}
+          {% if generated_at %}Atualizado em {{ generated_at }}{% else %}Sem coleta ainda{% endif %}
         </p>
       </div>
       <div class="header-actions">
@@ -54,8 +56,8 @@
         <div class="kpi-label">Vagas ativas triadas</div>
       </div>
       <div class="kpi">
-        <div class="kpi-value">{{ top_jobs | selectattr('is_recommended') | list | length }}</div>
-        <div class="kpi-label">Entre as 25 do topo com Fit ≥ 75</div>
+        <div class="kpi-value">{{ recommended_count if recommended_count is defined else (top_jobs | selectattr('is_recommended') | list | length) }}</div>
+        <div class="kpi-label">Com Fit ≥ 75 nesta coleta</div>
       </div>
       <div class="kpi">
         <div class="kpi-value">{{ top_jobs | selectattr('freshness_date') | list | length }}</div>
@@ -67,12 +69,19 @@
       </div>
     </section>
 
-    {% if shortcuts %}
+    {% if shortcut_groups %}
     <section class="card" aria-label="Atalhos rápidos de busca">
-      <strong>Atalhos diretos de busca (abrem fora do VagaXcore)</strong>
-      <div class="shortcuts">
-        {% for s in shortcuts %}
-        <a class="btn btn-sm" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.label }} ↗</a>
+      <strong>Atalhos diretos de busca por plataforma (abrem fora do VagaXcore)</strong>
+      <div class="shortcut-groups">
+        {% for group in shortcut_groups %}
+        <div class="shortcut-group" data-platform="{{ group.key }}">
+          <span class="shortcut-platform">{{ group.label }}</span>
+          <div class="shortcuts">
+            {% for s in group['items'] %}
+            <a class="btn btn-sm" href="{{ s.url }}" target="_blank" rel="noopener noreferrer" title="{{ s.full_label }}">{{ s.label }} ↗</a>
+            {% endfor %}
+          </div>
+        </div>
         {% endfor %}
       </div>
     </section>
@@ -80,8 +89,26 @@
 
     <section aria-label="Melhores vagas para revisar hoje">
       {% if top_jobs %}
+        <div class="today-section-head">
+          <div>
+            <h2 style="margin:0">Seleção estratégica para Hoje</h2>
+            <p class="subtitle" id="today-summary" style="margin:4px 0 0">
+              Mostrando as <strong>{{ [top_jobs | length, 10] | min }}</strong> prioridades de <strong>{{ top_jobs | length }}</strong> selecionadas (por Fit, recência, prazo próximo e fora de banco de talentos).
+            </p>
+          </div>
+          <label class="check-pill" title="Oculta vagas que misturam tarefas fora da sua área (ex.: suporte de TI, vendas ou rotina administrativa).">
+            <input type="checkbox" id="hoje-no-alerts">
+            <span>Ocultar acúmulo de função</span>
+          </label>
+        </div>
         {% for job in top_jobs %}
-        <article class="card" data-job-id="{{ job.id }}">
+        <article
+          class="card today-card"
+          data-job-id="{{ job.id }}"
+          data-today-index="{{ loop.index0 }}"
+          data-has-alerts="{{ '1' if (job.scope_alerts or []) else '0' }}"
+          {% if loop.index0 >= 10 %} hidden{% endif %}
+        >
           <div class="job-card-head">
             <div>
               <h2 class="job-title">
@@ -93,6 +120,9 @@
               Fit {{ job.score }}
             </span>
           </div>
+          {% if job.today_reasons %}
+          <div class="today-why"><strong>Por que está em Hoje:</strong> {{ job.today_reasons | join(' · ') }}</div>
+          {% endif %}
           <div class="job-meta">
             <span class="badge">{{ job.source }}</span>
             <span class="badge badge-accent">{{ job.track_label }}</span>
@@ -103,6 +133,7 @@
             {% if job.freshness_date %}<span class="badge badge-good">Publicada: {{ job.freshness_date }}</span>{% else %}<span class="badge">Data não verificada</span>{% endif %}
             {% if job.deadline %}<span class="badge badge-warn">Prazo: {{ job.deadline }}</span>{% endif %}
             {% for ib in job.info_badges or [] %}<span class="badge badge-info" title="{{ ib.detail }}">{{ ib.label }}</span>{% endfor %}
+            {% for pa in job.proficiency_alerts or [] %}<span class="badge badge-warn" title="{{ pa.detail }}">⚠ {{ pa.label }}</span>{% endfor %}
             {% for sa in job.scope_alerts or [] %}<span class="badge badge-warn" title="{{ sa.detail }} ({{ sa.matches | join(', ') }})">⚠ {{ sa.label }}</span>{% endfor %}
             {% for lbl in job.priority_labels %}<span class="badge badge-good">{{ lbl.label }}</span>{% endfor %}
           </div>
@@ -114,10 +145,16 @@
             <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="shortlisted" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Priorizar</button>
             <button type="button" class="btn btn-sm btn-primary" data-job-id="{{ job.id or '' }}" data-status="applied" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Marcar candidatada</button>
             <button type="button" class="btn btn-sm" data-job-id="{{ job.id or '' }}" data-status="archived" data-title="{{ job.title or '' }}" data-company="{{ job.company or '' }}" data-url="{{ job.url or '' }}" onclick="setAppStatusFromBtn(this)">Arquivar</button>
-            <a class="btn btn-sm" href="/vagas#job-{{ job.id }}">Ver raio-X</a>
+            <a class="btn btn-sm" href="/vagas#job-{{ job.id }}">Nota detalhada</a>
           </div>
         </article>
         {% endfor %}
+        {% if top_jobs | length > 10 %}
+        <div class="today-more-bar" id="today-more-bar">
+          <button type="button" class="btn" id="btn-today-more">Mostrar mais 10 vagas</button>
+          <a class="btn btn-primary" href="/vagas">Explorar todas em Vagas ({{ jobs_count }})</a>
+        </div>
+        {% endif %}
       {% else %}
         <div class="empty-state">
           <p><strong>Nenhuma vaga triada ainda.</strong></p>
@@ -134,7 +171,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/static/job_priority.js"></script>
   <script src="/static/deadline.js"></script>
-  <script src="/static/collect.js"></script>
   <script>
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -158,6 +194,51 @@
         showToast('Inicie o servidor (vxcore serve) para salvar alterações.');
       }
     }
+
+    (function wireTodayView() {
+      const cards = Array.from(document.querySelectorAll('.today-card'));
+      if (!cards.length) return;
+      const summaryEl = document.getElementById('today-summary');
+      const noAlertsEl = document.getElementById('hoje-no-alerts');
+      const moreBtn = document.getElementById('btn-today-more');
+      let todayLimit = 10;
+
+      function updateToday() {
+        const hideAlerts = Boolean(noAlertsEl && noAlertsEl.checked);
+        const matching = cards.filter((card) => !hideAlerts || card.dataset.hasAlerts !== '1');
+        const visibleSet = new Set(matching.slice(0, todayLimit));
+        cards.forEach((card) => {
+          card.hidden = !visibleSet.has(card);
+        });
+        const shown = visibleSet.size;
+        const total = matching.length;
+        if (summaryEl) {
+          summaryEl.textContent = `Mostrando ${shown} de ${total} prioridades selecionadas (por Fit, recência, prazo próximo e fora de banco de talentos).`;
+        }
+        if (moreBtn) {
+          const remaining = total - shown;
+          moreBtn.hidden = remaining <= 0;
+          if (remaining > 0) {
+            const nextStep = Math.min(10, remaining);
+            moreBtn.textContent = `Mostrar mais ${nextStep} vaga${nextStep !== 1 ? 's' : ''} (${remaining} restante${remaining !== 1 ? 's' : ''})`;
+          }
+        }
+      }
+
+      if (noAlertsEl) {
+        noAlertsEl.addEventListener('change', () => {
+          todayLimit = 10;
+          updateToday();
+        });
+      }
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          todayLimit += 10;
+          updateToday();
+        });
+      }
+      updateToday();
+    })();
   </script>
 </body>
 </html>

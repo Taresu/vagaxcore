@@ -12,12 +12,42 @@ from urllib.parse import urlsplit
 from pypdf import PdfReader
 from pypdf.errors import FileNotDecryptedError, PdfReadError
 
+from vagaxcore.core.areas import area_tracks, areas_for_pack
 from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
+from vagaxcore.scoring.proficiency import (
+    detect_cv_transversal_skills,
+    detect_english_requirement,
+    detect_excel_requirement,
+)
 
 _MAX_DOCX_XML_BYTES = 10 * 1024 * 1024
 _EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 _URL_TOKEN_RE = re.compile(r"(?:https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:/[^\s,;)>\]]*)?")
 _METRIC_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|mil|k\b|x\b|dias?|meses|anos?|usuarios?|clientes?|projetos?|requisicoes|req/s)", re.I)
+_BR_UFS = frozenset({
+    "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG",
+    "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+})
+_LOCATION_RE = re.compile(
+    r"(?<![A-Za-z])([A-Za-zÀ-ÿ]+(?:[\s'-][A-Za-zÀ-ÿ]+){0,3})\s*(?:,\s*|\s+-\s+|\s*/\s*)([A-Z]{2})(?![A-Za-z0-9/+])"
+)
+_NON_CITY_WORDS = frozenset({
+    "remoto", "hibrido", "presencial", "brasil", "brazil", "sistemas", "dados",
+    "software", "design", "python", "java", "node", "react", "docker", "cloud",
+    "devops", "seguranca", "curriculo", "experiencia", "formacao", "competencias",
+    "habilidades", "resumo", "objetivo", "contato", "senior", "pleno", "junior",
+    "estagio", "clt", "pj", "api", "sql", "aws", "gcp", "azure", "linux", "git",
+    "excel", "word", "ingles", "portugues",
+})
+_NON_NAME_WORDS = frozenset({
+    "curriculo", "curriculum", "vitae", "resume", "resumo", "objetivo", "perfil",
+    "experiencia", "formacao", "competencias", "habilidades", "contato",
+    "desenvolvedor", "developer", "engenheiro", "engineer", "analista", "designer",
+    "estagiario", "estudante", "senior", "pleno", "junior", "fullstack", "backend",
+    "frontend", "dados", "data", "seguranca", "qa", "devops", "cloud", "remoto", "brasil",
+})
+_NAME_CONNECTORS = frozenset({"de", "da", "do", "dos", "das", "e"})
+_NAME_WORD_RE = re.compile(r"^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'.-]*$")
 
 
 def _extract_cv_hosts(cv_text: str) -> set[str]:
@@ -107,6 +137,38 @@ def _extract_docx_data(path: Path) -> tuple[str, bool, bool]:
     return "\n".join(paragraphs).strip(), has_tables, has_textboxes
 
 
+def _extract_pdf_text(target: Path) -> str:
+    """Extract text from a PDF, unlocking empty user-password files and falling back to layout mode."""
+    try:
+        reader = PdfReader(str(target))
+        if reader.is_encrypted:
+            try:
+                unlocked = reader.decrypt("")
+            except Exception as exc:
+                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
+            if not unlocked:
+                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.")
+        pages: list[str] = []
+        for page in reader.pages:
+            try:
+                page_text = page.extract_text() or ""
+                if not page_text.strip():
+                    page_text = page.extract_text(extraction_mode="layout") or ""
+            except FileNotDecryptedError as exc:
+                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
+            except Exception:
+                page_text = ""
+            if page_text.strip():
+                pages.append(page_text)
+    except ValueError:
+        raise
+    except FileNotDecryptedError as exc:
+        raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
+    except (PdfReadError, Exception) as exc:
+        raise ValueError("PDF inválido ou corrompido. Exporte novamente o currículo.") from exc
+    return "\n".join(pages).strip()
+
+
 def extract_cv_text(path: Path) -> str:
     """Extract plain text from a ``.pdf``, ``.docx``, ``.txt``, or ``.md`` resume file."""
     target = Path(path)
@@ -114,14 +176,7 @@ def extract_cv_text(path: Path) -> str:
         raise FileNotFoundError(f"CV file not found: {target}")
     suffix = target.suffix.lower()
     if suffix == ".pdf":
-        try:
-            reader = PdfReader(str(target))
-            pages = [page.extract_text() or "" for page in reader.pages]
-        except FileNotDecryptedError as exc:
-            raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
-        except PdfReadError as exc:
-            raise ValueError("PDF inválido ou corrompido. Exporte novamente o currículo.") from exc
-        text = "\n".join(pages).strip()
+        text = _extract_pdf_text(target)
     elif suffix == ".docx":
         text, _has_tables, _has_textboxes = _extract_docx_data(target)
     elif suffix in (".txt", ".md", ".markdown"):
@@ -145,6 +200,132 @@ def _count_term(text_folded: str, term: str) -> int:
     return len(re.findall(pattern, text_folded))
 
 
+def _extract_location(cv_text: str) -> tuple[str, str]:
+    """Conservatively extract a Brazilian (city, UF) pair from the CV header."""
+    lines = [line.strip() for line in (cv_text or "").splitlines() if line.strip()][:15]
+    for line in lines:
+        for segment in re.split(r"[·|•;—]", line):
+            seg = segment.strip()
+            if not seg:
+                continue
+            for match in _LOCATION_RE.finditer(seg):
+                city = " ".join(match.group(1).split()).strip(" -'.,")
+                uf = match.group(2)
+                if uf not in _BR_UFS or not (3 <= len(city) <= 40):
+                    continue
+                words = city.split()
+                if not (1 <= len(words) <= 4) or any(len(w) > 25 for w in words):
+                    continue
+                if any(_fold(w) in _NON_CITY_WORDS for w in words):
+                    continue
+                return city, uf
+    return "", ""
+
+
+def _extract_display_name(cv_text: str) -> str:
+    """Conservatively extract the candidate's display name from the first 5 non-empty lines."""
+    lines = [line.strip() for line in (cv_text or "").splitlines() if line.strip()][:5]
+    forbidden_substrings = ("@", "://", ".com", ".br", ".dev", ".io", "|", "/", ":", ",")
+    for raw in lines:
+        cleaned = " ".join(raw.lstrip("#*-• ").rstrip("#* ").split())
+        if not (4 <= len(cleaned) <= 60):
+            continue
+        lowered = cleaned.lower()
+        if any(ch.isdigit() for ch in cleaned) or any(tok in lowered for tok in forbidden_substrings):
+            continue
+        words = cleaned.split()
+        if not (2 <= len(words) <= 5):
+            continue
+        if not all(_NAME_WORD_RE.match(w) for w in words):
+            continue
+        folded_words = [_fold(w) for w in words]
+        if any(fw in _NON_NAME_WORDS for fw in folded_words):
+            continue
+        if any(not (fw in _NAME_CONNECTORS or len(w) >= 2) for w, fw in zip(words, folded_words, strict=True)):
+            continue
+        return cleaned
+    return ""
+
+
+def _query_terms(items: list[Any] | None) -> list[str]:
+    terms: list[str] = []
+    for item in items or []:
+        if isinstance(item, dict):
+            terms.extend(str(v) for v in item.values() if str(v).strip())
+        elif str(item).strip():
+            terms.append(str(item).strip())
+    return terms
+
+
+def detect_area_and_specialty(
+    cv_text: str, pack: dict[str, Any], detected_tracks: list[str]
+) -> tuple[str, str]:
+    """Infer the best matching pack area and specialty (when unambiguous) from CV text."""
+    areas = areas_for_pack(pack)
+    if not areas:
+        return "", ""
+    folded = _fold(cv_text)
+    if not folded:
+        return "", ""
+    track_rank = {track: idx for idx, track in enumerate(detected_tracks)}
+
+    area_scores: list[tuple[int, int, dict[str, Any]]] = []
+    for area in areas:
+        a_tracks = set(area_tracks(area))
+        track_score = sum(max(1, 4 - track_rank[t]) for t in a_tracks if t in track_rank)
+        raw_terms = list(area.get("signals") or [])
+        for sp in area.get("specialties") or []:
+            raw_terms.extend(_query_terms(sp.get("queries")))
+            raw_terms.extend(str(s) for s in (sp.get("signals") or []))
+        seen_terms: set[str] = set()
+        term_hits = 0
+        for term in raw_terms:
+            ft = _fold(str(term))
+            if not ft or ft in seen_terms or ft == "design":
+                continue
+            seen_terms.add(ft)
+            if _count_term(folded, str(term)) > 0:
+                term_hits += 1
+        total = track_score * 2 + term_hits
+        area_scores.append((total, track_score, area))
+
+    area_scores.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    best_total, _best_track, best_area = area_scores[0]
+    if best_total <= 0:
+        return "", ""
+
+    area_key = str(best_area.get("key") or "")
+    top_tracks = set(detected_tracks[:2])
+    specialty_scores: list[tuple[int, str]] = []
+    for sp in best_area.get("specialties") or []:
+        sp_key = str(sp.get("key") or "")
+        if not sp_key:
+            continue
+        sp_tracks = set(sp.get("tracks") or [])
+        t_overlap = len(sp_tracks & top_tracks) * 2
+        sp_terms = (
+            _query_terms(sp.get("queries"))
+            + [str(s) for s in (sp.get("signals") or [])]
+            + [str(s) for s in (sp.get("specialty_signals") or [])]
+        )
+        seen_sp: set[str] = set()
+        s_hits = 0
+        for term in sp_terms:
+            ft = _fold(term)
+            if not ft or ft in seen_sp or ft == "design":
+                continue
+            seen_sp.add(ft)
+            if _count_term(folded, term) > 0:
+                s_hits += 1
+        specialty_scores.append((t_overlap + s_hits, sp_key))
+
+    specialty_scores.sort(key=lambda item: item[0], reverse=True)
+    if specialty_scores and specialty_scores[0][0] > 0:
+        if len(specialty_scores) == 1 or specialty_scores[0][0] > specialty_scores[1][0]:
+            return area_key, specialty_scores[0][1]
+    return area_key, ""
+
+
 def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
     """Match CV text deterministically against pack keywords, synonyms, and tracks."""
     folded = _fold(cv_text)
@@ -154,6 +335,13 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
             "detected_tracks": [],
             "concepts": {},
             "detected_level": "junior",
+            "detected_english_level": "",
+            "detected_excel_level": "",
+            "detected_area": "",
+            "detected_specialty": "",
+            "detected_display_name": "",
+            "detected_city": "",
+            "detected_state_code": "",
         }
 
     # Build canonical term mapping from synonyms.
@@ -181,6 +369,14 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
         term
         for term, _ in sorted(skill_scores.items(), key=lambda item: (-item[1], item[0].casefold()))
     ]
+    existing_folded = {_fold(term) for term in skills}
+    for transversal in detect_cv_transversal_skills(cv_text):
+        t_folded = _fold(transversal)
+        if t_folded not in existing_folded:
+            skills.append(transversal)
+            existing_folded.add(t_folded)
+    detected_english_level = detect_english_requirement(cv_text)
+    detected_excel_level = detect_excel_requirement(cv_text)
 
     # Score tracks by signal hits.
     track_scores: list[tuple[str, int]] = []
@@ -218,16 +414,36 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
 
     # Heuristic level detection.
     internship_hints = ("estagio", "estagiario", "graduando", "cursando", "semestre", "bacharelado")
+    mid_hints = ("pleno", "mid-level", "mid level")
     senior_hints = ("senior", "tech lead", "staff engineer", "principal engineer")
     has_intern_hint = any(_count_term(folded, hint) > 0 for hint in internship_hints)
+    has_mid_hint = any(_count_term(folded, hint) > 0 for hint in mid_hints)
     has_senior_hint = any(_count_term(folded, hint) > 0 for hint in senior_hints)
-    detected_level = "internship" if (has_intern_hint and not has_senior_hint) else "junior"
+    if has_senior_hint:
+        detected_level = "senior"
+    elif has_mid_hint:
+        detected_level = "mid"
+    elif has_intern_hint:
+        detected_level = "internship"
+    else:
+        detected_level = "junior"
+
+    detected_area, detected_specialty = detect_area_and_specialty(cv_text, pack, detected_tracks)
+    detected_display_name = _extract_display_name(cv_text)
+    detected_city, detected_state_code = _extract_location(cv_text)
 
     return {
         "skills": skills,
         "detected_tracks": detected_tracks,
         "concepts": concepts,
         "detected_level": detected_level,
+        "detected_english_level": detected_english_level,
+        "detected_excel_level": detected_excel_level,
+        "detected_area": detected_area,
+        "detected_specialty": detected_specialty,
+        "detected_display_name": detected_display_name,
+        "detected_city": detected_city,
+        "detected_state_code": detected_state_code,
     }
 
 
@@ -421,3 +637,50 @@ def inspect_cv_file(path: Path, pack: dict[str, Any]) -> dict[str, Any]:
         has_textboxes=has_textboxes,
     )
     return {"text": text, "match": match, "audit": audit}
+
+
+def inspect_cv_across_packs(
+    path: Path, packs: dict[str, dict[str, Any]], preferred_pack: str
+) -> dict[str, Any]:
+    """Extract CV text once, evaluate every pack, and return the strongest match."""
+    target = Path(path)
+    suffix = target.suffix.lower()
+    has_tables = False
+    has_textboxes = False
+    if suffix == ".docx":
+        text, has_tables, has_textboxes = _extract_docx_data(target)
+        if not text:
+            raise ValueError(
+                "Nenhum texto extraível no arquivo .docx. Verifique se o conteúdo não está em imagens."
+            )
+    else:
+        text = extract_cv_text(target)
+
+    best_pack_key = preferred_pack
+    best_match: dict[str, Any] | None = None
+    best_score: tuple[int, int] = (-1, -1)
+    for pack_key, pack_data in packs.items():
+        match = match_cv_against_pack(text, pack_data)
+        score = (
+            len(match["skills"]) * 3
+            + len(match["detected_tracks"]) * 2
+            + (2 if match["detected_area"] else 0),
+            1 if pack_key == preferred_pack else 0,
+        )
+        if score > best_score:
+            best_score = score
+            best_pack_key = pack_key
+            best_match = match
+
+    if best_match is None or not best_match.get("skills"):
+        best_pack_key = preferred_pack
+        best_match = match_cv_against_pack(text, packs[preferred_pack])
+
+    audit = audit_cv_readability(
+        text,
+        pack=packs[best_pack_key],
+        file_format=suffix,
+        has_tables=has_tables,
+        has_textboxes=has_textboxes,
+    )
+    return {"pack": best_pack_key, "text": text, "match": best_match, "audit": audit}

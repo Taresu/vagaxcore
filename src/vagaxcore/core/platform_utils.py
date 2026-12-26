@@ -105,8 +105,9 @@ def notify(title: str, body: str) -> bool:
         arguments = ["-e", _MAC_SCRIPT, str(title), str(body)]
     elif sys.platform == "win32":
         binary = shutil.which("powershell")
-        arguments = ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", _WINDOWS_TOAST]
+        arguments = ["-NoProfile", "-NonInteractive", "-Command", _WINDOWS_TOAST]
         options["env"] = {**os.environ, "VAGAXCORE_NOTICE_TITLE": str(title), "VAGAXCORE_NOTICE_BODY": str(body)}
+        options["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
     else:
         return False
     if not binary:
@@ -130,14 +131,10 @@ def build_respawn_command(
     delay: float = 1.0,
     platform_override: str | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
-    """Build a pure-Python detached respawn command without ``sh -c``."""
-    plat = sys.platform if platform_override is None else platform_override
+    """Build a pure-Python respawn command that stays attached to the current console/session."""
+    _ = platform_override
     cmd = [sys.executable, "-m", "vagaxcore.core._respawn", str(delay), *target_args]
-    if plat == "win32":
-        create_new_group = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
-        detached = getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-        return cmd, {"creationflags": create_new_group | detached, "close_fds": True}
-    return cmd, {"start_new_session": True, "close_fds": True}
+    return cmd, {"close_fds": True}
 
 
 def respawn_self(target_args: list[str], delay: float = 1.0) -> None:

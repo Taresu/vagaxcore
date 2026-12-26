@@ -70,20 +70,20 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 
 | Tela | O que resolve na prática |
 | --- | --- |
-| <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Prioridades diárias de leitura, alertas de saúde das fontes e atalhos diretos para busca manual. |
-| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros por texto, fonte, trilha, modalidade, faixa de Fit e estágio, selo `+N cidade(s)` para anúncios multi-cidade, ordenação por **Prioridade de ação** e painel **Raio-X do Fit**. O botão **+ Analisar vaga avulsa** avalia uma vaga recebida por WhatsApp ou indicação. |
-| <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Quadro Kanban local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com prazos, notas, feedback e calibração do funil. |
+| <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Curadoria estratégica das **10 principais vagas** com motivo da escolha (`Por que está em Hoje`), alertas de saúde das fontes e atalhos agrupados por plataforma. |
+| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros padrão das suas preferências, modo estrito opcional, nível, trilha, modalidade, contrato, faixa de Fit, inglês e acúmulo de função, selo `+N cidade(s)`, ordenação por **Prioridade de ação** e painel **Nota detalhada**. O botão **+ Analisar vaga avulsa** também aceita `.pdf`, `.docx`, `.txt` ou `.md`. |
+| <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Quadro Kanban horizontal local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com arrastar e soltar (com **Desfazer**), busca, filtros, modal de detalhes, prazos, notas e calibração do funil. |
 | <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
-| <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Área, especialidade, currículo (`.pdf`/`.docx`/`.txt`/`.md`), nível, modalidade, contrato, cidades, fontes, agendamento e atualizações. Abre sozinha na primeira vez. |
+| <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Abas internas (**Perfil e busca**, **Sistema e coleta**, **Sobre e atualizações**) com duas opções intercambiáveis (**Subir currículo (CV)** ou **Escolher opções pelo sistema**), inglês/Excel, modo estrito, fontes, agendamento, atualizações e **Aparência e cores** (12 paletas claro/escuro). Abre sozinha na primeira vez. |
 
 Na configuração inicial, **Sua área** define o universo da busca; **Especialidade que mais interessa** ajusta o Fit. Ela indica interesse, não domínio: não é preciso ter experiência nela. Por exemplo, Design com UX/UI continua buscando vagas de Design gráfico, marca, vídeo, redes sociais e pesquisa UX. A especialidade escolhida pode receber 20 pontos de área; as demais recebem 10 e continuam na lista, respeitando os outros filtros. Selecionar a área não acrescenta competências ao currículo.
 
 <details>
-<summary><strong>Ver mais telas (Raio-X do Fit, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
+<summary><strong>Ver mais telas (Nota detalhada, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
 
-**Vagas com modal Raio-X do Fit (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
+**Vagas com modal Nota detalhada (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
 
-![Modal Raio-X do Fit do VagaXcore aberto sobre a lista de vagas, detalhando requisitos, área, localização e nível](docs/screenshots/vagas-diagnostico.png)
+![Modal Nota detalhada do VagaXcore aberto sobre a lista de vagas, detalhando requisitos, área, localização e nível](docs/screenshots/vagas-diagnostico.png)
 
 **Candidaturas: Kanban local (tema escuro):** acompanhamento de status, prazos, notas e retornos sem sair da máquina.
 
@@ -101,7 +101,7 @@ Na configuração inicial, **Sua área** define o universo da busca; **Especiali
 
 > **Dados das capturas:** todas as imagens exibem dados 100% fictícios (`Alex Silva`, empresas e URLs ilustrativas).
 >
-> **Compatibilidade:** testado continuamente em uso real no **Linux Mint 22.3** (com ou sem Docker). No **Ubuntu 24.04**, no **Windows** e no **macOS**, a suíte automatizada, a instalação e a atualização rodam no CI (ainda sem validação manual em máquina física). Outras distribuições Linux também tendem a funcionar.
+> **Compatibilidade:** testado em uso real no **Linux Mint 22.3** (com ou sem Docker) e no **Windows 11**. No **Ubuntu 24.04**, no **Windows** e no **macOS**, a suíte automatizada, a instalação e a atualização rodam no CI. Outras distribuições Linux também tendem a funcionar.
 
 ---
 
@@ -185,7 +185,7 @@ Ao importar, a tela também mostra uma lista de pontos que facilitam ou atrapalh
 <details>
 <summary><strong>Buscar vagas automaticamente todos os dias</strong></summary>
 
-1. Abra **Configurar > 5. Agendamento automático**.
+1. Abra **Configurar > Sistema e coleta > Agendamento automático**.
 2. Escolha a frequência e o horário.
 3. Clique em **Ativar agendamento**.
 
@@ -241,7 +241,7 @@ A partir da **v0.4.0**, o próprio VagaXcore se atualiza. Antes de trocar qualqu
 
 | Como você instalou | Como atualizar |
 | --- | --- |
-| **`.zip`** ou **Git** | Botão **Atualizar agora** na tela **Hoje** ou em **Configurar > Atualizações**, ou `uv run vxcore update` no terminal |
+| **`.zip`** ou **Git** | Botão **Atualizar agora** na tela **Hoje** ou em **Configurar > Sobre e atualizações**, ou `uv run vxcore update` no terminal |
 | **Pacote Python** | O mesmo botão, ou `vxcore update` |
 | **Docker** | `git pull --ff-only && docker compose up -d --build` na pasta do projeto |
 
@@ -251,7 +251,7 @@ O botão só aparece no computador em que o VagaXcore está instalado. Pelo celu
 
 ### Verificar agora
 
-Em **Configurar > Atualizações**, clique em **Verificar agora**, ou rode `uv run vxcore update --check`.
+Em **Configurar > Sobre e atualizações**, clique em **Verificar agora**, ou rode `uv run vxcore update --check`.
 
 ### Onde o aviso aparece
 
@@ -291,7 +291,7 @@ O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pont
 | **Execução local e privacidade** | Sim (100% na sua máquina) | Geralmente em nuvem | Sim | Não (dados no servidor da empresa) |
 | **Envio automático em massa** | Não (decisão sempre humana) | Sim (alto ruído e risco) | Não | Não se aplica |
 | **Pede login / cookie do LinkedIn** | Não (zero `li_at`) | Frequentemente sim | Não | Conta obrigatória por plataforma |
-| **Transparência do critério** | Total (`Raio-X do Fit` aberto) | Baixa ou inexistente | Manual | Algoritmo proprietário fechado |
+| **Transparência do critério** | Total (`Nota detalhada` aberta) | Baixa ou inexistente | Manual | Algoritmo proprietário fechado |
 | **Custo e licença** | Gratuito (MIT, open source) | Em geral pago | Gratuito | Gratuito para candidato |
 
 ### O que é um ATS e por que isso importa
@@ -350,13 +350,14 @@ vagaxcore/
 │   ├── sources/         # Coletores públicos sem login, BYOK linkedin_posts, modalidade e employer_page
 │   ├── scoring/         # Motor de Fit 0 a 100 por nível, scorer.py, optional_terms.py e semantic.py
 │   ├── onboarding/      # Leitura local de CV (.pdf/.docx/.txt/.md) e assistente vxcore init
-│   └── web/             # Servidor Flask endurecido, CSS/JS e templates das 5 telas
+│   └── web/             # Servidor Flask endurecido, CSS/JS, fontes .woff2 locais e templates das 5 telas
 ├── packs/
 │   ├── tech-br.yml      # Pack curado PT/EN de Tecnologia e Cibersegurança
 │   └── design-br.yml    # Pack curado PT/EN de Design (UX/UI, Gráfico, Branding, Motion, Research)
 ├── examples/            # Personas fictícias: tech-junior, tech-estagio, tech-seguranca e design-ux-ui
 ├── docs/                # Guias ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, ícones e capturas
 ├── tests/               # Suíte pytest: motor, segurança, fontes, setup e plugins
+├── windows/             # Iniciador nativo (VagaXcore.exe) e instalador Inno Setup (VagaXcore-Setup.exe)
 ├── iniciar-windows.bat  # Atalho de duplo clique para quem baixou o .zip no Windows
 ├── iniciar-mac.command  # Atalho de duplo clique para macOS
 ├── iniciar-mac-linux.sh # Início rápido pelo terminal em macOS e Linux
@@ -392,7 +393,7 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 <summary><strong>Ver fontes, personas de teste e packs</strong></summary>
 
 - **Fontes públicas sem login:** API do portal Gupy, [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
-- **Enriquecimento com cache:** `fetch_detail()` busca detalhes adicionais em Gupy, Sólides e Catho (apenas domínios permitidos) e reutiliza cache persistente em `data/cache/job_details_cache.json`.
+- **Enriquecimento com cache:** `fetch_detail()` busca detalhes completos em Gupy, Sólides, Catho, LinkedIn público, MeuHome e ProgramaThor (apenas domínios permitidos, limite padrão de `120` detalhes por coleta e parada segura em 429/999) e reutiliza cache persistente em `data/cache/job_details_cache.json`. Quando uma fonte ainda não retorna o texto completo, a tela **Vagas** oferece link direto **Ler no site ↗**.
 - **`+ Analisar vaga avulsa` (vagas externas):** nas telas **Hoje** e **Vagas**, cole qualquer vaga recebida por WhatsApp, indicação ou LinkedIn para ver na hora o Fit (0 a 100), termos cobertos, gaps, `scope_alerts` e selos neutros, com opção de salvar em `data/manual_jobs.json` e no Kanban. Para tirar uma vaga avulsa da lista, use **Excluir** na tela **Vagas**.
 - **Descoberta opcional BYOK (`.env`):** publicações públicas no LinkedIn (`linkedin_posts`) usando sua própria chave Tavily, Serper ou Brave.
 - **4 personas fictícias prontas para teste:**

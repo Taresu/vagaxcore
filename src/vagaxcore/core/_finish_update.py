@@ -75,18 +75,37 @@ def _undo(command: list[str], cwd: str | None) -> None:
     _run(command, cwd)
 
 
-def _swap(root: Path, staged: Path, previous: Path, steps: list[tuple[Path, Path]]) -> None:
+def _swap(
+    root: Path,
+    staged: Path,
+    previous: Path,
+    steps: list[tuple[Path, Path]],
+    *,
+    app_layout: bool = False,
+) -> None:
     """Replace each top-level item, recording every move so any failure can be undone."""
     for item in sorted(staged.iterdir()):
+        if app_layout and item.name == "app" and item.is_dir() and (root / "app").is_dir():
+            (previous / "app").mkdir(parents=True, exist_ok=True)
+            for child in sorted(item.iterdir()):
+                for source, target in (
+                    (root / "app" / child.name, previous / "app" / child.name),
+                    (child, root / "app" / child.name),
+                ):
+                    if source.exists():
+                        _move(source, target)
+                        steps.append((source, target))
+            continue
         for source, target in ((root / item.name, previous / item.name), (item, root / item.name)):
             if source.exists():
                 _move(source, target)
                 steps.append((source, target))
-    old_packs = previous / "packs"
+    old_packs = previous / "app" / "packs" if app_layout else previous / "packs"
+    new_packs = root / "app" / "packs" if app_layout else root / "packs"
     if old_packs.is_dir():
         for pack in old_packs.glob("*.yml"):
-            if not (root / "packs" / pack.name).exists():
-                shutil.copy2(pack, root / "packs" / pack.name)
+            if not (new_packs / pack.name).exists():
+                shutil.copy2(pack, new_packs / pack.name)
 
 
 def _restore(steps: list[tuple[Path, Path]]) -> None:
@@ -108,7 +127,7 @@ def finish(job: dict[str, Any]) -> dict[str, Any]:
         if job["kind"] == "zip" and root and previous:
             shutil.rmtree(previous, ignore_errors=True)
             previous.mkdir(parents=True)
-            _swap(root, Path(job["staged"]), previous, steps)
+            _swap(root, Path(job["staged"]), previous, steps, app_layout=bool(job.get("app_layout")))
         for command in job["commands"]:
             _run(command, cwd)
         _run(job["check"], cwd)
@@ -136,6 +155,12 @@ def finish(job: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str]) -> int:
     job = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+    handoff = job.get("handoff")
+    if handoff:
+        try:
+            Path(handoff).unlink(missing_ok=True)
+        except OSError:
+            pass
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")

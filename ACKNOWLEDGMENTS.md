@@ -8,6 +8,7 @@ VagaXcore follows strict open-source license hygiene. **Zero code has been copie
 - **Sólides Candidate MCP** (`https://mcp.solides.com.br/ats/candidate`, [docs](https://solides.com.br/lp/mcp-solides-vagas/)): official read-only public MCP endpoint for candidate vacancy discovery.
 - **Gupy Portal Job-Search API** (`https://portal.gupy.io/api/job-search/jobs`): public portal search endpoint returning structured modality, publication dates, deadlines, and job types.
 - **Python Ecosystem**: Flask, Jinja2, PyYAML, Requests, BeautifulSoup4, `filelock`, `pypdf`, `python-dotenv`, `tzdata`, and optional Playwright.
+- **Fontsource (SIL Open Font License 1.1)**: self-hosted `Space Grotesk`, `Plus Jakarta Sans`, and `JetBrains Mono` `.woff2` variable fonts bundled locally for offline, zero-telemetry rendering in both the web app and landing page.
 
 ## 2. Direct Conceptual Inspirations (Reimplemented from Scratch)
 

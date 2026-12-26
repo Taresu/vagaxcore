@@ -244,3 +244,209 @@ def test_finish_script_runs_standalone(tmp_path: Path) -> None:
     proc = subprocess.run([sys.executable, "-I", str(script), str(job_path)], check=False)  # noqa: S603
     assert proc.returncode == 0
     assert json.loads(result_path.read_text(encoding="utf-8"))["ok"] is True
+
+
+def test_hand_over_writes_update_file_and_finisher_removes_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    handoff = tmp_path / ".update" / "handoff.txt"
+    result_path = tmp_path / "cache" / "update_result.json"
+    job = {
+        "kind": "git",
+        "version": "0.9.0",
+        "previous_version": "0.8.0",
+        "result": str(result_path),
+        "commands": [[sys.executable, "-c", "pass"]],
+        "check": [sys.executable, "-c", "pass"],
+        "undo": [],
+    }
+    exited: list[int] = []
+
+    def fake_exit(code: int) -> None:
+        exited.append(code)
+        raise SystemExit(code)
+
+    monkeypatch.setattr(updater, "_is_windows", lambda: True)
+    monkeypatch.setenv("VAGAXCORE_UPDATE_FILE", str(handoff))
+    monkeypatch.delenv("VAGAXCORE_LAUNCHER", raising=False)
+    monkeypatch.setattr(updater.os, "_exit", fake_exit)
+
+    with pytest.raises(SystemExit):
+        updater.hand_over(job, restart=["dummy"])
+
+    assert exited == [updater.RESTART_EXIT_CODE]
+    python_path, script_path, job_path = handoff.read_text(encoding="utf-8").strip().split("|")
+    assert Path(python_path).is_file()
+    assert Path(script_path).is_file()
+    assert Path(job_path).is_file()
+    saved_job = json.loads(Path(job_path).read_text(encoding="utf-8"))
+    assert saved_job["handoff"] == str(handoff)
+
+    assert _finish_update.main([job_path]) == 0
+    assert not handoff.exists()
+    assert json.loads(result_path.read_text(encoding="utf-8"))["ok"] is True
+
+
+def test_hand_over_keeps_legacy_launcher_compatibility(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    launcher = tmp_path / "legacy-update.cmd"
+    job = {
+        "kind": "git",
+        "version": "0.9.0",
+        "previous_version": "0.8.0",
+        "result": str(tmp_path / "cache" / "update_result.json"),
+        "commands": [],
+        "check": [sys.executable, "-c", "pass"],
+        "undo": [],
+    }
+    exited: list[int] = []
+
+    def fake_exit(code: int) -> None:
+        exited.append(code)
+        raise SystemExit(code)
+
+    monkeypatch.setattr(updater, "_is_windows", lambda: True)
+    monkeypatch.delenv("VAGAXCORE_UPDATE_FILE", raising=False)
+    monkeypatch.setenv("VAGAXCORE_LAUNCHER", str(launcher))
+    monkeypatch.setattr(updater.os, "_exit", fake_exit)
+
+    with pytest.raises(SystemExit):
+        updater.hand_over(job, restart=["dummy"])
+
+    assert exited == [updater.RESTART_EXIT_CODE]
+    content = launcher.read_text(encoding="utf-8")
+    assert content.startswith('@"')
+    assert "finish_update.py" in content
+
+
+def test_find_uv_detects_winget_links_on_windows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    winget_uv = tmp_path / "Microsoft" / "WinGet" / "Links" / "uv.exe"
+    winget_uv.parent.mkdir(parents=True)
+    winget_uv.write_bytes(b"")
+
+    monkeypatch.setattr(updater, "_is_windows", lambda: True)
+    monkeypatch.delenv("UV", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(updater.shutil, "which", lambda _name: None)
+    monkeypatch.setattr(updater.Path, "home", classmethod(lambda _cls: tmp_path / "empty-home"))
+
+    assert updater._find_uv() == str(winget_uv)
+
+    winget_pkg_uv = (
+        tmp_path
+        / "Microsoft"
+        / "WinGet"
+        / "Packages"
+        / "astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe"
+        / "uv.exe"
+    )
+    winget_pkg_uv.parent.mkdir(parents=True)
+    winget_pkg_uv.write_bytes(b"")
+    assert updater._find_uv() == str(winget_pkg_uv)
+
+
+def _release_app_zip(version: str = "0.4.0", *, launcher: str = "iniciar-windows.bat") -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(f"vagaxcore/{launcher}", f"@echo v{version}\r\n")
+        archive.writestr("vagaxcore/LICENSE", "MIT\n")
+        archive.writestr("vagaxcore/app/pyproject.toml", f'[project]\nname = "vagaxcore"\nversion = "{version}"\n')
+        archive.writestr("vagaxcore/app/src/vagaxcore/__init__.py", f'__version__ = "{version}"\n')
+        archive.writestr("vagaxcore/app/packs/tech-br.yml", f"name: tech-br # {version}\n")
+    return buffer.getvalue()
+
+
+def test_app_layout_detect_and_zip_update_preserves_venv_and_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = (tmp_path / "app-install").resolve()
+    app_dir = root / "app"
+    package = _checkout(app_dir)
+    (root / "iniciar-windows.bat").write_text("@echo v0.3.2\r\n", encoding="utf-8")
+    (root / "LICENSE").write_text("MIT\n", encoding="utf-8")
+    (app_dir / ".venv").mkdir()
+    (app_dir / ".venv" / "marker").write_text("keep-venv", encoding="utf-8")
+    (app_dir / "packs" / "meu-pack.yml").write_text("name: meu-pack\n", encoding="utf-8")
+    data = root / "data"
+    (data / "cache").mkdir(parents=True)
+    (data / "applications.json").write_text('{"a": 1}', encoding="utf-8")
+
+    install = updater.detect_install(package, in_container=False)
+    assert (install.kind, install.root, install.project_dir, install.is_app_layout) == ("zip", root, app_dir, True)
+
+    payload = _release_app_zip()
+    digest = hashlib.sha256(payload).hexdigest()
+    assets = {
+        name: {
+            "url": f"https://github.com/Taresu/vagaxcore/releases/download/v0.4.0/{name}",
+            "sha256": digest,
+        }
+        for name in ("vagaxcore.zip", "vagaxcore-windows.zip", "vagaxcore-macos.zip", "vagaxcore-linux.zip")
+    }
+    release = {"version": "0.4.0", "assets": assets}
+
+    downloaded: list[str] = []
+    for plat, expected in (
+        ("win32", "vagaxcore-windows.zip"),
+        ("darwin", "vagaxcore-macos.zip"),
+        ("linux", "vagaxcore-linux.zip"),
+    ):
+        downloaded.clear()
+        monkeypatch.setattr(updater, "_platform_name", lambda p=plat: p)
+        job = updater.prepare_update(
+            data, install=install, release=release, download=lambda u: downloaded.append(u) or payload
+        )
+        assert downloaded == [assets[expected]["url"]], (plat, downloaded)
+
+    # Failed check rolls back both root launcher and app/ items.
+    monkeypatch.setattr(updater, "_platform_name", lambda: "win32")
+    bad_job = updater.prepare_update(data, install=install, release=release, download=lambda _u: payload)
+    bad_job["commands"] = bad_job["undo"] = [[sys.executable, "-c", "pass"]]
+    bad_job["check"] = [sys.executable, "-c", "raise SystemExit(3)"]
+    bad_res = _finish_update.finish(bad_job)
+    assert (bad_res["ok"], bad_res["restored"]) == (False, True)
+    assert '"0.3.2"' in (package / "__init__.py").read_text(encoding="utf-8")
+    assert "v0.3.2" in (root / "iniciar-windows.bat").read_text(encoding="utf-8")
+    assert (app_dir / ".venv" / "marker").read_text(encoding="utf-8") == "keep-venv"
+
+    # Successful update replaces root launcher and app/ files while keeping venv, custom pack and data.
+    job = updater.prepare_update(data, install=install, release=release, download=lambda _u: payload)
+    job["commands"] = job["undo"] = [[sys.executable, "-c", "pass"]]
+    job["check"] = [sys.executable, "-c", "pass"]
+    result = _finish_update.finish(job)
+    assert result["ok"] is True
+    assert '"0.4.0"' in (package / "__init__.py").read_text(encoding="utf-8")
+    assert "v0.4.0" in (root / "iniciar-windows.bat").read_text(encoding="utf-8")
+    assert (app_dir / ".venv" / "marker").read_text(encoding="utf-8") == "keep-venv"
+    assert (app_dir / "packs" / "meu-pack.yml").exists()
+    assert (data / "applications.json").read_text(encoding="utf-8") == '{"a": 1}'
+
+
+def test_flat_zip_install_updates_via_universal_zip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    package = _checkout(tmp_path / "flat")
+    install = updater.detect_install(package, in_container=False)
+    assert install.is_app_layout is False
+    payload = _release_zip()
+    digest = hashlib.sha256(payload).hexdigest()
+    assets = {
+        name: {
+            "url": f"https://github.com/Taresu/vagaxcore/releases/download/v0.4.0/{name}",
+            "sha256": digest,
+        }
+        for name in ("vagaxcore.zip", "vagaxcore-windows.zip", "vagaxcore-macos.zip", "vagaxcore-linux.zip")
+    }
+    downloaded: list[str] = []
+    monkeypatch.setattr(updater, "_platform_name", lambda: "win32")
+    updater.prepare_update(
+        tmp_path / "flat" / "data",
+        install=install,
+        release={"version": "0.4.0", "assets": assets},
+        download=lambda u: downloaded.append(u) or payload,
+    )
+    assert downloaded == [assets["vagaxcore.zip"]["url"]]
+
+
+def test_detect_install_recognizes_native_windows_launcher(tmp_path: Path) -> None:
+    root = (tmp_path / "win-app").resolve()
+    app_dir = root / "app"
+    package = _checkout(app_dir)
+    (root / "VagaXcore.exe").write_bytes(b"MZ")
+    install = updater.detect_install(package, in_container=False)
+    assert (install.kind, install.root, install.project_dir, install.is_app_layout) == ("zip", root, app_dir, True)

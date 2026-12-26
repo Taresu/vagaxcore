@@ -23,6 +23,23 @@ HEADERS = {
     "Origin": "https://portal.gupy.io",
 }
 WORKPLACE_FILTERS = ("remote", "hybrid", "on-site")
+_MODALITY_TO_WORKPLACE = {
+    "remoto": "remote",
+    "hibrido": "hybrid",
+    "presencial": "on-site",
+}
+
+
+def _workplace_filters(config: dict[str, Any]) -> tuple[str, ...]:
+    preferred = [
+        str(m).strip().lower()
+        for m in ((config.get("search") or {}).get("preferred_modalities") or [])
+        if str(m).strip()
+    ]
+    selected = {_MODALITY_TO_WORKPLACE[m] for m in preferred if m in _MODALITY_TO_WORKPLACE}
+    if not selected:
+        return WORKPLACE_FILTERS
+    return tuple(w for w in WORKPLACE_FILTERS if w in selected)
 
 DETAIL_SECTIONS = (
     ("description", "Descrição da vaga"),
@@ -97,7 +114,7 @@ def fetch(
     limit = 20
 
     for query in queries_for_source(config, "gupy"):
-        for workplace in WORKPLACE_FILTERS:
+        for workplace in _workplace_filters(config):
             page = 0
             while max_pages <= 0 or page < max_pages:
                 params = {

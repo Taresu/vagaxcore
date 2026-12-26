@@ -76,8 +76,19 @@ def build_searches(config: dict[str, Any], query: str, page: int) -> list[dict[s
     days = source_config.get("posted_within_days")
     if days:
         common["f_TPR"] = f"r{int(days) * 86400}"
-    searches = [{**common, "location": place} for place in source_config.get("locations", [])]
-    if source_config.get("include_country", True):
+    preferred = [
+        str(m).strip().lower()
+        for m in ((config.get("search") or {}).get("preferred_modalities") or [])
+        if str(m).strip()
+    ]
+    remote_only = preferred == ["remoto"]
+    include_country = bool(source_config.get("include_country", True))
+    searches = (
+        []
+        if (remote_only and include_country)
+        else [{**common, "location": place} for place in source_config.get("locations", [])]
+    )
+    if include_country:
         searches.append({**common, "geoId": source_config.get("geo_id", BRAZIL_GEO_ID)})
     return searches
 
@@ -192,7 +203,17 @@ def extract_apply_url(soup: BeautifulSoup) -> str:
     code_el = soup.select_one("code#applyUrl")
     if code_el is not None:
         comment = code_el.find(string=lambda text: isinstance(text, Comment))
-        raw = str(comment).strip() if comment is not None else code_el.get_text(" ", strip=True)
+        if comment is not None:
+            raw = str(comment).strip()
+        else:
+            raw = code_el.get_text(" ", strip=True)
+            if raw.startswith("<!--"):
+                raw = raw.removeprefix("<!--")
+                if raw.endswith("--!>"):
+                    raw = raw.removesuffix("--!>")
+                elif raw.endswith("-->"):
+                    raw = raw.removesuffix("-->")
+                raw = raw.strip()
         resolved = _unwrap_external_url(raw)
         if resolved:
             return resolved
@@ -227,6 +248,20 @@ def parse_detail(html: str) -> dict[str, Any]:
     }
 
 
+def extract_job_id_from_url(url_or_id: str) -> str:
+    """Extract the numeric LinkedIn job posting ID from a URL, ``linkedin_<id>``, or raw digits."""
+    val = str(url_or_id or "").strip()
+    if not val:
+        return ""
+    if re.fullmatch(r"\d+", val):
+        return val
+    if val.startswith("linkedin_") and val[9:].isdigit():
+        return val[9:]
+    path = urlsplit(val).path
+    match = re.search(r"(?:-|/)(\d{6,})(?:/|$)", path)
+    return match.group(1) if match else ""
+
+
 def fetch_detail(job_id: str) -> dict[str, Any] | None:
     resp = requests.get(DETAIL_URL.format(job_id=job_id), headers=HEADERS, timeout=20)
     if resp.status_code in BLOCKED_STATUSES:
@@ -235,6 +270,21 @@ def fetch_detail(job_id: str) -> dict[str, Any] | None:
         return None
     detail = parse_detail(resp.text)
     return detail if detail["description"] else None
+
+
+def fetch_detail_by_url(url: str) -> dict[str, Any] | None:
+    """Fetch public guest posting details for a LinkedIn job URL (propagates ``Blocked``)."""
+    job_id = extract_job_id_from_url(url)
+    if not job_id:
+        return None
+    detail = fetch_detail(job_id)
+    if not detail:
+        return None
+    return {
+        **detail,
+        "last_checked_at": datetime.now(tz=UTC).isoformat(),
+        "check_source": "LinkedIn público (guest detail)",
+    }
 
 
 def _default_state_path(config: dict[str, Any]) -> Path:

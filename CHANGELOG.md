@@ -6,6 +6,41 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+## [0.9.0] - 2026-12-25
+
+### Adicionado
+
+- Filtros padrão automáticos na tela **Vagas** a partir das preferências salvas (níveis alvo, modalidade, contrato e nível de inglês), com chips removíveis, **Limpar filtros** (`?all=1`), botão **Usar minhas preferências** e nova opção **Modo estrito na coleta** (`search.strict_preferences`) em **Configurar** para descartar já na busca vagas fora dos níveis alvo ou sem modalidade/contrato compatíveis.
+- Nova seção **Aparência e cores** em **Configurar > Sistema e coleta** com modo de tema (**Escuro**, **Claro** ou **Automático do sistema**), 12 paletas de destaque (**Turquesa**, **Oceano**, **Índigo**, **Roxo**, **Fúcsia**, **Esmeralda**, **Lima**, **Âmbar**, **Laranja**, **Vermelho**, **Coral** e **Preto e branco**), calibradas para contraste em modo escuro e modo claro, e tipografia padrão local (**Space Grotesk** nos títulos/marca/notas, **Plus Jakarta Sans** na leitura e **JetBrains Mono** em códigos e números tabulares, servida em `.woff2` offline sem CDN).
+- O quadro Kanban de **Candidaturas** foi redesenhado em fluxo horizontal com KPIs ao vivo, barra de busca e filtros (origem/canal, prazo próximo e ocultar encerradas), cartões compactos e escaneáveis com avanço em 1 clique, arrastar e soltar entre colunas com opção **Desfazer**, botão **+ Nova candidatura** e modal de detalhes com histórico de etapas e remoção segura em dois passos.
+- A tela Configurar agora abre com duas opções principais intercambiáveis — **Subir currículo (CV)** e **Escolher opções pelo sistema** — sem expandir os campos das duas de imediato e sem rolar a página ao alternar. Ao enviar um CV (por clique ou arrastar e soltar na nova área de upload), o leitor avalia todos os pacotes (Tech e Design) e sobrescreve as preferências locais no formulário sempre que reconhecer área, especialidade, nível, localização, nome, competências, inglês e Excel, abrindo os campos para revisão. As seções foram organizadas em abas internas (**Perfil e busca**, **Sistema e coleta**, **Sobre e atualizações**), com prefixo **Legenda:** (`*` obrigatório, `★` recomendado), validação inline, chips clicáveis sugeridos por área, opções avançadas recolhidas na primeira vez e botão direto **Salvar e buscar vagas agora**.
+- Suporte a competências coringa e idiomas: níveis de **Inglês** e **Excel** (configuráveis em `/configurar` e detectados no currículo junto com Pacote Office, Word, PowerPoint e Google Workspace), gerando badges e alertas nos cartões quando a vaga pede acima do seu nível e filtro rápido **Ocultar acima do meu inglês** em Vagas — sem alterar a fórmula 45/20/20/15 do Fit.
+- A busca de vagas continua rodando em segundo plano mesmo quando você sai de Configurar, com barra global de status/conclusão em todas as abas (`Atualizar página` ou `Ver vagas`), indicador no título da aba e notificação opcional do navegador quando ela está em segundo plano.
+- Esqueleto do iniciador nativo do Windows (`VagaXcore.exe` em C/Win32), instalador por usuário com Inno Setup (`VagaXcore-Setup.exe`), política de assinatura de código no `SECURITY.md` e workflow de release preparado para assinatura via SignPath Foundation.
+- A tela Vagas agora permite filtrar por todos os níveis classificados (`Estágio`, `Júnior / Trainee`, `Júnior (exige mais exp.)`, `Pleno`, `Sênior`, `Especialista / Liderança`, `Não informado` e `Excluir estágio`), por tipo de contrato, ocultar banco de talentos, ocultar acúmulo de função, limpar filtros com um clique e ordenar também por menos lacunas, mais requisitos cobertos e empresa (A–Z).
+- A tela Configurar analisa o currículo automaticamente assim que o arquivo é selecionado, e a janela **Analisar vaga avulsa** agora também aceita anexar a descrição da vaga em `.pdf`, `.docx`, `.txt` ou `.md`.
+
+### Modificado
+
+- A barra superior agora mostra a versão instalada (`vX.Y.Z`) no lugar de "Local-first", com link para **Sobre e atualizações** e aviso minimalista (`● vX.Y.Z`) quando houver nova versão.
+- **"Raio-X do Fit"** foi renomeado para **"Nota detalhada"** nas telas do app, no site e nos READMEs, e o link **Ver novidades** agora aponta diretamente para a página de [Releases no GitHub](https://github.com/Taresu/vagaxcore/releases).
+- Os atalhos diretos de busca na tela Hoje agora ficam separados por plataforma de recrutamento (ex.: Gupy, LinkedIn), sem repetir o nome da plataforma em cada botão.
+- A barra de filtros da tela Vagas foi reorganizada (busca larga, 3 filtros principais, gaveta recolhível `Mais filtros`, ordenação separada na barra de resultados, chips removíveis dos filtros ativos, contagem por opção, persistência na URL e paginação em lotes de 20).
+- A tela Hoje agora exibe uma curadoria estratégica das **10 principais vagas** (por Fit, recência, prazo próximo e fora de banco de talentos), com o motivo de cada escolha (**Por que está em Hoje**), filtro rápido para ocultar acúmulo de função e botão **Mostrar mais 10 vagas**.
+- Os coletores agora respeitam a modalidade escolhida (Gupy e Catho consultam só as passadas compatíveis, LinkedIn público pula a busca por cidade quando é só remoto e MeuHome é pulado quando é só presencial), a tela Configurar traz dicas estratégicas para cada fonte e Cidade/UF vira opcional quando a busca é só remota.
+- Os arquivos `.zip` por sistema (`vagaxcore-windows.zip`, `vagaxcore-macos.zip` e `vagaxcore-linux.zip`) trazem apenas o iniciador, `LICENSE` e a pasta `app/` na raiz, enquanto `vagaxcore.zip` mantém o formato anterior para atualização automática segura a partir da v0.8.0. O site detecta o sistema automaticamente e oferece links diretos para os outros sistemas.
+
+### Corrigido
+
+- Declarado `color-scheme` nativo (`dark light`) e `darkreader-lock` nas telas e no CSS para impedir que o Modo Escuro Automático do Edge/Chrome ou extensões como Dark Reader invertam cores e o logotipo ao alternar entre tema claro e escuro.
+- A descrição completa das vagas de **LinkedIn público**, **MeuHome** e **ProgramaThor** agora é buscada e mantida em cache durante a coleta (com orçamento padrão elevado para 120 detalhes, prioridade para portais rápidos antes do LinkedIn e parada segura em 429/999). Quando uma fonte ainda não fornecer o texto completo na busca pública, o botão **Descrição** vira **Ler no site ↗** e o modal **Nota detalhada** explica o motivo com link direto **Abrir vaga no site ↗**.
+- Clicar em **Nota detalhada** na tela **Hoje** agora leva diretamente ao cartão destacado em **Vagas** e abre automaticamente o modal da nota detalhada (com botão **Ver descrição completa**).
+- A tabela **Calibração empírica do funil** em Candidaturas agora exibe rótulos em português (**0 a 3 dias**, **4 a 7 dias**, **8 dias ou mais** e **Data não verificada**) em vez de `unverified`.
+- O auto-reload do servidor agora espera uma coleta em andamento terminar antes de reiniciar, e a barra de coleta avisa claramente quando o servidor reiniciou no meio (aproveitando o cache das fontes já lidas) em vez de mostrar erro genérico.
+- A leitura de PDFs com `pypdf` agora tenta desbloquear arquivos com senha de usuário vazia (comuns em exportações do Canva, Word e LinkedIn), usa fallback em modo `layout` quando a página vem vazia e ignora páginas malformadas em vez de falhar o arquivo inteiro.
+- O `iniciar-windows.bat` não baixa nem instala mais o `uv` de dentro do `.bat` (evitando falsos positivos como `IDP.Generic` no Avast), encontra o `uv` instalado pelo WinGet (`Packages` e `Links`), usa Python 3.12+ (`venv` + `pip`) como alternativa quando não há `uv`, não gera `.cmd` temporário em `%TEMP%` na atualização e roda `python -m vagaxcore.cli serve`.
+- Recarregar o servidor ao detectar mudanças em arquivos `.py` mantém o processo preso à mesma janela/terminal (e usa reinício interno no `iniciar-windows.bat`), sem deixar o VagaXcore aberto em segundo plano depois de fechar a janela.
+
 ## [0.8.0] - 2026-12-22
 
 ### Adicionado

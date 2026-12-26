@@ -14,7 +14,8 @@
   <meta property="og:description" content="Lê vagas públicas, compara com o que você sabe e mostra quanto cada uma combina com você, de 0 a 100. De graça, sem login, no seu computador.">
   <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="preload" href="./fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" type="module"></script>
 </head>
@@ -42,7 +43,7 @@
           <a class="button" id="download" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore.zip">Baixar o VagaXcore</a>
           <a href="#instalar">Ver como instalar</a>
         </p>
-        <p class="small" id="download-note">O mesmo arquivo serve para Windows, macOS e Linux.</p>
+        <p class="small" id="download-note">Escolha o seu sistema: <a data-os="windows" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore-windows.zip">Windows</a> · <a data-os="mac" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore-macos.zip">macOS</a> · <a data-os="linux" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore-linux.zip">Linux</a>.</p>
         <p class="small" id="version"></p>
       </div>
 
@@ -73,7 +74,7 @@
           <ul id="xray-you"><li>SQL</li><li>Power BI</li><li>Python</li><li>Excel</li><li>DAX</li><li>ETL</li></ul>
         </div>
         <p class="xray-sum"><span>Requisitos <b id="xray-points">?</b> + Área <b>20</b> + Cidade <b>20</b> + Nível <b>15</b></span> <span class="xray-total">= Fit <b id="xray-score">?</b> de 100</span></p>
-        <figcaption><span id="xray-note">Exemplo do Raio-X, que abre em qualquer vaga.</span> <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/TERMOS_DO_SITE.md">Termos das vagas da Gupy em 22/12/2026</a>.</figcaption>
+        <figcaption><span id="xray-note">Exemplo da nota detalhada, que abre em qualquer vaga.</span> <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/TERMOS_DO_SITE.md">Termos das vagas da Gupy em 22/12/2026</a>.</figcaption>
       </figure>
       <p class="sr" id="xray-status" role="status"></p>
     </section>
@@ -84,7 +85,7 @@
       <div class="tour-bar">
       <div class="tabs tabs-scroll" role="tablist" aria-label="Telas do VagaXcore">
         <button role="tab" type="button" id="tab-tela-hoje" aria-controls="tela-hoje">Hoje</button>
-        <button role="tab" type="button" id="tab-tela-raio-x" aria-controls="tela-raio-x">Raio-X</button>
+        <button role="tab" type="button" id="tab-tela-raio-x" aria-controls="tela-raio-x">Nota detalhada</button>
         <button role="tab" type="button" id="tab-tela-candidaturas" aria-controls="tela-candidaturas">Candidaturas</button>
         <button role="tab" type="button" id="tab-tela-mercado" aria-controls="tela-mercado">Mercado</button>
         <button role="tab" type="button" id="tab-tela-configurar" aria-controls="tela-configurar">Configurar</button>
@@ -108,14 +109,14 @@
       </div>
 
       <div class="panel" role="tabpanel" id="tela-raio-x" aria-labelledby="tab-tela-raio-x">
-        <h3 class="panel-name">Raio-X</h3>
+        <h3 class="panel-name">Nota detalhada</h3>
         <p>De onde veio o Fit, o que falta e se estão pedindo dois cargos em um. Vaga do WhatsApp? Cole o texto.</p>
-        <a class="shot" href="./telas/raio-x.webp" aria-label="Ampliar a tela Raio-X">
+        <a class="shot" href="./telas/raio-x.webp" aria-label="Ampliar a tela Nota detalhada">
           <picture>
             <source srcset="./telas/raio-x-celular-escuro.webp" media="(max-width: 520px) and (prefers-color-scheme: dark)" width="780" height="1280">
             <source srcset="./telas/raio-x-celular.webp" media="(max-width: 520px)" width="780" height="1280">
             <source srcset="./telas/raio-x-escuro.webp" media="(prefers-color-scheme: dark)">
-            <img src="./telas/raio-x.webp" width="1280" height="820" loading="lazy" alt="Raio-X de uma vaga com Fit 90 de 100, os quatro critérios e um alerta de acúmulo de função com suporte de TI.">
+            <img src="./telas/raio-x.webp" width="1280" height="820" loading="lazy" alt="Nota detalhada de uma vaga com Fit 90 de 100, os quatro critérios e um alerta de acúmulo de função com suporte de TI.">
           </picture>
         </a>
       </div>
@@ -231,33 +232,34 @@
       <div class="panel" role="tabpanel" id="passos-windows" aria-labelledby="tab-windows">
         <h3 class="panel-name">Windows</h3>
         <ol class="steps">
-          <li><strong>Baixe e extraia.</strong> Na pasta Downloads, clique com o botão direito em <code>vagaxcore.zip</code> e escolha <b>Extrair tudo</b>. Escolha um lugar fixo, como Documentos: seus dados ficarão nessa pasta.</li>
+          <li><strong>Baixe e extraia.</strong> Na pasta Downloads, clique com o botão direito em <code>vagaxcore-windows.zip</code> e escolha <b>Extrair tudo</b>. Escolha uma pasta fixa fora do OneDrive, como <code>C:\vagaxcore</code>: seus dados ficarão nela.</li>
           <li><strong>Abra.</strong> Na pasta <code>vagaxcore</code>, dê dois cliques em <code>iniciar-windows.bat</code>. O navegador abre sozinho quando estiver pronto.</li>
-          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+          <li><strong>Configure.</strong> Escolha <b>Subir currículo (CV)</b> ou <b>Escolher opções pelo sistema</b>, revise e clique em <b>Salvar e buscar vagas agora</b>.</li>
         </ol>
         <details><summary>Apareceu “O Windows protegeu o computador”</summary><p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga. Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>.</p></details>
+        <details><summary>Pediu para instalar o uv ou Python</summary><p>Se o computador ainda não tiver <code>uv</code> nem Python 3.12+, abra o Terminal do Windows uma única vez e rode:</p><p class="command"><code id="cmd-win-uv">winget install --id=astral-sh.uv -e</code><button type="button" data-copy="cmd-win-uv" hidden>Copiar</button></p><p>Depois, abra novamente o <code>iniciar-windows.bat</code>.</p></details>
       </div>
 
       <div class="panel" role="tabpanel" id="passos-mac" aria-labelledby="tab-mac">
         <h3 class="panel-name">macOS</h3>
         <ol class="steps">
-          <li><strong>Baixe e extraia.</strong> Em Downloads, dê dois cliques em <code>vagaxcore.zip</code> (o Safari pode já ter extraído). Arraste a pasta <code>vagaxcore</code> para a sua pasta pessoal, a que tem o ícone de casa.</li>
+          <li><strong>Baixe e extraia.</strong> Em Downloads, dê dois cliques em <code>vagaxcore-macos.zip</code> (o Safari pode já ter extraído). Arraste a pasta <code>vagaxcore</code> para a sua pasta pessoal, a que tem o ícone de casa.</li>
           <li><strong>Abra.</strong> Dentro dela, dê dois cliques em <code>iniciar-mac.command</code>. O navegador abre sozinho quando estiver pronto.</li>
-          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+          <li><strong>Configure.</strong> Escolha <b>Subir currículo (CV)</b> ou <b>Escolher opções pelo sistema</b>, revise e clique em <b>Salvar e buscar vagas agora</b>.</li>
         </ol>
         <details><summary>O Mac não deixou abrir</summary>
           <p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga da Apple. Vá em <b>Ajustes do Sistema</b>, <b>Privacidade e Segurança</b>, e clique em <b>Abrir Mesmo Assim</b>. Ou abra o Terminal e cole:</p>
-          <p class="command"><code id="cmd-mac">bash ~/vagaxcore/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-mac" hidden>Copiar</button></p>
+          <p class="command"><code id="cmd-mac">bash ~/vagaxcore/app/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-mac" hidden>Copiar</button></p>
         </details>
       </div>
 
       <div class="panel" role="tabpanel" id="passos-linux" aria-labelledby="tab-linux">
         <h3 class="panel-name">Linux</h3>
         <ol class="steps">
-          <li><strong>Baixe e extraia.</strong> Extraia <code>vagaxcore.zip</code> na sua pasta pessoal. Seus dados ficarão nessa pasta.</li>
+          <li><strong>Baixe e extraia.</strong> Extraia <code>vagaxcore-linux.zip</code> na sua pasta pessoal. Seus dados ficarão nessa pasta.</li>
           <li><strong>Abra.</strong> No terminal, rode o comando abaixo. O navegador abre sozinho quando estiver pronto.
             <span class="command"><code id="cmd-linux">bash ~/vagaxcore/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-linux" hidden>Copiar</button></span></li>
-          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+          <li><strong>Configure.</strong> Escolha <b>Subir currículo (CV)</b> ou <b>Escolher opções pelo sistema</b>, revise e clique em <b>Salvar e buscar vagas agora</b>.</li>
         </ol>
       </div>
 
@@ -285,7 +287,7 @@ docker compose up -d --build</code></pre>
         <div>
           <h3>Como você fica sabendo</h3>
           <p>O VagaXcore verifica uma vez por dia. O aviso aparece na tela <b>Hoje</b> e, se você agendou buscas, também como notificação do sistema.</p>
-          <p>Para conferir na hora, abra <b>Configurar</b>, <b>Atualizações</b> e clique em <b>Verificar agora</b>.</p>
+          <p>Para conferir na hora, abra <b>Configurar</b>, <b>Sobre e atualizações</b> e clique em <b>Verificar agora</b>.</p>
         </div>
         <div>
           <h3>Como atualizar</h3>
@@ -301,9 +303,9 @@ docker compose up -d --build</code></pre>
       <h2 id="duvidas-titulo">Dúvidas comuns</h2>
       <details><summary>Meu currículo vai para algum servidor?</summary><p><strong>Não</strong>. O currículo, as vagas e as candidaturas ficam na pasta <code>data</code>, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova.</p></details>
       <details><summary>Quais currículos funcionam?</summary><p>PDF com texto selecionável, Word (<code>.docx</code>), TXT ou Markdown. PDF escaneado como imagem ou com senha não funciona. Depois de enviar, confira as competências encontradas em <b>Configurar</b>.</p></details>
-      <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p><strong>Sim</strong>. Em <b>Configurar</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
+      <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p><strong>Sim</strong>. Em <b>Configurar</b>, <b>Sistema e coleta</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
       <details><summary>Posso abrir no celular ou no tablet?</summary><p><strong>Sim</strong>, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a> explica como, em <b>Acessar pelo celular</b>.</p></details>
-      <details><summary>Ele usa IA?</summary><p>Para calcular o Fit, não. Ele é uma soma com os mesmos pesos para todas as vagas, e você vê cada parte no Raio-X. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança.</p></details>
+      <details><summary>Ele usa IA?</summary><p>Para calcular o Fit, não. Ele é uma soma com os mesmos pesos para todas as vagas, e você vê cada parte na Nota detalhada. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança.</p></details>
       <details><summary>Ele se candidata por mim?</summary><p><strong>Não</strong>. Já tem robô demais fazendo isso. Ele ajuda a escolher, e a candidatura é sua, no site da vaga.</p></details>
       <details><summary>E se eu atuo em mais de uma área?</summary><p>Em <b>Configurar</b>, você pode marcar várias. Quem é de DevSecOps, por exemplo, marca <b>Cloud / DevOps / SRE</b> e <b>Segurança da Informação</b>. Suas habilidades formam uma lista só, então Linux ou Git contam em qualquer vaga que peça. Tecnologia e Design são conjuntos separados: escolha um por vez.</p></details>
       <details><summary>Sou de programação e quero ir para UX/UI. Como faço?</summary><p>Em <b>Configurar</b>, escolha <b>Design</b> e a especialidade <b>UX/UI</b>. HTML, CSS e React que estiverem no seu currículo também contam nas vagas de design, e vagas de <i>design engineer</i>, que juntam as duas coisas, entram na busca. Disciplinas como Interação Humano-Computador valem: escreva no currículo o que você fez nelas, como protótipos, testes de usabilidade e acessibilidade.</p></details>

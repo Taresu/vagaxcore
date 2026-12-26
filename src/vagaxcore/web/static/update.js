@@ -60,7 +60,19 @@ document.addEventListener('DOMContentLoaded', () => {
     button.disabled = false;
   }
 
-  function showBanner(info, notes) {
+  function showBadge(info) {
+    if (!badge || !info || !info.latest_version) return;
+    const dot = document.createElement('span');
+    dot.className = 'update-badge-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    badge.replaceChildren(dot, `v${info.latest_version}`);
+    const label = `Nova versão disponível (v${info.latest_version}) — clique para atualizar`;
+    badge.title = label;
+    badge.setAttribute('aria-label', label);
+    badge.hidden = false;
+  }
+
+  function showBanner(info) {
     const actions = make('div', 'update-banner-actions', '');
     if (info.can_update) {
       const update = make('button', 'btn btn-sm btn-primary', 'Atualizar agora');
@@ -69,13 +81,13 @@ document.addEventListener('DOMContentLoaded', () => {
       actions.append(update);
     }
     const link = make('a', 'btn btn-sm', 'Ver novidades');
-    Object.assign(link, { href: notes, target: '_blank', rel: 'noopener noreferrer' });
+    Object.assign(link, { href: RELEASES, target: '_blank', rel: 'noopener noreferrer' });
     const hide = make('button', 'btn btn-sm', 'Ocultar');
     hide.type = 'button';
     hide.addEventListener('click', () => {
       store(DISMISSED, info.latest_version);
       banner.hidden = true;
-      if (badge) badge.hidden = false;
+      showBadge(info);
     });
     actions.append(link, hide);
     const message = make('div', '', '');
@@ -86,13 +98,15 @@ document.addEventListener('DOMContentLoaded', () => {
     banner.hidden = false;
   }
 
-  function showSettings(info, notes) {
+  function showSettings(info) {
     const button = document.querySelector('[data-update-apply]');
     const available = Boolean(info.update_available);
     button.hidden = !(available && info.can_update);
     byId('update-manual').hidden = !available || info.can_update;
     byId('update-command').textContent = info.update_command;
-    byId('update-notes').href = notes;
+    byId('update-notes').href = RELEASES;
+    const tabDot = byId('cfg-tab-sobre-dot');
+    if (tabDot) tabDot.hidden = !available;
     if (available) summary.textContent = `Nova versão disponível: v${info.latest_version} (você está na v${info.current_version}).`;
     else if (!info.enabled) summary.textContent = `Versão instalada: v${info.current_version}. A verificação automática está desativada.`;
     else if (!info.latest_version) summary.textContent = `Versão instalada: v${info.current_version}. Não foi possível consultar o GitHub agora.`;
@@ -102,11 +116,14 @@ document.addEventListener('DOMContentLoaded', () => {
   async function refresh(force) {
     const { ok, data: info } = await getJson(`/api/update-check${force ? '?force=1' : ''}`);
     if (!ok) return;
-    const notes = String(info.release_url || '').startsWith(RELEASES) ? info.release_url : RELEASES;
-    if (summary) { showSettings(info, notes); return; }
+    if (summary) {
+      showSettings(info);
+      if (info.update_available) showBadge(info);
+      return;
+    }
     if (!info.update_available) return;
-    if (banner && stored(DISMISSED) !== info.latest_version) showBanner(info, notes);
-    else if (badge) badge.hidden = false;
+    if (banner && stored(DISMISSED) !== info.latest_version) showBanner(info);
+    else showBadge(info);
   }
 
   if (summary) {

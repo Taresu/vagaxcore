@@ -4,8 +4,9 @@
 
 | Version | Supported |
 | --- | --- |
-| `0.3.x` | Yes |
-| `<= 0.2.x` | No |
+| `0.9.x` | Yes |
+| `0.8.x` | Yes |
+| `<= 0.7.x` | No |
 
 ## Reporting a Vulnerability
 
@@ -24,3 +25,13 @@ We aim to acknowledge reports within **5 business days** and coordinate a fix be
 - VagaXcore runs locally by default (`127.0.0.1:7433`) with strict default `Host`-header validation (`localhost`, `127.0.0.1`, `::1`) to defend against DNS rebinding, no central server, no telemetry, and no mandatory external logins.
 - Remote/mobile access over a private network (such as Tailscale Serve) is opt-in and protected by HMAC session cookies, rate limiting, `Origin`/`Sec-Fetch-Site` CSRF checks, and hardened response headers.
 - User data (`data/`, `.env`, `.access_key`) must never be committed to Git.
+
+## Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Official builds:** All signed Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are built strictly from this repository (`Taresu/vagaxcore`) via GitHub Actions (`.github/workflows/release.yml`).
+- **Privacy & integrity:** VagaXcore is local-first, sends zero telemetry, and contains no mass auto-apply, cookie scraping, or remote command execution features.
+- **Team roles:**
+  - Committers and reviewers: [@Taresu](https://github.com/Taresu)
+  - Approvers: [@Taresu](https://github.com/Taresu)
