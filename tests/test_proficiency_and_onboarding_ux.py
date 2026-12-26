@@ -845,3 +845,45 @@ def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> No
     for palette in ("ocean", "indigo", "emerald", "amber", "rose"):
         assert f'[data-palette="{palette}"]' in styles_css
         assert f'[data-theme="light"][data-palette="{palette}"]' in styles_css
+
+    assert "style.colorScheme = theme" in theme_js
+    assert "color-scheme: dark;" in styles_css
+    assert "color-scheme: light;" in styles_css
+    for route in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar"):
+        page_html = client.get(route).get_data(as_text=True)
+        assert '<meta name="color-scheme" content="dark light">' in page_html
+        assert '<meta name="darkreader-lock">' in page_html
+
+
+def test_nav_shows_app_version_and_minimal_update_badge(tmp_path: Path) -> None:
+    from vagaxcore import __version__
+
+    repo_root = Path(__file__).resolve().parents[1]
+    client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
+    assert (
+        client.post(
+            "/api/setup",
+            json={
+                "pack": "tech-br",
+                "area": "programming",
+                "target_levels": ["junior"],
+                "city": "São Paulo",
+                "state_code": "SP",
+                "skills": ["Python"],
+            },
+        ).status_code
+        == 200
+    )
+    for route in ("/", "/configurar"):
+        html = client.get(route).get_data(as_text=True)
+        assert f'id="nav-version" title="Versão instalada · clique para ver atualizações">v{__version__}</a>' in html
+        assert 'id="nav-generated-at"' in html
+        assert "Local-first ·" not in html
+
+    update_js = (repo_root / "src" / "vagaxcore" / "web" / "static" / "update.js").read_text(encoding="utf-8")
+    assert "update-badge-dot" in update_js
+    assert "function showBadge(" in update_js
+
+    collect_js = (repo_root / "src" / "vagaxcore" / "web" / "static" / "collect.js").read_text(encoding="utf-8")
+    assert "nav-generated-at" in collect_js
+    assert "Local-first ·" not in collect_js

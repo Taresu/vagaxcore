@@ -53,6 +53,7 @@
     var theme = resolveTheme(mode);
     var palette = getPalette();
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
     document.documentElement.dataset.palette = palette;
     updateToggleLabel(theme);
     try {

@@ -60,6 +60,18 @@ document.addEventListener('DOMContentLoaded', () => {
     button.disabled = false;
   }
 
+  function showBadge(info) {
+    if (!badge || !info || !info.latest_version) return;
+    const dot = document.createElement('span');
+    dot.className = 'update-badge-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    badge.replaceChildren(dot, `v${info.latest_version}`);
+    const label = `Nova versão disponível (v${info.latest_version}) — clique para atualizar`;
+    badge.title = label;
+    badge.setAttribute('aria-label', label);
+    badge.hidden = false;
+  }
+
   function showBanner(info) {
     const actions = make('div', 'update-banner-actions', '');
     if (info.can_update) {
@@ -75,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hide.addEventListener('click', () => {
       store(DISMISSED, info.latest_version);
       banner.hidden = true;
-      if (badge) badge.hidden = false;
+      showBadge(info);
     });
     actions.append(link, hide);
     const message = make('div', '', '');
@@ -104,10 +116,14 @@ document.addEventListener('DOMContentLoaded', () => {
   async function refresh(force) {
     const { ok, data: info } = await getJson(`/api/update-check${force ? '?force=1' : ''}`);
     if (!ok) return;
-    if (summary) { showSettings(info); return; }
+    if (summary) {
+      showSettings(info);
+      if (info.update_available) showBadge(info);
+      return;
+    }
     if (!info.update_available) return;
     if (banner && stored(DISMISSED) !== info.latest_version) showBanner(info);
-    else if (badge) badge.hidden = false;
+    else showBadge(info);
   }
 
   if (summary) {

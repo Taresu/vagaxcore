@@ -19,6 +19,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Modificado
 
+- A barra superior agora mostra a versão instalada (`vX.Y.Z`) no lugar de "Local-first", com link para **Sobre e atualizações** e aviso minimalista (`● vX.Y.Z`) quando houver nova versão.
 - **"Raio-X do Fit"** foi renomeado para **"Nota detalhada"** nas telas do app, no site e nos READMEs, e o link **Ver novidades** agora aponta diretamente para a página de [Releases no GitHub](https://github.com/Taresu/vagaxcore/releases).
 - Os atalhos diretos de busca na tela Hoje agora ficam separados por plataforma de recrutamento (ex.: Gupy, LinkedIn), sem repetir o nome da plataforma em cada botão.
 - A barra de filtros da tela Vagas foi reorganizada (busca larga, 3 filtros principais, gaveta recolhível `Mais filtros`, ordenação separada na barra de resultados, chips removíveis dos filtros ativos, contagem por opção, persistência na URL e paginação em lotes de 20).
@@ -28,6 +29,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- Declarado `color-scheme` nativo (`dark light`) e `darkreader-lock` nas telas e no CSS para impedir que o Modo Escuro Automático do Edge/Chrome ou extensões como Dark Reader invertam cores e o logotipo ao alternar entre tema claro e escuro.
 - A descrição completa das vagas do **LinkedIn público** agora é buscada e mantida em cache durante a coleta (com pausa educada e parada segura se houver limite temporário 429/999), e vagas que retornarem apenas resumo curto exibem aviso com link direto para o anúncio original.
 - Clicar em **Nota detalhada** na tela **Hoje** agora leva diretamente ao cartão destacado em **Vagas** e abre automaticamente o modal da nota detalhada (com botão **Ver descrição completa**).
 - A tabela **Calibração empírica do funil** em Candidaturas agora exibe rótulos em português (**0 a 3 dias**, **4 a 7 dias**, **8 dias ou mais** e **Data não verificada**) em vez de `unverified`.

@@ -158,8 +158,16 @@
   function applyStatus(st) {
     if (!st || typeof st !== 'object') return;
     if (st.generated_at) {
-      const headerStatus = document.querySelector('.tab-status');
-      if (headerStatus) headerStatus.textContent = `Local-first · ${st.generated_at}`;
+      const genEl = document.getElementById('nav-generated-at');
+      if (genEl) {
+        genEl.textContent = st.generated_at;
+      } else {
+        const headerStatus = document.querySelector('.tab-status');
+        if (headerStatus) {
+          const ver = headerStatus.dataset.version ? `${headerStatus.dataset.version} · ` : '';
+          headerStatus.textContent = `${ver}${st.generated_at}`;
+        }
+      }
     }
 
     if (st.running) {

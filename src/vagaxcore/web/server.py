@@ -662,6 +662,7 @@ def create_app(
         health = source_health.load_source_health(health_path)
         return {
             "active_tab": active_tab,
+            "app_version": __version__,
             "profile": cfg.get("profile", {}),
             "shortcuts": cfg.get("search_shortcuts", []),
             "shortcut_groups": group_shortcuts_by_platform(cfg.get("search_shortcuts")),
@@ -867,7 +868,6 @@ def create_app(
             schedule_info=schedule_info,
             schedule_frequencies=schedule_frequencies,
             schedule_weekdays=schedule_weekdays,
-            app_version=__version__,
             data_dir_path=str(resolved_dir),
         )
 

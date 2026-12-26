@@ -15,6 +15,7 @@ from urllib.parse import parse_qsl, quote, urlsplit
 
 from jinja2 import Environment, FileSystemLoader
 
+from vagaxcore import __version__
 from vagaxcore.core import freshness, location_tiers, plugins, posting_guard, schemas, source_health
 from vagaxcore.core.applications import ApplicationStore
 from vagaxcore.core.areas import active_area, area_evidence
@@ -1416,6 +1417,7 @@ def render_static_pages(
     output_dir.mkdir(parents=True, exist_ok=True)
     env = Environment(loader=FileSystemLoader(str(_templates_dir())), autoescape=True)
     common = {
+        "app_version": __version__,
         "profile": config.get("profile", {}),
         "shortcuts": config.get("search_shortcuts", []),
         "shortcut_groups": group_shortcuts_by_platform(config.get("search_shortcuts")),

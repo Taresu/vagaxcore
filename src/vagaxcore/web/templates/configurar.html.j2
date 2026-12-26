@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark light">
+  <meta name="darkreader-lock">
   <title>VagaXcore | Configurar</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <script src="/static/theme.js"></script>
@@ -915,8 +917,16 @@
 
     function startLocalRun(triggerBtn, statusEl) {
       window.startVagaXcoreCollection(triggerBtn, statusEl, (st) => {
-        const headerStatus = document.querySelector('.tab-status');
-        if (headerStatus && st.generated_at) headerStatus.textContent = `Local-first · ${st.generated_at}`;
+        const genEl = document.getElementById('nav-generated-at');
+        if (genEl && st.generated_at) {
+          genEl.textContent = st.generated_at;
+        } else {
+          const headerStatus = document.querySelector('.tab-status');
+          if (headerStatus && st.generated_at) {
+            const ver = headerStatus.dataset.version ? `${headerStatus.dataset.version} · ` : '';
+            headerStatus.textContent = `${ver}${st.generated_at}`;
+          }
+        }
         if (!st.kept) return;
         const link = document.createElement('a');
         link.className = 'btn btn-primary';
