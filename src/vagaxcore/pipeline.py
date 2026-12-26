@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import html as html_lib
 import json
+import random
 import re
+import time
 import unicodedata
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -35,6 +37,7 @@ from vagaxcore.sources import (
     get_sources,
     gupy,
     jobspy_boards,
+    linkedin_public,
     modality,
     solides,
 )
@@ -996,11 +999,13 @@ DETAIL_FETCHERS = {
     "Gupy": gupy.fetch_detail,
     "Sólides": solides.fetch_detail,
     "Catho": catho.fetch_detail,
+    "LinkedIn": linkedin_public.fetch_detail_by_url,
 }
 _DETAIL_ALLOWED_DOMAINS = {
     "Gupy": ("gupy.io",),
     "Sólides": ("solides.com.br",),
     "Catho": ("catho.com.br",),
+    "LinkedIn": ("linkedin.com",),
 }
 
 
@@ -1031,9 +1036,21 @@ def _merge_detail(job: dict[str, Any], detail: dict[str, Any]) -> dict[str, Any]
     detail_desc = str(detail.get("description") or "").strip()
     if detail_desc and len(detail_desc) > len(str(merged.get("description") or "").strip()):
         merged["description"] = detail_desc[:12000]
-    for field in ("company", "deadline", "updated_at", "requisition_id", "requisition_source", "about"):
+    for field in (
+        "company",
+        "deadline",
+        "updated_at",
+        "requisition_id",
+        "requisition_source",
+        "about",
+        "employment_type",
+        "apply_url",
+        "applicants",
+    ):
         if detail.get(field) and not merged.get(field):
             merged[field] = detail[field]
+    if detail.get("closed") is True:
+        merged["closed_at_source"] = True
     if detail.get("last_checked_at"):
         merged["last_checked_at"] = detail["last_checked_at"]
     if detail.get("check_source"):
@@ -1124,12 +1141,13 @@ def enrich_details(
     max_fetch: int = 40,
     ttl_days: int = 7,
     fetchers: dict[str, Any] | None = None,
+    sleep=time.sleep,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Enrich Gupy, Sólides, and Catho jobs with cached ``fetch_detail()`` results.
+    """Enrich Gupy, Sólides, Catho, and LinkedIn jobs with cached ``fetch_detail()`` results.
 
     A posting without details is tried again after a few hours, because the reason is often a
-    timeout or a rate limit. The file is locked only to read and to save, never while waiting
-    for the network, and an interrupted run keeps what it had already fetched.
+    timeout or a rate limit. A temporary LinkedIn block (429/999) pauses only LinkedIn for the
+    rest of the run without erasing or poisoning the cache.
     """
     active_fetchers = DETAIL_FETCHERS if fetchers is None else fetchers
     now = datetime.now(UTC)
@@ -1142,6 +1160,8 @@ def enrich_details(
     with locked(cache_path):
         cached = _read()
     fresh: dict[str, Any] = {}
+    blocked_sources: set[str] = set()
+    linkedin_fetched = 0
 
     try:
         enriched: list[dict[str, Any]] = []
@@ -1169,14 +1189,23 @@ def enrich_details(
                 except (ValueError, TypeError):
                     cache_valid = False
 
-            if not cache_valid and allow_network and fetched_count < max_fetch:
+            if not cache_valid and allow_network and fetched_count < max_fetch and source not in blocked_sources:
+                if source == "LinkedIn" and linkedin_fetched > 0:
+                    sleep(random.uniform(0.8, 1.5))  # noqa: S311
                 fetcher = active_fetchers[source]
                 fetched_count += 1
                 try:
                     fetched = fetcher(url)
+                except linkedin_public.Blocked:
+                    print(f"  [{source}] limite temporário ao detalhar vagas; mantendo as já lidas.")
+                    blocked_sources.add(source)
+                    enriched.append(_merge_detail(job, detail) if detail else job)
+                    continue
                 except Exception as exc:
                     print(f"  [{source}] erro ao detalhar vaga: {type(exc).__name__}")
                     fetched = None
+                if source == "LinkedIn":
+                    linkedin_fetched += 1
                 if isinstance(fetched, dict):
                     detail = fetched
                 if isinstance(fetched, dict) or detail is None:  # A failure never erases older details.

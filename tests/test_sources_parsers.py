@@ -158,3 +158,19 @@ def test_linkedin_public_extract_apply_url_parses_comments_without_regex() -> No
         "html.parser",
     )
     assert linkedin_public.extract_apply_url(plain) == "https://empresa.gupy.io/job/789"
+
+
+def test_linkedin_public_extract_job_id_from_url() -> None:
+    assert (
+        linkedin_public.extract_job_id_from_url(
+            "https://br.linkedin.com/jobs/view/analista-devsecops-pleno-1234567890"
+        )
+        == "1234567890"
+    )
+    assert (
+        linkedin_public.extract_job_id_from_url("https://www.linkedin.com/jobs/view/987654321/?trk=foo")
+        == "987654321"
+    )
+    assert linkedin_public.extract_job_id_from_url("linkedin_777") == "777"
+    assert linkedin_public.extract_job_id_from_url("777") == "777"
+    assert linkedin_public.extract_job_id_from_url("https://example.com/no-id") == ""

@@ -248,6 +248,20 @@ def parse_detail(html: str) -> dict[str, Any]:
     }
 
 
+def extract_job_id_from_url(url_or_id: str) -> str:
+    """Extract the numeric LinkedIn job posting ID from a URL, ``linkedin_<id>``, or raw digits."""
+    val = str(url_or_id or "").strip()
+    if not val:
+        return ""
+    if re.fullmatch(r"\d+", val):
+        return val
+    if val.startswith("linkedin_") and val[9:].isdigit():
+        return val[9:]
+    path = urlsplit(val).path
+    match = re.search(r"(?:-|/)(\d{6,})(?:/|$)", path)
+    return match.group(1) if match else ""
+
+
 def fetch_detail(job_id: str) -> dict[str, Any] | None:
     resp = requests.get(DETAIL_URL.format(job_id=job_id), headers=HEADERS, timeout=20)
     if resp.status_code in BLOCKED_STATUSES:
@@ -256,6 +270,21 @@ def fetch_detail(job_id: str) -> dict[str, Any] | None:
         return None
     detail = parse_detail(resp.text)
     return detail if detail["description"] else None
+
+
+def fetch_detail_by_url(url: str) -> dict[str, Any] | None:
+    """Fetch public guest posting details for a LinkedIn job URL (propagates ``Blocked``)."""
+    job_id = extract_job_id_from_url(url)
+    if not job_id:
+        return None
+    detail = fetch_detail(job_id)
+    if not detail:
+        return None
+    return {
+        **detail,
+        "last_checked_at": datetime.now(tz=UTC).isoformat(),
+        "check_source": "LinkedIn público (guest detail)",
+    }
 
 
 def _default_state_path(config: dict[str, Any]) -> Path:
