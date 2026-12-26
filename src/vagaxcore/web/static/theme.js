@@ -3,6 +3,28 @@
   var STORAGE_KEY = 'vagaxcore-theme';
   var PALETTE_KEY = 'vagaxcore-palette';
   var VALID_PALETTES = ['teal', 'ocean', 'indigo', 'emerald', 'amber', 'rose'];
+  var PALETTE_BRAND = {
+    teal: ['#14b8a6', '#2dd4bf'],
+    ocean: ['#60a5fa', '#93c5fd'],
+    indigo: ['#818cf8', '#a5b4fc'],
+    emerald: ['#10b981', '#34d399'],
+    amber: ['#f59e0b', '#fbbf24'],
+    rose: ['#fb7185', '#fda4af'],
+  };
+
+  function updateFavicon(palette) {
+    var link = document.querySelector('link[rel="icon"]');
+    if (!link) return;
+    var pair = PALETTE_BRAND[palette] || PALETTE_BRAND.teal;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+      + '<rect x="1" y="1" width="62" height="62" rx="14" fill="#0e151b" stroke="#22323f" stroke-width="2"/>'
+      + '<path d="M19 13 C24.8 22.8 27.6 27.4 27.6 32 C27.6 36.6 24.8 41.2 19 51" fill="none" stroke="#e2e8f0" stroke-width="6.4" stroke-linecap="round"/>'
+      + '<path d="M45 13 C39.2 22.8 36.4 27.4 36.4 32 C36.4 36.6 39.2 41.2 45 51" fill="none" stroke="' + pair[0] + '" stroke-width="6.4" stroke-linecap="round"/>'
+      + '<circle cx="32" cy="32" r="6.8" fill="#0e151b"/>'
+      + '<circle cx="32" cy="32" r="4.3" fill="' + pair[1] + '"/>'
+      + '</svg>';
+    link.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(svg));
+  }
 
   function readStorage(key) {
     try {
@@ -55,6 +77,7 @@
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     document.documentElement.dataset.palette = palette;
+    updateFavicon(palette);
     updateToggleLabel(theme);
     try {
       window.dispatchEvent(new CustomEvent('vagaxcore:appearance-change', {
@@ -104,6 +127,7 @@
     }
   }
   document.addEventListener('DOMContentLoaded', function () {
+    updateFavicon(getPalette());
     updateToggleLabel(document.documentElement.dataset.theme || 'dark');
   });
 })();

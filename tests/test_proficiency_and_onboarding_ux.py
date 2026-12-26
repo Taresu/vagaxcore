@@ -847,12 +847,20 @@ def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> No
         assert f'[data-theme="light"][data-palette="{palette}"]' in styles_css
 
     assert "style.colorScheme = theme" in theme_js
+    assert "PALETTE_BRAND" in theme_js
+    assert "updateFavicon" in theme_js
     assert "color-scheme: dark;" in styles_css
     assert "color-scheme: light;" in styles_css
+    assert "brand-mark-strand" in styles_css
+    assert "brand-mark-core" in styles_css
+    assert "--brand-accent" in styles_css
+    assert "--brand-core" in styles_css
     for route in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar"):
         page_html = client.get(route).get_data(as_text=True)
         assert '<meta name="color-scheme" content="dark light">' in page_html
         assert '<meta name="darkreader-lock">' in page_html
+        assert "brand-mark-strand" in page_html
+        assert "brand-mark-core" in page_html
 
 
 def test_nav_shows_app_version_and_minimal_update_badge(tmp_path: Path) -> None:
