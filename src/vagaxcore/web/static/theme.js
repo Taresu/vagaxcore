@@ -2,14 +2,20 @@
 (function () {
   var STORAGE_KEY = 'vagaxcore-theme';
   var PALETTE_KEY = 'vagaxcore-palette';
-  var VALID_PALETTES = ['teal', 'ocean', 'indigo', 'emerald', 'amber', 'rose'];
+  var VALID_PALETTES = ['teal', 'ocean', 'indigo', 'purple', 'fuchsia', 'emerald', 'lime', 'amber', 'orange', 'red', 'rose', 'mono'];
   var PALETTE_BRAND = {
     teal: ['#14b8a6', '#2dd4bf'],
     ocean: ['#60a5fa', '#93c5fd'],
     indigo: ['#818cf8', '#a5b4fc'],
+    purple: ['#c084fc', '#d8b4fe'],
+    fuchsia: ['#e879f9', '#f0abfc'],
     emerald: ['#10b981', '#34d399'],
+    lime: ['#a3e635', '#bef264'],
     amber: ['#f59e0b', '#fbbf24'],
+    orange: ['#fb923c', '#fdba74'],
+    red: ['#f87171', '#fca5a5'],
     rose: ['#fb7185', '#fda4af'],
+    mono: ['#cbd5e1', '#ffffff'],
   };
 
   function updateFavicon(palette) {

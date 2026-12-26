@@ -768,13 +768,17 @@ def test_vagas_deep_link_focus_and_short_description_notice(tmp_path: Path) -> N
     for token in (
         "focusDeepLinkedJob",
         'id="btn-diag-open-desc"',
+        'id="btn-diag-open-url"',
         "job-item-focused",
-        'data-desc-id="desc-1"',
         "Ver descrição completa",
+        "Ler no site (LinkedIn) ↗",
+        'onclick="toggleDesc(2)"',
+        'id="desc-2"',
+        "Descrição completa disponível apenas no site",
     ):
         assert token in html, token
-    assert html.count('class="desc-incomplete-note"') == 1
-    assert html.count("Abrir anúncio original") == 1
+    assert 'onclick="toggleDesc(1)"' not in html
+    assert 'id="desc-1"' not in html
 
 
 def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> None:
@@ -826,9 +830,15 @@ def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> No
         'data-palette-pick="teal"',
         'data-palette-pick="ocean"',
         'data-palette-pick="indigo"',
+        'data-palette-pick="purple"',
+        'data-palette-pick="fuchsia"',
         'data-palette-pick="emerald"',
+        'data-palette-pick="lime"',
         'data-palette-pick="amber"',
+        'data-palette-pick="orange"',
+        'data-palette-pick="red"',
         'data-palette-pick="rose"',
+        'data-palette-pick="mono"',
     ):
         assert token in cfg_html, token
 
@@ -838,11 +848,17 @@ def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> No
         "setVagaXcoreThemeMode",
         "setVagaXcorePalette",
         "vagaxcore-palette",
+        "'purple'",
+        "'fuchsia'",
+        "'lime'",
+        "'orange'",
+        "'red'",
+        "'mono'",
     ):
         assert token in theme_js, token
 
     styles_css = (repo_root / "src" / "vagaxcore" / "web" / "static" / "styles.css").read_text(encoding="utf-8")
-    for palette in ("ocean", "indigo", "emerald", "amber", "rose"):
+    for palette in ("ocean", "indigo", "purple", "fuchsia", "emerald", "lime", "amber", "orange", "red", "rose", "mono"):
         assert f'[data-palette="{palette}"]' in styles_css
         assert f'[data-theme="light"][data-palette="{palette}"]' in styles_css
 
