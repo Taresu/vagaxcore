@@ -895,3 +895,7 @@ def test_nav_shows_app_version_and_minimal_update_badge(tmp_path: Path) -> None:
     collect_js = (repo_root / "src" / "vagaxcore" / "web" / "static" / "collect.js").read_text(encoding="utf-8")
     assert "nav-generated-at" in collect_js
     assert "Local-first ·" not in collect_js
+
+    cfg_html = client.get("/configurar").get_data(as_text=True)
+    assert 'aria-controls="schedule-preview"' in cfg_html
+    assert "Ocultar pré-visualização" in cfg_html

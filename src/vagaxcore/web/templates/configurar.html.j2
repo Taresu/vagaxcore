@@ -467,7 +467,7 @@
       {% if is_local_desktop and schedule_info.available %}
       <div class="setup-actions" style="margin-bottom:0">
         <button type="button" class="btn btn-primary" id="btn-sched-install">Ativar agendamento</button>
-        <button type="button" class="btn" id="btn-sched-preview">Pré-visualizar comando</button>
+        <button type="button" class="btn" id="btn-sched-preview" aria-expanded="false" aria-controls="schedule-preview">Pré-visualizar comando</button>
         <button type="button" class="btn" id="btn-sched-remove"{% if not schedule_info.installed %} hidden{% endif %}>Desativar</button>
       </div>
       {% else %}
@@ -1308,6 +1308,14 @@
       dayEl.addEventListener('change', syncCommand);
       syncCommand();
 
+      function setPreviewOpen(open) {
+        if (previewEl) previewEl.hidden = !open;
+        if (previewBtn) {
+          previewBtn.textContent = open ? 'Ocultar pré-visualização' : 'Pré-visualizar comando';
+          previewBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+      }
+
       async function postSchedule(dryRun) {
         const payload = { ...syncCommand(), dry_run: dryRun };
         if (msgEl) msgEl.textContent = dryRun ? 'Gerando pré-visualização...' : 'Aplicando agendamento...';
@@ -1324,7 +1332,7 @@
           }
           if (previewEl && data.preview) {
             previewEl.textContent = data.preview;
-            previewEl.hidden = false;
+            setPreviewOpen(true);
           }
           if (dryRun) {
             if (msgEl) msgEl.textContent = 'Pré-visualização gerada (nenhuma alteração feita no sistema).';
@@ -1342,7 +1350,16 @@
         }
       }
 
-      if (previewBtn) previewBtn.addEventListener('click', () => postSchedule(true));
+      if (previewBtn) {
+        previewBtn.addEventListener('click', () => {
+          if (previewEl && !previewEl.hidden) {
+            setPreviewOpen(false);
+            if (msgEl) msgEl.textContent = '';
+            return;
+          }
+          postSchedule(true);
+        });
+      }
       if (installBtn) installBtn.addEventListener('click', () => postSchedule(false));
       if (removeBtn) {
         removeBtn.addEventListener('click', async () => {
@@ -1360,7 +1377,7 @@
               badgeEl.classList.remove('badge-good');
             }
             removeBtn.hidden = true;
-            if (previewEl) previewEl.hidden = true;
+            setPreviewOpen(false);
             showToast('Agendamento desativado.');
           } catch (_err) {
             if (msgEl) msgEl.textContent = 'Erro ao comunicar com o servidor local.';
