@@ -57,7 +57,7 @@ if not defined UV_CMD if not defined SYS_PY (
 
 echo [1/2] Preparando o ambiente local...
 if defined UV_CMD (
-    "%UV_CMD%" sync --inexact --project "%PROJECT_DIR%"
+    "%UV_CMD%" sync --inexact --frozen --project "%PROJECT_DIR%"
 ) else (
     if not exist "%PROJECT_DIR%\.venv\Scripts\python.exe" (
         "%SYS_PY%" %SYS_PY_ARGS% -m venv "%PROJECT_DIR%\.venv"

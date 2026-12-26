@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from vagaxcore import pipeline
@@ -70,7 +71,15 @@ def test_pages_apis_and_security_headers(tmp_path: Path) -> None:
         assert resp.status_code == 200
         assert resp.headers["X-Robots-Tag"] == "noindex, nofollow, noarchive"
         assert resp.headers["X-Frame-Options"] == "SAMEORIGIN"
-        assert resp.headers["Content-Security-Policy"] == "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+        policy = resp.headers["Content-Security-Policy"]
+        assert "frame-ancestors 'self'" in policy and "object-src 'none'" in policy and "base-uri 'self'" in policy
+        nonce = re.search(r"script-src 'self' 'nonce-([\w-]+)'", policy)
+        assert nonce, policy
+        page = resp.get_data(as_text=True)
+        # Every inline script carries this response's nonce, and no element has an inline handler.
+        for tag in re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>", page):
+            assert f'nonce="{nonce.group(1)}"' in tag, (route, tag)
+        assert not re.search(r"<[^>]+\son[a-z]+=", page), route
 
     hoje_html = client.get("/").get_data(as_text=True)
     assert "favicon.svg" in hoje_html

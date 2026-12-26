@@ -137,6 +137,12 @@ def _extract_docx_data(path: Path) -> tuple[str, bool, bool]:
     return "\n".join(paragraphs).strip(), has_tables, has_textboxes
 
 
+# A crafted PDF can make text extraction take very long. A CV (even a long Lattes export) or a job
+# ad fits well within these limits; anything past them is not read.
+MAX_PDF_PAGES = 40
+MAX_PDF_TEXT_CHARS = 200_000
+
+
 def _extract_pdf_text(target: Path) -> str:
     """Extract text from a PDF, unlocking empty user-password files and falling back to layout mode."""
     try:
@@ -149,7 +155,10 @@ def _extract_pdf_text(target: Path) -> str:
             if not unlocked:
                 raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.")
         pages: list[str] = []
-        for page in reader.pages:
+        total = 0
+        for index, page in enumerate(reader.pages):
+            if index >= MAX_PDF_PAGES or total >= MAX_PDF_TEXT_CHARS:
+                break
             try:
                 page_text = page.extract_text() or ""
                 if not page_text.strip():
@@ -159,7 +168,8 @@ def _extract_pdf_text(target: Path) -> str:
             except Exception:
                 page_text = ""
             if page_text.strip():
-                pages.append(page_text)
+                pages.append(page_text[: MAX_PDF_TEXT_CHARS - total])
+                total += len(pages[-1])
     except ValueError:
         raise
     except FileNotDecryptedError as exc:

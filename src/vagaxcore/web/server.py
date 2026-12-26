@@ -24,7 +24,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import yaml
-from flask import Flask, Response, jsonify, redirect, render_template, request
+from flask import Flask, Response, g, jsonify, redirect, render_template, request
 
 from vagaxcore import __version__
 from vagaxcore.core import (
@@ -70,6 +70,11 @@ _INTERNAL_NETS = (
     ipaddress.ip_network("192.168.0.0/16"),
     ipaddress.ip_network("100.64.0.0/10"),  # Tailscale CGNAT
     ipaddress.ip_network("fc00::/7"),
+)
+_CSP = (
+    "default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; "
+    "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
 )
 _PROXY_HEADERS = ("Cf-Connecting-Ip", "X-Forwarded-For", "X-Real-IP")
 _DESKTOP_ONLY_PATHS = frozenset({"/api/open-config", "/api/schedule", "/api/run", "/api/run/status", "/api/update", "/api/update/status"})
@@ -402,6 +407,15 @@ def create_app(
     app.jinja_env.auto_reload = bool(auto_reload_templates)
     app.config["MAX_CONTENT_LENGTH"] = _MAX_CV_UPLOAD_BYTES
 
+    def _csp_nonce() -> str:
+        if "csp_nonce" not in g:
+            g.csp_nonce = secrets.token_urlsafe(18)
+        return str(g.csp_nonce)
+
+    @app.context_processor
+    def _inject_csp_nonce() -> dict[str, str]:
+        return {"csp_nonce": _csp_nonce()}
+
     nav_extra_tabs: list[dict[str, str]] = []
     for tab in extra_tabs or []:
         if isinstance(tab, dict):
@@ -579,14 +593,16 @@ def create_app(
                 if origin_netloc != (request.host or "").lower():
                     return jsonify({"error": "Origem não permitida."}), 403
 
-        require_key = bool(scfg.get("require_key_on_lan", False))
+        # Another device on the same Wi-Fi could read the profile and the applications, so the key is
+        # needed for anything but this computer unless the user turns it off (require_key_on_lan: false).
+        require_key = bool(scfg.get("require_key_on_lan", True))
         needs_key = not _is_local_desktop() and (_is_public_request() or require_key)
         if not needs_key:
             return None
 
         key = _access_key()
         if not key:
-            return "Acesso externo desativado: chave não configurada.", 503
+            return "Acesso de outros aparelhos desativado: gere a chave no computador com `vxcore serve --new-key`.", 503
         if _has_valid_access(key):
             return None
 
@@ -626,7 +642,10 @@ def create_app(
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-        response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'self'; object-src 'none'; base-uri 'self'")
+        # Job descriptions come from third parties. If an escaping bug ever let markup through, the
+        # browser would still refuse to run it: only our files and scripts carrying this response's
+        # nonce may run. Inline style attributes stay allowed; they cannot run code.
+        response.headers.setdefault("Content-Security-Policy", _CSP.format(nonce=_csp_nonce()))
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         if request.path.startswith("/api/"):
             response.headers.setdefault("Cache-Control", "no-store")
@@ -1677,4 +1696,46 @@ def run_server(
     if os.environ.pop("VAGAXCORE_OPEN_BROWSER", ""):
         threading.Thread(target=_open_browser_when_ready, args=(bind_host, bind_port), daemon=True).start()
     print(f"VagaXcore server -> http://{bind_host}:{bind_port}")
-    app.run(host=bind_host, port=bind_port, debug=False)
+    remote = _serves_other_devices(bind_host, scfg)
+    if remote:
+        _announce_remote_access(resolved, bind_host, bind_port, scfg)
+    _serve(app, bind_host, bind_port, remote=remote)
+
+
+def _serves_other_devices(bind_host: str, scfg: dict[str, Any]) -> bool:
+    """True when other devices can reach the server: a LAN bind, or a tunnel named in allowed_hosts."""
+    loopback = bind_host in _LOOPBACK_HOSTS or bind_host.startswith("127.")
+    return not loopback or bool(scfg.get("allow_lan")) or bool(scfg.get("allowed_hosts"))
+
+
+def _announce_remote_access(data_dir: Path, host: str, port: int, scfg: dict[str, Any]) -> None:
+    """Tell the person at the computer that other devices can connect, and with which link."""
+    if not scfg.get("require_key_on_lan", True):
+        print("[VagaXcore] Atenção: modo rede local sem chave. Qualquer aparelho nesta rede abre suas vagas e candidaturas.")
+        return
+    key_path = data_dir / ".access_key"
+    try:
+        key = key_path.read_text(encoding="utf-8").strip()
+    except OSError:
+        key = ""
+    if not key:
+        key = _new_access_key(key_path)
+    tunnel = [str(name) for name in scfg.get("allowed_hosts") or [] if str(name).strip()]
+    if tunnel:
+        link = f"https://{tunnel[0]}/?k={key}"
+    else:
+        shown = "<IP-DESTE-COMPUTADOR>" if host in ("0.0.0.0", "::") else host  # noqa: S104
+        link = f"http://{f'[{shown}]' if ':' in shown else shown}:{port}/?k={key}"
+    print("[VagaXcore] Outros aparelhos podem se conectar. Eles precisam abrir uma vez o link com a chave:")
+    print(f"[VagaXcore]   {link}")
+
+
+def _serve(app: Flask, host: str, port: int, *, remote: bool) -> None:
+    """Flask's own server is for development only, so other devices are served by Waitress."""
+    if not remote:
+        app.run(host=host, port=port, debug=False)
+        return
+    from waitress import serve
+
+    # Enough threads for the page, the collection status polling and a few phones at once.
+    serve(app, host=host, port=port, threads=16, ident="VagaXcore")

@@ -1,0 +1,194 @@
+"""Hardening from the v0.9.0 audit: LAN key, production server, CSP, PDF limits and pinned connections."""
+from __future__ import annotations
+
+import http.server
+import re
+import socket
+import threading
+from pathlib import Path
+
+import pytest
+import requests
+
+from vagaxcore.onboarding import cv_parser
+from vagaxcore.sources import employer_page
+from vagaxcore.web import server as server_mod
+from vagaxcore.web.server import _new_access_key, create_app
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+LAN_PHONE = {"REMOTE_ADDR": "192.168.1.20"}
+LAN_HOST = {"Host": "192.168.1.50:7433"}
+
+
+def _data_dir(tmp_path: Path, server_lines: str = "") -> Path:
+    data_dir = tmp_path / "data"
+    (data_dir / "output").mkdir(parents=True)
+    config = (REPO_ROOT / "examples" / "tech-junior" / "config.yml").read_text(encoding="utf-8")
+    if server_lines:
+        config = config.replace("  allow_lan: false", "  allow_lan: false\n" + server_lines)
+    (data_dir / "config.yml").write_text(config, encoding="utf-8")
+    profile = (REPO_ROOT / "examples" / "tech-junior" / "candidate_profile.yml").read_text(encoding="utf-8")
+    (data_dir / "candidate_profile.yml").write_text(profile, encoding="utf-8")
+    return data_dir
+
+
+def test_another_device_on_the_wifi_needs_the_key_by_default(tmp_path: Path) -> None:
+    data_dir = _data_dir(tmp_path)
+    client = create_app(data_dir, allow_lan_ips=True).test_client()
+    assert client.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 503
+
+    key = _new_access_key(data_dir / ".access_key")
+    assert client.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 401
+    assert client.get("/", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 403
+    exchange = client.get(f"/?k={key}", headers=LAN_HOST, environ_base=LAN_PHONE)
+    assert exchange.status_code == 302
+    assert client.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 200
+
+    # The computer itself never needs the key.
+    assert create_app(data_dir).test_client().get("/api/jobs").status_code == 200
+
+
+def test_the_key_on_the_wifi_can_still_be_turned_off(tmp_path: Path) -> None:
+    data_dir = _data_dir(tmp_path, "  require_key_on_lan: false")
+    client = create_app(data_dir, allow_lan_ips=True).test_client()
+    assert client.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 200
+
+
+def test_lan_mode_creates_the_key_and_prints_the_link(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    data_dir = _data_dir(tmp_path)
+    server_mod._announce_remote_access(data_dir, "0.0.0.0", 7433, {"allow_lan": True})  # noqa: S104
+    key = (data_dir / ".access_key").read_text(encoding="utf-8").strip()
+    assert key
+    assert f"http://<IP-DESTE-COMPUTADOR>:7433/?k={key}" in capsys.readouterr().out
+
+    server_mod._announce_remote_access(data_dir, "127.0.0.1", 7433, {"allowed_hosts": ["pc.tailnet.ts.net"]})
+    assert f"https://pc.tailnet.ts.net/?k={key}" in capsys.readouterr().out
+    assert (data_dir / ".access_key").read_text(encoding="utf-8").strip() == key
+
+    server_mod._announce_remote_access(data_dir, "0.0.0.0", 7433, {"require_key_on_lan": False})  # noqa: S104
+    assert "sem chave" in capsys.readouterr().out
+
+
+def test_other_devices_are_served_by_waitress(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert not server_mod._serves_other_devices("127.0.0.1", {})
+    assert not server_mod._serves_other_devices("localhost", {})
+    assert server_mod._serves_other_devices("0.0.0.0", {})  # noqa: S104
+    assert server_mod._serves_other_devices("127.0.0.1", {"allowed_hosts": ["pc.tailnet.ts.net"]})
+    assert server_mod._serves_other_devices("127.0.0.1", {"allow_lan": True})
+
+    calls: list[tuple[str, dict]] = []
+    import waitress
+
+    monkeypatch.setattr(waitress, "serve", lambda app, **kwargs: calls.append(("waitress", kwargs)))
+
+    class FakeApp:
+        def run(self, **kwargs: object) -> None:
+            calls.append(("flask", dict(kwargs)))
+
+    server_mod._serve(FakeApp(), "127.0.0.1", 7433, remote=False)  # type: ignore[arg-type]
+    server_mod._serve(FakeApp(), "0.0.0.0", 7433, remote=True)  # type: ignore[arg-type]  # noqa: S104
+    assert [name for name, _ in calls] == ["flask", "waitress"]
+    assert calls[1][1]["host"] == "0.0.0.0"  # noqa: S104
+
+
+def test_every_page_runs_scripts_only_with_its_nonce(tmp_path: Path) -> None:
+    client = create_app(_data_dir(tmp_path)).test_client()
+    nonces = set()
+    for route in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar"):
+        response = client.get(route)
+        assert response.status_code == 200, route
+        policy = response.headers["Content-Security-Policy"]
+        assert "default-src 'self'" in policy
+        assert "'unsafe-inline'" not in policy.split("script-src", 1)[1].split(";", 1)[0]
+        nonce = re.search(r"'nonce-([\w-]+)'", policy).group(1)  # type: ignore[union-attr]
+        nonces.add(nonce)
+        page = response.get_data(as_text=True)
+        for tag in re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>", page):
+            assert f'nonce="{nonce}"' in tag, (route, tag)
+        assert not re.search(r"<[^>]+\son[a-z]+=", page), route
+        assert '<a class="skip-link" href="#conteudo">' in page and 'id="conteudo"' in page, route
+    assert len(nonces) == 5
+
+
+def test_actions_script_only_calls_known_handlers() -> None:
+    script = (REPO_ROOT / "src" / "vagaxcore" / "web" / "static" / "actions.js").read_text(encoding="utf-8")
+    allowed = set(re.findall(r"'(\w+)'", script.split("new Set([", 1)[1].split("])", 1)[0]))
+    templates = (REPO_ROOT / "src" / "vagaxcore" / "web" / "templates").glob("*.j2")
+    used = {name for path in templates for name in re.findall(r'data-(?:click|change)="(\w+)"', path.read_text(encoding="utf-8"))}
+    assert used and used <= allowed
+
+
+def test_reduced_motion_turns_off_app_animations() -> None:
+    css = (REPO_ROOT / "src" / "vagaxcore" / "web" / "static" / "styles.css").read_text(encoding="utf-8")
+    assert "@media (prefers-reduced-motion: reduce)" in css
+
+
+class _Page:
+    def __init__(self, calls: list[int], index: int) -> None:
+        self.calls, self.index = calls, index
+
+    def extract_text(self, **_kwargs: object) -> str:
+        self.calls.append(self.index)
+        return f"página {self.index} " + "x" * 100
+
+
+class _Reader:
+    is_encrypted = False
+
+    def __init__(self, *_args: object) -> None:
+        self.calls: list[int] = []
+        self.pages = [_Page(self.calls, i) for i in range(500)]
+
+
+def test_pdf_reading_stops_at_the_page_and_size_limits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    readers: list[_Reader] = []
+    monkeypatch.setattr(cv_parser, "PdfReader", lambda *a: readers.append(_Reader()) or readers[-1])
+    pdf = tmp_path / "cv.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    text = cv_parser.extract_cv_text(pdf)
+    assert readers[-1].calls == list(range(cv_parser.MAX_PDF_PAGES))
+    assert "página 39" in text and "página 40" not in text
+
+    monkeypatch.setattr(cv_parser, "MAX_PDF_TEXT_CHARS", 250)
+    text = cv_parser.extract_cv_text(pdf)
+    assert len(text) <= 250 + 2
+    assert len(readers[-1].calls) == 3
+
+
+@pytest.fixture
+def local_page() -> int:
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"<html>ok</html>")
+
+        def log_message(self, *_args: object) -> None:
+            return None
+
+    httpd = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield int(httpd.server_address[1])
+    httpd.shutdown()
+
+
+def test_employer_pages_connect_only_to_the_address_that_was_checked(
+    monkeypatch: pytest.MonkeyPatch, local_page: int
+) -> None:
+    monkeypatch.delenv("HTTP_PROXY", raising=False)
+    monkeypatch.delenv("http_proxy", raising=False)
+    monkeypatch.setenv("NO_PROXY", "*")
+
+    def rebinding(host: str, port: int, **_kwargs: object) -> list:
+        # The first DNS check said public; the connection's own lookup now says loopback.
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", port))]
+
+    monkeypatch.setattr(employer_page, "_PIN_RESOLVER", rebinding)
+    with pytest.raises(requests.ConnectionError):
+        employer_page._public_get(f"http://jobs.example:{local_page}/", timeout=3, stream=True)
+
+    # The same connection path works for an address that passes the check.
+    monkeypatch.setattr(employer_page, "_is_disallowed_ip", lambda _ip: False)
+    with employer_page._public_get(f"http://jobs.example:{local_page}/", timeout=3, stream=True) as response:
+        assert response.status_code == 200
+        assert response.content == b"<html>ok</html>"
