@@ -31,7 +31,7 @@ We aim to acknowledge reports within **5 business days** and coordinate a fix be
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
 - **Official builds:** All signed Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are built strictly from this repository (`Taresu/vagaxcore`) via GitHub Actions (`.github/workflows/release.yml`).
-- **Privacy & integrity:** VagaXcore is local-first, sends zero telemetry, and contains no mass auto-apply, cookie scraping, or remote command execution features.
+- **Privacy & integrity:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. VagaXcore runs locally by default with zero telemetry, no mass auto-apply, no cookie scraping, and no remote command execution. When triggered by the user (or an opt-in local schedule), it only sends read requests to configured public job boards (such as Gupy, Sólides, Quickin, Catho, Indeed, Glassdoor, LinkedIn public guest pages, ProgramaThor, Trampos.co, and MeuHome), checks GitHub Releases for app updates, or queries an optional user-configured BYOK search API.
 - **Team roles:**
   - Committers and reviewers: [@Taresu](https://github.com/Taresu)
   - Approvers: [@Taresu](https://github.com/Taresu)

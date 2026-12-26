@@ -172,6 +172,9 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
     assert "PrivilegesRequired=lowest" in iss
     assert "OutputBaseFilename=VagaXcore-Setup" in iss
     assert "{localappdata}\\VagaXcore" in iss
+    assert "VersionInfoVersion={#AppVersion}.0" in iss
+    assert "VersionInfoProductName=VagaXcore" in iss
+    assert "VersionInfoProductVersion={#AppVersion}" in iss
 
     manifest = (REPO_ROOT / "windows" / "launcher" / "vagaxcore.manifest").read_text(encoding="utf-8")
     assert "activeCodePage" in manifest
@@ -185,6 +188,15 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
     assert "## Code Signing Policy" in security
     assert "SignPath Foundation" in security
     assert "Free code signing provided by" in security
+    assert (
+        "This program will not transfer any information to other networked systems "
+        "unless specifically requested by the user or the person installing or operating it."
+    ) in security
+
+    for rel in ("site/index.html", "README.md", "README.en.md"):
+        doc = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        assert "Code signing policy" in doc, rel
+        assert "SignPath Foundation" in doc, rel
 
     workflow = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "signpath/github-action-submit-signing-request@v3" in workflow
