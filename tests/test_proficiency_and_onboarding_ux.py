@@ -895,9 +895,23 @@ def test_scope_alert_label_and_appearance_palette_controls(tmp_path: Path) -> No
         assert "brand-mark-core" in page_html
 
 
-def test_nav_shows_app_version_and_minimal_update_badge(tmp_path: Path) -> None:
+def test_nav_shows_app_version_and_minimal_update_badge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from vagaxcore import __version__
 
+    monkeypatch.setattr(
+        server_mod.scheduler,
+        "schedule_status",
+        lambda **_kwargs: {
+            "platform": "linux",
+            "available": True,
+            "installed": False,
+            "in_container": False,
+            "frequency": "daily",
+            "run_time": "08:30",
+            "weekday": "mon",
+            "host_command": "vxcore schedule install",
+        },
+    )
     repo_root = Path(__file__).resolve().parents[1]
     client = server_mod.create_app(tmp_path, include_entry_points=False).test_client()
     assert (

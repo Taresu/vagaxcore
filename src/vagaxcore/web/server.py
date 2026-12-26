@@ -77,6 +77,21 @@ _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
 _MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024
+
+
+def _safe_cv_error_message(exc: ValueError) -> str:
+    raw = " ".join(str(a) for a in exc.args).lower()
+    if "senha" in raw:
+        return "PDF protegido por senha. Exporte uma cópia sem senha para importar."
+    if "corrompido" in raw or "inválido" in raw:
+        return "PDF inválido ou corrompido. Exporte novamente o arquivo."
+    if "não suportado" in raw:
+        return "Formato não suportado. Use .pdf, .docx, .txt ou .md."
+    return (
+        "Não foi possível extrair texto deste arquivo. "
+        "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
+        "envie uma cópia com texto selecionável, .docx, .txt ou .md."
+    )
 _AFFIRMATIVE_OPTIONS = (
     {"key": "mulheres", "label": "Mulheres"},
     {"key": "pcd", "label": "PcD"},
@@ -1154,8 +1169,8 @@ def create_app(
                 safe_path = Path(tmpdir) / safe_filename
                 uploaded.save(str(safe_path))
                 text = extract_cv_text(safe_path)
-        except ValueError:
-            return jsonify({"error": "Não foi possível processar o arquivo enviado."}), 400
+        except ValueError as exc:
+            return jsonify({"error": _safe_cv_error_message(exc)}), 400
         except OSError:
             return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
         capped = text[:25000]
@@ -1196,13 +1211,8 @@ def create_app(
                     resolved_pack = inspected["pack"]
                 else:
                     inspected = inspect_cv_file(safe_path, pack)
-        except ValueError:
-            message = (
-                "Não foi possível extrair texto deste currículo. "
-                "O VagaXcore não possui OCR integrado; para PDF escaneado ou protegido por senha, "
-                "envie uma cópia com texto selecionável, .docx, .txt ou .md."
-            )
-            return jsonify({"error": message}), 400
+        except ValueError as exc:
+            return jsonify({"error": _safe_cv_error_message(exc)}), 400
         except OSError:
             return jsonify({"error": "Falha local ao ler o arquivo enviado."}), 400
 

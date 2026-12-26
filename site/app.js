@@ -157,6 +157,12 @@ for (const copy of document.querySelectorAll('[data-copy]')) {
   });
 }
 
+function safeDownloadUrl(raw) {
+  return typeof raw === 'string' && raw.startsWith('https://github.com/Taresu/vagaxcore/releases/download/')
+    ? raw
+    : '';
+}
+
 // The version is a detail: when GitHub does not answer, the page simply does not show it.
 fetch('https://api.github.com/repos/Taresu/vagaxcore/releases/latest')
   .then((response) => (response.ok ? response.json() : null))
@@ -166,10 +172,12 @@ fetch('https://api.github.com/repos/Taresu/vagaxcore/releases/latest')
     const findAsset = (name) => assets.find((asset) => asset.name === name) || fallback;
     const file = findAsset(downloadAsset(system));
     if (!file || !/^v\d+\.\d+\.\d+$/.test(release.tag_name)) return;
-    button.href = file.browser_download_url;
+    const safeMainUrl = safeDownloadUrl(file.browser_download_url);
+    if (safeMainUrl) button.href = safeMainUrl;
     for (const link of document.querySelectorAll('a[data-os]')) {
       const osFile = findAsset(downloadAsset(link.dataset.os));
-      if (osFile) link.href = osFile.browser_download_url;
+      const safeOsUrl = osFile ? safeDownloadUrl(osFile.browser_download_url) : '';
+      if (safeOsUrl) link.href = safeOsUrl;
     }
     const size = (file.size / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
     const date = new Date(release.published_at).toLocaleDateString('pt-BR', { dateStyle: 'long' });

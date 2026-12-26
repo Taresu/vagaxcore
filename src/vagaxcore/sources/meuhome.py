@@ -68,7 +68,14 @@ def parse_cards(html: str, area: str, today: datetime | None = None) -> list[dic
 
 
 def _extract_ld_job_posting(html: str) -> dict[str, Any]:
-    for block in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', html or "", re.S):
+    soup = BeautifulSoup(html or "", "html.parser")
+    for script in soup.find_all("script"):
+        script_type = str(script.get("type") or "").lower()
+        if "application/ld+json" not in script_type:
+            continue
+        block = script.string or script.get_text()
+        if not block or not block.strip():
+            continue
         try:
             data = json.loads(block)
         except ValueError:

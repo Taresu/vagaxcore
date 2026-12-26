@@ -184,7 +184,7 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
     security = (REPO_ROOT / "SECURITY.md").read_text(encoding="utf-8")
     assert "## Code Signing Policy" in security
     assert "SignPath Foundation" in security
-    assert "SignPath.io" in security
+    assert "Free code signing provided by" in security
 
     workflow = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "signpath/github-action-submit-signing-request@v3" in workflow

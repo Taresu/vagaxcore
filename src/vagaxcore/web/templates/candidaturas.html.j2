@@ -206,7 +206,13 @@
 
     function safeUrl(raw) {
       const val = String(raw || '').trim();
-      return /^https?:\/\//i.test(val) ? val : '';
+      if (!val) return '';
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+      } catch (_err) {
+        return '';
+      }
     }
 
     function formatShortDate(raw) {

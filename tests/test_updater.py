@@ -264,7 +264,7 @@ def test_hand_over_writes_update_file_and_finisher_removes_it(tmp_path: Path, mo
         exited.append(code)
         raise SystemExit(code)
 
-    monkeypatch.setattr(updater.os, "name", "nt")
+    monkeypatch.setattr(updater, "_is_windows", lambda: True)
     monkeypatch.setenv("VAGAXCORE_UPDATE_FILE", str(handoff))
     monkeypatch.delenv("VAGAXCORE_LAUNCHER", raising=False)
     monkeypatch.setattr(updater.os, "_exit", fake_exit)
@@ -302,7 +302,7 @@ def test_hand_over_keeps_legacy_launcher_compatibility(tmp_path: Path, monkeypat
         exited.append(code)
         raise SystemExit(code)
 
-    monkeypatch.setattr(updater.os, "name", "nt")
+    monkeypatch.setattr(updater, "_is_windows", lambda: True)
     monkeypatch.delenv("VAGAXCORE_UPDATE_FILE", raising=False)
     monkeypatch.setenv("VAGAXCORE_LAUNCHER", str(launcher))
     monkeypatch.setattr(updater.os, "_exit", fake_exit)
@@ -321,7 +321,7 @@ def test_find_uv_detects_winget_links_on_windows(tmp_path: Path, monkeypatch: py
     winget_uv.parent.mkdir(parents=True)
     winget_uv.write_bytes(b"")
 
-    monkeypatch.setattr(updater.os, "name", "nt")
+    monkeypatch.setattr(updater, "_is_windows", lambda: True)
     monkeypatch.delenv("UV", raising=False)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setattr(updater.shutil, "which", lambda _name: None)
@@ -389,14 +389,14 @@ def test_app_layout_detect_and_zip_update_preserves_venv_and_data(
         ("linux", "vagaxcore-linux.zip"),
     ):
         downloaded.clear()
-        monkeypatch.setattr(updater.sys, "platform", plat)
+        monkeypatch.setattr(updater, "_platform_name", lambda p=plat: p)
         job = updater.prepare_update(
             data, install=install, release=release, download=lambda u: downloaded.append(u) or payload
         )
         assert downloaded == [assets[expected]["url"]], (plat, downloaded)
 
     # Failed check rolls back both root launcher and app/ items.
-    monkeypatch.setattr(updater.sys, "platform", "win32")
+    monkeypatch.setattr(updater, "_platform_name", lambda: "win32")
     bad_job = updater.prepare_update(data, install=install, release=release, download=lambda _u: payload)
     bad_job["commands"] = bad_job["undo"] = [[sys.executable, "-c", "pass"]]
     bad_job["check"] = [sys.executable, "-c", "raise SystemExit(3)"]
@@ -433,7 +433,7 @@ def test_flat_zip_install_updates_via_universal_zip(tmp_path: Path, monkeypatch:
         for name in ("vagaxcore.zip", "vagaxcore-windows.zip", "vagaxcore-macos.zip", "vagaxcore-linux.zip")
     }
     downloaded: list[str] = []
-    monkeypatch.setattr(updater.sys, "platform", "win32")
+    monkeypatch.setattr(updater, "_platform_name", lambda: "win32")
     updater.prepare_update(
         tmp_path / "flat" / "data",
         install=install,

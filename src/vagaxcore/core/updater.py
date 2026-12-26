@@ -38,8 +38,13 @@ LINUX_ZIP_ASSET = "vagaxcore-linux.zip"
 RESTART_EXIT_CODE = 75
 
 
+# Keep _platform_name() as a module helper so tests never mutate global sys.platform.
+def _platform_name() -> str:
+    return sys.platform
+
+
 def platform_zip_asset(platform_name: str | None = None) -> str:
-    plat = sys.platform if platform_name is None else platform_name
+    plat = _platform_name() if platform_name is None else platform_name
     return OS_ZIP_ASSETS.get(plat, LINUX_ZIP_ASSET)
 
 
@@ -179,6 +184,11 @@ def _verified(release: dict[str, Any], name: str, download: Callable[[str], byte
     return data
 
 
+# Keep _is_windows() as a module helper so tests never mutate global os.name.
+def _is_windows() -> bool:
+    return os.name == "nt"
+
+
 def _extract(data: bytes, target: Path, version: str, *, app_layout: bool = False) -> Path:
     """Extract a release archive safely and return its single top-level folder."""
     try:
@@ -193,7 +203,7 @@ def _extract(data: bytes, target: Path, version: str, *, app_layout: bool = Fals
                 if unsafe or is_link or path.parts[:1] != ("vagaxcore",):
                     raise UpdateError("O arquivo da atualização tem um conteúdo inesperado. Nada foi alterado.")
             archive.extractall(target)
-            if os.name != "nt":
+            if not _is_windows():
                 for member in members:
                     if (member.external_attr >> 16) & 0o111 and not member.is_dir():
                         (target / member.filename).chmod(0o755)
@@ -243,14 +253,14 @@ def backup_data(data_dir: Path, *, label: str) -> Path | None:
 
 
 def _find_uv() -> str | None:
-    name = "uv.exe" if os.name == "nt" else "uv"
+    name = "uv.exe" if _is_windows() else "uv"
     candidates: list[str | None] = [
         os.environ.get("UV"),
         shutil.which("uv"),
         str(Path.home() / ".local" / "bin" / name),
         str(Path.home() / ".cargo" / "bin" / name),
     ]
-    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+    if _is_windows() and os.environ.get("LOCALAPPDATA"):
         winget_root = Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "WinGet"
         candidates.append(
             str(winget_root / "Packages" / "astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe" / name)
@@ -411,7 +421,7 @@ def _release_open_files() -> None:
 def hand_over(job: dict[str, Any], restart: list[str] | None = None) -> None:
     """Leave this process so the update can be finished. Does not return."""
     sys.stdout.flush()
-    if os.name != "nt":
+    if not _is_windows():
         # Same process, same terminal: Ctrl+C and systemd keep working after the update.
         command = finish_command({**job, "restart": restart})
         _release_open_files()
