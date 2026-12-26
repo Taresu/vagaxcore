@@ -39,7 +39,9 @@ from vagaxcore.sources import (
     gupy,
     jobspy_boards,
     linkedin_public,
+    meuhome,
     modality,
+    programathor,
     solides,
 )
 
@@ -1001,12 +1003,16 @@ DETAIL_FETCHERS = {
     "Sólides": solides.fetch_detail,
     "Catho": catho.fetch_detail,
     "LinkedIn": linkedin_public.fetch_detail_by_url,
+    "MeuHome": meuhome.fetch_detail,
+    "ProgramaThor": programathor.fetch_detail,
 }
 _DETAIL_ALLOWED_DOMAINS = {
     "Gupy": ("gupy.io",),
     "Sólides": ("solides.com.br",),
     "Catho": ("catho.com.br",),
     "LinkedIn": ("linkedin.com",),
+    "MeuHome": ("meuhome.com.br",),
+    "ProgramaThor": ("programathor.com.br",),
 }
 
 
@@ -1139,20 +1145,21 @@ def enrich_details(
     cache_path: Path,
     *,
     allow_network: bool = True,
-    max_fetch: int = 40,
+    max_fetch: int = 120,
     ttl_days: int = 7,
     fetchers: dict[str, Any] | None = None,
     sleep=time.sleep,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Enrich Gupy, Sólides, Catho, and LinkedIn jobs with cached ``fetch_detail()`` results.
+    """Enrich public board jobs with cached ``fetch_detail()`` results.
 
-    A posting without details is tried again after a few hours, because the reason is often a
-    timeout or a rate limit. A temporary LinkedIn block (429/999) pauses only LinkedIn for the
-    rest of the run without erasing or poisoning the cache.
+    Fast ATS/board sources are fetched before LinkedIn (capped per run) so LinkedIn jitter or
+    temporary 429/999 blocks never starve other boards. A posting without details is tried again
+    after a few hours; a LinkedIn block never poisons the cache.
     """
     active_fetchers = DETAIL_FETCHERS if fetchers is None else fetchers
     now = datetime.now(UTC)
     ttl = timedelta(days=max(1, int(ttl_days)))
+    max_linkedin_fetch = min(max_fetch, 45)
 
     def _read() -> dict[str, Any]:
         stored = read_json(cache_path, {})
@@ -1163,64 +1170,86 @@ def enrich_details(
     fresh: dict[str, Any] = {}
     blocked_sources: set[str] = set()
     linkedin_fetched = 0
+    results = list(jobs)
+    non_linkedin_queue: list[tuple[int, dict[str, Any], str, str, dict[str, Any] | None]] = []
+    linkedin_queue: list[tuple[int, dict[str, Any], str, str, dict[str, Any] | None]] = []
+
+    for idx, job in enumerate(jobs):
+        source = str(job.get("source") or "")
+        url = str(job.get("url") or "")
+        if source not in active_fetchers or not _needs_detail_enrichment(job):
+            continue
+        cache_key = _url_key(url) or f"{source}:{job.get('id', '')}"
+        entry = cached.get(cache_key)
+        detail: dict[str, Any] | None = None
+        cache_valid = False
+        if isinstance(entry, dict) and entry.get("cached_at"):
+            try:
+                ts = datetime.fromisoformat(str(entry["cached_at"]))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=UTC)
+                stored = entry.get("detail")
+                detail = stored if isinstance(stored, dict) else None
+                cache_valid = now - ts < (ttl if detail else _EMPTY_DETAIL_TTL)
+            except (ValueError, TypeError):
+                cache_valid = False
+
+        if cache_valid or not allow_network:
+            if detail:
+                results[idx] = _merge_detail(job, detail)
+            continue
+        item = (idx, job, source, cache_key, detail)
+        if source == "LinkedIn":
+            linkedin_queue.append(item)
+        else:
+            non_linkedin_queue.append(item)
 
     try:
-        enriched: list[dict[str, Any]] = []
         fetched_count = 0
-
-        for job in jobs:
-            source = str(job.get("source") or "")
+        for idx, job, source, cache_key, detail in (*non_linkedin_queue, *linkedin_queue):
             url = str(job.get("url") or "")
-            if source not in active_fetchers or not _needs_detail_enrichment(job):
-                enriched.append(job)
+            can_fetch = (
+                fetched_count < max_fetch
+                and source not in blocked_sources
+                and (source != "LinkedIn" or linkedin_fetched < max_linkedin_fetch)
+            )
+            if not can_fetch:
+                if detail:
+                    results[idx] = _merge_detail(job, detail)
                 continue
 
-            cache_key = _url_key(url) or f"{source}:{job.get('id', '')}"
-            entry = cached.get(cache_key)
-            detail: dict[str, Any] | None = None
-            cache_valid = False
-            if isinstance(entry, dict) and entry.get("cached_at"):
-                try:
-                    ts = datetime.fromisoformat(str(entry["cached_at"]))
-                    if ts.tzinfo is None:
-                        ts = ts.replace(tzinfo=UTC)
-                    stored = entry.get("detail")
-                    detail = stored if isinstance(stored, dict) else None
-                    cache_valid = now - ts < (ttl if detail else _EMPTY_DETAIL_TTL)
-                except (ValueError, TypeError):
-                    cache_valid = False
+            if source == "LinkedIn" and linkedin_fetched > 0:
+                sleep(random.uniform(0.8, 1.5))  # noqa: S311
+            fetcher = active_fetchers[source]
+            fetched_count += 1
+            try:
+                fetched = fetcher(url)
+            except linkedin_public.Blocked:
+                print(f"  [{source}] limite temporário ao detalhar vagas; mantendo as já lidas.")
+                blocked_sources.add(source)
+                if detail:
+                    results[idx] = _merge_detail(job, detail)
+                continue
+            except Exception as exc:
+                print(f"  [{source}] erro ao detalhar vaga: {type(exc).__name__}")
+                fetched = None
+            if source == "LinkedIn":
+                linkedin_fetched += 1
+            if isinstance(fetched, dict):
+                detail = fetched
+            if isinstance(fetched, dict) or detail is None:  # A failure never erases older details.
+                fresh[cache_key] = {"cached_at": now.isoformat(), "detail": detail}
+                cached[cache_key] = fresh[cache_key]
 
-            if not cache_valid and allow_network and fetched_count < max_fetch and source not in blocked_sources:
-                if source == "LinkedIn" and linkedin_fetched > 0:
-                    sleep(random.uniform(0.8, 1.5))  # noqa: S311
-                fetcher = active_fetchers[source]
-                fetched_count += 1
-                try:
-                    fetched = fetcher(url)
-                except linkedin_public.Blocked:
-                    print(f"  [{source}] limite temporário ao detalhar vagas; mantendo as já lidas.")
-                    blocked_sources.add(source)
-                    enriched.append(_merge_detail(job, detail) if detail else job)
-                    continue
-                except Exception as exc:
-                    print(f"  [{source}] erro ao detalhar vaga: {type(exc).__name__}")
-                    fetched = None
-                if source == "LinkedIn":
-                    linkedin_fetched += 1
-                if isinstance(fetched, dict):
-                    detail = fetched
-                if isinstance(fetched, dict) or detail is None:  # A failure never erases older details.
-                    fresh[cache_key] = {"cached_at": now.isoformat(), "detail": detail}
-                    cached[cache_key] = fresh[cache_key]
-
-            enriched.append(_merge_detail(job, detail) if detail else job)
+            if detail:
+                results[idx] = _merge_detail(job, detail)
 
     finally:
         if fresh:
             with locked(cache_path):
                 write_json(cache_path, {**_read(), **fresh})
 
-    return enriched, fetched_count
+    return results, fetched_count
 
 
 _STATIC_PAGES = {"/": "hoje.html", "/vagas": "vagas.html", "/mercado": "mercado.html"}
@@ -1605,7 +1634,7 @@ def run_pipeline(
 
     search_cfg = config.get("search") or {}
     if search_cfg.get("enrich_details", True) and filtered:
-        max_detail_fetch = int(search_cfg.get("max_detail_fetch", 40))
+        max_detail_fetch = int(search_cfg.get("max_detail_fetch", 120))
         filtered, _ = enrich_details(
             filtered,
             cache_dir / "job_details_cache.json",

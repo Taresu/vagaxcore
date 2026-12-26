@@ -256,3 +256,58 @@ def test_enrich_details_fetches_linkedin_and_stops_cleanly_on_blocked(tmp_path: 
 
     stored = json.loads(cache2.read_text(encoding="utf-8"))
     assert all("linkedin.com" not in k for k in stored)
+
+
+def test_enrich_details_supports_meuhome_and_programathor_and_prioritizes_ats(tmp_path: Path) -> None:
+    cache_path = tmp_path / "extra_details_cache.json"
+    order: list[str] = []
+
+    def fake_mh(url: str) -> dict[str, object]:
+        order.append("MeuHome")
+        return {"description": "MeuHome completa com Python, FastAPI e Docker. " * 10}
+
+    def fake_pt(url: str) -> dict[str, object]:
+        order.append("ProgramaThor")
+        return {"description": "ProgramaThor completa com Go, PostgreSQL e Kubernetes. " * 10}
+
+    def fake_li(url: str) -> dict[str, object]:
+        order.append("LinkedIn")
+        return {"description": "LinkedIn completa com AWS, Terraform e Linux. " * 10}
+
+    jobs = [
+        {
+            "id": "linkedin_999999",
+            "source": "LinkedIn",
+            "title": "Dev Cloud",
+            "url": "https://br.linkedin.com/jobs/view/dev-cloud-999999",
+            "description": "Curta LI",
+        },
+        {
+            "id": "meuhome_1",
+            "source": "MeuHome",
+            "title": "Dev Python",
+            "url": "https://www.meuhome.com.br/vagas/dev-python",
+            "description": "Curta MH",
+        },
+        {
+            "id": "programathor_1",
+            "source": "ProgramaThor",
+            "title": "Dev Go",
+            "url": "https://programathor.com.br/jobs/123-dev-go",
+            "description": "Curta PT",
+        },
+    ]
+    enriched, count = enrich_details(
+        jobs,
+        cache_path,
+        allow_network=True,
+        fetchers={"LinkedIn": fake_li, "MeuHome": fake_mh, "ProgramaThor": fake_pt},
+        sleep=lambda _s: None,
+    )
+    assert count == 3
+    # Non-LinkedIn sources are fetched before LinkedIn while preserving original order.
+    assert order == ["MeuHome", "ProgramaThor", "LinkedIn"]
+    assert [j["source"] for j in enriched] == ["LinkedIn", "MeuHome", "ProgramaThor"]
+    assert "Terraform" in enriched[0]["description"]
+    assert "FastAPI" in enriched[1]["description"]
+    assert "Kubernetes" in enriched[2]["description"]

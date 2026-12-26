@@ -174,3 +174,41 @@ def test_linkedin_public_extract_job_id_from_url() -> None:
     assert linkedin_public.extract_job_id_from_url("linkedin_777") == "777"
     assert linkedin_public.extract_job_id_from_url("777") == "777"
     assert linkedin_public.extract_job_id_from_url("https://example.com/no-id") == ""
+
+
+def test_meuhome_and_programathor_parse_detail() -> None:
+    ld_html = (
+        '<script type="application/ld+json">'
+        '{"@type":"JobPosting","description":"<p>Vaga remota para Backend Python com FastAPI, PostgreSQL e Docker. '
+        'Atuação em squad ágil com testes automatizados, CI/CD e revisão de código diária.</p>",'
+        '"hiringOrganization":{"name":"Empresa Remota"},"datePosted":"2026-12-20T10:00:00Z",'
+        '"validThrough":"2027-01-15"}'
+        "</script>"
+    )
+    mh = meuhome.parse_detail(ld_html)
+    assert mh is not None
+    assert "FastAPI" in mh["description"]
+    assert mh["company"] == "Empresa Remota"
+    assert mh["published_date"] == "2026-12-20"
+    assert mh["deadline"] == "2027-01-15"
+
+    mh_fallback = meuhome.parse_detail(
+        "<main><nav>Menu</nav><h1>Dev Python</h1><p>"
+        + ("Experiência com Python, SQL, Git, Docker e APIs REST. " * 4)
+        + "</p><footer>Rodapé</footer></main>"
+    )
+    assert mh_fallback is not None
+    assert "APIs REST" in mh_fallback["description"]
+    assert "Rodapé" not in mh_fallback["description"]
+
+    pt_ld = programathor.parse_detail(ld_html)
+    assert pt_ld is not None
+    assert "PostgreSQL" in pt_ld["description"]
+
+    pt_fallback = programathor.parse_detail(
+        '<div class="line-height-2-4">'
+        + ("Atividades em React, TypeScript, testes e integração contínua. " * 4)
+        + "</div>"
+    )
+    assert pt_fallback is not None
+    assert "TypeScript" in pt_fallback["description"]
