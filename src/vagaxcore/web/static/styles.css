@@ -388,6 +388,31 @@ a {
   color: var(--link);
 }
 
+/* Lets keyboard users jump past the tab bar, which repeats on every page (WCAG 2.4.1). */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main:focus {
+  outline: none;
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -1156,19 +1181,32 @@ textarea {
   color: var(--muted);
 }
 
-/* Description highlights */
-mark.hl-hit {
-  background: var(--hl-hit-bg);
-  color: var(--hl-hit-text);
+/* Description highlights: the underline style tells them apart without colour (WCAG 1.4.1). */
+.hl-hit,
+.hl-gap {
   padding: 0 3px;
   border-radius: 4px;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
-mark.hl-gap {
+.hl-hit {
+  background: var(--hl-hit-bg);
+  color: var(--hl-hit-text);
+  text-decoration-style: solid;
+}
+
+.hl-gap {
   background: var(--hl-gap-bg);
   color: var(--hl-gap-text);
-  padding: 0 3px;
-  border-radius: 4px;
+  text-decoration-style: dashed;
+}
+
+.hl-legend {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .job-desc-box {
@@ -2604,4 +2642,16 @@ input[type="file"]:not(.file-input-hidden)::file-selector-button:hover {
 .palette-card-text span {
   font-size: 0.74rem;
   color: var(--muted);
+}
+
+/* People who ask the system for less motion get none of the animations and transitions above (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

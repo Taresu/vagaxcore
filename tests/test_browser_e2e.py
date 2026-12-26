@@ -109,6 +109,8 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         page = browser.new_page(viewport={"width": 1366, "height": 768}, locale="pt-BR")
         errors: list[str] = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
+        # A script the Content-Security-Policy blocks shows up only in the console.
+        page.on("console", lambda msg: msg.type == "error" and "Content Security Policy" in msg.text and errors.append(msg.text))
 
         # Settings saved by a version without areas: only technology tracks, and no area.
         saved = page.request.post(
@@ -197,3 +199,42 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         browser.close()
 
     assert errors == []
+
+
+# Violations that lock people out of the content: missing names, broken ARIA, low contrast and the like.
+BLOCKING_IMPACTS = ("serious", "critical")
+
+
+def test_pages_have_no_serious_accessibility_violations(app: tuple[str, Path]) -> None:
+    """Run axe-core (https://github.com/dequelabs/axe-core) on every screen, in both themes."""
+    from playwright.sync_api import sync_playwright
+
+    axe_path = os.environ.get("VAGAXCORE_AXE")
+    if not axe_path:
+        pytest.skip("set VAGAXCORE_AXE to the path of axe.min.js")
+    axe = Path(axe_path).read_text(encoding="utf-8")
+    url, _project = app
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.environ.get("VAGAXCORE_CHROMIUM") or None)
+        page = browser.new_page(viewport={"width": 1366, "height": 768}, locale="pt-BR")
+        added = page.request.post(f"{url}/api/jobs/manual", data={
+            "title": "Designer Gráfico Júnior", "company": "Empresa Exemplo", "location": "Curitiba, PR",
+            "description": "Criação de peças em Figma, ilustração e design gráfico.",
+        })
+        assert added.status == 201, added.text()
+        found: list[str] = []
+        for path in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar"):
+            for scheme in ("dark", "light"):
+                page.emulate_media(color_scheme=scheme, reduced_motion="reduce")
+                page.goto(f"{url}{path}")
+                # evaluate() runs outside the page, so the page's CSP does not block axe.
+                page.evaluate(axe)
+                result = page.evaluate("() => axe.run(document, { resultTypes: ['violations'] })")
+                for violation in result["violations"]:
+                    if violation["impact"] in BLOCKING_IMPACTS:
+                        targets = ", ".join(str(node["target"]) for node in violation["nodes"][:3])
+                        found.append(f"{path} ({scheme}): {violation['id']} [{violation['impact']}] {targets}")
+        browser.close()
+
+    assert found == [], "\n".join(found)

@@ -772,6 +772,13 @@ def _classify_track(job: dict[str, Any], config: dict[str, Any]) -> str:
 _HTML_TAG = re.compile(r"</?[a-zA-Z!][^<>]*>")
 
 
+_HIGHLIGHT_LABELS = {"hl-hit": "você tem", "hl-gap": "falta"}
+_HIGHLIGHT_LEGEND = (
+    '<p class="hl-legend" aria-hidden="true"><span class="hl-hit">sublinhado contínuo</span> você tem · '
+    '<span class="hl-gap">tracejado</span> falta</p>\n'
+)
+
+
 def _format_description(raw_text: str, covered: list[str], gaps: list[str]) -> str:
     """Escape raw job text first (XSS-safe), then highlight covered terms and gaps in one pass."""
     plain = re.sub(r"<br\s*/?>|</(?:p|div|li|h[1-6])>", "\n", str(raw_text or ""), flags=re.I)
@@ -807,10 +814,14 @@ def _format_description(raw_text: str, covered: list[str], gaps: list[str]) -> s
     def _replace(match: re.Match[str]) -> str:
         token = match.group(1)
         css_class = escaped_map.get(token.casefold(), "hl-gap")
-        return f'<mark class="{css_class}">{token}</mark>'
+        # Colour alone does not tell the two apart (WCAG 1.4.1): screen readers get the words,
+        # and the stylesheet underlines one solid and the other dashed.
+        return f'<mark class="{css_class}">{token}<span class="sr-only"> ({_HIGHLIGHT_LABELS[css_class]})</span></mark>'
 
     highlighted = pattern.sub(_replace, escaped)
-    return highlighted.replace("\n", "<br>\n")
+    if highlighted == escaped:
+        return escaped.replace("\n", "<br>\n")
+    return _HIGHLIGHT_LEGEND + highlighted.replace("\n", "<br>\n")
 
 
 def _truncate_summary(description: str, limit: int = 240) -> str:

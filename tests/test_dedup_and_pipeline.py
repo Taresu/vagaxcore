@@ -193,13 +193,15 @@ def test_format_description_single_pass_never_corrupts_mark_tags() -> None:
     )
     assert "<script>" not in html
     assert "&lt;script&gt;" not in html
-    assert '<mark class="hl-hit">Python</mark>' in html
-    assert '<mark class="hl-hit">Docker Compose</mark>' in html
-    assert '<mark class="hl-gap">Docker</mark>' in html
+    assert '<mark class="hl-hit">Python<span class="sr-only"> (você tem)</span></mark>' in html
+    assert '<mark class="hl-hit">Docker Compose<span class="sr-only"> (você tem)</span></mark>' in html
+    assert '<mark class="hl-gap">Docker<span class="sr-only"> (falta)</span></mark>' in html
     assert '<mark class="hl-gap">mark</mark>' not in html
     assert '<mark class="hl-gap">class</mark>' not in html
     assert '<mark class="hl-gap">hit</mark>' not in html
     assert html.count("<mark ") == html.count("</mark>") == 3
+    assert html.startswith('<p class="hl-legend" aria-hidden="true">')
+    assert "hl-legend" not in _format_description("Stack: Go.", covered=["Python"], gaps=[])
 
 
 def test_truncate_summary_respects_word_boundary_with_ellipsis() -> None:
