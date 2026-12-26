@@ -189,6 +189,7 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
     workflow = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "signpath/github-action-submit-signing-request@v3" in workflow
     assert "VagaXcore-Setup.exe" in workflow
+    assert '--repo "$GITHUB_REPOSITORY"' in workflow
 
 
 def test_release_notes_come_from_the_changelog(builder) -> None:
