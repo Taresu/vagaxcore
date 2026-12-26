@@ -70,11 +70,11 @@ Searching for a job or internship already demands enough time, planning, and ene
 
 | Screen | What it provides |
 | --- | --- |
-| <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Daily triage priorities, source health alerts, and direct manual search shortcuts. |
-| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Full listing with filters for text, source, track, work model, Fit band, and internship status, `+N cidade(s)` multi-city grouping badges, **Prioridade de ação** sorting, and the **Nota detalhada** (Detailed score) modal. The **+ Analisar vaga avulsa** button evaluates a posting you got by message or referral. |
-| <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with deadlines, notes, feedback, and funnel calibration. |
+| <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Strategic Top 10 curation with selection reasons (`Por que está em Hoje`), source health alerts, and platform-grouped manual search shortcuts. |
+| <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Full listing with automatic default filters from saved preferences, optional strict mode, level, track, work model, contract, Fit band, English and scope-creep filters, `+N cidade(s)` multi-city badges, **Prioridade de ação** sorting, and the **Nota detalhada** (Detailed score) modal. **+ Analisar vaga avulsa** also accepts `.pdf`, `.docx`, `.txt`, or `.md`. |
+| <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Horizontal local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with drag-and-drop (with Undo), search, filters, detail modal, deadlines, notes, and funnel calibration. |
 | <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
-| <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Area, specialty, resume (`.pdf`/`.docx`/`.txt`/`.md`), level, work model, contract, cities, sources, scheduling, and updates. Opens by itself the first time. |
+| <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Internal tabs (**Perfil e busca**, **Sistema e coleta**, **Sobre e atualizações**) with two interchangeable paths (**Subir currículo (CV)** or **Escolher opções pelo sistema**), English/Excel levels, strict collection mode, sources, scheduling, updates, and **Aparência e cores** (12 dark/light palettes). Opens by itself the first time. |
 
 In initial setup, **Sua área** defines the search scope; **Especialidade que mais interessa** (the specialty you are most interested in) adjusts the Fit. It means interest, not mastery: no experience in it is required. For example, Design with UX/UI still searches graphic design, branding, video, social media, and UX research jobs. The preferred specialty can receive 20 area points; others receive 10 and remain listed, subject to the other filters. Selecting an area does not add skills to a resume.
 
@@ -101,7 +101,7 @@ In initial setup, **Sua área** defines the search scope; **Especialidade que ma
 
 > **Screenshot data:** every screenshot uses 100% fictional demo data (`Alex Silva`, illustrative companies and URLs).
 >
-> **Compatibility:** continuously tested in real-world use on **Linux Mint 22.3** (with or without Docker). On **Ubuntu 24.04**, **Windows**, and **macOS**, the test suite, installation, and updates run in CI (not yet manually verified on a physical machine). Other Linux distributions are expected to work as well.
+> **Compatibility:** tested in real-world use on **Linux Mint 22.3** (with or without Docker) and **Windows 11**. On **Ubuntu 24.04**, **Windows**, and **macOS**, the test suite, installation, and updates run in CI. Other Linux distributions are expected to work as well.
 
 ---
 
@@ -185,7 +185,7 @@ Importing also shows a checklist of what helps or hurts reading the file. Everyt
 <details>
 <summary><strong>Collect jobs automatically every day</strong></summary>
 
-1. Open **Configurar > 5. Agendamento automático**.
+1. Open **Configurar > Sistema e coleta > Agendamento automático**.
 2. Choose the frequency and the time.
 3. Click **Ativar agendamento**.
 
@@ -241,7 +241,7 @@ From **v0.4.0** on, VagaXcore updates itself. Before replacing any file it check
 
 | How you installed | How to update |
 | --- | --- |
-| **`.zip`** or **Git** | **Atualizar agora** button on **Hoje** or in **Configurar > Atualizações**, or `uv run vxcore update` in a terminal |
+| **`.zip`** or **Git** | **Atualizar agora** button on **Hoje** or in **Configurar > Sobre e atualizações**, or `uv run vxcore update` in a terminal |
 | **Python package** | The same button, or `vxcore update` |
 | **Docker** | `git pull --ff-only && docker compose up -d --build` in the project folder |
 
@@ -251,7 +251,7 @@ The button only appears on the computer where VagaXcore is installed. On a phone
 
 ### Check now
 
-In **Configurar > Atualizações**, click **Verificar agora**, or run `uv run vxcore update --check`.
+In **Configurar > Sobre e atualizações**, click **Verificar agora**, or run `uv run vxcore update --check`.
 
 ### Where the notice appears
 
@@ -350,13 +350,14 @@ vagaxcore/
 │   ├── sources/         # No-login public collectors, BYOK linkedin_posts, modality, employer_page
 │   ├── scoring/         # Level-parameterized Fit engine (0 to 100), scorer.py, optional_terms.py, and semantic.py
 │   ├── onboarding/      # Local CV parser (.pdf/.docx/.txt/.md) and vxcore init wizard
-│   └── web/             # Hardened Flask server, static CSS/JS, and 5 screen templates
+│   └── web/             # Hardened Flask server, static CSS/JS, local .woff2 fonts, and 5 screen templates
 ├── packs/
 │   ├── tech-br.yml      # Curated PT/EN Technology and Cybersecurity pack
 │   └── design-br.yml    # Curated PT/EN Design pack (UX/UI, Graphic, Branding, Motion, Research)
 ├── examples/            # Fictional personas: tech-junior, tech-estagio, tech-seguranca, design-ux-ui
 ├── docs/                # ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, icons, and screenshots
 ├── tests/               # pytest suite: scoring, security, sources, setup, and plugins
+├── windows/             # Native launcher (VagaXcore.exe) and Inno Setup installer (VagaXcore-Setup.exe)
 ├── iniciar-windows.bat  # Double-click starter script for Windows .zip users
 ├── iniciar-mac.command  # Double-click launcher for macOS
 ├── iniciar-mac-linux.sh # Terminal quick start for macOS and Linux
@@ -392,7 +393,7 @@ You can also filter by **preferred work model** (`remote`, `hybrid`, `on-site`, 
 <summary><strong>Show sources, test personas, and packs</strong></summary>
 
 - **Public no-login sources:** Gupy portal API, [Sólides official public candidate MCP](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (incremental sitemap and JSON-LD), LinkedIn public guest search, Catho, Indeed BR and Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co, and MeuHome. Technical notes live in [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
-- **Cached detail enrichment:** `fetch_detail()` fetches extra details from Gupy, Sólides, and Catho (allowlisted domains only) and persists them in `data/cache/job_details_cache.json`.
+- **Cached detail enrichment:** `fetch_detail()` fetches full details from Gupy, Sólides, Catho, LinkedIn public, MeuHome, and ProgramaThor (allowlisted domains only, default budget of `120` details per run, safe stop on 429/999) and persists them in `data/cache/job_details_cache.json`. When a board still omits full text, **Vagas** provides a direct **Ler no site ↗** link.
 - **`+ Analisar vaga avulsa` (external jobs):** on **Hoje** and **Vagas**, paste any posting from WhatsApp, referrals, or LinkedIn to inspect its Fit (0 to 100), covered terms, gaps, `scope_alerts`, and neutral badges locally, optionally saving it to `data/manual_jobs.json` and the Kanban board. To take an external job off the list, use **Excluir** on **Vagas**.
 - **Optional BYOK discovery (`.env`):** public LinkedIn hiring posts (`linkedin_posts`) using your own Tavily, Serper, or Brave API key.
 - **4 fictional sample personas ready to test:**

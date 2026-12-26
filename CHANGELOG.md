@@ -6,6 +6,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+## [0.9.0] - 2026-12-25
+
 ### Adicionado
 
 - Filtros padrão automáticos na tela **Vagas** a partir das preferências salvas (níveis alvo, modalidade, contrato e nível de inglês), com chips removíveis, **Limpar filtros** (`?all=1`), botão **Usar minhas preferências** e nova opção **Modo estrito na coleta** (`search.strict_preferences`) em **Configurar** para descartar já na busca vagas fora dos níveis alvo ou sem modalidade/contrato compatíveis.
@@ -36,7 +38,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - A tabela **Calibração empírica do funil** em Candidaturas agora exibe rótulos em português (**0 a 3 dias**, **4 a 7 dias**, **8 dias ou mais** e **Data não verificada**) em vez de `unverified`.
 - O auto-reload do servidor agora espera uma coleta em andamento terminar antes de reiniciar, e a barra de coleta avisa claramente quando o servidor reiniciou no meio (aproveitando o cache das fontes já lidas) em vez de mostrar erro genérico.
 - A leitura de PDFs com `pypdf` agora tenta desbloquear arquivos com senha de usuário vazia (comuns em exportações do Canva, Word e LinkedIn), usa fallback em modo `layout` quando a página vem vazia e ignora páginas malformadas em vez de falhar o arquivo inteiro.
-
 - O `iniciar-windows.bat` não baixa nem instala mais o `uv` de dentro do `.bat` (evitando falsos positivos como `IDP.Generic` no Avast), encontra o `uv` instalado pelo WinGet (`Packages` e `Links`), usa Python 3.12+ (`venv` + `pip`) como alternativa quando não há `uv`, não gera `.cmd` temporário em `%TEMP%` na atualização e roda `python -m vagaxcore.cli serve`.
 - Recarregar o servidor ao detectar mudanças em arquivos `.py` mantém o processo preso à mesma janela/terminal (e usa reinício interno no `iniciar-windows.bat`), sem deixar o VagaXcore aberto em segundo plano depois de fechar a janela.
 

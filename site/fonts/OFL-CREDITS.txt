@@ -1,0 +1,12 @@
+Self-hosted typography credits (SIL Open Font License 1.1)
+==========================================================
+
+The `.woff2` font files in this directory are bundled locally from Fontsource
+so VagaXcore renders offline with zero external CDN requests or telemetry:
+
+- Space Grotesk (variable, latin + latin-ext) — @fontsource-variable/space-grotesk (OFL-1.1)
+- Plus Jakarta Sans (variable, latin + latin-ext) — @fontsource-variable/plus-jakarta-sans (OFL-1.1)
+- JetBrains Mono (variable, latin + latin-ext) — @fontsource-variable/jetbrains-mono (OFL-1.1)
+
+All three font families are redistributed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org/

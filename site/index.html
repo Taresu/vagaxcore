@@ -14,7 +14,8 @@
   <meta property="og:description" content="Lê vagas públicas, compara com o que você sabe e mostra quanto cada uma combina com você, de 0 a 100. De graça, sem login, no seu computador.">
   <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="preload" href="./fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" type="module"></script>
 </head>
@@ -233,7 +234,7 @@
         <ol class="steps">
           <li><strong>Baixe e extraia.</strong> Na pasta Downloads, clique com o botão direito em <code>vagaxcore-windows.zip</code> e escolha <b>Extrair tudo</b>. Escolha uma pasta fixa fora do OneDrive, como <code>C:\vagaxcore</code>: seus dados ficarão nela.</li>
           <li><strong>Abra.</strong> Na pasta <code>vagaxcore</code>, dê dois cliques em <code>iniciar-windows.bat</code>. O navegador abre sozinho quando estiver pronto.</li>
-          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+          <li><strong>Configure.</strong> Escolha <b>Subir currículo (CV)</b> ou <b>Escolher opções pelo sistema</b>, revise e clique em <b>Salvar e buscar vagas agora</b>.</li>
         </ol>
         <details><summary>Apareceu “O Windows protegeu o computador”</summary><p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga. Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>.</p></details>
         <details><summary>Pediu para instalar o uv ou Python</summary><p>Se o computador ainda não tiver <code>uv</code> nem Python 3.12+, abra o Terminal do Windows uma única vez e rode:</p><p class="command"><code id="cmd-win-uv">winget install --id=astral-sh.uv -e</code><button type="button" data-copy="cmd-win-uv" hidden>Copiar</button></p><p>Depois, abra novamente o <code>iniciar-windows.bat</code>.</p></details>
@@ -244,7 +245,7 @@
         <ol class="steps">
           <li><strong>Baixe e extraia.</strong> Em Downloads, dê dois cliques em <code>vagaxcore-macos.zip</code> (o Safari pode já ter extraído). Arraste a pasta <code>vagaxcore</code> para a sua pasta pessoal, a que tem o ícone de casa.</li>
           <li><strong>Abra.</strong> Dentro dela, dê dois cliques em <code>iniciar-mac.command</code>. O navegador abre sozinho quando estiver pronto.</li>
-          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+          <li><strong>Configure.</strong> Escolha <b>Subir currículo (CV)</b> ou <b>Escolher opções pelo sistema</b>, revise e clique em <b>Salvar e buscar vagas agora</b>.</li>
         </ol>
         <details><summary>O Mac não deixou abrir</summary>
           <p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga da Apple. Vá em <b>Ajustes do Sistema</b>, <b>Privacidade e Segurança</b>, e clique em <b>Abrir Mesmo Assim</b>. Ou abra o Terminal e cole:</p>
@@ -258,7 +259,7 @@
           <li><strong>Baixe e extraia.</strong> Extraia <code>vagaxcore-linux.zip</code> na sua pasta pessoal. Seus dados ficarão nessa pasta.</li>
           <li><strong>Abra.</strong> No terminal, rode o comando abaixo. O navegador abre sozinho quando estiver pronto.
             <span class="command"><code id="cmd-linux">bash ~/vagaxcore/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-linux" hidden>Copiar</button></span></li>
-          <li><strong>Configure.</strong> Envie seu currículo, clique em <b>Salvar preferências</b> e depois em <b>Buscar vagas agora</b>.</li>
+          <li><strong>Configure.</strong> Escolha <b>Subir currículo (CV)</b> ou <b>Escolher opções pelo sistema</b>, revise e clique em <b>Salvar e buscar vagas agora</b>.</li>
         </ol>
       </div>
 
@@ -286,7 +287,7 @@ docker compose up -d --build</code></pre>
         <div>
           <h3>Como você fica sabendo</h3>
           <p>O VagaXcore verifica uma vez por dia. O aviso aparece na tela <b>Hoje</b> e, se você agendou buscas, também como notificação do sistema.</p>
-          <p>Para conferir na hora, abra <b>Configurar</b>, <b>Atualizações</b> e clique em <b>Verificar agora</b>.</p>
+          <p>Para conferir na hora, abra <b>Configurar</b>, <b>Sobre e atualizações</b> e clique em <b>Verificar agora</b>.</p>
         </div>
         <div>
           <h3>Como atualizar</h3>
@@ -302,7 +303,7 @@ docker compose up -d --build</code></pre>
       <h2 id="duvidas-titulo">Dúvidas comuns</h2>
       <details><summary>Meu currículo vai para algum servidor?</summary><p><strong>Não</strong>. O currículo, as vagas e as candidaturas ficam na pasta <code>data</code>, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova.</p></details>
       <details><summary>Quais currículos funcionam?</summary><p>PDF com texto selecionável, Word (<code>.docx</code>), TXT ou Markdown. PDF escaneado como imagem ou com senha não funciona. Depois de enviar, confira as competências encontradas em <b>Configurar</b>.</p></details>
-      <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p><strong>Sim</strong>. Em <b>Configurar</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
+      <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p><strong>Sim</strong>. Em <b>Configurar</b>, <b>Sistema e coleta</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
       <details><summary>Posso abrir no celular ou no tablet?</summary><p><strong>Sim</strong>, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a> explica como, em <b>Acessar pelo celular</b>.</p></details>
       <details><summary>Ele usa IA?</summary><p>Para calcular o Fit, não. Ele é uma soma com os mesmos pesos para todas as vagas, e você vê cada parte na Nota detalhada. Para ser construído, usou muito: agentes de IA escreveram boa parte do código, com testes automáticos a cada mudança.</p></details>
       <details><summary>Ele se candidata por mim?</summary><p><strong>Não</strong>. Já tem robô demais fazendo isso. Ele ajuda a escolher, e a candidatura é sua, no site da vaga.</p></details>
