@@ -1,11 +1,46 @@
 import { ALIASES, AREAS } from './areas.js';
 import { OTHER_POINTS, requirementPoints } from './score.js';
 import { detectSystem, downloadAsset } from './system.js';
+import { getEffectiveTheme } from './theme.js';
 
 const NAMES = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
+const SITE_URL = 'https://vagaxcore.thales-salata.dev/';
 const RELEASE_BASE = 'https://github.com/Taresu/vagaxcore/releases/latest/download';
 const button = document.getElementById('download');
 const note = document.getElementById('download-note');
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxTitle = document.getElementById('lightbox-title');
+const lightboxClose = document.getElementById('lightbox-close');
+
+// Keeps screenshot <picture> elements aligned when the visitor overrides the system theme.
+function syncPicturesTheme(theme) {
+  const manual = document.documentElement.dataset.theme;
+  const dark = theme === 'dark';
+  for (const picture of document.querySelectorAll('picture[data-shot]')) {
+    const slug = picture.dataset.shot;
+    const sources = picture.querySelectorAll('source');
+    const img = picture.querySelector('img');
+    if (sources.length < 3 || !img) continue;
+    if (manual === 'dark' || manual === 'light') {
+      sources[0].media = '(max-width: 520px)';
+      sources[0].srcset = dark
+        ? `./telas/${slug}-celular-escuro.webp`
+        : `./telas/${slug}-celular.webp`;
+      sources[1].media = 'not all';
+      sources[2].media = 'not all';
+      img.src = dark ? `./telas/${slug}-escuro.webp` : `./telas/${slug}.webp`;
+    } else {
+      sources[0].media = '(max-width: 520px) and (prefers-color-scheme: dark)';
+      sources[0].srcset = `./telas/${slug}-celular-escuro.webp`;
+      sources[1].media = '(max-width: 520px)';
+      sources[1].srcset = `./telas/${slug}-celular.webp`;
+      sources[2].media = '(prefers-color-scheme: dark)';
+      sources[2].srcset = `./telas/${slug}-escuro.webp`;
+      img.src = `./telas/${slug}.webp`;
+    }
+  }
+}
 
 // The screens change by themselves. The line under the active tab is a CSS animation, and the next
 // screen comes when it ends, so pausing the line pauses the tour.
@@ -15,20 +50,21 @@ function setupTour(list, choose) {
   const toggle = document.getElementById('tour-toggle');
   const after = (tab, step = 1) => tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
 
-  // The arrows, on screen or on the keyboard, work whenever the tour is in view.
   function go(step) {
     choose(after(list.querySelector('[aria-selected="true"]'), step));
     list.dispatchEvent(new Event('pick'));
   }
   for (const [id, step] of [['tour-back', -1], ['tour-next', 1]]) {
-    const button = document.getElementById(id);
-    button.addEventListener('click', () => go(step));
-    button.hidden = false;
+    const stepButton = document.getElementById(id);
+    stepButton.addEventListener('click', () => go(step));
+    stepButton.hidden = false;
   }
   document.addEventListener('keydown', (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    const here = event.target === document.body || section.contains(event.target);
-    if (!step || !here || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!step || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (lightbox?.open) return;
+    const onTourControl = event.target === document.body || Boolean(event.target?.closest?.('.tour-bar'));
+    if (!onTourControl || event.target?.getAttribute?.('role') === 'tab') return;
     if (!section.classList.contains('in-view')) return;
     event.preventDefault();
     go(step);
@@ -59,7 +95,10 @@ function setupTabs(list) {
   function choose(chosen, focus = false) {
     const before = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
     const back = before - tabs.indexOf(chosen);
-    list.closest('section').classList.toggle('going-back', back === 1 || back === 1 - tabs.length);
+    const section = list.closest('section');
+    section.classList.toggle('going-back', back === 1 || back === 1 - tabs.length);
+    // Keyboard tab switching is instantaneous (never delay repeated keyboard actions).
+    section.classList.toggle('instant', Boolean(focus));
     for (const tab of tabs) {
       const active = tab === chosen;
       tab.setAttribute('aria-selected', String(active));
@@ -69,7 +108,6 @@ function setupTabs(list) {
     if (focus) chosen.focus();
     list.scrollTo({ left: chosen.offsetLeft - (list.clientWidth - chosen.offsetWidth) / 2 });
   }
-  // The same, when it is the visitor who chooses.
   function pick(chosen, focus) {
     choose(chosen, focus);
     list.dispatchEvent(new Event('pick'));
@@ -79,6 +117,16 @@ function setupTabs(list) {
     // Get the picture ready while the pointer is still on its way to the click.
     tab.addEventListener('pointerenter', () => loadPicture(tab));
     tab.addEventListener('keydown', (event) => {
+      if (event.key === 'Home') {
+        event.preventDefault();
+        pick(tabs[0], true);
+        return;
+      }
+      if (event.key === 'End') {
+        event.preventDefault();
+        pick(tabs[tabs.length - 1], true);
+        return;
+      }
       const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (!step) return;
       event.preventDefault();
@@ -107,17 +155,44 @@ function setupTabs(list) {
 }
 
 document.documentElement.classList.add('js');
+syncPicturesTheme(getEffectiveTheme());
+document.addEventListener('vagaxcore:theme', (event) => syncPicturesTheme(event.detail.theme));
+
 const system = detectSystem(navigator);
+let telasTablist = null;
 for (const list of document.querySelectorAll('[role="tablist"]')) {
   const choose = setupTabs(list);
   const own = list.querySelector(`#tab-${system}`);
   if (own) choose(own);
-  if (list.closest('#telas')) setupTour(list, choose);
+  if (list.closest('#telas')) {
+    telasTablist = list;
+    setupTour(list, choose);
+  }
 }
 
-// The enlarged image follows the theme of the one on screen.
+// Open screenshots inside an accessible native <dialog> lightbox.
 for (const shot of document.querySelectorAll('.shot')) {
-  shot.addEventListener('click', () => { shot.href = shot.querySelector('img').currentSrc; });
+  shot.addEventListener('click', (event) => {
+    const img = shot.querySelector('img');
+    const src = img?.currentSrc || img?.src || shot.href;
+    if (!lightbox || typeof lightbox.showModal !== 'function') {
+      shot.href = src;
+      return;
+    }
+    event.preventDefault();
+    if (telasTablist) telasTablist.dispatchEvent(new Event('pick'));
+    const panelName = shot.closest('.panel')?.querySelector('.panel-name')?.textContent;
+    lightboxTitle.textContent = panelName || shot.getAttribute('aria-label') || 'Tela do VagaXcore';
+    lightboxImg.src = src;
+    lightboxImg.alt = img?.alt || '';
+    lightbox.showModal();
+  });
+}
+if (lightbox) {
+  lightboxClose?.addEventListener('click', () => lightbox.close());
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
 }
 
 function renderOtherSystems(current) {
@@ -138,10 +213,43 @@ function renderOtherSystems(current) {
 if (NAMES[system]) {
   button.textContent = `Baixar para ${NAMES[system]}`;
   button.href = `${RELEASE_BASE}/${downloadAsset(system)}`;
+  for (const link of document.querySelectorAll('a[data-download-latest]')) {
+    link.href = button.href;
+  }
   renderOtherSystems(system);
 }
 if (system === 'phone') {
-  note.textContent = 'O VagaXcore roda no computador. Abra esta página nele para baixar: vagaxcore.thales-salata.dev';
+  const canShare = typeof navigator.share === 'function';
+  const defaultLabel = canShare ? 'Enviar link para o computador' : 'Copiar link para abrir no PC';
+  button.textContent = defaultLabel;
+  button.href = '#instalar';
+  button.addEventListener('click', async (event) => {
+    event.preventDefault();
+    if (canShare) {
+      try {
+        await navigator.share({
+          title: 'VagaXcore',
+          text: 'Agregador local de vagas gratuito e sem login.',
+          url: SITE_URL,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(SITE_URL);
+      button.textContent = 'Link copiado! Abra no computador';
+    } catch {
+      button.textContent = 'Copie o endereço: vagaxcore.thales-salata.dev';
+    }
+    setTimeout(() => { button.textContent = defaultLabel; }, 3500);
+  });
+
+  const fallbackLink = document.createElement('a');
+  fallbackLink.href = `${RELEASE_BASE}/vagaxcore.zip`;
+  fallbackLink.textContent = 'Baixar .zip mesmo assim';
+  note.replaceChildren('O VagaXcore roda no computador (Windows, macOS e Linux). ', fallbackLink, '.');
 }
 
 for (const copy of document.querySelectorAll('[data-copy]')) {
@@ -173,7 +281,19 @@ fetch('https://api.github.com/repos/Taresu/vagaxcore/releases/latest')
     const file = findAsset(downloadAsset(system));
     if (!file || !/^v\d+\.\d+\.\d+$/.test(release.tag_name)) return;
     const safeMainUrl = safeDownloadUrl(file.browser_download_url);
-    if (safeMainUrl) button.href = safeMainUrl;
+    if (safeMainUrl && system !== 'phone') button.href = safeMainUrl;
+    if (safeMainUrl) {
+      for (const link of document.querySelectorAll('a[data-download-latest]')) {
+        link.href = safeMainUrl;
+      }
+    }
+    const wheelFile = assets.find((asset) => asset.name.endsWith('.whl'));
+    const safeWheelUrl = wheelFile ? safeDownloadUrl(wheelFile.browser_download_url) : '';
+    if (safeWheelUrl) {
+      for (const link of document.querySelectorAll('a[data-wheel]')) {
+        link.href = safeWheelUrl;
+      }
+    }
     for (const link of document.querySelectorAll('a[data-os]')) {
       const osFile = findAsset(downloadAsset(link.dataset.os));
       const safeOsUrl = osFile ? safeDownloadUrl(osFile.browser_download_url) : '';
@@ -190,108 +310,197 @@ function setupXray() {
   const xray = document.getElementById('xray');
   const job = document.getElementById('xray-job');
   const you = document.getElementById('xray-you');
+  const reset = document.getElementById('xray-reset');
   const SHOWN = 6;
   let area = Object.keys(AREAS)[0];
   let specialty = Object.keys(AREAS[area])[0];
+  let touched = false;
   // One list of skills for every area, as in the program: Linux counts wherever a job asks for it.
   const known = new Set();
   let terms = [];
 
-  function update(announce) {
-    for (const { name, wanted, button } of terms) {
+  function seedExample() {
+    for (const term of AREAS[area][specialty].slice(0, 4)) known.add(term);
+  }
+
+  function update(announce, context = '') {
+    for (const { name, wanted, button: skillButton } of terms) {
       wanted.classList.toggle('gap', !known.has(name));
-      button.parentElement.classList.toggle('gap', !known.has(name));
-      button.setAttribute('aria-pressed', String(known.has(name)));
+      skillButton.parentElement.classList.toggle('gap', !known.has(name));
+      skillButton.setAttribute('aria-pressed', String(known.has(name)));
     }
     const missing = terms.map(({ name }) => name).filter((name) => !known.has(name));
     const matches = SHOWN - missing.length;
     const points = requirementPoints(matches, SHOWN);
     const score = OTHER_POINTS + points;
-    document.getElementById('xray-match').textContent = matches || '?'; // Nothing marked is not the same as knowing nothing.
+    document.getElementById('xray-match').textContent = matches || '?';
     document.getElementById('xray-points').textContent = matches ? points : '?';
     document.getElementById('xray-score').textContent = matches ? score : '?';
     const rate = Math.round((100 * matches) / SHOWN);
     document.getElementById('xray-rate').textContent = `${rate}%`;
     xray.style.setProperty('--known', matches / SHOWN);
     xray.classList.toggle('blank', !matches);
+    const tier = matches === 0 ? 'none' : matches <= 2 ? 'low' : matches === 3 ? 'mid' : matches === 4 ? 'good' : 'high';
+    xray.dataset.fitTier = tier;
+    if (reset) reset.textContent = matches ? 'Limpar seleção' : 'Ver exemplo';
     if (announce) {
-      document.getElementById('xray-status').textContent = !matches ? 'Nenhuma habilidade marcada.' : `${matches} de ${SHOWN} requisitos, ${rate}% de aderência, Fit ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
+      const prefix = context ? `${context}. ` : '';
+      document.getElementById('xray-status').textContent = !matches
+        ? `${prefix}Nenhuma habilidade marcada.`
+        : `${prefix}${matches} de ${SHOWN} requisitos, ${rate}% de aderência, Fit ${score} de 100. ${missing.length ? `Falta: ${missing.join(', ')}.` : 'Nada em falta.'}`;
     }
   }
 
-  function show(announce) {
+  function show(announce, context = '') {
     terms = AREAS[area][specialty].map((name) => {
       const wanted = document.createElement('li');
       wanted.textContent = name;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = name;
-      button.addEventListener('click', () => {
+      const skillButton = document.createElement('button');
+      skillButton.type = 'button';
+      skillButton.textContent = name;
+      skillButton.addEventListener('click', () => {
+        touched = true;
         if (!known.delete(name)) known.add(name);
         update(true);
       });
       const item = document.createElement('li');
-      item.append(button);
-      return { name, wanted, button };
+      item.append(skillButton);
+      return { name, wanted, button: skillButton };
     });
     job.replaceChildren(...terms.map(({ wanted }) => wanted));
-    you.replaceChildren(...terms.map(({ button }) => button.parentElement));
-    update(announce);
+    you.replaceChildren(...terms.map(({ button: skillButton }) => skillButton.parentElement));
+    update(announce, context);
   }
 
-  // A group of buttons where one is always chosen.
-  function choices(id, names, pick) {
-    const buttons = names.map((name) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = name;
-      if (ALIASES[name]) {
-        const alias = document.createElement('small');
-        alias.textContent = ` (${ALIASES[name]})`;
-        button.append(alias);
-      }
-      button.addEventListener('click', () => {
-        mark(button);
-        pick(name);
-        show(true);
-      });
-      return button;
+  const areaSelect = document.getElementById('xray-area-select');
+  const specialtySelect = document.getElementById('xray-specialty-select');
+
+  function fillSelect(select, names, selected) {
+    const options = names.map((name) => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = ALIASES[name] ? `${name} (${ALIASES[name]})` : name;
+      option.selected = name === selected;
+      return option;
     });
-    const mark = (chosen) => buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === chosen)));
-    mark(buttons[0]);
-    document.getElementById(id).replaceChildren(...buttons);
+    select.replaceChildren(...options);
   }
 
   function showSpecialties() {
     const names = Object.keys(AREAS[area]);
     [specialty] = names;
-    choices('xray-specialties', names, (name) => { specialty = name; });
+    fillSelect(specialtySelect, names, specialty);
   }
 
-  choices('xray-areas', Object.keys(AREAS), (name) => {
-    area = name;
+  areaSelect.addEventListener('change', () => {
+    area = areaSelect.value;
     showSpecialties();
+    if (!touched) {
+      known.clear();
+      seedExample();
+    }
+    show(true, `${area}, ${specialty}`);
   });
+
+  specialtySelect.addEventListener('change', () => {
+    specialty = specialtySelect.value;
+    if (!touched) {
+      known.clear();
+      seedExample();
+    }
+    show(true, `${area}, ${specialty}`);
+  });
+
+  if (reset) {
+    reset.addEventListener('click', () => {
+      if (known.size > 0) {
+        touched = true;
+        known.clear();
+        update(true, 'Seleção limpa');
+      } else {
+        touched = false;
+        seedExample();
+        update(true, 'Exemplo restaurado');
+      }
+    });
+  }
+
+  fillSelect(areaSelect, Object.keys(AREAS), area);
   showSpecialties();
+  seedExample();
   you.setAttribute('aria-label', 'Marque o que você sabe');
-  document.getElementById('xray-note').textContent = 'Toque no que você sabe. Área, cidade e nível já combinam.';
+  document.getElementById('xray-note').textContent = 'Toque nas habilidades para recalcular.';
   show(false);
 }
 setupXray();
 
-// The title goes through its verbs once and stops, in under 5 seconds (WCAG 2.2.2), so it needs no
-// pause button. Screen readers always get the fixed text.
-const VERBS = ['Compare', 'Acompanhe', 'Encontre'];
+// The title goes through the workflow verbs once in ~4.2s (WCAG 2.2.2), then lets the visitor
+// cycle them by click, touch or keyboard.
+const VERB_CYCLE = ['Filtre', 'Encontre', 'Compare', 'Acompanhe'];
 const verb = document.getElementById('verb');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let verbIndex = reducedMotion ? 1 : 0;
+let verbAuto = !reducedMotion;
+let verbAnim = null;
 
-async function showVerbs() {
-  const timing = { duration: 350, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' };
-  for (const next of VERBS) {
-    await new Promise((resolve) => { setTimeout(resolve, 1300); });
-    await verb.animate({ transform: ['none', 'translateY(-115%)'] }, timing).finished;
-    verb.textContent = next;
-    await verb.animate({ transform: ['translateY(115%)', 'none'] }, timing).finished;
-  }
+function updateVerbLabel() {
+  verb.setAttribute('aria-label', `${VERB_CYCLE[verbIndex]}, clique para alternar`);
 }
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) showVerbs();
+async function setVerb(nextIndex, animate = true, duration = 180) {
+  verbIndex = (nextIndex + VERB_CYCLE.length) % VERB_CYCLE.length;
+  if (verbAnim) {
+    verbAnim.cancel();
+    verbAnim = null;
+  }
+  const nextText = VERB_CYCLE[verbIndex];
+  if (!animate || reducedMotion) {
+    verb.textContent = nextText;
+    updateVerbLabel();
+    return;
+  }
+  const timing = { duration, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' };
+  const out = verb.animate({ transform: ['none', 'translateY(-115%)'] }, timing);
+  verbAnim = out;
+  try {
+    await out.finished;
+  } catch {
+    return;
+  }
+  verb.textContent = nextText;
+  updateVerbLabel();
+  const enter = verb.animate({ transform: ['translateY(115%)', 'none'] }, timing);
+  verbAnim = enter;
+  try {
+    await enter.finished;
+  } catch {
+    return;
+  }
+  if (verbAnim === enter) verbAnim = null;
+}
+
+async function showVerbs() {
+  verb.textContent = VERB_CYCLE[0];
+  updateVerbLabel();
+  for (let i = 1; i < VERB_CYCLE.length; i += 1) {
+    await new Promise((resolve) => { setTimeout(resolve, 950); });
+    if (!verbAuto) return;
+    await setVerb(i, true, 220);
+    if (!verbAuto) return;
+  }
+  verb.classList.add('verb-ready');
+}
+
+if (verb) {
+  verb.addEventListener('click', () => {
+    verbAuto = false;
+    verb.classList.add('verb-ready');
+    setVerb(verbIndex + 1, true, 180);
+  });
+  if (reducedMotion) {
+    verb.classList.add('verb-ready');
+    updateVerbLabel();
+  } else {
+    showVerbs();
+  }
+}
