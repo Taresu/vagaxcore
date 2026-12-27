@@ -50,7 +50,7 @@ GitHub's SHA-256 digest of a release file only proves that the download was not 
 One time:
 
 1. Install minisign ([releases](https://github.com/jedisct1/minisign/releases), or `sudo apt install minisign` on Ubuntu).
-2. Create an **Ed25519** key: `minisign -G -E` (minisign 0.13+; older versions create Ed25519 keys with `minisign -G`). The updater does not accept the post-quantum SLH-DSA keys that `minisign -G` creates by default since 0.13.
+2. Create an **Ed25519** key: `minisign -G -E` (minisign 2 or newer). Versions up to 0.12, such as the apt package, have no `-E` and create Ed25519 keys with plain `minisign -G`. The updater does not accept the post-quantum SLH-DSA keys (`minisign2.pub`, `minisign2.key`) that `minisign -G` creates by default since minisign 2. Either way, check that you got `minisign.pub` and `~/.minisign/minisign.key`.
 3. Keep `~/.minisign/minisign.key` and its password off GitHub, with an offline backup. Losing it means pinning a new key in a release that is still signed with the old one.
 4. Put the second line of `minisign.pub` in `TRUSTED_KEYS` and release that version. Versions before it update to it with the digest check alone; from it on, updates need the signature.
 

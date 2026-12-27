@@ -6,9 +6,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+## [0.10.0] - 2026-12-27
+
 ### Adicionado
 
-- O atualizador passa a conferir a assinatura do autor (minisign, Ed25519) além do código SHA-256 do GitHub, assim que a chave pública for incluída no app. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Enquanto a chave não estiver no app, nada muda. O passo a passo está em `SECURITY.md`, na seção *Release Signatures*.
+- As versões passam a ser assinadas pelo autor com uma chave minisign (Ed25519) que nunca fica no GitHub, e o atualizador confere essa assinatura além do código SHA-256 do GitHub. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Quem está na 0.9.0 recebe a 0.10.0 normalmente; a partir da 0.10.0, o atualizador só instala versões assinadas. Para conferir um download à mão, veja `SECURITY.md`, seção *Release Signatures*.
 - Link **Ir para o conteúdo** no topo de todas as telas do app, para quem navega pelo teclado pular a barra de abas.
 - O site publica `/.well-known/security.txt` (RFC 9116), um `llms.txt` com o resumo do projeto para assistentes de IA, dimensões `og:image:width`/`og:image:height` e `lastmod` nas duas URLs do `sitemap.xml`, e, na página **Como o Fit é calculado**, autor, data de atualização visível e dados estruturados `TechArticle`.
 - Código de pareamento de uso único (válido por 5 minutos) em `/parear` e painel de status/aviso de acesso pelo celular em **Configurar > Sistema e coleta**, evitando expor a chave permanente na URL (`?k=`). O terminal passa a indicar o pareamento em vez do link com a chave, o Docker também gera códigos, e o botão **Desconectar todos os aparelhos** troca a chave e tira o acesso de todos.

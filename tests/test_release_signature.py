@@ -184,3 +184,11 @@ def test_signature_files_are_kept_from_the_release_listing() -> None:
 def test_pinned_keys_are_valid() -> None:
     for key in rs.TRUSTED_KEYS:
         rs.parse_public_key(key)
+
+
+def test_signed_releases_ship_a_key() -> None:
+    """From 0.10.0 on releases are signed: without a pinned key the updater would skip the check."""
+    from vagaxcore import __version__
+
+    major, minor = (int(part) for part in __version__.split(".")[:2])
+    assert (major, minor) < (0, 10) or rs.TRUSTED_KEYS, "Pin the minisign public key in TRUSTED_KEYS (SECURITY.md)."
