@@ -901,7 +901,8 @@ scope_alerts:
     detail: "A vaga mistura atribuições de suporte presencial ou manutenção física de TI com desenvolvimento ou segurança. Confira o escopo real."
     skip_tracks: []
     # A support, help desk or infrastructure job is not drifting into support.
-    skip_titles: [suporte, "help desk", helpdesk, "service desk", "suporte tecnico", infraestrutura, hardware, redes, "tecnico de ti", "tecnico em ti", "estagio em ti", "estagio ti", "estagio em t i", "estagio em t.i", "estagiario de ti", "analista de ti", "estagio em tecnologia da informacao", "estagio tecnologia da informacao", aprendiz]
+    require_title_area: true
+    skip_titles: [suporte, "help desk", helpdesk, "service desk", "suporte tecnico", infraestrutura, hardware, redes, "tecnico de ti", "tecnico em ti", "estagio em ti", "estagio ti", "estagio em t i", "estagio em t.i", "estagiario de ti", "analista de ti", "estagio em tecnologia da informacao", "estagio tecnologia da informacao", "estagiario tecnologia da informacao", "estagiario de tecnologia da informacao", "estagiario de ti", "estagiario ti", aprendiz, "tecnico de rede", "tecnico de redes", rede]
     signals:
       - "manutenção de impressoras"
       - "suporte técnico presencial"
@@ -911,12 +912,11 @@ scope_alerts:
       - "formatação de computadores"
       - "manutenção de hardware"
       - "montagem e manutenção"
+      - "instalação de computadores e impressoras"
       - "atendimento de help desk"
       - "atuar no help desk"
       - "atendimento no service desk"
       - "atuar no service desk"
-      - "atendimento de chamados"
-      - "abertura de chamados"
       - "suporte n1"
   - key: tech_sales_marketing
     label: "Possível desvio: Comercial / Social Media"
@@ -959,17 +959,21 @@ scope_alerts:
       - "emissão de notas fiscais"
       - "emitir notas fiscais"
       - "rotinas de faturamento"
-      - "rotinas administrativas"
+      - "rotinas administrativas do escritório"
       - "atendimento telefônico"
       - "atender ligações"
       - "atender telefone"
-      - "realizar atendimento ao cliente"
-      - "prestar atendimento ao cliente"
       - "atuar no sac"
       - "atendimento sac"
       - "contas a pagar"
       - "contas a receber"
       - "lançamento de notas"
+    # A PJ contractor issues invoices for their own pay; that is the contract, not the job.
+    not_signals:
+      - "pj com emissão de nota fiscal"
+      - "pj, com emissão de nota fiscal"
+      - "pj e emissão de nota fiscal"
+      - "mediante emissão de nota fiscal"
 
 info_signals:
   - key: solo_security
@@ -1093,8 +1097,9 @@ role_fronts:
       fronts: [appsec, offensive, development]
     - title_signals: [soc, csirt, "resposta a incidentes", "incident response", "blue team"]
       fronts: [defensive, dfir]
+    # DevOps today also runs the pipeline's security scans.
     - title_signals: [sre, "site reliability", "platform engineer", "engenheiro de plataforma", "engenheira de plataforma", devops]
-      fronts: [infra, development]
+      fronts: [infra, development, appsec, cloud_security]
     - title_signals: [mlops, "ml engineer", "engenheiro de machine learning", "engenheira de machine learning"]
       fronts: [data, infra, development]
     - title_signals: ["analytics engineer", "engenheiro de analytics", "engenheira de analytics", "engenheiro de dados", "engenheira de dados", "data engineer"]
@@ -1117,6 +1122,19 @@ role_fronts:
   # Words that only look like a front.
   not_fronts:
     - "azure devops"
+    # QA as an environment or a pipeline stage, not a testing job.
+    - "desenvolvimento, qa e producao"
+    - "desarrollo, qa y produccion"
+    - "dev, qa e prod"
+    - "qa e producao"
+    - "qa e deploy"
+    - "ambiente de qa"
+    - "ambientes de qa"
+    # Certifications are proof of knowledge, not a second job.
+    - "google cloud security engineer"
+    - "aws security specialty"
+    - "aws certified security"
+    - "az 500"
     - "design patterns"
     - "design pattern"
     - "padroes de projeto"

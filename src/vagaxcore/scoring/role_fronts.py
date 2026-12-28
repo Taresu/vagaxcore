@@ -91,6 +91,12 @@ _ROLE_HEADINGS = re.compile(
 # "Interesse em dados" and "estudar DevOps": what the person will learn, not work asked of them.
 _COLLABORATION = re.compile(
     r"\b(?:junto (?:com|a|ao|aos|as)|em parceria com|em conjunto com|em colaboracao com|colaborando com|colaborar com|"
+    r"colabora(?: ativamente)? com|"
+    # The course the person studies: "cursando Design Gráfico, Design de Interfaces ou Ciência de Dados".
+    r"(?:ensino superior|graduacao|curso superior|cursando|formacao|bacharelado|tecnologo|faculdade)"
+    r"(?: completo| completa| em andamento| completa ou em andamento)?(?: em| de)\b|"
+    # The company describing what it sells: "oferecendo soluções em desenvolvimento de software".
+    r"oferecendo|oferecemos|oferece solucoes|somos (?:uma|um|a|o)|atuamos (?:com|em|no|na)|"
     r"(?:times|squads|equipes) (?:multidisciplinares|multifuncionais)|"
     r"interesse (?:em|por|na|no|nas|nos)|vontade de aprender|disposicao para aprender|aprender|estudar|"
     r"curiosidade (?:em|por|sobre)|"

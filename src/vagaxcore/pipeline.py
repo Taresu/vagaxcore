@@ -592,6 +592,9 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
     rules = config.get("scope_alerts") or []
     if not rules:
         return []
+    # A store clerk at a "Rio Design" mall is not a designer drifting into sales.
+    if role_fronts.title_has(job, config.get("scope_skip_titles")):
+        return []
     selected = _selected_tracks(config)
     # Only the title and what the posting requires: a "diferencial", the company's
     # own description and the benefits are not work asked of the candidate.

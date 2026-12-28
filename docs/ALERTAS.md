@@ -55,9 +55,9 @@ Além das frentes, cada pacote tem avisos de desvio ou acúmulo (`scope_alerts`)
 
 Aviso demais vira ruído, e aviso de menos esconde o problema. Os limites foram medidos de dois jeitos.
 
-**Vagas reais.** Em 28 dez 2026, 1.815 vagas públicas da Gupy e da Sólides, coletadas sem login e sem candidatura: 230 de segurança, 743 de júnior em tech, 547 de estágio e 211 de design (contando as que os filtros do app descartariam). Cada alerta foi lido à mão, e as vagas sem alerta foram varridas em busca de acúmulo que escapou.
+**Vagas reais.** Em 28 dez 2026, 1.342 vagas públicas diferentes da Gupy e da Sólides, coletadas sem login e sem candidatura com os quatro perfis de exemplo. Como uma vaga pode aparecer em mais de um perfil, foram 1.731 leituras: 230 no perfil de segurança, 743 no de júnior em tech, 547 no de estágio e 211 no de design (contando as que os filtros do app descartariam). Cada alerta foi lido à mão, e as vagas sem alerta foram varridas em busca de acúmulo que escapou.
 
-| Área | Antes da auditoria | Depois | O que estava errado |
+| Área | Antes da auditoria | Depois da primeira rodada | O que estava errado |
 | --- | --- | --- | --- |
 | Segurança (230) | 15 (7%) | 1 | 13 dos 15 eram o time citado como trabalho, DevSecOps, auditoria ou banco de talentos |
 | Júnior Tech (743) | 39 (5%) | 1 | faturamento e Google Ads de analista de dados, "suporte aos usuários" do sistema, "1 a 3 anos" lido como 3 |
@@ -66,7 +66,31 @@ Aviso demais vira ruído, e aviso de menos esconde o problema. Os limites foram 
 
 Nas vagas que os filtros do app deixam passar, segurança e júnior tech ficaram sem alertas e com o selo **Vaga ampla** em 14% e 5% delas; em design, 14% das vagas têm algum aviso. A varredura não achou júnior ou estágio inflados que tenham escapado: nessas amostras, "experiência prévia" em estágio aparece só como diferencial.
 
-**Bateria fictícia.** `tests/fixtures/job_alert_battery.yml` tem 67 vagas de 7 áreas, com casos que devem alertar, casos honestos que não devem e, desde a auditoria, os padrões que enganavam o app nas vagas reais, todos reescritos sem empresa, link ou contato. Com alerta em 6 pontos não há erro; em 4 ou 5, vagas honestas alertam; em 7 ou 8, vagas infladas passam.
+Esses números de "depois" mostram as regras nas mesmas vagas usadas para corrigi-las. Por isso elas foram medidas também em vagas que nunca viram.
+
+**Medição 1, em vagas novas, antes da segunda rodada de correções.** Com as regras congeladas, 1.743 vagas que não estavam na auditoria. Cada alerta foi lido, e 30 vagas sem alerta por área foram sorteadas e lidas:
+
+| Área | Vagas | Alertas certos | Alertas errados | Escaparam (das lidas sem alerta) |
+| --- | --- | --- | --- | --- |
+| Tech (dev, dados, QA, infra, suporte) | 991 | 1 | 11 | 0 de 30 |
+| Segurança | 415 (cerca de 46 de segurança de fato) | 0 | 3 | 0 de 30 |
+| Estágio | 77 (quase nenhum de tech) | 0 | 4 | 0 de 25 |
+| Design | 260 | 24 (mais 2 duvidosos) | 27 | 2 de 30 |
+
+Os erros viraram regras gerais, sem ajuste vaga a vaga: chamados abertos com fornecedor, "automação de rotinas administrativas" de infraestrutura, PJ com emissão de nota fiscal, DevOps que cuida do SAST, nome do curso lido como frente, certificações, descrição da empresa, "1 ano disponível para estágio", designer instrucional, editor de vídeo, "redação" como o time, lojas de shopping com "Design" no nome. Entraram também dois sinais que escaparam: produção de fotografias e "captações mobile".
+
+**Medição 2, numa terceira amostra que não foi usada para corrigir.** Regras congeladas depois da segunda rodada, contando só as vagas que são da área pelo título (a busca por "segurança" traz muita vaga de segurança do trabalho, por exemplo). Onde nada escapou, o teto vem da regra de três: com 0 em n vagas lidas, a taxa real de casos perdidos fica abaixo de 3/n com 95% de confiança.
+
+| Área | Vagas da área | Alertas certos | Alertas errados | Escaparam |
+| --- | --- | --- | --- | --- |
+| Tech | cerca de 150 | 3 | 1 | 0 de 48 lidas (até 6%) |
+| Estágio em tech | 55 | nenhum alerta | | 0 de 55 lidas (até 5%) |
+| Segurança da informação | 38 | nenhum alerta | | 0 de 38 lidas (até 8%) |
+| Design | 15 | 1 | 0 | 1 de 14 lidas |
+
+O alerta errado em tech era um trainee que pedia "formação concluída há, no mínimo, 1 ano", lida como experiência. Ele foi corrigido depois da medição, então esses números são de antes dessa correção. Em segurança e design a amostra é pequena demais para dar uma taxa de acerto: a Gupy e a Sólides tinham poucas vagas novas dessas áreas, e a de design que escapou pedia edição de vídeo em espanhol, idioma que os sinais ainda não cobrem.
+
+**Bateria fictícia.** `tests/fixtures/job_alert_battery.yml` tem 84 vagas de 7 áreas, com casos que devem alertar, casos honestos que não devem e, desde a auditoria, os padrões que enganavam o app nas vagas reais, todos reescritos sem empresa, link ou contato. Com alerta em 6 pontos não há erro; em 4 ou 5, vagas honestas alertam; em 7 ou 8, vagas infladas passam.
 
 Para medir nas vagas que você já coletou:
 

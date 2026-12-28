@@ -500,6 +500,9 @@ study_courses:
     track: "all"
     free: true
 
+# Jobs that only share a word with design ("Vendedor | Shopping Rio Design") get no scope alert.
+scope_skip_titles: [vendedor, vendedora, "operador de caixa", "operadora de caixa", caixa, "auxiliar de loja", "assistente de loja", loja, especificador, especificadora, "consultor de vendas", "consultora de vendas", professor, professora, "mediador pedagogico", educator]
+
 scope_alerts:
   # Only the title and the required items count: a "diferencial", the company's own
   # description and the benefits do not. Each rule names the work being asked for,
@@ -569,6 +572,8 @@ scope_alerts:
     skip_tracks:
       - social_content
       - ux_research
+    # Scripts and texts are the job itself here, or the job leads the writers.
+    skip_titles: ["designer instrucional", "design instrucional", "designer educacional", "design educacional", "content designer", "ux writer", redator, redatora, copywriter, "editor de video", "editor de videos", "editora de video", videomaker, roteirista, "diretor de criacao", "diretora de criacao", "diretor(a) de criacao"]
     signals:
       - "copywriting"
       - "copywriter"
@@ -585,8 +590,21 @@ scope_alerts:
       - "legendas para posts"
       - "legendas das postagens"
       - "legendas para as redes"
-    # Working from someone else's script is design work; subtitles on a video are editing.
+    # Working from someone else's script is design work; subtitles on a video are editing;
+    # "redação" is often the team of writers the designer works with.
     not_signals:
+      - "time de redação"
+      - "equipe de redação"
+      - "com a redação"
+      - "com redação"
+      - "briefings de redação"
+      - "briefing de redação"
+      - "gostar de redação"
+      - "redação e direção de arte"
+      - "transformar roteiros"
+      - "transformar conceitos, roteiros"
+      - "roteiros e conceitos"
+      - "referências visuais, roteiros"
       - "a partir de roteiros"
       - "a partir do roteiro"
       - "roteiros definidos"
@@ -601,6 +619,8 @@ scope_alerts:
       - motion_3d
     skip_job_tracks:
       - motion_3d
+    # Video and photo are the job itself here.
+    skip_titles: ["editor de video", "editor de videos", "editora de video", videomaker, "video maker", audiovisual, fotografo, fotografa, cinegrafista, "motion designer", "motion design", "motion graphics"]
     signals:
       - "captação de vídeo"
       - "captação de vídeos"
@@ -619,6 +639,12 @@ scope_alerts:
       - "produção de fotos"
       - "produção fotográfica"
       - "ensaios fotográficos"
+      - "produção de conteúdos visuais, incluindo fotografias"
+      - "fotografias e imagens"
+      - "captações mobile"
+      - "captação mobile"
+      - "captações de vídeo"
+      - "captações audiovisuais"
       - "capcut"
       - "premiere"
       - "premiere pro"

@@ -21,6 +21,19 @@
 security:
   profile: tech-seguranca
   cases:
+    - id: secops_certifications_are_not_fronts
+      title: "Analista SecOps Sênior - Resposta a Incidentes"
+      description: |
+        SIEM, SOAR e forense avançada. Certificações desejáveis: GCIH, AZ-500, Google Cloud Security Engineer ou AWS Security Specialty.
+      expect: none
+      fronts_absent: [cloud_security]
+    - id: company_services_are_not_requirements
+      title: "Analista Júnior de IAM"
+      description: |
+        Somos uma consultoria oferecendo soluções em desenvolvimento de software, infraestrutura e dados.
+        Apoiar iniciativas de gestão de identidades e conformidade com ISO 27001.
+      expect: none
+      level: junior
     - id: post_pentester_pleno
       title: "Pentester Pleno"
       description: |
@@ -189,6 +202,39 @@ security:
 development:
   profile: tech-junior
   cases:
+    # Found in the third sample, after the rules were frozen: time since graduation.
+    - id: trainee_graduated_a_year_ago
+      title: "Programa Trainee - Desenvolvimento de Software"
+      description: |
+        Requisitos: ter concluído a formação há, no mínimo, 1 ano e, no máximo, 2 anos.
+      expect: none
+      level: junior
+    # Patterns from the second, unseen sample of real postings.
+    - id: system_analyst_opens_vendor_tickets
+      title: "Analista de Sistemas Pleno"
+      description: |
+        Sustentação do ERP, abertura de chamados com fornecedores e atendimento de chamados dos usuários do sistema.
+      expect: none
+      scope_absent: [it_general_support]
+    - id: devops_runs_security_scans
+      title: "Analista DevOps Sênior"
+      description: |
+        Pipelines de CI/CD com SAST e DAST, maturidade de DevSecOps, ambientes de desenvolvimento, QA e produção.
+        Contratação PJ, com emissão de nota fiscal.
+      expect: none
+      scope_absent: [tech_admin_drift]
+    - id: support_junior_six_months
+      title: "Analista de Suporte Júnior"
+      description: |
+        Requisitos: experiência de 6 meses a 2 anos em suporte técnico.
+      expect: none
+      level: junior
+    - id: support_junior_two_years
+      title: "Analista de Suporte Júnior"
+      description: |
+        Requisitos: experiência mínima de 2 anos em suporte e infraestrutura.
+      expect: none
+      level: misleading_junior
     # Scope alerts in tech: the work asked for, not the people around it.
     - id: developer_fixes_printers
       title: "Desenvolvedor Júnior"
@@ -268,6 +314,12 @@ development:
 infrastructure:
   profile: tech-junior
   cases:
+    - id: sysadmin_automates_admin_routines
+      title: "Analista de Infraestrutura Pleno"
+      description: |
+        Automação de rotinas administrativas com PowerShell e Bash, Active Directory e backup.
+      expect: none
+      scope_absent: [tech_admin_drift]
     # A junior title asking "de 1 a 3 anos" asks for one year: within the level.
     - id: junior_range_starts_at_one_year
       title: "Desenvolvedor Backend Júnior"
@@ -360,6 +412,18 @@ qa:
 internship:
   profile: tech-estagio
   cases:
+    - id: internship_one_year_available
+      title: "Estágio em Desenvolvimento"
+      description: |
+        Obrigatório: ter, no mínimo, 1 ano disponível para estágio; cursando Computação.
+      expect: none
+      internship_alert: false
+    - id: internship_course_names_are_not_fronts
+      title: "Estágio em Desenvolvimento"
+      description: |
+        Formação: ensino superior em andamento em Ciência de Dados, Engenharia de Software ou Design de Interfaces.
+      expect: none
+      internship_alert: false
     # Age and contract length are not prior experience.
     - id: internship_age_and_contract
       title: "Estágio em Desenvolvimento"
@@ -502,3 +566,47 @@ design:
         Identidade visual e peças gráficas.
       expect: none
       scope_absent: [social_media_metrics]
+    # Patterns from the second, unseen sample of real postings.
+    - id: instructional_design_writes_scripts
+      title: "Designer Instrucional Pleno"
+      description: |
+        Transformar necessidades do negócio em roteiros, trilhas e storyboards de treinamentos.
+      expect: none
+      scope_absent: [copy_and_script]
+    - id: video_editor_edits_video
+      title: "Editor de Vídeo"
+      description: |
+        Edição de vídeos no Premiere e CapCut a partir dos roteiros da equipe.
+      expect: none
+      scope_absent: [video_capture_edit, copy_and_script]
+    - id: store_clerk_at_a_design_mall
+      title: "Vendedor | Loja Exemplo | Shopping Design Center"
+      description: |
+        Atendimento ao cliente, organização da loja e metas de vendas.
+      expect: none
+      scope_absent: [social_media_metrics]
+    - id: art_director_works_with_the_writers
+      title: "Diretor de Arte Pleno"
+      description: |
+        Interpretar briefings e colaborar ativamente com a redação para encontrar soluções visuais.
+      expect: none
+      scope_absent: [copy_and_script]
+    - id: art_director_shoots_on_mobile
+      title: "Diretor de Arte Pleno"
+      description: |
+        Campanhas social first, criação com IA generativa e captações mobile.
+      expect: none
+      scope: [video_capture_edit]
+    - id: designer_produces_photos
+      title: "Designer Pleno - Endomarketing"
+      description: |
+        Criar artes e apoiar a produção de conteúdos visuais, incluindo fotografias e imagens dos eventos.
+      expect: none
+      scope: [video_capture_edit]
+    - id: design_internship_course_names
+      title: "Estágio em Design"
+      description: |
+        Formação: ensino superior em andamento em Design Gráfico, Design de Interfaces ou Publicidade.
+        Noções de Figma e Illustrator.
+      expect: none
+      internship_alert: false

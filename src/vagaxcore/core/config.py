@@ -115,6 +115,7 @@ def _merge_pack_defaults(config: dict[str, Any], pack: dict[str, Any]) -> None:
         "info_signals",
         "role_fronts",
         "seniority_limits",
+        "scope_skip_titles",
     ):
         if top_key in pack and top_key not in config:
             config[top_key] = deepcopy(pack[top_key])
