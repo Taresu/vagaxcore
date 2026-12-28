@@ -501,70 +501,144 @@ study_courses:
     free: true
 
 scope_alerts:
+  # Only the title and the required items count: a "diferencial", the company's own
+  # description and the benefits do not. Each rule names the work being asked for,
+  # not where the pieces go: "peças para social media" or "criativos para tráfego pago"
+  # is design work; "gestão das redes sociais" or "gestão de tráfego" is another job.
+  # Audited on 211 real Gupy and Sólides design postings (Dec 28, 2026).
   - key: social_media_metrics
-    label: "Possível desvio: Social Media / Métricas"
-    detail: "A vaga pede atribuições típicas de Social Media, tráfego pago ou análise de métricas. Isso não reduz seu Fit de Design, mas vale conferir se o escopo está balanceado."
+    label: "Possível desvio: Social Media / Tráfego"
+    detail: "A vaga pede para gerenciar redes sociais, campanhas ou tráfego pago, além de criar as peças. Isso não reduz seu Fit de Design, mas costuma ser o trabalho de outra pessoa."
     skip_tracks:
       - social_content
     signals:
-      - "google analytics"
-      - "ga4"
-      - "meta ads"
-      - "facebook ads"
-      - "google ads"
-      - "trafego pago"
-      - "tráfego pago"
-      - "midia paga"
-      - "mídia paga"
-      - "gestao de redes sociais"
       - "gestão de redes sociais"
+      - "gestão das redes sociais"
       - "gerenciamento de redes sociais"
-      - "calendario editorial"
+      - "gerenciamento das redes sociais"
+      - "gerenciar redes sociais"
+      - "gerenciar as redes sociais"
+      - "administrar as redes sociais"
       - "calendário editorial"
-      - "metricas de redes sociais"
-      - "métricas de redes sociais"
-      - "metricas de engajamento"
-      - "métricas de engajamento"
-      - "relatorios de performance"
-      - "relatórios de performance"
-      - "social media"
+      - "planejamento de conteúdo"
+      - "planejamento de conteúdos"
+      - "responder comentários"
+      - "responder mensagens"
+      - "interação com seguidores"
+      - "gestão de tráfego"
+      - "gestão de tráfego pago"
+      - "gestor de tráfego"
+      - "gestora de tráfego"
+      - "gerenciar campanhas"
+      - "gestão de campanhas"
+      - "configurar campanhas"
+      - "configuração de campanhas"
+      - "otimização de campanhas"
+      - "otimizar campanhas"
+      - "subir campanhas"
+      - "gestão de mídia paga"
       - "atendimento ao cliente"
       - "sac"
+    # A title with two jobs: "Designer Gráfico e Social Media".
+    title_signals:
+      - "social media"
+      - "mídias sociais"
+      - "tráfego pago"
+      - "gestor de tráfego"
+      - "gestora de tráfego"
+  - key: metrics_reporting
+    label: "Possível desvio: Métricas e relatórios"
+    detail: "A vaga pede análise de métricas ou relatórios de desempenho junto com a criação. Em UX isso é parte do trabalho; em design gráfico, costuma ser de outra área."
+    skip_tracks:
+      - social_content
+    # Product and UX designers read analytics as part of the job.
+    skip_job_tracks:
+      - ux_ui
+      - ux_research
+    signals:
+      - "google analytics"
+      - "ga4"
+      - "métricas de redes sociais"
+      - "métricas de engajamento"
+      - "análise de métricas"
+      - "relatórios de performance"
+      - "relatórios de desempenho"
   - key: copy_and_script
     label: "Acúmulo de função: Copy / Roteiro"
-    detail: "A vaga cobra redação publicitária, copy ou roteiro junto com Design. Confira na descrição se há apoio de time de conteúdo."
+    detail: "A vaga cobra redação, copy ou roteiro junto com Design. Confira na descrição se há apoio de time de conteúdo."
     skip_tracks:
       - social_content
       - ux_research
     signals:
       - "copywriting"
       - "copywriter"
-      - "redacao publicitaria"
+      - "copys"
+      - "criação de copys"
       - "redação publicitária"
+      - "redação"
+      - "criação de textos"
+      - "produção de textos"
+      - "escrever textos"
       - "roteiro"
       - "roteiros"
-      - "roteirizacao"
       - "roteirização"
-      - "legenda"
-      - "legendas"
+      - "legendas para posts"
+      - "legendas das postagens"
+      - "legendas para as redes"
+    # Working from someone else's script is design work; subtitles on a video are editing.
+    not_signals:
+      - "a partir de roteiros"
+      - "a partir do roteiro"
+      - "roteiros definidos"
+      - "roteiros fornecidos"
+      - "roteiros prontos"
+      - "seguindo roteiros"
+      - "seguindo o roteiro"
   - key: video_capture_edit
-    label: "Acúmulo de função: Vídeo / Captação"
-    detail: "A vaga exige captação, gravação ou edição de vídeo fora da trilha de Motion. Não penaliza seu Fit principal, mas sinaliza escopo amplo."
+    label: "Acúmulo de função: Vídeo / Foto / Captação"
+    detail: "A vaga exige captação, gravação, fotografia ou edição de vídeo fora da trilha de Motion. Não penaliza seu Fit principal, mas sinaliza escopo amplo."
     skip_tracks:
       - motion_3d
+    skip_job_tracks:
+      - motion_3d
     signals:
-      - "captacao de video"
       - "captação de vídeo"
-      - "gravacao de video"
+      - "captação de vídeos"
+      - "captação de imagens"
+      - "captação de fotos"
       - "gravação de vídeo"
-      - "gravacao de reels"
+      - "gravação de vídeos"
       - "gravação de reels"
-      - "edicao de video"
       - "edição de vídeo"
+      - "edição de vídeos"
+      - "produção de vídeo"
+      - "produção de vídeos"
+      - "foto e vídeo"
+      - "fotos e vídeos"
+      - "fotografar"
+      - "produção de fotos"
+      - "produção fotográfica"
+      - "ensaios fotográficos"
       - "capcut"
       - "premiere"
       - "premiere pro"
       - "filmagem"
+      - "videomaker"
+    # Retouching a photo is design work.
+    not_signals:
+      - "tratamento de fotografias"
+      - "tratamento de fotografia"
+      - "tratamento de fotos"
+      - "tratamento de imagens"
+      - "banco de imagens"
+    title_signals:
+      - "produtor de conteúdo"
+      - "produtora de conteúdo"
+      - "fotografia"
+      - "fotógrafo"
+      - "fotógrafa"
+      - "vídeo"
+      - "videomaker"
 
 info_signals:
   - key: portfolio
@@ -617,23 +691,27 @@ role_fronts:
       label: "Design gráfico e marca"
       signals: ["design grafico", "designer grafico", "identidade visual", branding, "pecas graficas", "materiais impressos", diagramacao, "direcao de arte"]
     - key: motion_video
-      area: design
       label: "Motion, vídeo e 3D"
-      signals: ["motion design", "motion designer", "motion graphics", "edicao de video", "edicao de videos", "editor de video", captacao, animacao, animacoes, "modelagem 3d", "design 3d"]
+      area: design
+      signals: ["motion design", "motion designer", "motion graphics", "edicao de video", "edicao de videos", "editor de video", "captacao de video", "captacao de videos", "foto e video", "fotos e videos", fotografia, animacao, animacoes, "modelagem 3d", "design 3d", videomaker]
+      not_signals: ["tratamento de fotografias", "tratamento de fotografia", "tratamento de fotos"]
     - key: social
-      area: content
       label: "Social media e conteúdo"
-      signals: ["social media", "gestao de redes sociais", "gerenciar redes sociais", "criacao de conteudo", "producao de conteudo", "calendario editorial"]
-      # Artwork made for social networks is design work, not running the accounts.
-      not_signals: ["pecas para social media", "artes para social media", "posts para social media", "pecas para redes sociais", "artes para redes sociais", "criativos para social media"]
-    - key: copy
       area: content
+      # Running the accounts, not making artwork for them.
+      signals: ["gestao de redes sociais", "gestao das redes sociais", "gerenciamento de redes sociais", "gerenciar redes sociais", "gerenciar as redes sociais", "calendario editorial", "planejamento de conteudo", "planejamento de conteudos", "producao de conteudo", "responder comentarios"]
+      title_signals: ["social media", "midias sociais", "produtor de conteudo", "produtora de conteudo"]
+    - key: copy
       label: "Redação e roteiro"
-      signals: [copywriting, copywriter, "redacao publicitaria", roteiro, roteiros, roteirizacao]
+      area: content
+      signals: [copywriting, copywriter, copys, "redacao publicitaria", redacao, "criacao de textos", "producao de textos", roteiro, roteiros, roteirizacao]
+      not_signals: ["a partir de roteiros", "a partir do roteiro", "roteiros definidos", "roteiros fornecidos", "roteiros prontos", "seguindo roteiros"]
     - key: marketing
-      area: marketing
       label: "Marketing e tráfego"
-      signals: ["trafego pago", "gestao de trafego", "gestao de campanhas", "marketing digital", "meta ads", "google ads", seo]
+      area: marketing
+      # Running the campaigns, not making their pieces.
+      signals: ["gestao de trafego", "gestor de trafego", "gestora de trafego", "gestao de campanhas", "gerenciar campanhas", "otimizacao de campanhas", "configuracao de campanhas", "gestao de midia paga"]
+      title_signals: ["trafego pago", "gestor de trafego", "gestora de trafego"]
     - key: development
       area: development
       label: "Desenvolvimento web"

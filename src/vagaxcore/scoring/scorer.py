@@ -132,10 +132,16 @@ _YEARS = re.compile(r"\b(\d{1,2})\s?\+?\s?(?:anos?|years?)\b")
 _YEARS_CEILING = re.compile(r"(?:\bate|\bno maximo|\bmaximo de|\bup to|\b0\s?(?:a|-|ate)\s?)\s*$")
 _YEARS_ASKED = re.compile(r"\b(?:experienc|atuacao|vivencia|minim|requisit|exig|necessari|require|at least)")
 _YEARS_OF_SOMETHING_ELSE = re.compile(
-    r"\b(?:mercado|empresa|somos|historia|tradicao|fundad|clientes|nossa|nosso|idade|completos|contrato|garantia|"
-    r"faculdade|graduacao|curso|semestre|"
+    r"\b(?:mercado|empresa|somos|historia|tradicao|fundad|clientes|nossa|nosso|idade|completos|garantia|"
+    r"faculdade|graduacao|curso|semestre|heranca|marca|multinacional|presente em|"
+    # Age ("maior de 18 anos") and how long the contract lasts ("estagiar por no mínimo 1 ano").
+    r"maior(?:es)? de|estagiar|permanencia|disponibilidade|duracao|"
     r"our|company|founded|we are|we have)"
+    r"|contrato"
 )
+_YEARS_RANGE_LOW = re.compile(r"\b(\d{1,2})\s?(?:a|-|ate|to)\s?$")
+# Sixteen years or more is an age or the company's history, never what these levels ask.
+_MAX_YEARS_ASKED = 15
 _CLAUSE_END = re.compile(r"[.;!?<>\u2022]")
 
 
@@ -148,8 +154,15 @@ def _years_asked(description: str) -> list[int]:
         clause = f"{before} {after}"
         if _YEARS_CEILING.search(description[max(0, match.start() - 20) : match.start()]):
             continue
+        value = int(match.group(1))
+        # "De 1 a 3 anos" asks for one year at least.
+        low = _YEARS_RANGE_LOW.search(description[max(0, match.start() - 12) : match.start()])
+        if low:
+            value = int(low.group(1))
+        if value > _MAX_YEARS_ASKED:
+            continue
         if _YEARS_ASKED.search(clause) and not _YEARS_OF_SOMETHING_ELSE.search(clause):
-            years.append(int(match.group(1)))
+            years.append(value)
     return years
 
 

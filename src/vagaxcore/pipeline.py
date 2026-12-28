@@ -593,7 +593,10 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
     if not rules:
         return []
     selected = _selected_tracks(config)
-    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    # Only the title and what the posting requires: a "diferencial", the company's
+    # own description and the benefits are not work asked of the candidate.
+    text = role_fronts.required_text(job)
+    job_track = ""
     alerts: list[dict[str, Any]] = []
     for rule in rules:
         if not isinstance(rule, dict):
@@ -603,12 +606,23 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
             continue
         if skip and selected and (skip & selected):
             continue
+        # A help desk job is not drifting into help desk.
+        if role_fronts.title_has(job, rule.get("skip_titles")):
+            continue
+        # Drifting away from tech needs a tech title to drift from: an admin internship is admin.
+        if rule.get("require_title_area") and not role_fronts.title_areas(config, job):
+            continue
+        # The posting's own track: analytics is part of a UX job, not a detour from it.
+        skip_job = {str(t).strip().lower() for t in (rule.get("skip_job_tracks") or []) if str(t).strip()}
+        if skip_job:
+            job_track = job_track or _classify_track(job, config)
+            if job_track in skip_job:
+                continue
         matches: list[str] = []
         seen_norm: set[str] = set()
-        for sig in rule.get("signals") or []:
-            sig_str = str(sig).strip()
+        for sig_str in role_fronts.matches(job, rule, text):
             sig_norm = _norm(sig_str)
-            if sig_norm and sig_norm not in seen_norm and _contains_signal(text, sig_str):
+            if sig_norm and sig_norm not in seen_norm:
                 seen_norm.add(sig_norm)
                 matches.append(sig_str)
         if matches:
@@ -628,9 +642,9 @@ def _level_with_fronts(
     level = str(result.seniority_level)
     evidence = list(result.seniority_mismatch_evidence or [])
     fronts = role_fronts.evaluate(job, config, level, _classify_track(job, config))
-    count = len(fronts["fronts"])
+    count = int(fronts.get("count") or 0)
     _wide, early_at = role_fronts.thresholds(config, "junior")
-    if fronts["fronts"] and count >= early_at and level in ("junior", "misleading_junior", "internship"):
+    if count and count >= early_at and level in ("junior", "misleading_junior", "internship"):
         evidence.append(f"{count} frentes diferentes nos requisitos")
         if level == "junior":
             level = "misleading_junior"

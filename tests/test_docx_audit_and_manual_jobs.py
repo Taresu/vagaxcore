@@ -169,7 +169,8 @@ def test_manual_job_analyze_and_save_persists_across_rerender(tmp_path: Path) ->
     p_job = preview.get_json()["job"]
     assert p_job["score"] >= 75
     assert "portfolio" in {b["key"] for b in p_job["info_badges"]}
-    assert "social_media_metrics" in {a["key"] for a in p_job["scope_alerts"]}
+    # Analytics and copy offered only as a "diferencial" are not work asked of the candidate.
+    assert not {a["key"] for a in p_job["scope_alerts"]} & {"social_media_metrics", "metrics_reporting", "copy_and_script"}
     assert not (tmp_path / pipeline.MANUAL_JOBS_FILE).exists()
 
     # Save manual job and add to Kanban

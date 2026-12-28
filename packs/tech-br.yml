@@ -892,62 +892,84 @@ study_courses:
     free: true
 
 scope_alerts:
+  # Only the title and the required items count, and each rule names the work asked
+  # for: a data analyst who studies "faturamento" or "Google Ads" results is doing data
+  # work; one who issues invoices or runs the ads is doing another job.
+  # Audited on 1,500 real Gupy and Sólides tech postings (Dec 28, 2026).
   - key: it_general_support
     label: "Acúmulo de função: Suporte / TI Geral"
     detail: "A vaga mistura atribuições de suporte presencial ou manutenção física de TI com desenvolvimento ou segurança. Confira o escopo real."
     skip_tracks: []
+    # A support, help desk or infrastructure job is not drifting into support.
+    skip_titles: [suporte, "help desk", helpdesk, "service desk", "suporte tecnico", infraestrutura, hardware, redes, "tecnico de ti", "tecnico em ti", "estagio em ti", "estagio ti", "estagio em t i", "estagio em t.i", "estagiario de ti", "analista de ti", "estagio em tecnologia da informacao", "estagio tecnologia da informacao", aprendiz]
     signals:
-      - "manutencao de impressoras"
       - "manutenção de impressoras"
-      - "suporte tecnico presencial"
       - "suporte técnico presencial"
       - "suporte de campo"
       - "field service"
       - "cabeamento estruturado"
-      - "formatacao de computadores"
       - "formatação de computadores"
-      - "manutencao de hardware"
       - "manutenção de hardware"
-      - "montagem e manutencao"
       - "montagem e manutenção"
-      - "help desk"
-      - "service desk"
+      - "atendimento de help desk"
+      - "atuar no help desk"
+      - "atendimento no service desk"
+      - "atuar no service desk"
+      - "atendimento de chamados"
+      - "abertura de chamados"
       - "suporte n1"
   - key: tech_sales_marketing
     label: "Possível desvio: Comercial / Social Media"
     detail: "A vaga pede prospecção comercial, metas de vendas ou gestão de redes/criativos junto com Tech. Isso não reduz seu Fit técnico, mas sinaliza escopo amplo."
     skip_tracks: []
+    # Only a posting whose title names a tech area can drift away from it.
+    require_title_area: true
+    # Analysing campaign or sales data is data work.
+    skip_job_tracks: [data_ai]
+    skip_titles: [vendas, comercial, "pre vendas", "pre-vendas", marketing, growth, crm]
     signals:
-      - "prospeccao de clientes"
       - "prospecção de clientes"
-      - "metas comerciais"
+      - "prospectar clientes"
+      - "metas de vendas"
+      - "bater metas comerciais"
       - "fechamento de vendas"
-      - "gestao de redes sociais"
+      - "fechar vendas"
       - "gestão de redes sociais"
-      - "social media"
-      - "trafego pago"
-      - "tráfego pago"
-      - "meta ads"
-      - "google ads"
-      - "criacao de artes"
+      - "gerenciar as redes sociais"
+      - "gestão de tráfego"
+      - "gestão de campanhas"
       - "criação de artes"
-      - "edicao de video"
+      - "criar artes"
       - "edição de vídeo"
+      - "edição de vídeos"
       - "capcut"
+    title_signals:
+      - "social media"
+      - "tráfego pago"
   - key: tech_admin_drift
     label: "Acúmulo de função: Rotinas Administrativas / SAC"
     detail: "A vaga combina atividades administrativas ou atendimento telefônico/SAC com atuação técnica. Vale confirmar o foco real do dia a dia."
     skip_tracks: []
+    # Only a posting whose title names a tech area can drift away from it.
+    require_title_area: true
+    skip_job_tracks: [data_ai]
+    skip_titles: [administrativo, administrativa, financeiro, financeira, atendimento, sac, "customer success", "suporte ao cliente", crm]
     signals:
-      - "emissao de nota fiscal"
       - "emissão de nota fiscal"
-      - "faturamento"
+      - "emissão de notas fiscais"
+      - "emitir notas fiscais"
+      - "rotinas de faturamento"
       - "rotinas administrativas"
-      - "atendimento telefonico"
       - "atendimento telefônico"
-      - "atendimento ao cliente"
-      - "sac"
+      - "atender ligações"
+      - "atender telefone"
+      - "realizar atendimento ao cliente"
+      - "prestar atendimento ao cliente"
+      - "atuar no sac"
+      - "atendimento sac"
       - "contas a pagar"
+      - "contas a receber"
+      - "lançamento de notas"
 
 info_signals:
   - key: solo_security
@@ -1032,6 +1054,14 @@ role_fronts:
     cloud_devops: infra
     data_ai: data
     qa: qa
+  # The area the title names wins over the track: "Analista de Segurança" listing
+  # Kubernetes and Terraform is still a security job. Checked in this order.
+  area_titles:
+    security: [seguranca, security, cyber, ciberseguranca, cybersecurity, appsec, devsecops, soc, pentest, pentester, "red team", "blue team", grc, csirt]
+    qa: [qa, "quality assurance", testes, tester, sdet]
+    data: [dados, data, bi, analytics, "machine learning", mlops, ia, ai, "inteligencia artificial", llm]
+    infra: [sre, devops, infraestrutura, infra, cloud, plataforma, redes, sysadmin, "site reliability"]
+    development: [desenvolvedor, desenvolvedora, developer, programador, programadora, "engenheiro de software", "engenheira de software", "software engineer", frontend, "front end", backend, "back end", fullstack, "full stack", mobile]
   alert_label: "Várias especialidades numa vaga só"
   alert_detail: "Os requisitos obrigatórios cobrem {n} frentes que costumam ser de pessoas ou times diferentes. Confira o que é dia a dia e o que é eventual."
   wide_label: "Vaga ampla"
@@ -1052,8 +1082,41 @@ role_fronts:
     - "head de seguranca"
     - "estruturar a area de seguranca"
     - "criar a area de seguranca"
+  # A title that names one of these roles covers its fronts as one: a DevSecOps engineer
+  # secures pipelines, cloud and access; an AppSec engineer tests and reviews the code.
+  bundles:
+    - title_signals: [devsecops]
+      fronts: [appsec, cloud_security, identity, infra]
+    - title_signals: ["cloud security", "seguranca em nuvem", "seguranca cloud", "seguranca de cloud"]
+      fronts: [cloud_security, identity, infra]
+    - title_signals: [appsec, "application security", "seguranca de aplicacoes", "seguranca de aplicacao", "product security"]
+      fronts: [appsec, offensive, development]
+    - title_signals: [soc, csirt, "resposta a incidentes", "incident response", "blue team"]
+      fronts: [defensive, dfir]
+    - title_signals: [sre, "site reliability", "platform engineer", "engenheiro de plataforma", "engenheira de plataforma", devops]
+      fronts: [infra, development]
+    - title_signals: [mlops, "ml engineer", "engenheiro de machine learning", "engenheira de machine learning"]
+      fronts: [data, infra, development]
+    - title_signals: ["analytics engineer", "engenheiro de analytics", "engenheira de analytics", "engenheiro de dados", "engenheira de dados", "data engineer"]
+      fronts: [data, development]
+    - title_signals: [sdet, "qa automation", "automacao de testes", "test automation"]
+      fronts: [qa, development]
+    - title_signals: ["purple team"]
+      fronts: [offensive, defensive]
+  # Attacking and defending in one role, outside a Purple Team, adds one point.
+  conflicting_pairs:
+    - [offensive, defensive]
+  # An audit, risk or compliance job reviews every front of its own area: that is one job.
+  reviewer_titles: [auditoria, auditor, auditora, riscos, "controles internos", compliance, governanca, grc]
+  # A talent pool lists every profile it collects.
+  pool_titles: ["banco de talentos", "talent pool", "talent community"]
+  # In a security job, other-area work qualified by these words is security work:
+  # "segurança para containers, kubernetes e infraestrutura como código".
+  area_qualifiers:
+    security: [seguranca, seguro, segura, seguros, seguras, security, secure, hardening, vulnerabilidades, scanning, varredura, sbom, pentest, pentests, owasp, ataque, ataques, ameacas]
   # Words that only look like a front.
   not_fronts:
+    - "azure devops"
     - "design patterns"
     - "design pattern"
     - "padroes de projeto"
@@ -1100,7 +1163,9 @@ role_fronts:
     - key: defensive
       area: security
       label: "Defesa e monitoramento (SOC / Blue Team)"
-      signals: [soc, siem, "blue team", "monitoramento de seguranca", "threat hunting", "analise de alertas", "triagem de alertas", "security operations", "engenharia de deteccao", "detection engineering", "resposta a incidentes", "incident response"]
+      signals: [soc, siem, "blue team", "monitoramento de seguranca", "threat hunting", "analise de alertas", "triagem de alertas", "security operations", "engenharia de deteccao", "detection engineering", "resposta a incidentes de seguranca", "incidentes de seguranca", "security incident", "security incidents"]
+      # In an SRE or development job an incident is an outage, not a SOC task.
+      home_only_signals: ["resposta a incidentes", "incident response"]
       # SOC 1 and SOC 2 are audit reports, not a security operations center.
       not_signals: ["soc 1", "soc 2", "soc2", "soc 3", "soc type"]
     - key: dfir
@@ -1122,7 +1187,9 @@ role_fronts:
     - key: identity
       area: security
       label: "Identidade e acesso (IAM)"
-      signals: [iam, pam, "gestao de identidades", "gestao de acessos", "identity and access"]
+      signals: ["gestao de identidades", "gestao de acessos", "identity and access", "identity governance", "acessos privilegiados"]
+      # Cloud IAM roles are part of running cloud infrastructure.
+      home_only_signals: [iam, pam]
     - key: infra
       area: infra
       label: "Infraestrutura e DevOps"
@@ -1143,4 +1210,4 @@ role_fronts:
       area: design
       label: "Design"
       # Not the bare word: "security by design", "padrões de design" and "revisões de design" are other work.
-      signals: [designer, "design de telas", "montar design", "design de interfaces", "ui design", "ux design", "product design", ux, "ux/ui", "ui/ux", "design grafico", "identidade visual", "web design", "prototipacao", "criacao de layouts"]
+      signals: [designer, "design de telas", "montar design", "design de interfaces", "ui design", "ux design", "product design", ux, "ux/ui", "ui/ux", "design grafico", "identidade visual", "web design", "prototipacao de telas", "prototipacao de interfaces", "criacao de layouts"]
