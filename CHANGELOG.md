@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Corrigido
+
+- O README, o `SECURITY.md` e o site não dizem mais que os executáveis do Windows são assinados pela SignPath Foundation: o programa não aceitou o projeto, e eles ainda não têm assinatura de código. A página explica o aviso do SmartScreen e a assinatura minisign das atualizações.
+
 ### Adicionado
 
 - O atualizador passa a conferir a assinatura do autor (minisign, Ed25519) além do código SHA-256 do GitHub, assim que a chave pública for incluída no app. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Enquanto a chave não estiver no app, nada muda. O passo a passo está em `SECURITY.md`, na seção *Release Signatures*.

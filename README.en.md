@@ -433,7 +433,7 @@ VagaXcore runs completely standalone from the terminal and browser. When opened 
 
 </details>
 
-- **Code signing policy:** Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See build, privacy, and team role details in [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Code signing:** `VagaXcore.exe` and the Windows installer are not code-signed (Authenticode) yet, so SmartScreen may warn before the first run. From 0.10.0 on, the updater only installs releases signed with the author's minisign key. See build, privacy, and team role details in [SECURITY.md](SECURITY.md#code-signing-policy).
 
 ---
 
