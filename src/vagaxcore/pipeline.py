@@ -627,7 +627,7 @@ def _level_with_fronts(
     """Seniority level and evidence, counting a junior posting that spans many fronts as inflated."""
     level = str(result.seniority_level)
     evidence = list(result.seniority_mismatch_evidence or [])
-    fronts = role_fronts.evaluate(job, config, level)
+    fronts = role_fronts.evaluate(job, config, level, _classify_track(job, config))
     count = len(fronts["fronts"])
     _wide, early_at = role_fronts.thresholds(config, "junior")
     if fronts["fronts"] and count >= early_at and level in ("junior", "misleading_junior", "internship"):

@@ -1011,12 +1011,27 @@ seniority_limits:
 # Fronts of work that usually belong to different people or teams. Only the title
 # and the required items count (a "diferencial" never does), and the Fit never changes.
 # Security is multidisciplinary: at `wide_at` fronts the card shows a neutral
-# "Vaga ampla" badge, and only at `alert_at` a warning. Junior and internship
-# postings warn at `junior_at`; leadership titles get one more front of room.
+# "Vaga ampla" badge, and only at a weighted score of `alert_at` a warning, where
+# fronts of the posting's own area count 1 and fronts of other areas count
+# `other_weight`. Calibrated on 590 real Gupy and Sólides postings (Dec 28, 2026):
+# counting fronts alike, 21% of security postings warned at 4; a SOC analyst who
+# also handles IAM and GRC is common, one who also builds the frontend is not.
+# Junior and internship postings warn at `junior_at` fronts; leadership one step later.
 role_fronts:
   wide_at: 3
-  alert_at: 4
+  alert_at: 6
   junior_at: 3
+  other_weight: 2
+  # The posting's own area, by track. Fronts of that area count 1, others count other_weight.
+  track_areas:
+    security: security
+    backend: development
+    frontend: development
+    fullstack: development
+    mobile: development
+    cloud_devops: infra
+    data_ai: data
+    qa: qa
   alert_label: "Várias especialidades numa vaga só"
   alert_detail: "Os requisitos obrigatórios cobrem {n} frentes que costumam ser de pessoas ou times diferentes. Confira o que é dia a dia e o que é eventual."
   wide_label: "Vaga ampla"
@@ -1065,42 +1080,67 @@ role_fronts:
     - "time de devops"
     - "junto ao time"
     - "apis backend"
+    # Where development is the context of the work, not a second job.
+    - "ciclo de desenvolvimento de software"
+    - "ciclo de vida de desenvolvimento de software"
+    - "ciclo de vida do desenvolvimento de software"
+    - "ciclo de desenvolvimento"
+    - "processo de desenvolvimento de software"
+    - "equipe de desenvolvimento"
+    - "equipes de desenvolvimento"
+    - "testes de back end"
+    - "testes de backend"
+    - "testes de front end"
+    - "testes de frontend"
   fronts:
     - key: offensive
+      area: security
       label: "Segurança ofensiva (Pentest / Red Team)"
       signals: [pentest, pentests, pentester, pentesters, "pen test", "pen tests", "penetration test", "penetration tests", "penetration testing", "red team", "seguranca ofensiva", "offensive security", "teste de intrusao", "testes de intrusao", "bug bounty", "exploracao de vulnerabilidades"]
     - key: defensive
+      area: security
       label: "Defesa e monitoramento (SOC / Blue Team)"
-      signals: [soc, siem, "blue team", "monitoramento de seguranca", "threat hunting", "analise de alertas", "triagem de alertas", "security operations", "engenharia de deteccao", "detection engineering"]
+      signals: [soc, siem, "blue team", "monitoramento de seguranca", "threat hunting", "analise de alertas", "triagem de alertas", "security operations", "engenharia de deteccao", "detection engineering", "resposta a incidentes", "incident response"]
       # SOC 1 and SOC 2 are audit reports, not a security operations center.
       not_signals: ["soc 1", "soc 2", "soc2", "soc 3", "soc type"]
     - key: dfir
+      area: security
       label: "Forense e resposta a incidentes (DFIR)"
-      signals: [dfir, forense, "analise forense", "forense digital", "csirt", "analise de malware", "engenharia reversa", "resposta a incidentes", "incident response", forensics]
+      signals: [dfir, forense, "analise forense", "forense digital", "csirt", "analise de malware", "engenharia reversa", forensics]
     - key: appsec
+      area: security
       label: "Segurança de aplicações (AppSec)"
       signals: [appsec, "application security", "seguranca de aplicacoes", sast, dast, "secure code review", "revisao de codigo seguro", "desenvolvimento seguro", "threat modeling", "threat model", "modelagem de ameacas"]
     - key: cloud_security
+      area: security
       label: "Segurança em nuvem"
       signals: ["cloud security", "seguranca em nuvem", "seguranca em cloud", "seguranca de cloud", cspm, cnapp, devsecops]
     - key: grc
+      area: security
       label: "Governança, riscos e conformidade (GRC)"
       signals: [grc, "governanca de seguranca", "iso 27001", "gestao de riscos", "auditoria de seguranca", "conformidade regulatoria", sgsi, "soc 2", soc2]
     - key: identity
+      area: security
       label: "Identidade e acesso (IAM)"
       signals: [iam, pam, "gestao de identidades", "gestao de acessos", "identity and access"]
     - key: infra
+      area: infra
       label: "Infraestrutura e DevOps"
       signals: [devops, sre, "site reliability", "infraestrutura como codigo", terraform, "administracao de servidores", "administracao de redes", "monitorar infraestrutura", "monitoramento de infraestrutura", "sustentacao de infraestrutura", "suporte a infraestrutura", "configuracao de switches", "configuracao de roteadores"]
     - key: development
+      area: development
       label: "Desenvolvimento de software"
       signals: [frontend, "front end", backend, "back end", fullstack, "full stack", "desenvolvimento de software", "desenvolvimento web", "desenvolvimento mobile", "desenvolvimento do frontend", "desenvolvimento do backend", "desenvolver aplicacoes", "desenvolvimento de aplicacoes", "abrir o backend", react, angular, vue, flutter, "react native"]
     - key: data
+      area: data
       label: "Dados e IA"
       signals: ["ciencia de dados", "engenharia de dados", "data science", "data engineering", "machine learning", "power bi", "business intelligence", "pipelines de dados", "modelagem de dados"]
     - key: qa
+      area: qa
       label: "QA e testes"
       signals: [qa, "quality assurance", "analista de testes", "testes manuais", "testes funcionais"]
     - key: design
+      area: design
       label: "Design"
-      signals: [design, designer, ux, "ux/ui", "ui/ux", "design grafico", "identidade visual", "web design", "prototipacao", "criacao de layouts"]
+      # Not the bare word: "security by design", "padrões de design" and "revisões de design" are other work.
+      signals: [designer, "design de telas", "montar design", "design de interfaces", "ui design", "ux design", "product design", ux, "ux/ui", "ui/ux", "design grafico", "identidade visual", "web design", "prototipacao", "criacao de layouts"]

@@ -9,8 +9,12 @@ warning before the candidate spends time on it.
 Rules, all pack-owned under ``role_fronts``:
   - only the title and what the posting requires count; what it calls a plus does not;
   - words that only look like a front (``design patterns``) never count;
-  - ``wide_at`` fronts give a neutral "broad posting" badge, ``alert_at`` a warning;
-  - junior and internship postings warn earlier (``junior_at``), leadership later;
+  - each front belongs to an ``area``; fronts from the posting's own area count 1 and
+    fronts from other areas count ``other_weight`` (2), because a SOC analyst who also
+    handles IAM and GRC is common, and one who also builds the frontend is not;
+  - ``wide_at`` fronts give a neutral "broad posting" badge, a weighted score of
+    ``alert_at`` a warning;
+  - junior and internship postings warn at ``junior_at`` fronts, leadership one step later;
   - a posting that declares one person covers the field (``generalist_signals``, such as
     "first security hire") gets only the neutral badge: its breadth is the job, not a trick.
 
@@ -26,8 +30,9 @@ from typing import Any
 from vagaxcore.scoring.optional_terms import split_requirements
 
 DEFAULT_WIDE_AT = 3
-DEFAULT_ALERT_AT = 4
+DEFAULT_ALERT_AT = 6
 DEFAULT_JUNIOR_AT = 3
+DEFAULT_OTHER_WEIGHT = 2
 LEADERSHIP_LEVELS = frozenset({"specialist"})
 EARLY_LEVELS = frozenset({"junior", "misleading_junior", "internship"})
 
@@ -103,21 +108,50 @@ def detect_fronts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
             hidden = _pattern(namesake).sub(" | ", hidden)
         hits = [str(sig) for sig in front.get("signals") or [] if _pattern(str(sig)).search(hidden)]
         if hits:
-            found.append({"key": str(front["key"]), "label": str(front.get("label") or front["key"]), "matches": hits[:3]})
+            found.append({
+                "key": str(front["key"]),
+                "label": str(front.get("label") or front["key"]),
+                "area": str(front.get("area") or front["key"]),
+                "matches": hits[:3],
+            })
     return found
 
 
 def thresholds(config: dict[str, Any], seniority_level: str) -> tuple[int, int]:
-    """Return ``(wide_at, alert_at)`` for this posting's level."""
+    """Return ``(wide_at, alert_at)`` for this posting's level.
+
+    ``wide_at`` counts fronts. ``alert_at`` is a weighted score, except for junior and
+    internship postings, where it counts fronts (``junior_at``): at that level any
+    three fronts are already a scope beyond "a defined scope, with guidance".
+    """
     settings = _settings(config)
     wide_at = _int(settings.get("wide_at"), DEFAULT_WIDE_AT)
     alert_at = _int(settings.get("alert_at"), DEFAULT_ALERT_AT)
     if seniority_level in EARLY_LEVELS:
-        alert_at = min(alert_at, _int(settings.get("junior_at"), DEFAULT_JUNIOR_AT))
+        alert_at = _int(settings.get("junior_at"), DEFAULT_JUNIOR_AT)
+        wide_at = min(wide_at, alert_at)
     elif seniority_level in LEADERSHIP_LEVELS:
         alert_at += 1
         wide_at += 1
-    return min(wide_at, alert_at), alert_at
+    return wide_at, alert_at
+
+
+def home_area(config: dict[str, Any], fronts: list[dict[str, Any]], track: str = "") -> str:
+    """The posting's own area: from its track when the pack maps it, else its most frequent area."""
+    mapped = (_settings(config).get("track_areas") or {}).get(track)
+    if mapped:
+        return str(mapped)
+    areas = [f["area"] for f in fronts]
+    return max(areas, key=areas.count) if areas else ""
+
+
+def weighted_score(config: dict[str, Any], fronts: list[dict[str, Any]], home: str) -> int:
+    """Fronts of the home area count 1; fronts of other areas count ``other_weight``."""
+    try:
+        weight = max(1, int(_settings(config).get("other_weight", DEFAULT_OTHER_WEIGHT)))
+    except (TypeError, ValueError):
+        weight = DEFAULT_OTHER_WEIGHT
+    return sum(1 if f["area"] == home else weight for f in fronts)
 
 
 def declares_generalist(job: dict[str, Any], config: dict[str, Any]) -> bool:
@@ -126,11 +160,11 @@ def declares_generalist(job: dict[str, Any], config: dict[str, Any]) -> bool:
     return any(_pattern(str(sig)).search(text) for sig in _settings(config).get("generalist_signals") or [])
 
 
-def evaluate(job: dict[str, Any], config: dict[str, Any], seniority_level: str) -> dict[str, Any]:
+def evaluate(job: dict[str, Any], config: dict[str, Any], seniority_level: str, track: str = "") -> dict[str, Any]:
     """Return the fronts found and the badge or alert they lead to, if any."""
     settings = _settings(config)
     if not settings.get("fronts"):
-        return {"fronts": [], "alert": None, "badge": None, "generalist": False}
+        return {"fronts": [], "alert": None, "badge": None, "generalist": False, "score": 0}
     fronts = detect_fronts(job, config)
     wide_at, alert_at = thresholds(config, seniority_level)
     generalist = seniority_level not in EARLY_LEVELS and declares_generalist(job, config)
@@ -139,8 +173,9 @@ def evaluate(job: dict[str, Any], config: dict[str, Any], seniority_level: str) 
         alert_at = 99
     labels = [f["label"] for f in fronts]
     count = len(fronts)
+    score = count if seniority_level in EARLY_LEVELS else weighted_score(config, fronts, home_area(config, fronts, track))
     alert = badge = None
-    if count >= alert_at:
+    if score >= alert_at:
         alert = {
             "key": "mixed_fronts",
             "label": str(settings.get("alert_label") or "Várias especialidades numa vaga só"),
@@ -160,4 +195,4 @@ def evaluate(job: dict[str, Any], config: dict[str, Any], seniority_level: str) 
             ).replace("{n}", str(count)),
             "matches": labels,
         }
-    return {"fronts": fronts, "alert": alert, "badge": badge, "generalist": generalist}
+    return {"fronts": fronts, "alert": alert, "badge": badge, "generalist": generalist, "score": score}

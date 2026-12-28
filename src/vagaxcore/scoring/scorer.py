@@ -122,7 +122,8 @@ def _norm_seniority_title(title: str) -> str:
     text = re.sub(r"\bJ\.?R\.?\b", "junior", text, flags=re.IGNORECASE)
     text = re.sub(r"\bIII\b", "senior", text, flags=re.IGNORECASE)
     text = re.sub(r"\bII\b", "pleno", text, flags=re.IGNORECASE)
-    text = re.sub(r"(?<=\s)I(?=\s|$)", "junior", text)
+    # "Especialista I" is the first step of a specialist career, not a junior role.
+    text = re.sub(r"(?<![Ee]specialista\s)(?<![Ss]pecialist\s)(?<=\s)I(?=\s|$)", "junior", text)
     return " ".join(_GENDER_SUFFIX_RE.sub("", _fold(text)).split())
 
 

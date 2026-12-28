@@ -8,7 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Adicionado
 
-- Alerta **Várias especialidades numa vaga só**, quando os requisitos obrigatórios cobrem 4 frentes de trabalho ou mais (3 em vagas júnior e de estágio), como Pentest, SOC, DFIR, AppSec, desenvolvimento e design juntos. Com 3 frentes, a vaga recebe o selo neutro **Vaga ampla**. Diferenciais, a stack da empresa e os benefícios não contam, e o Fit não muda. Vagas que se declaram generalistas ("primeira pessoa de segurança") recebem só o selo, mais o selo **Primeira ou única pessoa de segurança**. Explicação completa em `docs/ALERTAS.md`.
+- Alerta **Várias especialidades numa vaga só**, quando os requisitos obrigatórios juntam frentes de trabalho de pessoas ou times diferentes, como Pentest, DevOps, design e frontend. Frentes da área da própria vaga valem 1 ponto e de outras áreas valem 2, e o alerta vem com 6 pontos (em júnior e estágio, com 3 frentes). Com 3 frentes sem chegar ao alerta, a vaga recebe o selo neutro **Vaga ampla**. Os limites foram medidos em 590 vagas reais da Gupy e da Sólides: 8% das vagas de segurança alertam. Diferenciais, a stack da empresa e os benefícios não contam, e o Fit não muda. Vagas que se declaram generalistas ("primeira pessoa de segurança") recebem só o selo, mais o selo **Primeira ou única pessoa de segurança**. Explicação completa em `docs/ALERTAS.md`.
 - Aviso **Estágio pedindo experiência**, para estágio que exige experiência profissional prévia, já que pela Lei 11.788/2008 estágio é ato educativo escolar supervisionado.
 - O cartão da vaga mostra o salário que a vaga informa, como valor, faixa ou teto ("até R$ 5.000"), com o regime (CLT, PJ ou estágio), ou **Salário não informado**. Valores de vale, auxílio e bônus não contam como salário.
 - Script `scripts/calibrate_role_fronts.py`, que mede nas vagas que você já coletou quantas avisariam com cada limite de frentes.
@@ -28,6 +28,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- Um título como "Especialista I" era lido como júnior; agora é lido como especialista.
 - Com o **Modo estrito na coleta** ligado, o nível da vaga era lido de todo o registro da vaga em vez do título, e uma júnior que citasse "sênior" na descrição podia ser descartada.
 - O ⚠ dos alertas não é mais lido como "sinal de aviso" pelo leitor de tela, que agora anuncia "Atenção:".
 - Na descrição da vaga, o que você tem e o que falta não dependem mais só da cor: o que você tem vem com sublinhado contínuo, o que falta com tracejado, há uma legenda, e o leitor de tela anuncia "(você tem)" e "(falta)".

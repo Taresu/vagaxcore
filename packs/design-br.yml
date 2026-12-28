@@ -588,8 +588,16 @@ seniority_limits:
 # required items count, and the Fit never changes. See packs/tech-br.yml.
 role_fronts:
   wide_at: 3
-  alert_at: 4
+  alert_at: 6
   junior_at: 3
+  other_weight: 2
+  track_areas:
+    ux_ui: design
+    graphic_visual: design
+    branding: design
+    motion_3d: design
+    ux_research: design
+    social_content: content
   alert_label: "Várias especialidades numa vaga só"
   alert_detail: "Os requisitos obrigatórios cobrem {n} frentes que costumam ser de pessoas diferentes. Confira o que é dia a dia e o que é eventual."
   wide_label: "Vaga ampla"
@@ -601,25 +609,32 @@ role_fronts:
     - "junto ao time"
   fronts:
     - key: ux_ui
+      area: design
       label: "UX/UI e produto digital"
       signals: ["ux/ui", "ui/ux", ux, "ui design", "design de interfaces", "product design", "product designer", "design de produto", "ux research", "pesquisa com usuarios", "testes de usabilidade", "arquitetura de informacao"]
     - key: graphic
+      area: design
       label: "Design gráfico e marca"
       signals: ["design grafico", "designer grafico", "identidade visual", branding, "pecas graficas", "materiais impressos", diagramacao, "direcao de arte"]
     - key: motion_video
+      area: design
       label: "Motion, vídeo e 3D"
       signals: ["motion design", "motion designer", "motion graphics", "edicao de video", "edicao de videos", "editor de video", captacao, animacao, animacoes, "modelagem 3d", "design 3d"]
     - key: social
+      area: content
       label: "Social media e conteúdo"
       signals: ["social media", "gestao de redes sociais", "gerenciar redes sociais", "criacao de conteudo", "producao de conteudo", "calendario editorial"]
       # Artwork made for social networks is design work, not running the accounts.
       not_signals: ["pecas para social media", "artes para social media", "posts para social media", "pecas para redes sociais", "artes para redes sociais", "criativos para social media"]
     - key: copy
+      area: content
       label: "Redação e roteiro"
       signals: [copywriting, copywriter, "redacao publicitaria", roteiro, roteiros, roteirizacao]
     - key: marketing
+      area: marketing
       label: "Marketing e tráfego"
       signals: ["trafego pago", "gestao de trafego", "gestao de campanhas", "marketing digital", "meta ads", "google ads", seo]
     - key: development
+      area: development
       label: "Desenvolvimento web"
       signals: [html, css, frontend, "front end", "desenvolvimento web", wordpress, javascript]

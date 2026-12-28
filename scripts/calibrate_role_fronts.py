@@ -1,7 +1,8 @@
 """Measure the fronts alert on the postings you already collected, before changing its threshold.
 
 Reads ``output/raw_jobs.json`` from your data folder, counts the fronts of each posting
-exactly as the app does, and prints, per track and per ``alert_at``, how many postings
+exactly as the app does, and prints, per track and per ``alert_at`` (the weighted score of a mid or senior
+posting; junior and internship postings keep ``junior_at``), how many postings
 would warn. Then it lists some warned postings so you can read them and judge whether
 each warning is fair. Nothing leaves your computer and nothing is written.
 
@@ -27,17 +28,21 @@ def main() -> None:
     parser.add_argument("--data-dir", default="data", help="Your VagaXcore data folder.")
     parser.add_argument("--sample", type=int, default=20, help="Warned postings to list for reading.")
     parser.add_argument("--alert-at", type=int, default=0, help="Threshold whose warned postings to list (default: the pack's).")
+    parser.add_argument("--raw", action="store_true", help="Measure every collected posting, before the app's filters.")
     args = parser.parse_args()
 
     data_dir = Path(args.data_dir).resolve()
     config = load_config(data_dir)
     jobs = schemas.extract_jobs_list(read_json(data_dir / "output" / "raw_jobs.json", []))
+    if not args.raw:
+        # The same exclusions the app applies before showing a posting.
+        jobs = pipeline.filter_jobs(jobs, config, now=None)
     if not jobs or not config.get("role_fronts"):
         print("Nada para medir: colete vagas primeiro, e use um pacote com role_fronts.")
         return
 
     junior_years, internship_years = scorer.seniority_limits(config)
-    thresholds = (3, 4, 5)
+    thresholds = (5, 6, 7)
     totals: Counter[str] = Counter()
     warned: dict[int, Counter[str]] = defaultdict(Counter)
     listed: list[tuple[int, str, list[str]]] = []
@@ -54,7 +59,7 @@ def main() -> None:
         for alert_at in thresholds:
             cfg = deepcopy(config)
             cfg["role_fronts"] = {**cfg["role_fronts"], "alert_at": alert_at}
-            result = role_fronts.evaluate(job, cfg, level)
+            result = role_fronts.evaluate(job, cfg, level, track)
             if result["alert"]:
                 warned[alert_at][track] += 1
                 if alert_at == chosen:

@@ -112,13 +112,13 @@ security:
         DevOps: Amazon Web Services, Azure
       expect: wide
       badge: solo_security
-      fronts_absent: [development, infra, defensive]
+      fronts_absent: [development, infra, design]
       pay: "até US$ 6.000"
     - id: coordinator_wide
       title: "Coordenador de Segurança da Informação"
       description: |
         Coordenar as frentes de SOC, resposta a incidentes, GRC e IAM, com equipe de 6 pessoas.
-      expect: wide
+      expect: none
       level: specialist
     - id: devsecops_wide
       title: "Engenheiro DevSecOps Pleno"
@@ -137,6 +137,12 @@ security:
         Requisitos: SIEM e triagem de alertas.
         Diferenciais: pentest, desenvolvimento frontend e design.
       expect: none
+    - id: security_by_design_is_not_design
+      title: "Engenheiro de Segurança da Informação Sr"
+      description: |
+        Requisitos: security by design, padrões de design seguro, revisões de design de arquitetura, SAST e DAST.
+      expect: none
+      fronts_absent: [design]
     - id: company_section_does_not_count
       title: "Analista SOC Pleno"
       description: |
@@ -250,6 +256,12 @@ qa:
       description: |
         Testes automatizados com Cypress, testes funcionais e CI/CD.
       expect: none
+    - id: qa_senior_in_the_development_cycle
+      title: "Analista de Qualidade (QA) Sênior"
+      description: |
+        Testes funcionais em todo o ciclo de desenvolvimento de software, testes de back end e de APIs, cultura DevOps e trabalho junto à equipe de desenvolvimento.
+      expect: none
+      fronts_absent: [development, infra]
     - id: qa_junior_everything
       title: "Analista de QA Júnior"
       description: |

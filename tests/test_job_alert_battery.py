@@ -97,11 +97,11 @@ def _confusion(alert_at: int) -> tuple[int, int]:
 
 
 def test_the_pack_threshold_is_the_one_with_no_false_or_missed_warnings() -> None:
-    """At 3 fronts honest broad postings warn; at 5 inflated ones slip by. 4 is the pack's."""
-    table = {alert_at: _confusion(alert_at) for alert_at in (3, 4, 5)}
-    assert table[4] == (0, 0), table
-    assert table[3][0] > 0, table
-    assert table[5][1] > 0, table
+    """Below the pack's weighted score honest broad postings warn; above it inflated ones slip by."""
+    table = {alert_at: _confusion(alert_at) for alert_at in (4, 5, 6, 7, 8)}
+    assert table[6] == (0, 0), table
+    assert table[4][0] > 0, table
+    assert table[8][1] > 0, table
 
 
 def test_every_area_of_both_packs_has_cases_that_warn_and_cases_that_do_not() -> None:
