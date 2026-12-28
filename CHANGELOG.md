@@ -17,6 +17,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - O site publica `/.well-known/security.txt` (RFC 9116), um `llms.txt` com o resumo do projeto para assistentes de IA, dimensões `og:image:width`/`og:image:height` e `lastmod` nas duas URLs do `sitemap.xml`, e, na página **Como o Fit é calculado**, autor, data de atualização visível e dados estruturados `TechArticle`.
 - Código de pareamento de uso único (válido por 5 minutos) em `/parear` e painel de status/aviso de acesso pelo celular em **Configurar > Sistema e coleta**, evitando expor a chave permanente na URL (`?k=`). O terminal passa a indicar o pareamento em vez do link com a chave, o Docker também gera códigos, e o botão **Desconectar todos os aparelhos** troca a chave e tira o acesso de todos.
 - O site agora traz dados estruturados (JSON-LD do schema.org) com `SoftwareApplication` e `FAQPage`, cujas perguntas repetem exatamente as **Dúvidas comuns** visíveis na página, e as tags de cartão do X/Twitter (`summary_large_image`), para buscadores e assistentes de IA entenderem o que é o VagaXcore.
+- Novo guia [Vaga abusiva, exigente ou ilegal?](docs/VAGAS_ABUSIVAS.md), em português e inglês: o que a lei brasileira diz sobre pedidos comuns em anúncios, referências de escopo e salário, a leitura por nível em cibersegurança e os princípios para escrever avisos com menos erros. É só documentação: os avisos e o Fit não mudam.
 
 ### Modificado
 

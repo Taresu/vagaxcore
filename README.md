@@ -355,7 +355,7 @@ vagaxcore/
 │   ├── tech-br.yml      # Pack curado PT/EN de Tecnologia e Cibersegurança
 │   └── design-br.yml    # Pack curado PT/EN de Design (UX/UI, Gráfico, Branding, Motion, Research)
 ├── examples/            # Personas fictícias: tech-junior, tech-estagio, tech-seguranca e design-ux-ui
-├── docs/                # Guias ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, ícones e capturas
+├── docs/                # Guias ATS.md, VAGAS_ABUSIVAS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, ícones e capturas
 ├── tests/               # Suíte pytest: motor, segurança, fontes, setup e plugins
 ├── windows/             # Iniciador nativo (VagaXcore.exe) e instalador Inno Setup (VagaXcore-Setup.exe)
 ├── iniciar-windows.bat  # Atalho de duplo clique para quem baixou o .zip no Windows
@@ -498,6 +498,7 @@ Sim. O projeto é MIT e desacoplado por *domain packs* (`packs/`), schemas versi
 - [docs/DESIGN.md](docs/DESIGN.md): identidade conceitual, marca, paleta de cores e diretrizes visuais.
 - [docs/SCHEMAS.md](docs/SCHEMAS.md): schemas versionados (`config.yml`, `jobs.json`), plugins (`entry_points`) e hooks de extensão.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): dependências diretas, APIs/MCPs oficiais e inspirações conceituais.
+- [docs/VAGAS_ABUSIVAS.md](docs/VAGAS_ABUSIVAS.md): como diferenciar uma vaga exigente, desequilibrada ou com indício de ilegalidade, com as leis brasileiras, referências de escopo e salário, e a leitura por nível em cibersegurança.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.
 - Licença: [MIT](LICENSE).
