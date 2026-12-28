@@ -294,7 +294,8 @@ def test_scope_alerts_portfolio_badge_and_track_scoped_gaps(tmp_path: Path) -> N
     assert item["score"] >= 75
 
     alert_keys = {a["key"] for a in item["scope_alerts"]}
-    assert alert_keys == {"social_media_metrics", "copy_and_script", "video_capture_edit"}
+    # A junior UX role that also asks for copy and video spans three fronts.
+    assert alert_keys == {"social_media_metrics", "copy_and_script", "video_capture_edit", "mixed_fronts"}
     info_keys = {b["key"] for b in item["info_badges"]}
     assert "portfolio" in info_keys
     assert any(b["label"] == "Pede portfólio" for b in item["info_badges"])

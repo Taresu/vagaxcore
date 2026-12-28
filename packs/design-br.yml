@@ -577,3 +577,49 @@ info_signals:
       - "dribbble"
       - "case study"
       - "cases de design"
+
+# Years of required experience that already go beyond the level in the title.
+# Lei 11.788/2008, art. 1: an internship is a supervised educational act.
+seniority_limits:
+  junior_years: 2
+  internship_years: 1
+
+# Fronts of work that usually belong to different people. Only the title and the
+# required items count, and the Fit never changes. See packs/tech-br.yml.
+role_fronts:
+  wide_at: 3
+  alert_at: 4
+  junior_at: 3
+  alert_label: "Várias especialidades numa vaga só"
+  alert_detail: "Os requisitos obrigatórios cobrem {n} frentes que costumam ser de pessoas diferentes. Confira o que é dia a dia e o que é eventual."
+  wide_label: "Vaga ampla"
+  wide_detail: "Os requisitos cobrem {n} frentes. Confira o que é dia a dia e o que é eventual."
+  not_fronts:
+    - "design thinking"
+    - "time de marketing"
+    - "time de desenvolvimento"
+    - "junto ao time"
+  fronts:
+    - key: ux_ui
+      label: "UX/UI e produto digital"
+      signals: ["ux/ui", "ui/ux", ux, "ui design", "design de interfaces", "product design", "product designer", "design de produto", "ux research", "pesquisa com usuarios", "testes de usabilidade", "arquitetura de informacao"]
+    - key: graphic
+      label: "Design gráfico e marca"
+      signals: ["design grafico", "designer grafico", "identidade visual", branding, "pecas graficas", "materiais impressos", diagramacao, "direcao de arte"]
+    - key: motion_video
+      label: "Motion, vídeo e 3D"
+      signals: ["motion design", "motion designer", "motion graphics", "edicao de video", "edicao de videos", "editor de video", captacao, animacao, animacoes, "modelagem 3d", "design 3d"]
+    - key: social
+      label: "Social media e conteúdo"
+      signals: ["social media", "gestao de redes sociais", "gerenciar redes sociais", "criacao de conteudo", "producao de conteudo", "calendario editorial"]
+      # Artwork made for social networks is design work, not running the accounts.
+      not_signals: ["pecas para social media", "artes para social media", "posts para social media", "pecas para redes sociais", "artes para redes sociais", "criativos para social media"]
+    - key: copy
+      label: "Redação e roteiro"
+      signals: [copywriting, copywriter, "redacao publicitaria", roteiro, roteiros, roteirizacao]
+    - key: marketing
+      label: "Marketing e tráfego"
+      signals: ["trafego pago", "gestao de trafego", "gestao de campanhas", "marketing digital", "meta ads", "google ads", seo]
+    - key: development
+      label: "Desenvolvimento web"
+      signals: [html, css, frontend, "front end", "desenvolvimento web", wordpress, javascript]

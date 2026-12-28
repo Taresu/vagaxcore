@@ -950,6 +950,21 @@ scope_alerts:
       - "contas a pagar"
 
 info_signals:
+  - key: solo_security
+    label: "Primeira ou única pessoa de segurança"
+    detail: "A vaga diz que você seria a primeira ou a única pessoa de segurança. Confira quem cobre incidentes fora do horário e que apoio e orçamento existem."
+    signals:
+      - "first security hire"
+      - "early security hire"
+      - "only security person"
+      - "primeira pessoa de segurança"
+      - "primeiro profissional de segurança"
+      - "primeira profissional de segurança"
+      - "única pessoa de segurança"
+      - "único profissional de segurança"
+      - "única profissional de segurança"
+      - "head of security"
+      - "head de segurança"
   - key: oncall_shift
     label: "Plantão / Escala"
     detail: "A vaga menciona regime de plantão, sobreaviso ou escala especial (12x36, 6x1, noturno ou 24x7). Confirme a remuneração e folgas."
@@ -984,3 +999,108 @@ info_signals:
       - "veiculo proprio"
       - "veículo próprio"
       - "disponibilidade para viagens"
+
+# Years of required experience that already go beyond the level in the title.
+# Lei 11.788/2008, art. 1: an internship is a supervised educational act, so any
+# required prior experience is a warning; a junior role asked for 2+ years wants
+# someone who already works on their own.
+seniority_limits:
+  junior_years: 2
+  internship_years: 1
+
+# Fronts of work that usually belong to different people or teams. Only the title
+# and the required items count (a "diferencial" never does), and the Fit never changes.
+# Security is multidisciplinary: at `wide_at` fronts the card shows a neutral
+# "Vaga ampla" badge, and only at `alert_at` a warning. Junior and internship
+# postings warn at `junior_at`; leadership titles get one more front of room.
+role_fronts:
+  wide_at: 3
+  alert_at: 4
+  junior_at: 3
+  alert_label: "Várias especialidades numa vaga só"
+  alert_detail: "Os requisitos obrigatórios cobrem {n} frentes que costumam ser de pessoas ou times diferentes. Confira o que é dia a dia e o que é eventual."
+  wide_label: "Vaga ampla"
+  wide_detail: "Os requisitos cobrem {n} frentes. Em segurança e infraestrutura isso pode ser normal; confira o que é dia a dia e o que é eventual."
+  # A posting that says openly that one person covers the whole field is broad by
+  # design: it gets the neutral badge, never the warning.
+  generalist_signals:
+    - "first security hire"
+    - "early security hire"
+    - "only security person"
+    - "primeira pessoa de seguranca"
+    - "primeiro profissional de seguranca"
+    - "primeira profissional de seguranca"
+    - "unica pessoa de seguranca"
+    - "unico profissional de seguranca"
+    - "unica profissional de seguranca"
+    - "head of security"
+    - "head de seguranca"
+    - "estruturar a area de seguranca"
+    - "criar a area de seguranca"
+  # Words that only look like a front.
+  not_fronts:
+    - "design patterns"
+    - "design pattern"
+    - "padroes de projeto"
+    - "system design"
+    - "design de sistemas"
+    - "design de software"
+    - "design de api"
+    - "design de apis"
+    - "api design"
+    - "design de banco"
+    - "design de dados"
+    - "design de solucoes"
+    - "design de arquitetura"
+    - "design thinking"
+    - "domain driven design"
+    - "design system"
+    - "design systems"
+    - "cultura devops"
+    - "praticas devops"
+    - "time de qa"
+    - "time de design"
+    - "time de desenvolvimento"
+    - "times de desenvolvimento"
+    - "time de devops"
+    - "junto ao time"
+    - "apis backend"
+  fronts:
+    - key: offensive
+      label: "Segurança ofensiva (Pentest / Red Team)"
+      signals: [pentest, pentests, pentester, pentesters, "pen test", "pen tests", "penetration test", "penetration tests", "penetration testing", "red team", "seguranca ofensiva", "offensive security", "teste de intrusao", "testes de intrusao", "bug bounty", "exploracao de vulnerabilidades"]
+    - key: defensive
+      label: "Defesa e monitoramento (SOC / Blue Team)"
+      signals: [soc, siem, "blue team", "monitoramento de seguranca", "threat hunting", "analise de alertas", "triagem de alertas", "security operations", "engenharia de deteccao", "detection engineering"]
+      # SOC 1 and SOC 2 are audit reports, not a security operations center.
+      not_signals: ["soc 1", "soc 2", "soc2", "soc 3", "soc type"]
+    - key: dfir
+      label: "Forense e resposta a incidentes (DFIR)"
+      signals: [dfir, forense, "analise forense", "forense digital", "csirt", "analise de malware", "engenharia reversa", "resposta a incidentes", "incident response", forensics]
+    - key: appsec
+      label: "Segurança de aplicações (AppSec)"
+      signals: [appsec, "application security", "seguranca de aplicacoes", sast, dast, "secure code review", "revisao de codigo seguro", "desenvolvimento seguro", "threat modeling", "threat model", "modelagem de ameacas"]
+    - key: cloud_security
+      label: "Segurança em nuvem"
+      signals: ["cloud security", "seguranca em nuvem", "seguranca em cloud", "seguranca de cloud", cspm, cnapp, devsecops]
+    - key: grc
+      label: "Governança, riscos e conformidade (GRC)"
+      signals: [grc, "governanca de seguranca", "iso 27001", "gestao de riscos", "auditoria de seguranca", "conformidade regulatoria", sgsi, "soc 2", soc2]
+    - key: identity
+      label: "Identidade e acesso (IAM)"
+      signals: [iam, pam, "gestao de identidades", "gestao de acessos", "identity and access"]
+    - key: infra
+      label: "Infraestrutura e DevOps"
+      signals: [devops, sre, "site reliability", "infraestrutura como codigo", terraform, "administracao de servidores", "administracao de redes", "monitorar infraestrutura", "monitoramento de infraestrutura", "sustentacao de infraestrutura", "suporte a infraestrutura", "configuracao de switches", "configuracao de roteadores"]
+    - key: development
+      label: "Desenvolvimento de software"
+      signals: [frontend, "front end", backend, "back end", fullstack, "full stack", "desenvolvimento de software", "desenvolvimento web", "desenvolvimento mobile", "desenvolvimento do frontend", "desenvolvimento do backend", "desenvolver aplicacoes", "desenvolvimento de aplicacoes", "abrir o backend", react, angular, vue, flutter, "react native"]
+    - key: data
+      label: "Dados e IA"
+      signals: ["ciencia de dados", "engenharia de dados", "data science", "data engineering", "machine learning", "power bi", "business intelligence", "pipelines de dados", "modelagem de dados"]
+    - key: qa
+      label: "QA e testes"
+      signals: [qa, "quality assurance", "analista de testes", "testes manuais", "testes funcionais"]
+    - key: design
+      label: "Design"
+      signals: [design, designer, ux, "ux/ui", "ui/ux", "design grafico", "identidade visual", "web design", "prototipacao", "criacao de layouts"]

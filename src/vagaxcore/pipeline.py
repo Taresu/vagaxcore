@@ -31,7 +31,7 @@ from vagaxcore.core.query_catalog import (
 )
 from vagaxcore.core.runtime import collect_sources
 from vagaxcore.core.storage import locked, read_json, write_json
-from vagaxcore.scoring import fit_engine, proficiency, scorer
+from vagaxcore.scoring import fit_engine, proficiency, role_fronts, salary, scorer
 from vagaxcore.sources import (
     catho,
     employer_page,
@@ -365,7 +365,8 @@ def _allowed_seniority_levels(config: dict[str, Any]) -> set[str]:
         if lv == "internship":
             allowed.add("internship")
         elif lv in {"trainee", "junior"}:
-            allowed.add("junior")
+            # A junior title that asks for more stays visible, with its warning.
+            allowed.update({"junior", "misleading_junior"})
         elif lv == "mid":
             allowed.add("mid")
         elif lv == "senior":
@@ -492,7 +493,13 @@ def filter_jobs(
         elif exclude_mgmt and _is_management_title(title):
             reason = DROP_MANAGEMENT
         if reason is None and strict_preferences and allowed_levels:
-            detected_level, _ = fit_engine.detect_seniority(job, config)
+            junior_years, internship_years = scorer.seniority_limits(config)
+            detected_level, _ = fit_engine.detect_seniority(
+                str(job.get("title") or ""),
+                str(job.get("description") or ""),
+                junior_years=junior_years,
+                internship_years=internship_years,
+            )
             if detected_level != "unspecified" and detected_level not in allowed_levels:
                 reason = DROP_LEVEL_MISMATCH
         if reason is None and preferred_modalities:
@@ -611,6 +618,40 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
                 "detail": str(rule.get("detail") or ""),
                 "matches": matches[:5],
             })
+    return alerts
+
+
+def _level_with_fronts(
+    job: dict[str, Any], config: dict[str, Any], result: Any
+) -> tuple[str, list[str], dict[str, Any]]:
+    """Seniority level and evidence, counting a junior posting that spans many fronts as inflated."""
+    level = str(result.seniority_level)
+    evidence = list(result.seniority_mismatch_evidence or [])
+    fronts = role_fronts.evaluate(job, config, level)
+    count = len(fronts["fronts"])
+    _wide, early_at = role_fronts.thresholds(config, "junior")
+    if fronts["fronts"] and count >= early_at and level in ("junior", "misleading_junior", "internship"):
+        evidence.append(f"{count} frentes diferentes nos requisitos")
+        if level == "junior":
+            level = "misleading_junior"
+    return level, evidence, fronts
+
+
+def _level_alerts(level: str, evidence: list[str], fronts: dict[str, Any]) -> list[dict[str, Any]]:
+    """Alerts for an internship that asks for a professional, and for a posting that spans many fronts."""
+    alerts: list[dict[str, Any]] = []
+    if level == "internship" and evidence:
+        alerts.append({
+            "key": "inflated_internship",
+            "label": "Estágio pedindo experiência",
+            "detail": (
+                "Pela Lei 11.788/2008, estágio é ato educativo escolar supervisionado. "
+                "Esta vaga pede o que se espera de quem já trabalha; confira se há supervisão e plano de aprendizado."
+            ),
+            "matches": evidence[:3],
+        })
+    if fronts["alert"]:
+        alerts.append(fronts["alert"])
     return alerts
 
 
@@ -896,6 +937,7 @@ def score_all(
 
         eco_gaps = ecosystem_gaps(evidence, config)
         gaps = _gap_terms(raw, config, highlights, eco_gaps, matcher)
+        seniority_level, mismatch_evidence, fronts = _level_with_fronts(raw, config, result)
         parts = fit_engine.fit(
             raw,
             config,
@@ -903,8 +945,8 @@ def score_all(
             canon=canon,
             gaps=gaps,
             evidence_terms=[m["term"] for m in evidence],
-            seniority_level=result.seniority_level,
-            mismatch_evidence=result.seniority_mismatch_evidence,
+            seniority_level=seniority_level,
+            mismatch_evidence=mismatch_evidence,
             in_text=lambda term, text: matcher.count(text, term) > 0,
         )
         total = int(parts["score"])
@@ -920,15 +962,18 @@ def score_all(
             continue
 
         labels = _priority_labels(raw, config)
-        scope_alerts = _scope_alerts(raw, config)
+        scope_alerts = [*_scope_alerts(raw, config), *_level_alerts(seniority_level, mismatch_evidence, fronts)]
         prof = proficiency.evaluate_proficiencies(raw, config)
         info_badges = [*_info_badges(raw, config), *prof["info_badges"]]
+        if fronts["badge"]:
+            info_badges.append(fronts["badge"])
         track_key = _classify_track(raw, config)
         track_info = tracks_by_key.get(track_key) or {"key": "other", "label": "Outros", "color": "#94a3b8"}
         loc_tier, _ = location_tiers.classify(raw, loc_priority)
         days_ago = _parse_date_days(raw.get("freshness_date") or raw.get("posted_at"), today)
         dl_days = _deadline_days(raw, today)
         contract = CONTRACT_LABELS.get(str(raw.get("job_type") or raw.get("employment_type") or ""), "")
+        pay = salary.describe(raw, contract)
         description = str(raw.get("description") or "")
 
         scored.append({
@@ -940,7 +985,11 @@ def score_all(
             "role": parts["role"],
             "location_score": parts["location_score"],
             "seniority": parts["seniority"],
-            "seniority_level": result.seniority_level,
+            "seniority_level": seniority_level,
+            "seniority_evidence": mismatch_evidence,
+            "role_fronts": [f["label"] for f in fronts["fronts"]],
+            "pay_text": pay["text"],
+            "pay_stated": pay["stated"],
             "seniority_mode": parts["seniority_mode"],
             "technical_detail": parts["technical_detail"],
             "role_detail": parts["role_detail"],

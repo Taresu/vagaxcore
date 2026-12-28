@@ -14,6 +14,7 @@ from typing import Any
 from vagaxcore.core import location_tiers
 from vagaxcore.core.query_catalog import relevance_groups
 from vagaxcore.scoring import semantic
+from vagaxcore.scoring.optional_terms import split_requirements
 
 SHORT_TERM_MAX = 4
 
@@ -126,9 +127,12 @@ def _norm_seniority_title(title: str) -> str:
 
 
 _YEARS = re.compile(r"\b(\d{1,2})\s?\+?\s?(?:anos?|years?)\b")
+# "Até 2 anos", "de 0 a 2 anos" and "no máximo 2 anos" are a ceiling, not a minimum.
+_YEARS_CEILING = re.compile(r"(?:\bate|\bno maximo|\bmaximo de|\bup to|\b0\s?(?:a|-|ate)\s?)\s*$")
 _YEARS_ASKED = re.compile(r"\b(?:experienc|atuacao|vivencia|minim|requisit|exig|necessari|require|at least)")
 _YEARS_OF_SOMETHING_ELSE = re.compile(
     r"\b(?:mercado|empresa|somos|historia|tradicao|fundad|clientes|nossa|nosso|idade|completos|contrato|garantia|"
+    r"faculdade|graduacao|curso|semestre|"
     r"our|company|founded|we are|we have)"
 )
 _CLAUSE_END = re.compile(r"[.;!?<>\u2022]")
@@ -141,15 +145,47 @@ def _years_asked(description: str) -> list[int]:
         before = _CLAUSE_END.split(description[max(0, match.start() - 70) : match.start()])[-1]
         after = _CLAUSE_END.split(description[match.end() : match.end() + 50])[0]
         clause = f"{before} {after}"
+        if _YEARS_CEILING.search(description[max(0, match.start() - 20) : match.start()]):
+            continue
         if _YEARS_ASKED.search(clause) and not _YEARS_OF_SOMETHING_ELSE.search(clause):
             years.append(int(match.group(1)))
     return years
 
 
-def detect_seniority(title: str, description: str = "") -> tuple[str, list[str]]:
-    """Detect normalized seniority tier and optional misleading-junior evidence."""
+# Years of required experience that already go beyond the level in the title.
+# An internship is a supervised educational act (Lei 11.788/2008, art. 1), so any
+# prior professional experience it requires is a warning sign; a junior role asked
+# for 2 years or more is asking for someone who already works on their own.
+DEFAULT_JUNIOR_YEARS = 2
+DEFAULT_INTERNSHIP_YEARS = 1
+
+
+def seniority_limits(config: dict[str, Any] | None) -> tuple[int, int]:
+    """Return the pack's ``(junior_years, internship_years)`` warning thresholds."""
+    limits = (config or {}).get("seniority_limits") or {}
+    try:
+        junior = int(limits.get("junior_years", DEFAULT_JUNIOR_YEARS))
+        internship = int(limits.get("internship_years", DEFAULT_INTERNSHIP_YEARS))
+    except (TypeError, ValueError):
+        return DEFAULT_JUNIOR_YEARS, DEFAULT_INTERNSHIP_YEARS
+    return max(1, junior), max(1, internship)
+
+
+def detect_seniority(
+    title: str,
+    description: str = "",
+    *,
+    junior_years: int = DEFAULT_JUNIOR_YEARS,
+    internship_years: int = DEFAULT_INTERNSHIP_YEARS,
+) -> tuple[str, list[str]]:
+    """Detect normalized seniority tier and optional misleading-junior evidence.
+
+    Only what the posting requires counts: years asked for in a "diferencial" do not.
+    For an internship, the evidence lists any required prior experience.
+    """
     title_norm = _norm_seniority_title(str(title or ""))
-    desc_norm = _fold(str(description or ""))
+    required_text, _optional = split_requirements(str(description or ""))
+    desc_norm = _fold(required_text or str(description or ""))
 
     def _has_title_term(terms: tuple[str, ...]) -> bool:
         return any(
@@ -192,7 +228,8 @@ def detect_seniority(title: str, description: str = "") -> tuple[str, list[str]]
     elif not (is_senior or is_mid):
         is_specialist = is_specialist or _has_title_term(consultant_terms)
 
-    years_evidence = [f"{years} anos de experiência" for years in _years_asked(desc_norm) if years >= 3]
+    years_asked = _years_asked(desc_norm)
+    years_evidence = [f"{years} anos de experiência" for years in years_asked if years >= max(3, junior_years)]
 
     demanding_patterns = (
         (r"\blideranca tecnica\b", "liderança técnica"),
@@ -215,9 +252,14 @@ def detect_seniority(title: str, description: str = "") -> tuple[str, list[str]]
     if is_mid:
         return "mid", mismatch_evidence
     if is_internship:
-        return "internship", mismatch_evidence
-    if is_junior and (years_evidence or len(demanding_evidence) >= 2):
-        return "misleading_junior", mismatch_evidence
+        internship_evidence = [
+            f"{years} ano{'s' if years > 1 else ''} de experiência" for years in years_asked if years >= internship_years
+        ]
+        # "Você terá mentoria" is what an internship offers, so only required years count here.
+        return "internship", internship_evidence
+    junior_years_evidence = [f"{years} anos de experiência" for years in years_asked if years >= junior_years]
+    if is_junior and (junior_years_evidence or len(demanding_evidence) >= 2):
+        return "misleading_junior", junior_years_evidence + demanding_evidence
     if is_junior:
         return "junior", mismatch_evidence
     return "unspecified", mismatch_evidence
@@ -450,7 +492,10 @@ def score_job(job: dict[str, Any], config: dict[str, Any]) -> ScoreResult:
         loc_detail = "Modalidade não identificada ou presencial -> 0/20"
 
     # Seniority match (0-15)
-    seniority_level, mismatch_evidence = detect_seniority(title, description)
+    junior_years, internship_years = seniority_limits(config)
+    seniority_level, mismatch_evidence = detect_seniority(
+        title, description, junior_years=junior_years, internship_years=internship_years
+    )
     sen_score = _DEFAULT_SENIORITY_POINTS[seniority_level]
 
     non_tech = role_score + loc_score + sen_score

@@ -1,0 +1,323 @@
+# Fictional postings, one area at a time, for the job-posting alerts.
+# Each case says which example profile reads it and what the card must show:
+#   expect: alert (warning "Várias especialidades numa vaga só"), wide (neutral
+#   "Vaga ampla" badge only) or none.
+# Optional: level (detected seniority), internship_alert, fronts_absent, pay, badge.
+# Every company, product and person here is invented. Cases marked "post" follow the
+# examples in a LinkedIn post about Brazilian security job ads; "real" is a posting a
+# reader received, rewritten without the company, the link or any contact.
+#
+# The level definitions the alerts rest on:
+#   - internship: "ato educativo escolar supervisionado" (Lei 11.788/2008, art. 1);
+#     asking for prior professional experience is a warning;
+#   - junior: works on a defined scope with guidance; 2+ required years, or a scope
+#     of 3+ fronts, is a senior job with a junior title;
+#   - mid: works alone inside their own scope; senior: takes the undefined problem.
+# Pentest finds flaws in an agreed scope and time; Red Team emulates an adversary to
+# test whether the defense notices (NIST glossary, CNSSI 4009-2022); Purple Team joins
+# both to improve detection. Those are one front (offensive) plus defense, not three.
+
+security:
+  profile: tech-seguranca
+  cases:
+    - id: post_pentester_pleno
+      title: "Pentester Pleno"
+      description: |
+        Requisitos:
+        - Domínio de pentest em Web, API, Mobile, Cloud e Infraestrutura
+        - Saber ajudar os DevOps
+        - Montar design de telas e ajudar no desenvolvimento do frontend
+        Remuneração: R$ 4 mil PJ
+      expect: alert
+      level: mid
+      pay: "R$ 4.000 · PJ"
+    - id: post_red_team_everything
+      title: "Analista Red Team"
+      description: |
+        Atividades:
+        - Atuar em Purple Team e tocar demandas de todo lado
+        - Monitorar infraestrutura e apoiar o Blue Team 24/7
+        - Abrir o backend para corrigir falhas que o time de desenvolvimento deixou
+      expect: alert
+      badge: oncall_shift
+    - id: post_junior_everything
+      title: "Analista de Segurança Júnior"
+      description: |
+        Requisitos: experiência em Blue Team, Pentest, DFIR, Active Directory, Cloud e análise de vulnerabilidades.
+      expect: alert
+      level: misleading_junior
+    - id: post_soc_junior_three_years
+      title: "Analista SOC Júnior"
+      description: |
+        Requisitos: 3 anos de experiência com SIEM e triagem de alertas.
+      expect: none
+      level: misleading_junior
+    - id: soc_junior_two_years
+      title: "Analista SOC Jr"
+      description: |
+        Requisitos: experiência mínima de 2 anos com SIEM.
+      expect: none
+      level: misleading_junior
+    - id: soc_junior_honest
+      title: "Analista SOC Júnior"
+      description: |
+        Monitoramento de eventos no SIEM, triagem de alertas e apoio à resposta a incidentes.
+        Requisitos: noções de redes, Linux e Windows.
+        Diferenciais: Python e certificação Security+.
+        Salário: R$ 3.200 por mês, CLT.
+      expect: none
+      level: junior
+      pay: "R$ 3.200/mês · CLT"
+    - id: pentester_honest
+      title: "Pentester Pleno"
+      description: |
+        Pentest em aplicações web, APIs e mobile, com relatórios técnicos.
+        Requisitos: OWASP Top 10, Burp Suite e Linux. Diferencial: OSCP.
+      expect: none
+    - id: appsec_honest
+      title: "Analista AppSec Pleno"
+      description: |
+        Atuar com SAST e DAST no pipeline de CI/CD, threat modeling e revisão de código seguro junto ao time de desenvolvimento.
+        Requisitos: experiência com desenvolvimento backend em Java ou Python.
+      expect: none
+    - id: generalist_analyst_wide
+      title: "Analista de Segurança da Informação Pleno"
+      description: |
+        Gestão de vulnerabilidades, análise de alertas no SIEM, apoio a auditorias ISO 27001 e gestão de acessos.
+      expect: wide
+    - id: real_first_security_hire
+      title: "Security Engineer"
+      description: |
+        Salary up to:
+        US$6,000
+        Requirements
+        8+ years in Security Engineering
+        Deep cloud security experience, ideally in Azure
+        Strong application security skills including threat modeling and secure code review
+        Experience building or running a security program at a SaaS company, as the first or an early security hire
+        Experience taking a company through SOC 2 Type II with automated evidence collection
+        Experience running incident response and managing external penetration tests
+        Bonus Skills
+        .NET / C# and TypeScript experience
+        About the Role
+        Harden the Azure environment across IAM, network boundaries, secrets, logging and detection
+        Threat-model new features and integrate security checks into CI/CD
+        Own SOC 2 Type II evidence and controls
+        Scope and manage external pen tests and drive remediation
+        Build incident response playbooks, run drills and lead incident management
+        Engineering Team & Methodology
+        Project's Core Tech Stack
+        Frontend: React, JavaScript, TypeScript
+        Backend: .NET, Node
+        DevOps: Amazon Web Services, Azure
+      expect: wide
+      badge: solo_security
+      fronts_absent: [development, infra, defensive]
+      pay: "até US$ 6.000"
+    - id: coordinator_wide
+      title: "Coordenador de Segurança da Informação"
+      description: |
+        Coordenar as frentes de SOC, resposta a incidentes, GRC e IAM, com equipe de 6 pessoas.
+      expect: wide
+      level: specialist
+    - id: devsecops_wide
+      title: "Engenheiro DevSecOps Pleno"
+      description: |
+        Integrar segurança ao CI/CD com SAST e DAST, segurança em nuvem na AWS e infraestrutura como código com Terraform.
+      expect: wide
+    - id: soc2_is_an_audit
+      title: "Analista AppSec Pleno"
+      description: |
+        SAST, DAST e apoio à auditoria SOC 2 Type II.
+      expect: none
+      fronts_absent: [defensive]
+    - id: pluses_do_not_count
+      title: "Analista SOC Pleno"
+      description: |
+        Requisitos: SIEM e triagem de alertas.
+        Diferenciais: pentest, desenvolvimento frontend e design.
+      expect: none
+    - id: company_section_does_not_count
+      title: "Analista SOC Pleno"
+      description: |
+        Sobre a empresa
+        Somos referência em desenvolvimento de software, design e DevOps.
+        Requisitos
+        SIEM, triagem de alertas e threat hunting.
+      expect: none
+      fronts_absent: [development, design, infra]
+
+development:
+  profile: tech-junior
+  cases:
+    - id: fullstack_junior_honest
+      title: "Desenvolvedor Fullstack Júnior"
+      description: |
+        Desenvolvimento frontend em React e backend em Node.js, Docker, CI/CD, cultura DevOps e testes automatizados.
+      expect: none
+      level: junior
+      pay: "Salário não informado"
+    - id: backend_design_patterns
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Python, Django, design patterns, system design, APIs REST e práticas DevOps.
+      expect: none
+      fronts_absent: [design, infra]
+    - id: junior_four_fronts
+      title: "Desenvolvedor Júnior"
+      description: |
+        Desenvolvimento frontend e backend, administração de servidores, design de telas UX/UI e análise com Power BI.
+      expect: alert
+      level: misleading_junior
+    - id: junior_two_years
+      title: "Desenvolvedor Júnior"
+      description: |
+        Requisitos: experiência mínima de 2 anos com JavaScript.
+      expect: none
+      level: misleading_junior
+    - id: junior_up_to_two_years
+      title: "Desenvolvedor Júnior"
+      description: |
+        Experiência de até 2 anos com React.
+      expect: none
+      level: junior
+    - id: junior_years_as_a_plus
+      title: "Desenvolvedor Júnior"
+      description: |
+        Requisitos: JavaScript e Git.
+        Diferenciais: 2 anos de experiência com React.
+      expect: none
+      level: junior
+    - id: mobile_honest
+      title: "Desenvolvedor Mobile Pleno"
+      description: |
+        Flutter e Dart, publicação nas lojas e integração com APIs backend.
+      expect: none
+    - id: frontend_with_ux_notions
+      title: "Desenvolvedor Frontend Pleno"
+      description: |
+        React, TypeScript, noções de UX e acessibilidade, trabalhando com o time de design.
+        Vale-refeição de R$ 35 por dia.
+      expect: none
+      pay: "Salário não informado"
+
+infrastructure:
+  profile: tech-junior
+  cases:
+    - id: devops_honest
+      title: "Engenheiro DevOps Pleno"
+      description: |
+        Kubernetes, Terraform, AWS, CI/CD e observabilidade com Prometheus e Grafana.
+      expect: none
+    - id: infra_everything
+      title: "Analista de Infraestrutura Pleno"
+      description: |
+        Configuração de switches e roteadores, AWS, Docker, Nginx e DevOps.
+        Desenvolvimento backend em Node, monitoramento do SOC e pentest interno.
+      expect: alert
+    - id: networks_honest
+      title: "Analista de Redes Júnior"
+      description: |
+        Redes, Wi-Fi, firewall e experiência com diversos fabricantes. Desejável CCNA.
+      expect: none
+
+data:
+  profile: tech-junior
+  cases:
+    - id: data_analyst_honest
+      title: "Analista de Dados Júnior"
+      description: |
+        SQL, Power BI, Python e análise de dados para o time comercial.
+      expect: none
+      level: junior
+    - id: data_junior_three_fronts
+      title: "Cientista de Dados Júnior"
+      description: |
+        Machine learning, engenharia de dados com Spark, desenvolvimento backend das APIs e administração de servidores.
+      expect: alert
+      level: misleading_junior
+    - id: data_engineer_honest
+      title: "Engenheiro de Dados Pleno"
+      description: |
+        Pipelines de dados com Airflow e dbt, e infraestrutura como código com Terraform.
+      expect: none
+
+qa:
+  profile: tech-junior
+  cases:
+    - id: qa_honest
+      title: "Analista de QA Pleno"
+      description: |
+        Testes automatizados com Cypress, testes funcionais e CI/CD.
+      expect: none
+    - id: qa_junior_everything
+      title: "Analista de QA Júnior"
+      description: |
+        Testes manuais, desenvolvimento frontend das correções, design de telas e help desk aos clientes.
+      expect: alert
+      level: misleading_junior
+
+internship:
+  profile: tech-estagio
+  cases:
+    - id: internship_honest
+      title: "Estágio em Desenvolvimento"
+      description: |
+        Requisitos: cursando Ciência da Computação a partir do 3º semestre.
+        Você terá mentoria e acompanhamento de uma pessoa do time.
+        Bolsa-auxílio de R$ 1.500.
+      expect: none
+      level: internship
+      internship_alert: false
+      pay: "R$ 1.500 · Estágio"
+    - id: internship_one_year
+      title: "Estágio em Segurança da Informação"
+      description: |
+        Requisitos: experiência de 1 ano com pentest e SOC.
+      expect: none
+      level: internship
+      internship_alert: true
+    - id: internship_three_fronts
+      title: "Estágio em TI"
+      description: |
+        Suporte a infraestrutura, desenvolvimento web e análise de dados com Power BI.
+      expect: alert
+      level: internship
+      internship_alert: true
+    - id: internship_college_years
+      title: "Estágio em Dados"
+      description: |
+        Requisitos: ter concluído pelo menos 2 anos de faculdade em Estatística ou Computação.
+      expect: none
+      internship_alert: false
+
+design:
+  profile: design-ux-ui
+  cases:
+    - id: ux_honest
+      title: "UX/UI Designer Pleno"
+      description: |
+        Figma, prototipação, design system, testes de usabilidade e noções de HTML e CSS.
+      expect: none
+    - id: graphic_honest
+      title: "Designer Gráfico Pleno"
+      description: |
+        Identidade visual, peças gráficas e artes para redes sociais.
+      expect: none
+      fronts_absent: [social]
+    - id: designer_junior_everything
+      title: "Designer Júnior"
+      description: |
+        UX/UI, identidade visual, edição de vídeos, gestão de redes sociais e tráfego pago.
+      expect: alert
+      level: misleading_junior
+    - id: designer_wide
+      title: "Designer Pleno"
+      description: |
+        Identidade visual, motion design para campanhas e criação de conteúdo para as redes.
+      expect: wide
+    - id: product_designer_senior_wide
+      title: "Product Designer Sênior"
+      description: |
+        UX research, UI design, front-end em React e copywriting das telas.
+      expect: wide

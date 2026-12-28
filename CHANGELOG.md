@@ -8,6 +8,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Adicionado
 
+- Alerta **Várias especialidades numa vaga só**, quando os requisitos obrigatórios cobrem 4 frentes de trabalho ou mais (3 em vagas júnior e de estágio), como Pentest, SOC, DFIR, AppSec, desenvolvimento e design juntos. Com 3 frentes, a vaga recebe o selo neutro **Vaga ampla**. Diferenciais, a stack da empresa e os benefícios não contam, e o Fit não muda. Vagas que se declaram generalistas ("primeira pessoa de segurança") recebem só o selo, mais o selo **Primeira ou única pessoa de segurança**. Explicação completa em `docs/ALERTAS.md`.
+- Aviso **Estágio pedindo experiência**, para estágio que exige experiência profissional prévia, já que pela Lei 11.788/2008 estágio é ato educativo escolar supervisionado.
+- O cartão da vaga mostra o salário que a vaga informa, como valor, faixa ou teto ("até R$ 5.000"), com o regime (CLT, PJ ou estágio), ou **Salário não informado**. Valores de vale, auxílio e bônus não contam como salário.
+- Script `scripts/calibrate_role_fronts.py`, que mede nas vagas que você já coletou quantas avisariam com cada limite de frentes.
 - O atualizador passa a conferir a assinatura do autor (minisign, Ed25519) além do código SHA-256 do GitHub, assim que a chave pública for incluída no app. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Enquanto a chave não estiver no app, nada muda. O passo a passo está em `SECURITY.md`, na seção *Release Signatures*.
 - Link **Ir para o conteúdo** no topo de todas as telas do app, para quem navega pelo teclado pular a barra de abas.
 - O site publica `/.well-known/security.txt` (RFC 9116), um `llms.txt` com o resumo do projeto para assistentes de IA, dimensões `og:image:width`/`og:image:height` e `lastmod` nas duas URLs do `sitemap.xml`, e, na página **Como o Fit é calculado**, autor, data de atualização visível e dados estruturados `TechArticle`.
@@ -16,6 +20,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Modificado
 
+- Vaga júnior passa a ser marcada como **Júnior (exige +exp.)** a partir de 2 anos de experiência exigida (antes, 3), ou quando os requisitos cobrem 3 frentes ou mais. Anos pedidos como diferencial e "até 2 anos" não contam. Os limites ficam em `seniority_limits` no pacote.
 - Outros aparelhos (celular no mesmo Wi-Fi ou pelo Tailscale) agora sempre precisam da chave de acesso. Ao ligar o modo rede local, o terminal cria a chave se faltar e explica como parear o celular. No Docker, o computador onde o container roda continua abrindo sem chave. Para voltar ao comportamento anterior numa rede só sua, use `require_key_on_lan: false`.
 - Quando outros aparelhos podem se conectar, o VagaXcore usa o servidor Waitress no lugar do servidor de desenvolvimento do Flask.
 - O título do site termina a animação em **Encontre**, o mesmo verbo do título da página, e o leitor de tela lê só o verbo dentro do título.
@@ -23,6 +28,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- Com o **Modo estrito na coleta** ligado, o nível da vaga era lido de todo o registro da vaga em vez do título, e uma júnior que citasse "sênior" na descrição podia ser descartada.
+- O ⚠ dos alertas não é mais lido como "sinal de aviso" pelo leitor de tela, que agora anuncia "Atenção:".
 - Na descrição da vaga, o que você tem e o que falta não dependem mais só da cor: o que você tem vem com sublinhado contínuo, o que falta com tracejado, há uma legenda, e o leitor de tela anuncia "(você tem)" e "(falta)".
 - O app respeita a preferência do sistema por menos movimento e desliga animações e transições.
 - O quadro Kanban de **Candidaturas**, que rola para os lados, agora recebe o foco do teclado para rolar com as setas.
