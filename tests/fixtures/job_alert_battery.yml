@@ -368,6 +368,32 @@ development:
         Vale-refeição de R$ 35 por dia.
       expect: none
       pay: "Salário não informado"
+    # The product the person builds is not the task: from the area guide's list of wrong warnings.
+    - id: backend_builds_a_billing_module
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        APIs do módulo de faturamento e contas a pagar do nosso ERP.
+      expect: none
+      scope_absent: [tech_admin_drift]
+    - id: mobile_builds_a_video_app
+      title: "Desenvolvedor Mobile Pleno"
+      description: |
+        App de edição de vídeo usado por milhares de pessoas.
+      expect: none
+      scope_absent: [tech_sales_marketing]
+    # Naming a system first does not hide a real admin task in the same sentence.
+    - id: backend_keeps_a_system_and_issues_invoices
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Manter o sistema de vendas e emitir notas fiscais.
+      expect: none
+      scope: [tech_admin_drift]
+    - id: backend_keeps_a_system_and_pays_bills
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Manter o sistema de vendas, contas a pagar e atendimento telefônico.
+      expect: none
+      scope: [tech_admin_drift]
 
 infrastructure:
   profile: tech-junior
@@ -694,3 +720,29 @@ design:
         Noções de Figma e Illustrator.
       expect: none
       internship_alert: false
+    - id: usability_test_scripts_are_research
+      title: "UX/UI Designer Pleno"
+      description: |
+        Roteiros de teste de usabilidade e roteiro de entrevistas com usuários.
+      expect: none
+      scope_absent: [copy_and_script]
+    - id: ux_also_writes_video_scripts
+      title: "UX/UI Designer Pleno"
+      description: |
+        Roteiros de teste de usabilidade e roteiros para vídeos institucionais.
+      expect: none
+      scope: [copy_and_script]
+    - id: customer_service_named_in_a_benefit
+      title: "Designer Gráfico Pleno"
+      description: |
+        Benefício: desconto no SAC do clube.
+        Criar peças gráficas para a marca.
+      expect: none
+      scope_absent: [social_media_metrics]
+    - id: customer_service_after_a_benefit_line
+      title: "Designer Gráfico Pleno"
+      description: |
+        Benefício: desconto no clube.
+        Criar peças gráficas e atender o SAC.
+      expect: none
+      scope: [social_media_metrics]

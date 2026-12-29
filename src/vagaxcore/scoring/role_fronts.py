@@ -115,6 +115,10 @@ _SUPPORT = re.compile(
 )
 
 
+# "Benefício: desconto no clube": one line about a benefit. What comes after it still counts.
+_BENEFIT_LINE = re.compile(r"^\W*beneficio:\s*\S")
+
+
 def required_text(job: dict[str, Any]) -> str:
     """Title plus what the posting requires, folded for matching."""
     required, _optional = split_requirements(str(job.get("description") or ""))
@@ -127,7 +131,7 @@ def required_text(job: dict[str, Any]) -> str:
             continue
         if _ROLE_HEADINGS.match(folded):
             skipping = False
-        if not skipping:
+        if not skipping and not _BENEFIT_LINE.match(folded):
             kept.append(_COLLABORATION.sub(" | ", _SUPPORT.sub(" | ", folded)))
     return _fold(job.get("title") or "") + "\n" + "\n".join(kept)
 
@@ -184,7 +188,29 @@ def _needle(term: str) -> str:
     return " ".join(_fold(term).split())
 
 
-def _found(signal: str, text: str, qualifiers: list[str] | None) -> bool:
+_INFINITIVE = re.compile(r"(?<![a-z0-9])[a-z]{2,}(?:ar|er|ir)(?![a-z0-9])")
+
+
+def _names_a_product(text: str, start: int, end: int, products: list[str]) -> bool:
+    """True when the match says what a product is about: "módulo de faturamento e contas a pagar".
+
+    A comma or another verb ends the product's name, so "manter o sistema de vendas e
+    emitir notas fiscais" still asks for the invoices.
+    """
+    before = text[max(0, start - 60):start]
+    cut = list(_CLAUSE_END.finditer(before)) + list(re.finditer(",", before))
+    if cut:
+        before = before[max(m.end() for m in cut):]
+    first_word = text[start:end].split(" ", 1)[0]  # "contas a pagar" is a noun; "emitir notas" is a task
+    for word in products:
+        governs, _follows = _qualifier_patterns(word)
+        for m in governs.finditer(before):
+            if not _INFINITIVE.search(before[m.end():] + first_word):
+                return True
+    return False
+
+
+def _found(signal: str, text: str, qualifiers: list[str] | None, products: list[str] | None = None) -> bool:
     # A plain substring test first: most signals are absent, and it is far cheaper than the regex.
     if _needle(signal) not in text:
         return False
@@ -192,6 +218,8 @@ def _found(signal: str, text: str, qualifiers: list[str] | None) -> bool:
         if _negated(text, m.start()):
             continue
         if qualifiers and _qualified(text, m.start(), m.end(), qualifiers):
+            continue
+        if products and _names_a_product(text, m.start(), m.end(), products):
             continue
         return True
     return False
@@ -235,7 +263,8 @@ def matches(
     running the accounts); ``title_signals`` count only in the title ("Designer e
     Social Media" names two jobs); ``person_signals`` count only in a clause that does
     not describe the company ("apoiar o Blue Team 24/7", not "a empresa monitora 24x7").
-    What the posting rules out ("não há plantão") never counts.
+    ``product_words`` name what the person builds ("app de edição de vídeo"), so what
+    they govern is not a task. What the posting rules out ("não há plantão") never counts.
     """
     hidden = required_text(job) if text is None else text
     for namesake in sorted((str(t) for t in rule.get("not_signals") or []), key=len, reverse=True):
@@ -243,7 +272,8 @@ def matches(
     signals = [str(sig) for sig in rule.get("signals") or []]
     if home:
         signals += [str(sig) for sig in rule.get("home_only_signals") or []]
-    found = [sig for sig in signals if _found(sig, hidden, qualifiers)]
+    products = [str(word) for word in rule.get("product_words") or []]
+    found = [sig for sig in signals if _found(sig, hidden, qualifiers, products)]
     # Words such as "24x7" that count only when they describe the person's own work.
     found += [str(sig) for sig in rule.get("person_signals") or [] if _about_the_person(str(sig), hidden)]
     title = _fold(job.get("title") or "")

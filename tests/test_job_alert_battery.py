@@ -90,6 +90,59 @@ def test_the_fit_never_changes_because_of_the_fronts_count() -> None:
     assert _score("tech-seguranca", case, without)["score"] == with_fronts["score"]
 
 
+def test_the_fit_never_changes_because_of_the_fronts_count_in_any_battery_case() -> None:
+    """Juniors included: three fronts change the level label and warn, but cost no points."""
+    changed = {}
+    for _area, profile, case in CASES:
+        without = deepcopy(_config(profile))
+        without["role_fronts"] = {}
+        scores = (_score(profile, case)["score"], _score(profile, case, without)["score"])
+        if scores[0] != scores[1]:
+            changed[case["id"]] = scores
+    assert changed == {}
+
+
+def test_a_junior_with_many_fronts_keeps_its_label_and_years_still_cost_points() -> None:
+    base = {"id": "j", "title": "Desenvolvedor Júnior"}
+    many = next(c for _a, _p, c in CASES if c["id"] == "junior_four_fronts")
+    assert _score("tech-junior", many)["seniority_level"] == "misleading_junior"
+    plain = _score("tech-junior", {**base, "description": "Requisitos: JavaScript."})
+    years = _score("tech-junior", {**base, "description": "Requisitos: JavaScript e 3 anos de experiência."})
+    assert years["seniority_level"] == "misleading_junior"
+    assert years["seniority"] < plain["seniority"]
+
+
+@pytest.mark.parametrize(
+    ("title", "selected", "expected"),
+    [
+        ("Designer Gráfico Pleno", ["graphic_visual"], True),
+        # A second choice does not silence the warnings of the first one.
+        ("Designer Gráfico Pleno", ["graphic_visual", "social_content"], True),
+        # Who looks only for social media work is not drifting into it.
+        ("Designer Gráfico Pleno", ["social_content"], False),
+        # The posting is openly the other job the person chose.
+        ("Analista de Social Media", ["graphic_visual", "social_content"], False),
+        ("Designer Gráfico e Social Media", ["graphic_visual", "social_content"], False),
+    ],
+)
+def test_scope_alerts_follow_the_posting_track_when_the_person_chose_several(
+    title: str, selected: list[str], expected: bool
+) -> None:
+    cfg = deepcopy(_config("design-ux-ui"))
+    cfg["profile"] = {**(cfg.get("profile") or {}), "selected_tracks": selected}
+    case = {
+        "id": "t",
+        "title": title,
+        "description": "Requisitos:\n- Gerenciar as redes sociais e o calendário editorial\n- Gestão de tráfego pago\n- Copywriting",
+    }
+    item = _score("design-ux-ui", case, cfg)
+    keys = {a["key"] for a in item["scope_alerts"]}
+    assert ({"social_media_metrics", "copy_and_script"} <= keys) is expected, keys
+    if expected:
+        # The alert says it does not lower the Fit, so its terms cannot be gaps.
+        assert not {"copywriting"} & {str(g).casefold() for g in item["gaps"]}
+
+
 def _confusion(alert_at: int) -> tuple[int, int]:
     """False warnings and missed warnings across the battery for one ``alert_at``."""
     false_alerts = missed = 0

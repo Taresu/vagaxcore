@@ -612,6 +612,17 @@ scope_alerts:
       - "roteiros prontos"
       - "seguindo roteiros"
       - "seguindo o roteiro"
+      # Research scripts are UX work.
+      - "roteiro de teste"
+      - "roteiro de testes"
+      - "roteiros de teste"
+      - "roteiros de testes"
+      - "roteiro de entrevista"
+      - "roteiro de entrevistas"
+      - "roteiros de entrevista"
+      - "roteiros de entrevistas"
+      - "roteiro de pesquisa"
+      - "roteiros de pesquisa"
   - key: video_capture_edit
     label: "Acúmulo de função: Vídeo / Foto / Captação"
     detail: "A vaga exige captação, gravação, fotografia ou edição de vídeo fora da trilha de Motion. Não penaliza seu Fit principal, mas sinaliza escopo amplo."
@@ -731,7 +742,7 @@ role_fronts:
       label: "Redação e roteiro"
       area: content
       signals: [copywriting, copywriter, copys, "redacao publicitaria", redacao, "criacao de textos", "producao de textos", roteiro, roteiros, roteirizacao]
-      not_signals: ["a partir de roteiros", "a partir do roteiro", "roteiros definidos", "roteiros fornecidos", "roteiros prontos", "seguindo roteiros"]
+      not_signals: ["a partir de roteiros", "a partir do roteiro", "roteiros definidos", "roteiros fornecidos", "roteiros prontos", "seguindo roteiros", "roteiro de teste", "roteiro de testes", "roteiros de teste", "roteiros de testes", "roteiro de entrevista", "roteiro de entrevistas", "roteiros de entrevista", "roteiros de entrevistas", "roteiro de pesquisa", "roteiros de pesquisa"]
     - key: marketing
       label: "Marketing e tráfego"
       area: marketing

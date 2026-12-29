@@ -587,6 +587,32 @@ def _selected_tracks(config: dict[str, Any]) -> set[str]:
     }
 
 
+def _title_tracks(job: dict[str, Any], config: dict[str, Any]) -> set[str]:
+    """Every track the title names: "Designer Gráfico e Social Media" names two."""
+    title_norm = _norm(job.get("title") or "")
+    return {
+        str(track.get("key") or "")
+        for track in config.get("tracks") or []
+        if any(_contains_signal(title_norm, sig) for sig in track.get("signals") or [] if _norm(sig))
+    }
+
+
+def _skipped_by_track(job: dict[str, Any], config: dict[str, Any], rule: dict[str, Any], selected: set[str]) -> bool:
+    """True when the work a scope rule warns about is what the person is looking for.
+
+    With only ``skip_tracks`` selected, always. With other tracks selected too, the
+    posting decides: someone who looks for graphic design and social media still wants to
+    know that a graphic design job also runs the accounts.
+    """
+    skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
+    if not skip & selected:
+        return False
+    if selected <= skip:
+        return True
+    named = _title_tracks(job, config) or {_classify_track(job, config)}
+    return named == {"other"} or bool(named & skip)
+
+
 def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
     """Return pack-defined scope-creep alerts applicable to the user's selected tracks."""
     rules = config.get("scope_alerts") or []
@@ -604,10 +630,7 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
     for rule in rules:
         if not isinstance(rule, dict):
             continue
-        skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
-        if skip and selected and selected.issubset(skip):
-            continue
-        if skip and selected and (skip & selected):
+        if _skipped_by_track(job, config, rule, selected):
             continue
         # A help desk job is not drifting into help desk.
         if role_fronts.title_has(job, rule.get("skip_titles")):
@@ -641,7 +664,11 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
 def _level_with_fronts(
     job: dict[str, Any], config: dict[str, Any], result: Any
 ) -> tuple[str, list[str], dict[str, Any]]:
-    """Seniority level and evidence, counting a junior posting that spans many fronts as inflated."""
+    """Seniority level and evidence to show, counting a junior posting that spans many fronts as inflated.
+
+    Only for the label and the alerts: the Fit uses the level the scorer read, because
+    breadth warns and never costs points.
+    """
     level = str(result.seniority_level)
     evidence = list(result.seniority_mismatch_evidence or [])
     fronts = role_fronts.evaluate(job, config, level, _classify_track(job, config))
@@ -756,15 +783,14 @@ def _info_badges(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, 
     return badges
 
 
-def _excluded_gap_terms(config: dict[str, Any], canon: dict[str, str]) -> set[str]:
+def _excluded_gap_terms(job: dict[str, Any], config: dict[str, Any], canon: dict[str, str]) -> set[str]:
     """Normalized terms and synonym groups excluded from gap scoring (scope alerts & info signals)."""
     selected = _selected_tracks(config)
     excluded: set[str] = set()
     for rule in config.get("scope_alerts") or []:
         if not isinstance(rule, dict):
             continue
-        skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
-        if skip and selected and (skip & selected):
+        if _skipped_by_track(job, config, rule, selected):
             continue
         for sig in rule.get("signals") or []:
             norm_sig = _norm(sig)
@@ -793,7 +819,7 @@ def _gap_terms(
     confirmed = {_norm(h) for h in highlights}
     canon = _synonym_canon(config)
     confirmed_groups = {_norm(canon.get(h, h)) for h in confirmed}
-    excluded_groups = _excluded_gap_terms(config, canon)
+    excluded_groups = _excluded_gap_terms(job, config, canon)
 
     # Catalog evidence also matches related terms; a gap must be named by the job itself
     # and never belong to active scope alerts or neutral info signals.
@@ -1018,8 +1044,9 @@ def score_all(
             canon=canon,
             gaps=gaps,
             evidence_terms=[m["term"] for m in evidence],
-            seniority_level=seniority_level,
-            mismatch_evidence=mismatch_evidence,
+            # Not the level with fronts: a scope warning never changes the Fit.
+            seniority_level=str(result.seniority_level),
+            mismatch_evidence=list(result.seniority_mismatch_evidence or []),
             in_text=lambda term, text: matcher.count(text, term) > 0,
         )
         total = int(parts["score"])

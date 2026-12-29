@@ -935,6 +935,9 @@ scope_alerts:
     # Analysing campaign or sales data is data work.
     skip_job_tracks: [data_ai]
     skip_titles: [vendas, comercial, "pre vendas", "pre-vendas", marketing, growth, crm]
+    # What the person builds is not the task: "app de edição de vídeo". "Software" and
+    # "ferramenta" stay out, because "domínio de softwares de edição de vídeo" is a demand.
+    product_words: [app, apps, aplicativo, aplicativos, api, apis, "módulo", "módulos"]
     signals:
       - "prospecção de clientes"
       - "prospectar clientes"
@@ -962,6 +965,8 @@ scope_alerts:
     require_title_area: true
     skip_job_tracks: [data_ai]
     skip_titles: [administrativo, administrativa, financeiro, financeira, atendimento, sac, "customer success", "suporte ao cliente", crm]
+    # "APIs do módulo de faturamento e contas a pagar" is the product, not the task.
+    product_words: [app, apps, aplicativo, aplicativos, api, apis, "módulo", "módulos", sistema, sistemas, software, softwares, erp]
     signals:
       - "emissão de nota fiscal"
       - "emissão de notas fiscais"

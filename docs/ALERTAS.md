@@ -1,6 +1,6 @@
 # Alertas de vagas: nível, frentes e salário
 
-O VagaXcore avisa quando uma vaga pede mais do que o próprio título diz. Os avisos são informativos: o Fit não muda por causa deles, com uma exceção que já existia, a vaga júnior que exige experiência de nível acima, que perde pontos de senioridade.
+O VagaXcore avisa quando uma vaga pede mais do que o próprio título diz. Os avisos são informativos: o Fit não muda por causa deles, com uma exceção que já existia, a vaga júnior que exige anos de experiência ou liderança de nível acima, que perde pontos de senioridade. Cobrir muitas frentes avisa, mas não tira pontos.
 
 Este documento diz o que o app faz. O que a lei brasileira diz sobre anúncios de vaga, as referências de salário e os princípios que esses avisos seguem estão no guia [Vaga abusiva, exigente ou ilegal?](VAGAS_ABUSIVAS.md). Os avisos descrevem o anúncio e não afirmam que a empresa cometeu ilegalidade.
 
@@ -21,7 +21,7 @@ Posição do projeto: vaga bem escrita não é gentileza com o candidato, é o m
 
 | Aviso | Quando aparece | Muda o Fit? |
 | --- | --- | --- |
-| **Júnior (exige +exp.)** no nível | Vaga júnior que exige 2 anos ou mais, dois sinais de liderança, ou 3 frentes ou mais | Sim, pontos de senioridade (já era assim) |
+| **Júnior (exige +exp.)** no nível | Vaga júnior que exige 2 anos ou mais, dois sinais de liderança, ou 3 frentes ou mais | Só por anos ou liderança (pontos de senioridade, já era assim); as frentes não mudam |
 | **Estágio pedindo experiência** | Estágio que exige 1 ano ou mais de experiência, ou 3 frentes ou mais | Não |
 | **Vaga ampla** (selo neutro) | Requisitos cobrem 3 frentes ou mais, sem chegar ao alerta | Não |
 | **Várias especialidades numa vaga só** | Pontuação de frentes chega a 6 (7 em coordenação e liderança); em júnior e estágio, 3 frentes bastam | Não |
@@ -51,9 +51,9 @@ Só contam anos pedidos como experiência. Não contam a idade mínima ("maior d
 
 ## Desvio e acúmulo de função
 
-Além das frentes, cada pacote tem avisos de desvio ou acúmulo (`scope_alerts`). Eles seguem as mesmas regras de leitura (título e requisitos, sem diferenciais nem a parte sobre a empresa) e descrevem o trabalho pedido, não o destino das peças:
+Além das frentes, cada pacote tem avisos de desvio ou acúmulo (`scope_alerts`). Eles seguem as mesmas regras de leitura (título e requisitos, sem diferenciais nem a parte sobre a empresa) e descrevem o trabalho pedido, não o destino das peças nem o produto que a pessoa constrói ("módulo de faturamento", "app de edição de vídeo"). Se você escolheu várias trilhas, vale a trilha da vaga: quem marca Design Gráfico e Social Media continua sabendo que uma vaga de designer gráfico também pede gestão de redes.
 
-- **Design:** "peças para social media" e "criativos para tráfego pago" são trabalho de design. Avisa quando a vaga pede para gerenciar as redes ou o calendário editorial, gerir tráfego ou campanhas, escrever copy e roteiro, captar ou editar vídeo e foto, ou quando o título junta dois cargos ("Designer Gráfico e Social Media"). Google Analytics e métricas avisam em design gráfico, mas não em UX e produto, onde são parte do trabalho. Tratar fotos é design; fotografar não é. Animar a partir do roteiro de outra pessoa não é escrever roteiro.
+- **Design:** "peças para social media" e "criativos para tráfego pago" são trabalho de design. Avisa quando a vaga pede para gerenciar as redes ou o calendário editorial, gerir tráfego ou campanhas, escrever copy e roteiro, captar ou editar vídeo e foto, ou quando o título junta dois cargos ("Designer Gráfico e Social Media"). Google Analytics e métricas avisam em design gráfico, mas não em UX e produto, onde são parte do trabalho. Tratar fotos é design; fotografar não é. Animar a partir do roteiro de outra pessoa não é escrever roteiro, e roteiro de teste de usabilidade ou de entrevista é pesquisa.
 - **Tech:** avisa quando a vaga pede suporte presencial ou manutenção de hardware, vendas e redes sociais, ou rotinas administrativas e SAC. Uma vaga de suporte ou help desk não é desvio para suporte; uma analista de dados que estuda faturamento ou resultados de Google Ads está fazendo análise de dados; e só avisa quem tem título de tech, para não acusar desvio numa vaga administrativa.
 
 ## Calibragem
@@ -97,7 +97,7 @@ O alerta errado em tech era um trainee que pedia "formação concluída há, no 
 
 **Selos de jornada e suporte (terceira rodada).** Os exemplos do guia [Vaga abusiva, exigente ou ilegal?](VAGAS_ABUSIVAS.md) trouxeram a negação, o 24x7 da empresa, a folga aos finais de semana, o rodízio on-call, o suporte descrito por tarefas e a jornada de estágio. Nas 4.359 leituras das três amostras, as regras novas deram 31 selos de jornada de estágio, 6 selos de plantão a mais e 1 aviso de suporte. Todos foram lidos à mão; 4 selos de jornada errados (almoço informado, janela de horário) viraram regra antes da contagem final, e nenhum aviso antigo se perdeu.
 
-**Bateria fictícia.** `tests/fixtures/job_alert_battery.yml` tem 97 vagas de 7 áreas, com casos que devem alertar, casos honestos que não devem e, desde a auditoria, os padrões que enganavam o app nas vagas reais, todos reescritos sem empresa, link ou contato. Com alerta em 6 pontos não há erro; em 4 ou 5, vagas honestas alertam; em 7 ou 8, vagas infladas passam.
+**Bateria fictícia.** `tests/fixtures/job_alert_battery.yml` tem 105 vagas de 7 áreas, com casos que devem alertar, casos honestos que não devem e, desde a auditoria, os padrões que enganavam o app nas vagas reais, todos reescritos sem empresa, link ou contato. Com alerta em 6 pontos não há erro; em 4 ou 5, vagas honestas alertam; em 7 ou 8, vagas infladas passam.
 
 Para medir nas vagas que você já coletou:
 
