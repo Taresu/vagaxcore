@@ -72,6 +72,8 @@ def test_battery_case(area: str, profile: str, case: dict[str, Any]) -> None:
         assert item["pay_text"] == case["pay"]
     if "badge" in case:
         assert case["badge"] in {b["key"] for b in item["info_badges"]}
+    for key in case.get("badge_absent") or []:
+        assert key not in {b["key"] for b in item["info_badges"]}, (case["id"], item["info_badges"])
     alert_keys = {a["key"] for a in item["scope_alerts"]}
     for key in case.get("scope") or []:
         assert key in alert_keys, (case["id"], alert_keys)

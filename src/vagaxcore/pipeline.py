@@ -672,22 +672,78 @@ def _level_alerts(level: str, evidence: list[str], fronts: dict[str, Any]) -> li
     return alerts
 
 
+# "30 horas semanais", "40h por semana", "6 horas diárias", "das 9h às 18h".
+_WEEKLY_HOURS = re.compile(r"\b(\d{2})\s?h(?:oras|rs)?\s?(?:semanais|por semana|/semana|na semana)\b")
+_DAILY_HOURS = re.compile(r"\b(\d{1,2})\s?h(?:oras|rs)?\s?(?:diarias|por dia|/dia)\b")
+_SPAN_HOURS = re.compile(r"\b(dentro do periodo |entre as )?das (\d{1,2})\s?h(\d{2})?\s?(?:as|a|ate) (\d{1,2})\s?h(\d{2})?(?:\s?com (\d)\s?h(?:oras?)? de (?:almoco|intervalo))?")
+# A course or training of 40 hours is not the internship's schedule.
+_HOURS_OF_SOMETHING_ELSE = re.compile(r"\b(?:curso|treinamento|capacitacao|certificacao|formacao|workshop|carga horaria do curso)\b")
+
+
+def _internship_hours_badge(job: dict[str, Any]) -> dict[str, Any] | None:
+    """Neutral badge for an internship scheduled above 6 hours a day or 30 a week.
+
+    Lei 11.788/2008, art. 10: higher education, mid-level professional education and
+    regular high school internships go up to 6 hours a day and 30 a week; up to 40 a week
+    only in periods without classes, when the course's pedagogical project provides for it.
+    The badge describes the schedule; it does not say the posting breaks the law.
+    """
+    text = role_fronts.full_text(job)
+    found: list[str] = []
+    stated_within = False
+    for pattern, limit, unit in ((_WEEKLY_HOURS, 30, "h semanais"), (_DAILY_HOURS, 6, "h por dia")):
+        for m in pattern.finditer(text):
+            clause = text[max(0, m.start() - 40) : m.end() + 20]
+            if _HOURS_OF_SOMETHING_ELSE.search(clause):
+                continue
+            if int(m.group(1)) > limit:
+                found.append(f"{m.group(1)}{unit}")
+                break
+            stated_within = True
+    if not found and not stated_within:
+        # "Das 9h às 18h": nine hours, eight of work after a one-hour lunch. A window
+        # ("dentro do período das 8h às 17h") or a schedule that states its own hours
+        # within the limit does not count.
+        for m in _SPAN_HOURS.finditer(text):
+            if m.group(1):
+                continue
+            start = int(m.group(2)) + int(m.group(3) or 0) / 60
+            end = int(m.group(4)) + int(m.group(5) or 0) / 60
+            lunch = int(m.group(6)) if m.group(6) else 1
+            if 0 <= start < end <= 24 and end - start - lunch > 7:
+                found.append(f"das {m.group(2)}h às {m.group(4)}h")
+                break
+    if not found:
+        return None
+    return {
+        "key": "internship_hours",
+        "label": "Estágio acima de 6h por dia ou 30h semanais",
+        "detail": (
+            "Pela Lei 11.788/2008, art. 10, estágio de ensino superior, educação profissional de nível médio "
+            "e ensino médio vai até 6 horas diárias e 30 semanais. Até 40 horas só valem em período sem aulas "
+            "presenciais, se o projeto pedagógico do curso prever. Confirme com a empresa e a sua instituição."
+        ),
+        "matches": found[:3],
+    }
+
+
 def _info_badges(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
     """Return neutral informational badges (e.g. portfolio requirement) that never lower Fit."""
     rules = config.get("info_signals") or []
     if not rules:
         return []
-    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    # The whole posting counts here (shifts and CNH often sit under "informações
+    # adicionais"), but what it rules out does not: "não há plantão".
+    text = role_fronts.full_text(job)
     badges: list[dict[str, Any]] = []
     for rule in rules:
         if not isinstance(rule, dict):
             continue
         matches: list[str] = []
         seen_norm: set[str] = set()
-        for sig in rule.get("signals") or []:
-            sig_str = str(sig).strip()
+        for sig_str in role_fronts.matches(job, rule, text):
             sig_norm = _norm(sig_str)
-            if sig_norm and sig_norm not in seen_norm and _contains_signal(text, sig_str):
+            if sig_norm and sig_norm not in seen_norm:
                 seen_norm.add(sig_norm)
                 matches.append(sig_str)
         if matches:
@@ -984,6 +1040,10 @@ def score_all(
         info_badges = [*_info_badges(raw, config), *prof["info_badges"]]
         if fronts["badge"]:
             info_badges.append(fronts["badge"])
+        if seniority_level == "internship":
+            hours = _internship_hours_badge(raw)
+            if hours:
+                info_badges.append(hours)
         track_key = _classify_track(raw, config)
         track_info = tracks_by_key.get(track_key) or {"key": "other", "label": "Outros", "color": "#94a3b8"}
         loc_tier, _ = location_tiers.classify(raw, loc_priority)

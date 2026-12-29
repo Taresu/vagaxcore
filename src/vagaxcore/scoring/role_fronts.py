@@ -137,10 +137,51 @@ def _qualified(text: str, start: int, end: int, qualifiers: list[re.Pattern[str]
     return any(q.search(before) or q.search(after) for q in qualifiers)
 
 
+# "Não há plantão nem sobreaviso", "sem necessidade de CNH": the posting rules it out.
+# "Não só" and "não apenas" add to the list instead.
+_NEGATION = re.compile(r"(?<![a-z0-9])(?:nao|sem|nem|nenhum|nenhuma|isento de|dispensa)(?![a-z0-9])(?! (?:so|apenas|somente)\b)")
+_NEGATION_WINDOW = 30
+
+
+def _negated(text: str, start: int) -> bool:
+    """True when a negation opens this match's clause within a few words."""
+    before = text[max(0, start - _NEGATION_WINDOW):start]
+    cut = list(_CLAUSE_END.finditer(before)) + list(re.finditer(r",", before))
+    if cut:
+        before = before[max(m.end() for m in cut):]
+    return bool(_NEGATION.search(before))
+
+
 def _found(signal: str, text: str, qualifiers: list[re.Pattern[str]] | None) -> bool:
-    if not qualifiers:
-        return bool(_pattern(signal).search(text))
-    return any(not _qualified(text, m.start(), m.end(), qualifiers) for m in _pattern(signal).finditer(text))
+    for m in _pattern(signal).finditer(text):
+        if _negated(text, m.start()):
+            continue
+        if qualifiers and _qualified(text, m.start(), m.end(), qualifiers):
+            continue
+        return True
+    return False
+
+
+# "Nossa empresa monitora clientes 24x7" describes the company, not the person's shift.
+_COMPANY_CLAUSE = re.compile(r"(?<![a-z0-9])(?:empresa|nossa|nosso|nossos|nossas|somos|oferecemos|oferece|clientes|atendemos)(?![a-z0-9])")
+
+
+def _about_the_person(signal: str, text: str) -> bool:
+    """A match whose clause does not describe the company."""
+    for m in _pattern(signal).finditer(text):
+        if _negated(text, m.start()):
+            continue
+        before = text[max(0, m.start() - 80):m.start()]
+        cut = list(_CLAUSE_END.finditer(before))
+        clause = (before[cut[-1].end():] if cut else before) + _CLAUSE_END.split(text[m.end():m.end() + 30], maxsplit=1)[0]
+        if not _COMPANY_CLAUSE.search(clause):
+            return True
+    return False
+
+
+def full_text(job: dict[str, Any]) -> str:
+    """Title and the whole description, folded for matching."""
+    return _fold(job.get("title") or "") + "\n" + _fold(job.get("description") or "")
 
 
 def matches(
@@ -155,7 +196,9 @@ def matches(
 
     ``not_signals`` are removed first ("peças para social media" is design work, not
     running the accounts); ``title_signals`` count only in the title ("Designer e
-    Social Media" names two jobs).
+    Social Media" names two jobs); ``person_signals`` count only in a clause that does
+    not describe the company ("apoiar o Blue Team 24/7", not "a empresa monitora 24x7").
+    What the posting rules out ("não há plantão") never counts.
     """
     hidden = required_text(job) if text is None else text
     for namesake in sorted((str(t) for t in rule.get("not_signals") or []), key=len, reverse=True):
@@ -164,6 +207,8 @@ def matches(
     if home:
         signals += [str(sig) for sig in rule.get("home_only_signals") or []]
     found = [sig for sig in signals if _found(sig, hidden, qualifiers)]
+    # Words such as "24x7" that count only when they describe the person's own work.
+    found += [str(sig) for sig in rule.get("person_signals") or [] if _about_the_person(str(sig), hidden)]
     title = _fold(job.get("title") or "")
     found += [str(sig) for sig in rule.get("title_signals") or [] if _pattern(str(sig)).search(title)]
     return list(dict.fromkeys(found))

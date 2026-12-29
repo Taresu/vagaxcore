@@ -3,7 +3,7 @@
 #   expect: alert (warning "Várias especialidades numa vaga só"), wide (neutral
 #   "Vaga ampla" badge only) or none.
 # Optional: level (detected seniority), internship_alert, fronts_absent, pay, badge,
-# scope (scope alerts that must show) and scope_absent (scope alerts that must not).
+# badge_absent, scope (scope alerts that must show) and scope_absent (scope alerts that must not).
 # Every company, product and person here is invented. Cases marked "post" follow the
 # examples in a LinkedIn post about Brazilian security job ads; "real" is a posting a
 # reader received, rewritten without the company, the link or any contact.
@@ -21,6 +21,49 @@
 security:
   profile: tech-seguranca
   cases:
+    - id: weekend_availability
+      title: "Analista de Suporte em Segurança"
+      description: |
+        Disponibilidade para atuar aos finais de semana e feriados; folgas são alternadas.
+      expect: none
+      badge: oncall_shift
+    # Shifts: the person's own schedule, and never what the posting rules out.
+    - id: shift_ruled_out
+      title: "Analista de SOC Júnior"
+      description: |
+        Não há plantão nem sobreaviso. Horário comercial.
+      expect: none
+      badge_absent: [oncall_shift]
+    - id: company_runs_24x7
+      title: "Analista GRC Pleno"
+      description: |
+        Nossa empresa monitora clientes 24x7. Vaga em horário comercial.
+      expect: none
+      badge_absent: [oncall_shift]
+    - id: weekends_off
+      title: "Analista GRC Pleno"
+      description: |
+        Folga em finais de semana e feriados.
+      expect: none
+      badge_absent: [oncall_shift]
+    - id: oncall_rotation
+      title: "Analista de SOC Pleno"
+      description: |
+        Disponibilidade para acionamentos fora do horário e rodízio on-call.
+      expect: none
+      badge: oncall_shift
+    - id: not_only_is_not_a_negation
+      title: "Analista de SOC Pleno"
+      description: |
+        Não só monitoramento, mas também plantão aos sábados.
+      expect: none
+      badge: oncall_shift
+    - id: support_by_its_tasks
+      title: "Analista de Segurança da Informação Pleno"
+      description: |
+        Atender usuários, trocar toner e configurar notebooks.
+      expect: none
+      scope: [it_general_support]
     - id: secops_certifications_are_not_fronts
       title: "Analista SecOps Sênior - Resposta a Incidentes"
       description: |
@@ -412,6 +455,32 @@ qa:
 internship:
   profile: tech-estagio
   cases:
+    - id: internship_six_hours_with_lunch
+      title: "Estágio em Desenvolvimento"
+      description: |
+        Disponibilidade para estagiar 6 horas diárias, de segunda a sexta, das 08h às 16h.
+        Horário alternativo: das 09h às 17h com 2h de almoço.
+      expect: none
+      badge_absent: [internship_hours]
+    - id: internship_window_is_not_a_schedule
+      title: "Estágio em Dados"
+      description: |
+        Horário a ser definido, dentro do período das 8h às 17h, de segunda a sexta.
+      expect: none
+      badge_absent: [internship_hours]
+    # Lei 11.788/2008, art. 10: up to 6 hours a day and 30 a week.
+    - id: internship_forty_hours
+      title: "Estágio em Segurança da Informação"
+      description: |
+        Carga horária de 40h semanais, das 9h às 18h.
+      expect: none
+      badge: internship_hours
+    - id: internship_thirty_hours_and_a_course
+      title: "Estágio em Segurança da Informação"
+      description: |
+        Curso de 40h de treinamento interno. Jornada de 30 horas semanais.
+      expect: none
+      badge_absent: [internship_hours]
     - id: internship_one_year_available
       title: "Estágio em Desenvolvimento"
       description: |
