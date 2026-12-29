@@ -21,6 +21,12 @@
 security:
   profile: tech-seguranca
   cases:
+    # A security word earlier in a list does not make the next item security work.
+    - id: pentest_comma_frontend
+      title: "Analista de SOC Pleno"
+      description: |
+        SIEM e resposta a incidentes. Pentest, frontend React e design de telas.
+      expect: alert
     - id: weekend_availability
       title: "Analista de Suporte em Segurança"
       description: |
@@ -137,11 +143,13 @@ security:
         Atuar com SAST e DAST no pipeline de CI/CD, threat modeling e revisão de código seguro junto ao time de desenvolvimento.
         Requisitos: experiência com desenvolvimento backend em Java ou Python.
       expect: none
-    - id: generalist_analyst_wide
+    - id: generalist_analyst_supports_audits
       title: "Analista de Segurança da Informação Pleno"
       description: |
         Gestão de vulnerabilidades, análise de alertas no SIEM, apoio a auditorias ISO 27001 e gestão de acessos.
-      expect: wide
+      expect: none
+      # Supporting audits is another team's work (VAGAS_ABUSIVAS.md, section 7).
+      fronts_absent: [grc]
     - id: real_first_security_hire
       title: "Security Engineer"
       description: |
@@ -245,6 +253,13 @@ security:
 development:
   profile: tech-junior
   cases:
+    # From the guide's "Quando não avisar" table: the company's product is not the task.
+    - id: billing_software_company
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Empresa de software de faturamento e contas a pagar. Requisitos: Java e Spring.
+      expect: none
+      scope_absent: [tech_admin_drift]
     # Found in the third sample, after the rules were frozen: time since graduation.
     - id: trainee_graduated_a_year_ago
       title: "Programa Trainee - Desenvolvimento de Software"

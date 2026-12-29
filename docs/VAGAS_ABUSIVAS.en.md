@@ -192,7 +192,7 @@ The "three fronts" and "two factors" cutoffs are this project's choices for huma
 
 ## 7. Principles for VagaXcore alerts
 
-This section is for anyone writing or reviewing the app's alerts. It says how a good alert should behave, not what the app does today: that is in the packs, in `packs/`, and in the tests, in `tests/`. The goal is fewer mistakes on both sides: warning where there is no problem (**false positive**) and staying silent where there is one (**false negative**). Ad excerpts stay in Portuguese, the language the alerts target.
+This section is for anyone writing or reviewing the app's alerts. It says how a good alert should behave, not what the app does today: that is in [Alertas de vagas](ALERTAS.md) (in Portuguese). The goal is fewer mistakes on both sides: warning where there is no problem (**false positive**) and staying silent where there is one (**false negative**). Ad excerpts stay in Portuguese, the language the alerts target.
 
 ### Common sense comes before any rule
 

@@ -2,12 +2,14 @@
 
 O VagaXcore avisa quando uma vaga pede mais do que o próprio título diz. Os avisos são informativos: o Fit não muda por causa deles, com uma exceção que já existia, a vaga júnior que exige experiência de nível acima, que perde pontos de senioridade.
 
+Este documento diz o que o app faz. O que a lei brasileira diz sobre anúncios de vaga, as referências de salário e os princípios que esses avisos seguem estão no guia [Vaga abusiva, exigente ou ilegal?](VAGAS_ABUSIVAS.md). Os avisos descrevem o anúncio e não afirmam que a empresa cometeu ilegalidade.
+
 ## O que cada nível significa
 
 As regras partem destas definições. As duas primeiras referências são normas; o restante é a posição do projeto, escrita por quem mantém o VagaXcore.
 
 - **Estágio:** pela [Lei 11.788/2008, art. 1º](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11788.htm), estágio é "ato educativo escolar supervisionado". Por isso, qualquer experiência profissional prévia exigida gera o aviso **Estágio pedindo experiência**.
-- **Júnior:** executa um escopo definido e aprende com alguém do lado. Exigir 2 anos ou mais, ou um escopo de 3 frentes ou mais, é pedir alguém de nível acima com título de júnior.
+- **Júnior:** executa um escopo definido e aprende com alguém do lado. Exigir 2 anos ou mais, ou um escopo de 3 frentes ou mais, é pedir alguém de nível acima com título de júnior. Se a exigência é legal é outra pergunta: em vaga CLT, o empregador não pode exigir comprovação de mais de 6 meses de experiência no mesmo tipo de atividade ([CLT, art. 442-A](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11644.htm)). O aviso de nível não julga isso; o guia explica.
 - **Pleno:** resolve sozinho dentro do próprio escopo.
 - **Sênior:** resolve o problema que ninguém soube definir e deixa o time melhor do que encontrou.
 
@@ -24,6 +26,8 @@ Posição do projeto: vaga bem escrita não é gentileza com o candidato, é o m
 | **Vaga ampla** (selo neutro) | Requisitos cobrem 3 frentes ou mais, sem chegar ao alerta | Não |
 | **Várias especialidades numa vaga só** | Pontuação de frentes chega a 6 (7 em coordenação e liderança); em júnior e estágio, 3 frentes bastam | Não |
 | **Primeira ou única pessoa de segurança** (selo neutro) | A vaga diz que você seria a primeira ou única pessoa de segurança | Não |
+| **Estágio acima de 6h por dia ou 30h semanais** (selo neutro) | Estágio com jornada acima do limite comum da [Lei 11.788/2008, art. 10](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11788.htm), em horas por semana, por dia ou num horário como "das 9h às 18h". Horas de curso, almoço informado e janelas ("dentro do período das 8h às 17h") não contam. Até 40 horas valem em período sem aulas, se o projeto pedagógico previr, por isso é selo e não alerta | Não |
+| **Plantão / Escala** (selo neutro) | Plantão, sobreaviso, rodízio on-call, acionamentos fora do horário, turnos ou trabalho aos finais de semana. Não conta o que a vaga nega ("não há plantão"), a operação da empresa ("monitoramos clientes 24x7") nem folga aos finais de semana | Não |
 | Salário no cartão | Valor, faixa ou teto ("até") que a vaga informa, com o regime (CLT, PJ, estágio); senão, **Salário não informado** | Não |
 
 ## Como as frentes são contadas
@@ -34,6 +38,7 @@ Posição do projeto: vaga bem escrita não é gentileza com o candidato, é o m
 - Só contam o título e o que a vaga exige. O que ela chama de diferencial, desejável ou bônus não conta.
 - Não contam as partes sobre a empresa, o time, a stack do projeto, os benefícios e o processo seletivo.
 - Não conta quem trabalha junto: "acompanhar a correção junto com back end, front end, QA e DevOps" fala do time, não do trabalho da vaga. Também não conta o que a pessoa vai estudar ou tem interesse em aprender.
+- O que a vaga nega não conta: "não é necessário conhecimento em React", "não há plantão", "sem CNH". "Não só" e "não apenas" não são negação.
 - Palavras que só parecem uma frente não contam: *design patterns*, *security by design*, *cultura DevOps*, *Azure DevOps* (ferramenta), *ciclo de desenvolvimento de software*, *SOC 2* (é auditoria, não centro de operações).
 - Algumas palavras dependem da área. "Resposta a incidentes" é trabalho de SOC numa vaga de segurança e queda de sistema numa vaga de SRE; IAM é parte de cuidar da nuvem numa vaga de infraestrutura. Numa vaga de segurança, "segurança para containers e infraestrutura como código" é trabalho de segurança, não de DevOps.
 - Cargos híbridos que o mercado conhece contam como uma frente: DevSecOps, Cloud Security, AppSec, SOC e CSIRT, SRE e DevOps, MLOps, engenharia de dados, automação de testes, Purple Team. Uma vaga de auditoria, riscos ou compliance avalia todas as frentes da própria área, o que também é um trabalho só. Banco de talentos lista todos os perfis que procura e não recebe alerta de frentes.
@@ -90,7 +95,9 @@ Os erros viraram regras gerais, sem ajuste vaga a vaga: chamados abertos com for
 
 O alerta errado em tech era um trainee que pedia "formação concluída há, no mínimo, 1 ano", lida como experiência. Ele foi corrigido depois da medição, então esses números são de antes dessa correção. Em segurança e design a amostra é pequena demais para dar uma taxa de acerto: a Gupy e a Sólides tinham poucas vagas novas dessas áreas, e a de design que escapou pedia edição de vídeo em espanhol, idioma que os sinais ainda não cobrem.
 
-**Bateria fictícia.** `tests/fixtures/job_alert_battery.yml` tem 84 vagas de 7 áreas, com casos que devem alertar, casos honestos que não devem e, desde a auditoria, os padrões que enganavam o app nas vagas reais, todos reescritos sem empresa, link ou contato. Com alerta em 6 pontos não há erro; em 4 ou 5, vagas honestas alertam; em 7 ou 8, vagas infladas passam.
+**Selos de jornada e suporte (terceira rodada).** Os exemplos do guia [Vaga abusiva, exigente ou ilegal?](VAGAS_ABUSIVAS.md) trouxeram a negação, o 24x7 da empresa, a folga aos finais de semana, o rodízio on-call, o suporte descrito por tarefas e a jornada de estágio. Nas 4.359 leituras das três amostras, as regras novas deram 31 selos de jornada de estágio, 6 selos de plantão a mais e 1 aviso de suporte. Todos foram lidos à mão; 4 selos de jornada errados (almoço informado, janela de horário) viraram regra antes da contagem final, e nenhum aviso antigo se perdeu.
+
+**Bateria fictícia.** `tests/fixtures/job_alert_battery.yml` tem 97 vagas de 7 áreas, com casos que devem alertar, casos honestos que não devem e, desde a auditoria, os padrões que enganavam o app nas vagas reais, todos reescritos sem empresa, link ou contato. Com alerta em 6 pontos não há erro; em 4 ou 5, vagas honestas alertam; em 7 ou 8, vagas infladas passam.
 
 Para medir nas vagas que você já coletou:
 

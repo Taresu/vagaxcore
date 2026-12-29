@@ -192,7 +192,7 @@ Os cortes de "três frentes" e "dois fatores" são escolhas deste projeto para a
 
 ## 7. Princípios para os avisos do VagaXcore
 
-Esta seção é para quem escreve ou revisa os avisos do app. Ela diz como um bom aviso deve se comportar, não o que o app faz hoje: isso está nos pacotes, em `packs/`, e nos testes, em `tests/`. O objetivo é errar menos dos dois lados: avisar onde não há problema (**falso positivo**) e calar onde há (**falso negativo**).
+Esta seção é para quem escreve ou revisa os avisos do app. Ela diz como um bom aviso deve se comportar, não o que o app faz hoje: isso está em [Alertas de vagas](ALERTAS.md). O objetivo é errar menos dos dois lados: avisar onde não há problema (**falso positivo**) e calar onde há (**falso negativo**).
 
 ### Bom senso vale mais que a regra
 

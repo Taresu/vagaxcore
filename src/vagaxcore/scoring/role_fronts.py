@@ -97,12 +97,21 @@ _COLLABORATION = re.compile(
     r"(?: completo| completa| em andamento| completa ou em andamento)?(?: em| de)\b|"
     # The company describing what it sells: "oferecendo soluções em desenvolvimento de software".
     r"oferecendo|oferecemos|oferece solucoes|somos (?:uma|um|a|o)|atuamos (?:com|em|no|na)|"
+    # "Empresa de software de faturamento e contas a pagar" is the product, not the task.
+    r"(?:^|(?<=\. ))empresa (?:de|do|da|que)|"
     r"(?:times|squads|equipes) (?:multidisciplinares|multifuncionais)|"
-    r"interesse (?:em|por|na|no|nas|nos)|vontade de aprender|disposicao para aprender|aprender|estudar|"
+    r"interesse (?:em|por|na|no|nas|nos)|vontade de aprender|disposicao para aprender|aprender sobre|estudar|"
     r"curiosidade (?:em|por|sobre)|"
     r"interface com|interagir com|interacao com|repassar (?:ao|a|aos|as)|alinhamento com|"
     r"com (?:o|os|a|as) (?:times?|equipes?|areas?|squads?) de|working (?:closely )?with|collaborate with|"
     r"partner(?:ing)? with|conectar\b[^.;:\n]{0,40}?\bcom)\b[^.;:\n]*"
+)
+
+
+# Support to another team's work, up to the next item of the list: "apoio a auditorias
+# ISO 27001 e gestão de acessos" keeps "gestão de acessos".
+_SUPPORT = re.compile(
+    r"\bapoi(?:ar|o a|o as|o ao|o aos|o em) (?:as |os |a |o )?(?:auditorias?|times?|equipes?|areas?)\b.*?(?=,| e |[.;:\n]|$)"
 )
 
 
@@ -119,22 +128,40 @@ def required_text(job: dict[str, Any]) -> str:
         if _ROLE_HEADINGS.match(folded):
             skipping = False
         if not skipping:
-            kept.append(_COLLABORATION.sub(" | ", folded))
+            kept.append(_COLLABORATION.sub(" | ", _SUPPORT.sub(" | ", folded)))
     return _fold(job.get("title") or "") + "\n" + "\n".join(kept)
 
 
 _CLAUSE_END = re.compile(r"[.;:\n]")
 
 
-def _qualified(text: str, start: int, end: int, qualifiers: list[re.Pattern[str]]) -> bool:
-    """True when a home-area word qualifies this match in its own clause."""
+@lru_cache(maxsize=512)
+def _qualifier_patterns(word: str) -> tuple[re.Pattern[str], re.Pattern[str] | None]:
+    """A home-area word that governs what follows ("segurança para containers") or,
+    for an adjective, what comes right before it ("código seguro")."""
+    folded = re.escape(_needle(word))
+    governs = re.compile(rf"(?<![a-z0-9]){folded} (?:para|de|do|da|dos|das|em|no|na|nos|nas|sobre)(?![a-z0-9])")
+    follows = re.compile(rf"^\W{{0,3}}{folded}(?![a-z0-9])") if folded.startswith("segur") or folded == "secure" else None
+    return governs, follows
+
+
+def _qualified(text: str, start: int, end: int, qualifiers: list[str]) -> bool:
+    """True when a home-area word qualifies this match in its own clause.
+
+    "Pentest, frontend React" is two fronts: a bare home-area word earlier in a list
+    does not make the next item home-area work. It has to govern it ("segurança para
+    containers, Kubernetes e IaC", "pentests de aplicações") or follow it ("código seguro").
+    """
     before = text[max(0, start - 60):start]
     cut = list(_CLAUSE_END.finditer(before))
     if cut:
         before = before[cut[-1].end():]
-    after = text[end:end + 20]
-    after = _CLAUSE_END.split(after, maxsplit=1)[0]
-    return any(q.search(before) or q.search(after) for q in qualifiers)
+    after = _CLAUSE_END.split(text[end:end + 20], maxsplit=1)[0]
+    for word in qualifiers:
+        governs, follows = _qualifier_patterns(word)
+        if governs.search(before) or (follows is not None and follows.search(after)):
+            return True
+    return False
 
 
 # "Não há plantão nem sobreaviso", "sem necessidade de CNH": the posting rules it out.
@@ -152,7 +179,15 @@ def _negated(text: str, start: int) -> bool:
     return bool(_NEGATION.search(before))
 
 
-def _found(signal: str, text: str, qualifiers: list[re.Pattern[str]] | None) -> bool:
+@lru_cache(maxsize=4096)
+def _needle(term: str) -> str:
+    return " ".join(_fold(term).split())
+
+
+def _found(signal: str, text: str, qualifiers: list[str] | None) -> bool:
+    # A plain substring test first: most signals are absent, and it is far cheaper than the regex.
+    if _needle(signal) not in text:
+        return False
     for m in _pattern(signal).finditer(text):
         if _negated(text, m.start()):
             continue
@@ -168,6 +203,8 @@ _COMPANY_CLAUSE = re.compile(r"(?<![a-z0-9])(?:empresa|nossa|nosso|nossos|nossas
 
 def _about_the_person(signal: str, text: str) -> bool:
     """A match whose clause does not describe the company."""
+    if _needle(signal) not in text:
+        return False
     for m in _pattern(signal).finditer(text):
         if _negated(text, m.start()):
             continue
@@ -190,7 +227,7 @@ def matches(
     text: str | None = None,
     *,
     home: bool = False,
-    qualifiers: list[re.Pattern[str]] | None = None,
+    qualifiers: list[str] | None = None,
 ) -> list[str]:
     """Signals of a front or scope rule found in the title and required items.
 
@@ -225,7 +262,7 @@ def detect_fronts(job: dict[str, Any], config: dict[str, Any], home: str = "") -
     text = required_text(job)
     for namesake in sorted((str(t) for t in settings.get("not_fronts") or []), key=len, reverse=True):
         text = _pattern(namesake).sub(" | ", text)
-    qualifiers = [_pattern(str(q)) for q in ((settings.get("area_qualifiers") or {}).get(home) or [])] if home else []
+    qualifiers = [str(q) for q in ((settings.get("area_qualifiers") or {}).get(home) or [])] if home else []
     found: list[dict[str, Any]] = []
     for front in fronts:
         if not isinstance(front, dict) or not front.get("key"):
@@ -361,7 +398,9 @@ def evaluate(job: dict[str, Any], config: dict[str, Any], seniority_level: str, 
     settings = _settings(config)
     if not settings.get("fronts"):
         return {"fronts": [], "alert": None, "badge": None, "generalist": False, "score": 0, "count": 0}
-    home = home_area(config, detect_fronts(job, config), track, job)
+    # The first pass is needed only when neither the title nor the track names the area.
+    named = bool(title_areas(config, job)) or bool((settings.get("track_areas") or {}).get(track))
+    home = home_area(config, [] if named else detect_fronts(job, config), track, job)
     fronts = collapse(job, config, detect_fronts(job, config, home), home)
     if _title_has(job, settings.get("pool_titles")):
         # A talent pool lists every profile it collects; it is not one role.
