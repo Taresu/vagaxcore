@@ -502,6 +502,12 @@ O VagaXcore é gratuito, de código aberto e mantido por uma pessoa só, com bas
 
 Um projeto mais conhecido também tem mais chance de conseguir a assinatura gratuita dos arquivos do Windows. As opções avaliadas estão em [SECURITY.md](SECURITY.md#options-for-signing-the-windows-files).
 
+### Outras iniciativas para achar vagas
+
+- **[velrino/jobs](https://github.com/velrino/jobs):** vagas de tecnologia no Brasil, na América Latina e no mundo, publicadas como Issues do GitHub, com filtros por área, nível, modalidade e região. Confira no link original se a vaga continua aberta.
+
+Conhece outra iniciativa aberta e gratuita? Sugira nas [Issues](https://github.com/Taresu/vagaxcore/issues).
+
 ---
 
 ## Documentação de referência e créditos

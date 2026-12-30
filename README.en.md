@@ -502,6 +502,12 @@ VagaXcore is free, open source, and maintained by one person, with a lot of time
 
 A better-known project also has a better chance of getting free signing for its Windows files. The options reviewed are in [SECURITY.md](SECURITY.md#options-for-signing-the-windows-files).
 
+### Other initiatives for finding jobs
+
+- **[velrino/jobs](https://github.com/velrino/jobs):** technology jobs in Brazil, Latin America, and worldwide, published as GitHub Issues, with filters by role, level, work arrangement, and region. Check the original link to see if the job is still open.
+
+Know another free and open initiative? Suggest it in the [Issues](https://github.com/Taresu/vagaxcore/issues).
+
 ---
 
 ## Reference documentation & credits
