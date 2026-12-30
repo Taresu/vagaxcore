@@ -36,6 +36,7 @@ Primeira versão estável. A partir dela, mudanças incompatíveis só entram nu
 - Quando outros aparelhos podem se conectar, o VagaXcore usa o servidor Waitress no lugar do servidor de desenvolvimento do Flask.
 - No Docker, abrir sem chave vale para o `docker-compose.yml` do projeto, que só abre a porta no próprio computador. Em outras configurações, como `docker run`, todo acesso pede a chave, a menos que o container inicie com `VAGAXCORE_TRUST_CONTAINER_GATEWAY=1`.
 - A imagem Docker passa do Python 3.12 para o 3.15.
+- A página `/fit/` do site tem uma imagem própria ao ser compartilhada, com o exemplo da nota.
 - O título do site termina a animação em **Encontre**, o mesmo verbo do título da página, e o leitor de tela lê só o verbo dentro do título.
 - Fontes e telas do site ficam no cache do navegador, e o HTML continua sempre atualizado.
 

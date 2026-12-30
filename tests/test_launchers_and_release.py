@@ -305,6 +305,19 @@ def test_website_structured_data_matches_the_visible_page() -> None:
     assert "--hash=sha256:" in (REPO_ROOT / "requirements-lock.txt").read_text(encoding="utf-8")
 
 
+def test_the_fit_page_has_its_own_share_image() -> None:
+    page = (REPO_ROOT / "site" / "fit" / "index.html").read_text(encoding="utf-8")
+    image = (REPO_ROOT / "site" / "fit" / "og.png").read_bytes()
+    width, height = (int.from_bytes(image[start : start + 4], "big") for start in (16, 20))
+    assert image.startswith(b"\x89PNG")
+    assert page.count("https://vagaxcore.thales-salata.dev/fit/og.png") == 2
+    assert f'<meta property="og:image:width" content="{width}">' in page
+    assert f'<meta property="og:image:height" content="{height}">' in page
+    # The image repeats the example on the page.
+    for points in ("30 de 45", "20 de 20", "8 de 20", "15 de 15", "73 de 100"):
+        assert f"<td>{points}</td>" in page
+
+
 def test_website_terms_have_their_published_count() -> None:
     import json
 
