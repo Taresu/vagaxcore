@@ -6,16 +6,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+## [1.0.1] - 2026-12-30
+
 ### Alterado
 
+- A lista da tela **Mercado** agora se chama **O que suas vagas mais pedem**, no lugar de "O que estudar". Ela mostra o que ainda não está no seu perfil, e às vezes falta só registrar algo que você já sabe.
+- O site e os READMEs explicam que uma nota baixa não diz que você é um mau profissional, e que ficar fora dos 10 primeiros da lista não quer dizer que você não serve para a vaga.
 - O site e os READMEs mostram que, segundo a Gupy, 65% das contratações saem dos 10 primeiros currículos ordenados pela IA, e dizem o que esse número não prova.
 - Os READMEs explicam o VagaXcore como um ATS do lado do candidato e dizem quais fontes usam canal oficial. `docs/ATS.md` resume o que a Gupy publica sobre a própria ordenação (critérios, indicação, LinkedIn, o que significa estar no topo e onde as páginas divergem) e mostra como o Fit lida com os mesmos problemas, com os limites de cada regra. `docs/SOURCES_NOTES.md` registra que o MCP da Gupy para candidatos é oficial.
 - Os READMEs abrem com a tela **Hoje** e mostram a **Nota detalhada**, a conta do Fit e as telas no celular. As imagens são as mesmas do site e seguem o tema claro ou escuro de quem visita. O mapa do projeto foi para **Como funciona**.
-- As telas do site e dos READMEs foram refeitas com a versão 1.0.0. `scripts/site_screens.py` refaz todas de uma vez, com dados fictícios.
+- As telas do site e dos READMEs foram refeitas com a versão 1.0.1. `scripts/site_screens.py` refaz todas de uma vez, com dados fictícios.
 - O topo do site tem mais respiro em cima e menos espaço vazio antes da seção seguinte.
 
 ### Corrigido
 
+- `mainframe`, `JCL`, `CICS` e `DB2` passam a ser reconhecidos. Antes, uma vaga que pedia mainframe não mostrava essa falta, porque só `COBOL` era conhecido. São habilidades separadas: saber COBOL não conta como saber as outras.
+- O site dizia que vaga júnior perde pontos a partir de 3 anos de experiência pedida. Desde a 1.0.0, o limite é de 2 anos.
 - O site, os READMEs e os guias diziam que 85,1% das comparações currículo-vaga favoreciam nomes associados a pessoas brancas. O número é dos testes estatísticos do estudo, e o resultado muda conforme a frequência dos nomes usados.
 - O VagaXcore abre mesmo quando outro programa já usa a porta 7433: ele passa para a próxima porta livre e abre o navegador nela. Antes, encerrava com erro, e a janela podia fechar sem mostrar o motivo.
 - Abrir o VagaXcore pela segunda vez leva à cópia que já está aberta, em vez de falhar. Uma porta escolhida com `--port` nunca é trocada.

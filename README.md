@@ -8,6 +8,8 @@
 
 **VagaXcore** (*Vaga Score* + *Vagas Core*) é um **agregador local de vagas**, gratuito e open source, para o Brasil. Ele reúne vagas de várias plataformas, mostra quanto cada uma combina com o seu currículo e organiza suas candidaturas em um **Kanban**. Tudo roda no seu computador, sem login obrigatório e sem envio automático de currículos.
 
+Gaste seu tempo nas vagas que fazem sentido para você, e entenda por que as outras não fazem.
+
 As empresas usam um **ATS** (sistema de recrutamento) para organizar candidatos. O VagaXcore é como um ATS do seu lado: reúne as vagas, mostra quanto cada uma combina com você e acompanha suas candidaturas. Ele não simula o ATS das empresas nem dá pontos a uma plataforma por ser ela.
 
 <div align="center">
@@ -77,7 +79,7 @@ No [site](https://vagaxcore.thales-salata.dev/), o exemplo é interativo: marque
 | <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Curadoria estratégica das **10 principais vagas** com motivo da escolha (`Por que está em Hoje`), alertas de saúde das fontes e atalhos agrupados por plataforma. |
 | <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Lista completa com filtros padrão das suas preferências, modo estrito opcional, nível, trilha, modalidade, contrato, faixa de Fit, inglês e acúmulo de função, selo `+N cidade(s)`, ordenação por **Prioridade de ação** e painel **Nota detalhada**. O botão **+ Analisar vaga avulsa** também aceita `.pdf`, `.docx`, `.txt` ou `.md`. |
 | <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Quadro Kanban horizontal local (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) com arrastar e soltar (com **Desfazer**), busca, filtros, modal de detalhes, prazos, notas e calibração do funil. |
-| <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Panorama de lacunas técnicas ("O que estudar"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
+| <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Panorama de lacunas técnicas ("O que suas vagas mais pedem"), distribuição por trilha, modalidade, faixas de Fit, cobertura das fontes e motivos de descarte. |
 | <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Abas internas (**Perfil e busca**, **Sistema e coleta**, **Sobre e atualizações**) com duas opções intercambiáveis (**Subir currículo (CV)** ou **Escolher opções pelo sistema**), inglês/Excel, modo estrito, fontes, agendamento, atualizações e **Aparência e cores** (12 paletas claro/escuro). Abre sozinha na primeira vez. |
 
 Na configuração inicial, **Sua área** define o universo da busca; **Especialidade que mais interessa** ajusta o Fit. Ela indica interesse, não domínio: não é preciso ter experiência nela. Por exemplo, Design com UX/UI continua buscando vagas de Design gráfico, marca, vídeo, redes sociais e pesquisa UX. A especialidade escolhida pode receber 20 pontos de área; as demais recebem 10 e continuam na lista, respeitando os outros filtros. Selecionar a área não acrescenta competências ao currículo.
@@ -329,7 +331,7 @@ O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pont
 
 > **65% das contratações feitas na Gupy saem dos 10 primeiros currículos ordenados pela IA**, segundo a [própria empresa](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy).
 >
-> Ninguém precisa reprovar você: basta que a leitura pare antes do seu currículo. Quem recruta vê o motivo da posição de cada pessoa. Não encontramos página da Gupy que mostre isso a quem se candidatou. O número não vem com método nem amostra, e também pode indicar que a ordem acerta. Veja [o que significa estar no topo](docs/ATS.md#o-que-significa-estar-no-topo).
+> Ninguém precisa reprovar você: basta que a leitura pare antes do seu currículo. Quem recruta vê o motivo da posição de cada pessoa. Não encontramos página da Gupy que mostre isso a quem se candidatou. Ficar fora dos 10 primeiros não quer dizer que você não serve para a vaga: com muitos candidatos, gente qualificada também fica de fora. O número não vem com método nem amostra, e também pode indicar que a ordem acerta. Veja [o que significa estar no topo](docs/ATS.md#o-que-significa-estar-no-topo).
 
 <details>
 <summary><strong>Ver estudos sobre triagem automática e plataformas ATS no Brasil e no mundo</strong></summary>
@@ -405,6 +407,8 @@ vagaxcore/
 ### Composição transparente do Fit (0 a 100)
 
 O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS. O cálculo segue regras fixas, sem IA nem embeddings: a mesma vaga com o mesmo perfil recebe sempre a mesma nota. O módulo `semantic.py` só procura conceitos cadastrados no seu perfil para não descartar uma vaga relevante, e não altera o Fit.
+
+O Fit compara o texto do seu currículo com o da vaga. Nota baixa não diz que você é um mau profissional: às vezes falta escrever algo que você já faz, e às vezes é a vaga que pede demais.
 
 <img src="site/fit/og.png" width="720" alt="Exemplo do Fit de uma vaga de Analista de Dados Júnior: requisitos 30 de 45, área 20 de 20, localização 8 de 20 e nível 15 de 15, total 73 de 100">
 

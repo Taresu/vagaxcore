@@ -8,6 +8,8 @@
 
 **VagaXcore** (*Vaga Score* + *Vagas Core*) is a free, **open-source, local-first job aggregator** for Brazil. It gathers postings from several job boards, shows how well each one matches your resume, and tracks your applications on a **Kanban** board. Everything runs on your computer, with no mandatory login and no automatic applications.
 
+Spend your time on the jobs that make sense for you, and understand why the others do not.
+
 Companies use an **ATS** (applicant tracking system) to organize candidates. VagaXcore is like an ATS on your side: it gathers the jobs, shows how well each one matches you, and tracks your applications. It does not simulate any company's ATS, and no job board earns points just for being that board.
 
 <div align="center">
@@ -77,7 +79,7 @@ The [website](https://vagaxcore.thales-salata.dev/) (in Portuguese) has an inter
 | <img src="docs/icons/hoje.svg" width="16" height="16" alt="" align="absmiddle"> **Hoje** | Strategic Top 10 curation with selection reasons (`Por que está em Hoje`), source health alerts, and platform-grouped manual search shortcuts. |
 | <img src="docs/icons/vagas.svg" width="16" height="16" alt="" align="absmiddle"> **Vagas** | Full listing with automatic default filters from saved preferences, optional strict mode, level, track, work model, contract, Fit band, English and scope-creep filters, `+N cidade(s)` multi-city badges, **Prioridade de ação** sorting, and the **Nota detalhada** (Detailed score) modal. **+ Analisar vaga avulsa** also accepts `.pdf`, `.docx`, `.txt`, or `.md`. |
 | <img src="docs/icons/candidaturas.svg" width="16" height="16" alt="" align="absmiddle"> **Candidaturas** | Horizontal local Kanban board (`Salvas`, `Prioridade`, `Candidatada`, `Entrevista`, `Proposta`, `Recusada`, `Arquivada`) with drag-and-drop (with Undo), search, filters, detail modal, deadlines, notes, and funnel calibration. |
-| <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Aggregated skill gaps ("O que estudar"), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
+| <img src="docs/icons/mercado.svg" width="16" height="16" alt="" align="absmiddle"> **Mercado** | Aggregated skill gaps ("O que suas vagas mais pedem", what your jobs ask for most), track distribution, work-model breakdown, Fit bands, source coverage, and triage drop reasons. |
 | <img src="docs/icons/configurar.svg" width="16" height="16" alt="" align="absmiddle"> **Configurar** | Internal tabs (**Perfil e busca**, **Sistema e coleta**, **Sobre e atualizações**) with two interchangeable paths (**Subir currículo (CV)** or **Escolher opções pelo sistema**), English/Excel levels, strict collection mode, sources, scheduling, updates, and **Aparência e cores** (12 dark/light palettes). Opens by itself the first time. |
 
 In initial setup, **Sua área** defines the search scope; **Especialidade que mais interessa** (the specialty you are most interested in) adjusts the Fit. It means interest, not mastery: no experience in it is required. For example, Design with UX/UI still searches graphic design, branding, video, social media, and UX research jobs. The preferred specialty can receive 20 area points; others receive 10 and remain listed, subject to the other filters. Selecting an area does not add skills to a resume.
@@ -329,7 +331,7 @@ An **ATS** (*Applicant Tracking System*) is the software HR teams and recruiting
 
 > **65% of hires made on Gupy, a major Brazilian ATS, come from the first 10 resumes ranked by its AI**, according to the [company itself](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy).
 >
-> Nobody has to reject you: it is enough for the reading to stop before your resume. Recruiters see the reason for each position. We found no Gupy page showing it to the applicants. The figure comes with no method or sample, and may also mean the order gets it right. See [what being at the top means](docs/ATS.en.md#what-being-at-the-top-means).
+> Nobody has to reject you: it is enough for the reading to stop before your resume. Recruiters see the reason for each position. We found no Gupy page showing it to the applicants. Being outside the first 10 does not mean you are wrong for the job: with many applicants, qualified people are left out too. The figure comes with no method or sample, and may also mean the order gets it right. See [what being at the top means](docs/ATS.en.md#what-being-at-the-top-means).
 
 <details>
 <summary><strong>Show research on automated screening and ATS platforms in Brazil and worldwide</strong></summary>
@@ -405,6 +407,8 @@ vagaxcore/
 ### Transparent Fit breakdown (0 to 100)
 
 The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms. It follows fixed rules, with no AI or embeddings: the same job and the same profile always get the same score. The `semantic.py` module only looks for concepts recorded in your profile, to avoid discarding a relevant job, and does not change the Fit.
+
+The Fit compares the text of your resume with the text of the job. A low score does not say you are a bad professional: sometimes your resume leaves out something you already do, and sometimes the job asks for too much.
 
 <img src="site/fit/og.png" width="720" alt="Example of the Fit of a Junior Data Analyst job: requirements 30 of 45, area 20 of 20, location 8 of 20, and level 15 of 15, total 73 of 100">
 
