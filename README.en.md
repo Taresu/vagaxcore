@@ -37,6 +37,28 @@ Searching for a job or internship already demands enough time, planning, and ene
 
 **VagaXcore** helps you **separate signal from noise** without adding to the spam: it gathers public listings from **Gupy, Sólides, Quickin, LinkedIn public guest search, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co, and MeuHome**, removes text hidden in postings, compares the requirements with your resume, and keeps your applications organized.
 
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
+mindmap
+  root((VagaXcore))
+    Collects
+      Gupy, Sólides and Quickin
+      Public LinkedIn and Catho
+      Indeed and other sources
+    Evaluates
+      Removes hidden text
+      Merges repeated postings
+      Explained Fit from 0 to 100
+    Organizes
+      Hoje and Vagas
+      Applications Kanban
+      Market gaps
+    Protects
+      Data stays on your computer
+      No mandatory login
+      You decide where to apply
+```
+
 ### Where each point comes from
 
 Open the **Nota detalhada** (Detailed score) of any job to see the four criteria, what your profile is missing, and warnings such as scope creep. The app's screens are in Portuguese.
@@ -335,28 +357,6 @@ Read the full guide and research table in [docs/ATS.en.md](docs/ATS.en.md).
 ---
 
 ## How it works
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
-mindmap
-  root((VagaXcore))
-    Collects
-      Gupy, Sólides and Quickin
-      Public LinkedIn and Catho
-      Indeed and other sources
-    Evaluates
-      Removes hidden text
-      Merges repeated postings
-      Explained Fit from 0 to 100
-    Organizes
-      Hoje and Vagas
-      Applications Kanban
-      Market gaps
-    Protects
-      Data stays on your computer
-      No mandatory login
-      You decide where to apply
-```
 
 1. **Collection** (`sources/`): reads the public sources you chose, without login.
 2. **Cleaning** (`posting_guard`): removes hidden text and prompt-injection attempts from postings.

@@ -37,6 +37,28 @@ Buscar emprego ou estágio já exige tempo, planejamento e energia demais. Na er
 
 O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ruído: coleta vagas públicas de plataformas como **Gupy, Sólides, Quickin, LinkedIn público, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co e MeuHome**, remove texto escondido nos anúncios, compara os requisitos com o seu currículo e organiza suas candidaturas.
 
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
+mindmap
+  root((VagaXcore))
+    Busca
+      Gupy, Sólides e Quickin
+      LinkedIn público e Catho
+      Indeed e outras fontes
+    Avalia
+      Remove texto oculto
+      Junta vagas repetidas
+      Fit de 0 a 100 explicado
+    Organiza
+      Hoje e Vagas
+      Kanban de candidaturas
+      Lacunas do mercado
+    Protege
+      Dados no seu computador
+      Sem login obrigatório
+      Você decide onde se candidatar
+```
+
 ### De onde vem cada ponto
 
 Abra a **Nota detalhada** de qualquer vaga para ver os quatro critérios, o que falta no seu perfil e os alertas, como o de acúmulo de função.
@@ -335,28 +357,6 @@ Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md).
 ---
 
 ## Como funciona
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
-mindmap
-  root((VagaXcore))
-    Busca
-      Gupy, Sólides e Quickin
-      LinkedIn público e Catho
-      Indeed e outras fontes
-    Avalia
-      Remove texto oculto
-      Junta vagas repetidas
-      Fit de 0 a 100 explicado
-    Organiza
-      Hoje e Vagas
-      Kanban de candidaturas
-      Lacunas do mercado
-    Protege
-      Dados no seu computador
-      Sem login obrigatório
-      Você decide onde se candidatar
-```
 
 1. **Coleta** (`sources/`): lê as fontes públicas escolhidas, sem login.
 2. **Limpeza** (`posting_guard`): remove texto escondido e tentativas de *prompt injection* dos anúncios.
