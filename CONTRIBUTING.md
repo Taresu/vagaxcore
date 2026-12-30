@@ -39,6 +39,8 @@ uv run playwright install chromium
 uv run python scripts/site_screens.py
 ```
 
+Keep `docs/screenshots/hoje.png` and `docs/screenshots/vagas-diagnostico.png` where they are: a published article loads them from `main`.
+
 ## Pull Request Workflow
 
 1. Check open issues or open a new one describing the problem or proposal.

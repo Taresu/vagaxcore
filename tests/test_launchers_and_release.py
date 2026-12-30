@@ -381,3 +381,9 @@ def test_website_example_uses_only_terms_the_packs_know() -> None:
     assert all(1 < len(specialties) <= 6 for specialties in areas.values())  # Two rows of three.
     assert all(len(set(terms)) == 6 for terms in lists)  # Fewer would not start at 55.
     assert {term.lower() for terms in lists for term in terms} <= known
+
+
+@pytest.mark.parametrize("name", ["hoje.png", "vagas-diagnostico.png"])
+def test_images_used_by_the_published_article_stay_in_place(name: str) -> None:
+    """The TabNews article about the project loads these two files from the main branch."""
+    assert (REPO_ROOT / "docs" / "screenshots" / name).read_bytes().startswith(b"\x89PNG")
