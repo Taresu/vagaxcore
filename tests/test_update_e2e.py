@@ -30,11 +30,17 @@ pytestmark = pytest.mark.skipif(os.environ.get("VAGAXCORE_E2E") != "1", reason="
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NEW = "9.9.9"
 UV = shutil.which("uv") or "uv"
+# The app pins the maintainer's key, so these releases are signed with a test key that the driver trusts.
+_spec = importlib.util.spec_from_file_location("release_signature_tests", Path(__file__).with_name("test_release_signature.py"))
+_signing = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_signing)
+TEST_KEY = _signing.Minisign(b"\x0b" * 32, b"VXCE2E01")
 # Runs the real program, answering GitHub requests with the local release files.
 PATCH = """
 import json, sys
 from pathlib import Path
-from vagaxcore.core import update_check, updater
+from vagaxcore.core import release_signature, update_check, updater
+release_signature.TRUSTED_KEYS = (__TEST_KEY__,)
 release = Path(sys.argv.pop(1))
 meta = json.loads((release / "release.json").read_text(encoding="utf-8"))
 def _get(url, *_):
@@ -46,7 +52,7 @@ def _get(url, *_):
     return path.read_bytes()
 updater._get = _get
 update_check._default_fetcher = lambda: meta
-"""
+""".replace("__TEST_KEY__", repr(TEST_KEY.public_key))
 DRIVER = PATCH + "from vagaxcore import cli\nraise SystemExit(cli.main(sys.argv[1:]))\n"
 
 
@@ -70,6 +76,23 @@ def _python(folder: Path) -> Path:
 
 def _version(folder: Path) -> str:
     return _call(_python(folder), "-c", "import vagaxcore; print(vagaxcore.__version__)", cwd=folder).strip()
+
+
+def _assets(paths: list[Path], tag: str) -> list[dict[str, str]]:
+    """Release listing entries for ``paths`` and a ``.minisig`` signature written next to each."""
+    assets = []
+    for path in paths:
+        signature = path.with_name(path.name + ".minisig")
+        signature.write_text(TEST_KEY.sign(path.read_bytes(), f"file:{path.name}"), encoding="utf-8")
+        assets += [
+            {
+                "name": item.name,
+                "browser_download_url": f"https://github.com/Taresu/vagaxcore/releases/download/{tag}/{item.name}",
+                "digest": f"sha256:{hashlib.sha256(item.read_bytes()).hexdigest()}",
+            }
+            for item in (path, signature)
+        ]
+    return assets
 
 
 def _release(folder: Path, *, broken: bool = False) -> Path:
@@ -101,14 +124,7 @@ def _release(folder: Path, *, broken: bool = False) -> Path:
             relative = path.relative_to(source)
             if path.is_file() and relative.parts[0] not in ("dist", ".venv"):
                 archive.write(path, f"vagaxcore/{relative.as_posix()}")
-    assets = [
-        {
-            "name": path.name,
-            "browser_download_url": f"https://github.com/Taresu/vagaxcore/releases/download/v{NEW}/{path.name}",
-            "digest": f"sha256:{hashlib.sha256(path.read_bytes()).hexdigest()}",
-        }
-        for path in (folder / "vagaxcore.zip", folder / f"vagaxcore-{NEW}-py3-none-any.whl")
-    ]
+    assets = _assets([folder / "vagaxcore.zip", folder / f"vagaxcore-{NEW}-py3-none-any.whl"], f"v{NEW}")
     (folder / "release.json").write_text(json.dumps({"tag_name": f"v{NEW}", "assets": assets}), encoding="utf-8")
     (folder / "driver.py").write_text(DRIVER, encoding="utf-8")
     return folder
@@ -188,12 +204,8 @@ def test_broken_package_goes_back_to_the_previous_version(tmp_path: Path, broken
     _call(UV, "pip", "install", "--python", _python(tmp_path), wheel, cwd=tmp_path)
     before = _version(tmp_path)
     shutil.copyfile(wheel, broken_release / wheel.name)
-    asset = {
-        "name": wheel.name,
-        "browser_download_url": f"https://github.com/Taresu/vagaxcore/releases/download/v{before}/{wheel.name}",
-        "digest": f"sha256:{hashlib.sha256(wheel.read_bytes()).hexdigest()}",
-    }
-    (broken_release / f"v{before}").write_text(json.dumps({"tag_name": f"v{before}", "assets": [asset]}), encoding="utf-8")
+    assets = _assets([broken_release / wheel.name], f"v{before}")
+    (broken_release / f"v{before}").write_text(json.dumps({"tag_name": f"v{before}", "assets": assets}), encoding="utf-8")
     result = _cli_update(tmp_path, broken_release)
     assert (result["ok"], result["restored"]) == (False, True), result
     assert _version(tmp_path) == before

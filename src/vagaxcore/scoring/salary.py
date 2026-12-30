@@ -34,6 +34,7 @@ _REGIMES = (
     (re.compile(r"\b(?:bolsa[\s-]auxilio|estagio)\b"), "Estágio"),
 )
 MIN_MONTHLY = 300  # Smaller amounts next to pay words are usually daily meal or transport values.
+MAX_AMOUNT = 10_000_000  # No real pay is higher; postings are untrusted, and a huge number would overflow.
 
 
 def _fold(text: str) -> str:
@@ -45,7 +46,8 @@ def _value(number: str | None, cents: str | None, unit: str | None) -> float | N
     if not number:
         return None
     value = float(re.sub(r"[.,\s]", "", number)) + (int(cents) / 100 if cents else 0)
-    return value * 1000 if unit else value
+    value = value * 1000 if unit else value
+    return value if value <= MAX_AMOUNT else None
 
 
 def _format(value: float, symbol: str = "R$") -> str:
@@ -66,11 +68,13 @@ def parse_salary(text: str) -> dict[str, Any] | None:
             continue
         symbol = _SYMBOLS.get(match.group(1), "R$")
         low = _value(match.group(2), match.group(3), match.group(4))
-        high = _value(match.group(6), match.group(7), match.group(8)) or low
+        high = _value(match.group(6), match.group(7), match.group(8)) if match.group(6) else low
         if low is None or high is None:
             continue
         if match.group(8) and not match.group(4):
             low *= 1000  # "R$ 4 a 6 mil"
+            if low > MAX_AMOUNT:
+                continue
         period = "hora" if _HOUR.search(after) else "ano" if _YEAR.search(after) else "mês" if _MONTH.search(after) else ""
         if period in ("", "mês") and high < MIN_MONTHLY:
             continue

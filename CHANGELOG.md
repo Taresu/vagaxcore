@@ -6,12 +6,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
-### Corrigido
+## [1.0.0] - 2026-12-30
 
-- O README, o `SECURITY.md` e o site não dizem mais que os executáveis do Windows são assinados pela SignPath Foundation: o programa não aceitou o projeto, e eles ainda não têm assinatura de código. A página explica o aviso do SmartScreen e a assinatura minisign das atualizações.
+Primeira versão estável. A partir dela, mudanças incompatíveis só entram numa nova versão principal (2.0.0).
 
 ### Adicionado
 
+- Seção **Como ajudar** no README, e no `SECURITY.md` as opções avaliadas para assinar os arquivos do Windows, que é um passo futuro.
 - Alerta **Várias especialidades numa vaga só**, quando os requisitos obrigatórios juntam frentes de trabalho de pessoas ou times diferentes, como Pentest, DevOps, design e frontend. Frentes da área da própria vaga valem 1 ponto e de outras áreas valem 2, e o alerta vem com 6 pontos (em júnior e estágio, com 3 frentes). Com 3 frentes sem chegar ao alerta, a vaga recebe o selo neutro **Vaga ampla**. Os limites foram auditados em 1.342 vagas reais da Gupy e da Sólides, lidas à mão, e medidos depois em vagas que as regras não tinham visto. Diferenciais, a stack e a descrição da empresa, os benefícios, o time com quem a vaga trabalha e o que a pessoa vai estudar não contam; cargos híbridos como DevSecOps, SRE e auditoria contam como uma frente; e o Fit não muda. Vagas que se declaram generalistas ("primeira pessoa de segurança") recebem só o selo, mais o selo **Primeira ou única pessoa de segurança**. Explicação completa em `docs/ALERTAS.md`.
 - Selo neutro **Estágio acima de 6h por dia ou 30h semanais**, pela Lei 11.788/2008, art. 10, que lê horas por semana, por dia e horários como "das 9h às 18h", sem contar horas de curso, almoço informado nem janelas de horário.
 - Aviso **Teste sem pagamento**, quando a mesma frase fala de um teste, desafio ou trabalho para um cliente e diz que ele não é remunerado.
@@ -20,7 +21,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Aviso **Estágio pedindo experiência**, para estágio que exige experiência profissional prévia, já que pela Lei 11.788/2008 estágio é ato educativo escolar supervisionado.
 - O cartão da vaga mostra o salário que a vaga informa, como valor, faixa ou teto ("até R$ 5.000"), com o regime (CLT, PJ ou estágio), ou **Salário não informado**. Valores de vale, auxílio e bônus não contam como salário.
 - Script `scripts/calibrate_role_fronts.py`, que mede nas vagas que você já coletou quantas avisariam com cada limite de frentes.
-- O atualizador passa a conferir a assinatura do autor (minisign, Ed25519) além do código SHA-256 do GitHub, assim que a chave pública for incluída no app. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Enquanto a chave não estiver no app, nada muda. O passo a passo está em `SECURITY.md`, na seção *Release Signatures*.
+- As versões passam a ser assinadas pelo autor com uma chave minisign (Ed25519) que nunca fica no GitHub, e o atualizador confere essa assinatura além do código SHA-256 do GitHub. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Quem está na 0.9.0 recebe a 1.0.0 normalmente; a partir da 1.0.0, o atualizador só instala versões assinadas. Para conferir um download à mão, veja `SECURITY.md`, seção *Release Signatures*.
 - Link **Ir para o conteúdo** no topo de todas as telas do app, para quem navega pelo teclado pular a barra de abas.
 - O site publica `/.well-known/security.txt` (RFC 9116), um `llms.txt` com o resumo do projeto para assistentes de IA, dimensões `og:image:width`/`og:image:height` e `lastmod` nas duas URLs do `sitemap.xml`, e, na página **Como o Fit é calculado**, autor, data de atualização visível e dados estruturados `TechArticle`.
 - Código de pareamento de uso único (válido por 5 minutos) em `/parear` e painel de status/aviso de acesso pelo celular em **Configurar > Sistema e coleta**, evitando expor a chave permanente na URL (`?k=`). O terminal passa a indicar o pareamento em vez do link com a chave, o Docker também gera códigos, e o botão **Desconectar todos os aparelhos** troca a chave e tira o acesso de todos.
@@ -34,11 +35,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Outros aparelhos (celular no mesmo Wi-Fi ou pelo Tailscale) agora sempre precisam da chave de acesso. Ao ligar o modo rede local, o terminal cria a chave se faltar e explica como parear o celular. No Docker, o computador onde o container roda continua abrindo sem chave. Para voltar ao comportamento anterior numa rede só sua, use `require_key_on_lan: false`.
 - Quando outros aparelhos podem se conectar, o VagaXcore usa o servidor Waitress no lugar do servidor de desenvolvimento do Flask.
 - No Docker, abrir sem chave vale para o `docker-compose.yml` do projeto, que só abre a porta no próprio computador. Em outras configurações, como `docker run`, todo acesso pede a chave, a menos que o container inicie com `VAGAXCORE_TRUST_CONTAINER_GATEWAY=1`.
+- A imagem Docker passa do Python 3.12 para o 3.15.
+- A página `/fit/` do site tem uma imagem própria ao ser compartilhada, com o exemplo da nota.
 - O título do site termina a animação em **Encontre**, o mesmo verbo do título da página, e o leitor de tela lê só o verbo dentro do título.
 - Fontes e telas do site ficam no cache do navegador, e o HTML continua sempre atualizado.
 
 ### Corrigido
 
+- O README, o `SECURITY.md` e o site não dizem mais que os executáveis do Windows são assinados pela SignPath Foundation: o programa não aceitou o projeto, e eles ainda não têm assinatura de código. A página explica o aviso do SmartScreen e a assinatura minisign das atualizações.
 - Um título como "Especialista I" era lido como júnior; agora é lido como especialista.
 - O selo **Plantão / Escala** deixa de aparecer quando a vaga nega o plantão ("não há plantão nem sobreaviso"), quando o 24x7 é da operação da empresa e quando fala de folga aos finais de semana, e passa a reconhecer rodízio on-call, acionamentos fora do horário, turnos e trabalho aos finais de semana. O que a vaga nega também não conta mais nas frentes e nos avisos de desvio, e suporte descrito por tarefas ("trocar toner", "configurar notebooks") passa a avisar.
 - Idade mínima ("maior de 18 anos"), tempo de contrato ("estagiar por no mínimo 1 ano") e anos de mercado da empresa não contam mais como experiência exigida, e "de 1 a 3 anos" passa a pedir 1 ano, não 3.
@@ -54,6 +58,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Segurança
 
+- Um valor de salário absurdo num anúncio, com centenas de dígitos, não interrompe mais a coleta: o app o ignora.
 - A política de conteúdo (CSP) do app só executa os arquivos de script do próprio app e os scripts da página que trazem um *nonce* novo a cada resposta. Os botões deixaram de usar `onclick` no HTML.
 - A leitura de páginas de empresas conecta exatamente ao endereço IP que foi verificado, sem uma segunda consulta de DNS que permitiria *DNS rebinding*.
 - A leitura de PDFs para em 40 páginas e 200 mil caracteres, para um arquivo malicioso não travar o app.

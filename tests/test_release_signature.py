@@ -184,3 +184,24 @@ def test_signature_files_are_kept_from_the_release_listing() -> None:
 def test_pinned_keys_are_valid() -> None:
     for key in rs.TRUSTED_KEYS:
         rs.parse_public_key(key)
+
+
+def test_signed_releases_ship_a_key() -> None:
+    """From 1.0.0 on releases are signed: without a pinned key the updater would skip the check."""
+    from vagaxcore import __version__
+
+    major, minor = (int(part) for part in __version__.split(".")[:2])
+    assert (major, minor) < (1, 0) or rs.TRUSTED_KEYS, "Pin the minisign public key in TRUSTED_KEYS (SECURITY.md)."
+
+
+def test_the_shipped_key_refuses_unsigned_and_foreign_releases() -> None:
+    """With the keys as shipped, not a test key."""
+    payload = _zip()
+    foreign = KEY.sign(payload, "file:vagaxcore.zip").encode()
+    for files, message in (
+        ({"vagaxcore.zip": payload}, "ainda não tem a assinatura"),
+        ({"vagaxcore.zip": payload, "vagaxcore.zip.minisig": foreign}, "chave do autor"),
+    ):
+        release, by_url = _release(files)
+        with pytest.raises(updater.UpdateError, match=message):
+            updater._verified(release, "vagaxcore.zip", by_url.__getitem__)

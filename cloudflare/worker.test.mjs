@@ -75,6 +75,7 @@ test('fonts and screenshots are cached, pages are revalidated', async () => {
   assert.equal(cacheControl('/fonts/jetbrains-mono-latin-wght-normal.woff2'), 'public, max-age=31536000, immutable');
   assert.equal(cacheControl('/telas/hoje.webp'), 'public, max-age=259200');
   assert.equal(cacheControl('/hoje.png'), 'public, max-age=259200');
+  assert.equal(cacheControl('/fit/og.png'), 'public, max-age=259200');
   for (const path of ['/', '/fit/', '/app.js', '/styles.css', '/sitemap.xml']) assert.equal(cacheControl(path), null, path);
   const font = await worker.fetch(new Request('https://example.test/fonts/a.woff2'), env);
   assert.equal(font.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');

@@ -18,10 +18,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 # Base64 minisign public keys trusted to sign releases: the second line of ``minisign.pub``.
-# While this tuple is empty the updater keeps the old behaviour (GitHub's digest only), so the
-# maintainer can create the key first and pin it in a later release. Every version that ships a key
-# here refuses updates whose files are not signed by one of these keys.
-TRUSTED_KEYS: tuple[str, ...] = ()
+# Every version that ships a key here refuses updates whose files are not signed by one of these keys.
+# If the tuple were empty, the updater would check only GitHub's digest.
+TRUSTED_KEYS: tuple[str, ...] = (
+    "RWT3ahA+4Puq/+6R8Aeve1LcMGVwsDEUIjbQsWk8d+mLzRZErNsrKKX4",
+)
 
 SIGNATURE_SUFFIX = ".minisig"
 MAX_SIGNATURE_BYTES = 4096

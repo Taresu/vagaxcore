@@ -35,7 +35,7 @@ export const SECURITY_TXT = [
 // HTML, CSS and JS keep that default, so a new version of the page shows up at once.
 export function cacheControl(pathname) {
   if (pathname.startsWith('/fonts/')) return 'public, max-age=31536000, immutable';
-  if (pathname.startsWith('/telas/') || pathname === '/hoje.png' || pathname === '/favicon.svg') {
+  if (pathname.startsWith('/telas/') || ['/hoje.png', '/fit/og.png', '/favicon.svg'].includes(pathname)) {
     return 'public, max-age=259200';
   }
   return null;
