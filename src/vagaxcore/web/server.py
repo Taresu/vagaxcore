@@ -1,6 +1,7 @@
 """Autonomous local-first Flask server for VagaXcore with hardened security defaults."""
 from __future__ import annotations
 
+import errno
 import gzip
 import hashlib
 import hmac
@@ -23,6 +24,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+import requests
 import yaml
 from flask import Flask, Response, g, jsonify, redirect, render_template, request
 
@@ -94,6 +96,8 @@ _PAIR_MAX_ACTIVE = 5
 # spoofed proxy headers cannot get around the per-address limit.
 _PAIR_GLOBAL_FAILURES = 20
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+PORT_ATTEMPTS = 20
+PORT_RELEASE_SECONDS = 5.0  # After an update, the replaced process may take a moment to leave the port.
 _ANY_PREFERENCE_TOKENS = frozenset({"tanto faz", "todas", "todos", "all", "any"})
 _ALLOWED_MODALITIES = frozenset({"remoto", "hibrido", "presencial", ""})
 _MAX_CV_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -847,7 +851,10 @@ def create_app(
 
     @app.route("/health")
     def health_route():
-        return jsonify({"status": "ok", "app": "vagaxcore", "version": __version__})
+        info = {"status": "ok", "app": "vagaxcore", "version": __version__}
+        if _is_local_desktop():
+            info["instance"] = _instance_id(resolved_dir)
+        return jsonify(info)
 
     @app.route("/")
     def hoje_page():
@@ -1863,9 +1870,82 @@ def _watch_for_changes(recalculation: _Recalculation, server_args: list[str], in
             print(f"[VagaXcore] erro ao atualizar relatório: {type(exc).__name__}", flush=True)
 
 
+def _instance_id(data_dir: Path) -> str:
+    """Tell two copies of the app apart without revealing where the data is."""
+    return hashlib.sha256(str(data_dir.resolve()).encode("utf-8")).hexdigest()[:16]
+
+
+def _local_address(host: str) -> str:
+    return "127.0.0.1" if host in ("0.0.0.0", "::", "localhost") else host  # noqa: S104
+
+
+def _local_url(host: str, port: int) -> str:
+    address = _local_address(host)
+    return f"http://{f'[{address}]' if ':' in address else address}:{port}"
+
+
+def _port_is_busy(host: str, port: int) -> bool:
+    """Whether something already answers on the port, or the system refuses it for being in use."""
+    try:
+        with socket.create_connection((_local_address(host), port), timeout=0.5):
+            return True
+    except OSError:
+        pass
+    with socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET) as probe:
+        if os.name != "nt":
+            # On Windows this option would let two programs share the port.
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((host, port))
+        except OSError as error:
+            return error.errno == errno.EADDRINUSE
+    return False
+
+
+def _next_free_port(host: str, port: int) -> int | None:
+    candidates = range(port + 1, min(port + PORT_ATTEMPTS, 65535) + 1)
+    return next((candidate for candidate in candidates if not _port_is_busy(host, candidate)), None)
+
+
+def _is_this_app(host: str, port: int, data_dir: Path) -> bool:
+    """Whether the program on the port is this same copy of VagaXcore, using the same data."""
+    try:
+        with requests.Session() as session:
+            session.trust_env = False
+            answer = session.get(f"{_local_url(host, port)}/health", timeout=2, allow_redirects=False)
+            info = answer.json()
+    except (requests.RequestException, ValueError):
+        return False
+    return isinstance(info, dict) and info.get("instance") == _instance_id(data_dir)
+
+
+def _choose_port(host: str, port: int, data_dir: Path, *, fixed: bool) -> tuple[int, bool]:
+    """The port of the app, and whether this same copy is already open there."""
+    deadline = time.monotonic() + (PORT_RELEASE_SECONDS if fixed else 0)
+    while busy := _port_is_busy(host, port):
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.2)
+    if not busy:
+        return port, False
+    if _is_this_app(host, port, data_dir):
+        return port, True
+    if fixed:
+        raise SystemExit(f"A porta {port} já está em uso por outro programa. Feche esse programa ou escolha outra porta com --port.")
+    free = _next_free_port(host, port)
+    # An earlier start may have had to move too. Two copies must not write to the same data.
+    for candidate in range(port + 1, free or port + PORT_ATTEMPTS + 1):
+        if _is_this_app(host, candidate, data_dir):
+            return candidate, True
+    if free is None:
+        raise SystemExit(f"As portas de {port} a {port + PORT_ATTEMPTS} já estão em uso. Escolha outra com --port.")
+    print(f"[VagaXcore] A porta {port} já está em uso por outro programa. Usando a porta {free}.")
+    return free, False
+
+
 def _open_browser_when_ready(host: str, port: int, *, timeout: float = 120.0) -> None:
     """Open the page only after the server answers, on the port it really uses."""
-    address = "127.0.0.1" if host in ("0.0.0.0", "::", "localhost") else host  # noqa: S104
+    address = _local_address(host)
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
@@ -1875,7 +1955,7 @@ def _open_browser_when_ready(host: str, port: int, *, timeout: float = 120.0) ->
             time.sleep(0.2)
     else:
         return
-    webbrowser.open(f"http://{f'[{address}]' if ':' in address else address}:{port}")
+    webbrowser.open(_local_url(host, port))
 
 
 def run_server(
@@ -1897,7 +1977,15 @@ def run_server(
     cfg = load_config(resolved)
     scfg = cfg.get("server") or {}
     bind_host = host or str(scfg.get("host") or "127.0.0.1")
-    bind_port = int(port or scfg.get("port") or 7433)
+    wanted_port = int(port or scfg.get("port") or 7433)
+    # Set by the launchers. Removed here so a restart after an update does not open another tab.
+    open_browser = bool(os.environ.pop("VAGAXCORE_OPEN_BROWSER", ""))
+    bind_port, already_open = _choose_port(bind_host, wanted_port, resolved, fixed=port is not None)
+    if already_open:
+        print(f"[VagaXcore] O VagaXcore já está aberto em {_local_url(bind_host, bind_port)}")
+        if open_browser:
+            webbrowser.open(_local_url(bind_host, bind_port))
+        return
 
     restart_args = [
         sys.executable,
@@ -1926,8 +2014,7 @@ def run_server(
         resolved, auto_reload_templates=reload_watch, allow_lan_ips=allow_lan_ips, restart_args=restart_args,
         recalculation=recalculation,
     )
-    # Set by the launchers. Removed here so a restart after an update does not open another tab.
-    if os.environ.pop("VAGAXCORE_OPEN_BROWSER", ""):
+    if open_browser:
         threading.Thread(target=_open_browser_when_ready, args=(bind_host, bind_port), daemon=True).start()
     print(f"VagaXcore server -> http://{bind_host}:{bind_port}")
     remote = _serves_other_devices(bind_host, scfg)
