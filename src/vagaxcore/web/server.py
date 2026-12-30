@@ -85,7 +85,7 @@ _DESKTOP_ONLY_PATHS = frozenset({
     "/api/update",
     "/api/update/status",
 })
-# Managing access from the computer itself, which in Docker reaches the app through the gateway.
+# Managing access from the computer itself, which in Docker reaches the app through the trusted gateway.
 _ACCESS_ADMIN_PATHS = frozenset({"/api/access/status", "/api/access/pair", "/api/access/revoke"})
 _PAIR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _PAIR_TTL_SECONDS = 300
@@ -218,9 +218,9 @@ def _append_jsonl(path: Path, entry: dict[str, Any]) -> None:
 def _container_gateway() -> str:
     """IPv4 default gateway inside a Docker or Podman container, or "" elsewhere.
 
-    With a published port (``-p 127.0.0.1:7433:7433``), requests from the host computer reach the
-    container from this address, so the person at that computer is not asked for the access key.
-    Devices on the network keep their own address and still need it.
+    With a published port, requests from the host computer reach the container from this address.
+    Depending on how Docker forwards the port, so can requests from other devices, so the address
+    alone does not prove who is asking: see ``_trusted_container_gateway``.
     """
     if not (Path("/.dockerenv").exists() or Path("/run/.containerenv").exists()):
         return ""
@@ -236,6 +236,17 @@ def _container_gateway() -> str:
             except ValueError:
                 return ""
     return ""
+
+
+def _trusted_container_gateway() -> str:
+    """The gateway address when it may skip the access key, or "" when it may not.
+
+    Only whoever publishes the port knows if it is limited to the host computer, so they say so with
+    ``VAGAXCORE_TRUST_CONTAINER_GATEWAY=1``. ``docker-compose.yml`` sets it next to its 127.0.0.1 port.
+    """
+    if os.environ.get("VAGAXCORE_TRUST_CONTAINER_GATEWAY", "").strip().lower() not in ("1", "true", "yes", "on"):
+        return ""
+    return _container_gateway()
 
 
 def _new_access_key(key_path: Path) -> str:
@@ -586,7 +597,7 @@ def create_app(
     def _is_local_desktop() -> bool:
         return _is_loopback_peer() and not any(request.headers.get(h) for h in _PROXY_HEADERS)
 
-    container_gateway = _container_gateway()
+    container_gateway = _trusted_container_gateway()
 
     def _is_container_host() -> bool:
         return bool(container_gateway) and (request.remote_addr or "") == container_gateway and not any(
@@ -1944,6 +1955,12 @@ def _announce_remote_access(data_dir: Path, host: str, port: int, scfg: dict[str
     if not key:
         # The key stays on disk: it signs the access cookies and is never shown here.
         _new_access_key(key_path)
+    if _container_gateway() and not _trusted_container_gateway():
+        print("[VagaXcore] Rodando em container: todo acesso pede a chave, inclusive o deste computador.")
+        print(f"[VagaXcore]   Abra http://<ENDEREÇO>:{port}/?k=<CHAVE>, com a chave que está em data/.access_key.")
+        print("[VagaXcore]   Se a porta só abre neste computador (-p 127.0.0.1:...), inicie o container com")
+        print("[VagaXcore]   VAGAXCORE_TRUST_CONTAINER_GATEWAY=1 para dispensar a chave.")
+        return
     tunnel = [str(name) for name in scfg.get("allowed_hosts") or [] if str(name).strip()]
     if tunnel:
         link = f"https://{tunnel[0]}/parear"

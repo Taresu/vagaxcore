@@ -121,7 +121,13 @@ jobs:
           docker run --rm "${options[@]}" vagaxcore:ci doctor
           docker run --rm "${options[@]}" vagaxcore:ci run --rerender --no-open
           test -s "$data_dir/config.yml"
-          container_id=$(docker run -d "${options[@]}" -p 127.0.0.1:17440:7433 vagaxcore:ci)
+          # Without the option, the host computer needs the access key too.
+          untrusted_id=$(docker run -d "${options[@]}" -p 127.0.0.1:17441:7433 vagaxcore:ci)
+          trap 'docker logs "$untrusted_id"; docker rm -f "$untrusted_id"' EXIT
+          curl --fail --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:17441/health
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:17441/api/jobs)" = 401
+          docker rm -f "$untrusted_id"
+          container_id=$(docker run -d "${options[@]}" -e VAGAXCORE_TRUST_CONTAINER_GATEWAY=1 -p 127.0.0.1:17440:7433 vagaxcore:ci)
           trap 'docker logs "$container_id"; docker rm -f "$container_id"' EXIT
           curl --fail --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:17440/health
           curl --fail --silent http://127.0.0.1:17440/ > "${{ runner.temp }}/vagaxcore-docker-home.html"

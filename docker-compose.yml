@@ -4,6 +4,8 @@ services:
     image: vagaxcore:local
     user: "${VAGAXCORE_UID:-1000}:${VAGAXCORE_GID:-1000}"
     ports:
+      # Only this computer can connect. To open it to the network, also remove
+      # VAGAXCORE_TRUST_CONTAINER_GATEWAY below, or other devices may get in without the access key.
       - "127.0.0.1:7433:7433"
     volumes:
       - ./data:/app/data
@@ -12,6 +14,7 @@ services:
         required: false
     environment:
       VAGAXCORE_DATA_DIR: /app/data
+      VAGAXCORE_TRUST_CONTAINER_GATEWAY: "1"
     read_only: true
     tmpfs:
       - /tmp

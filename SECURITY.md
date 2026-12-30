@@ -24,6 +24,7 @@ We aim to acknowledge reports within **5 business days** and coordinate a fix be
 
 - VagaXcore runs locally by default (`127.0.0.1:7433`) with strict default `Host`-header validation (`localhost`, `127.0.0.1`, `::1`) to defend against DNS rebinding, no central server, no telemetry, and no mandatory external logins.
 - Remote/mobile access (same Wi-Fi or a private network such as Tailscale Serve) is opt-in. By default every device other than the computer itself needs the access key (`server.require_key_on_lan`, default `true`), then gets an HMAC session cookie, with rate limiting, `Origin`/`Sec-Fetch-Site` CSRF checks and hardened response headers. Those devices are served by [Waitress](https://docs.pylonsproject.org/projects/waitress/), not Flask's development server.
+- In a container, requests from the host computer and from other devices can arrive from the same gateway address, so all of them need the key. `VAGAXCORE_TRUST_CONTAINER_GATEWAY=1` lifts that for the gateway and is safe only while the port is published to `127.0.0.1`, as in `docker-compose.yml`.
 - The app's Content-Security-Policy runs only its own script files and inline scripts carrying a per-response nonce, so job text from third parties cannot run code even if escaping ever failed.
 - User data (`data/`, `.env`, `.access_key`) must never be committed to Git.
 
