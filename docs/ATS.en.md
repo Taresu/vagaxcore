@@ -18,7 +18,7 @@ Before evaluating openings or refining your resume, it helps to understand the s
 
 ## 2. What verified studies, audits, and meta-analyses show
 
-The first table lists only **peer-reviewed** work and says whether each figure was checked against the full published text. The second lists opinion surveys run by companies and work not yet peer-reviewed: context, not evidence. The website and the README use only the first.
+The first table lists only **peer-reviewed** work and says whether each figure was checked against the full published text. The second lists opinion surveys run by companies and work not yet peer-reviewed: context, not evidence. The website and the README use only the first, with one labeled exception: Gupy's figure about the first 10 resumes, explained in [section 3](#what-being-at-the-top-means).
 
 | Source and type | Year | Verified findings | Reference |
 | --- | --- | --- | --- |
@@ -79,13 +79,38 @@ You have probably applied through an ATS without noticing: click "Apply" on a jo
 
 ### What Gupy says about its own ranking
 
-Summary of [Gupy's help center for candidates](https://suporte-candidatos.gupy.io/s/article/Como-as-empresas-utilizam-a-nova-ordena%C3%A7%C3%A3o-de-candidaturas-da-Gupy?language=pt_BR) (in Portuguese), read on 2026-12-30. This is the company describing its own product; we found no published independent audit.
+Summary of Gupy's own pages (in Portuguese), read on 2026-12-30. The main ones are the [technical overview](https://suporte.gupy.io/s/suporte/article/Como-a-Inteligencia-Artificial-da-Gupy-funciona-na-ordenacao-de-pessoas-candidatas-visao-tecnica?language=pt_BR), the [Default ranking](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas) page, and the [help center for candidates](https://suporte-candidatos.gupy.io/s/article/Como-as-empresas-utilizam-a-nova-ordena%C3%A7%C3%A3o-de-candidaturas-da-Gupy?language=pt_BR). This is the company describing its own product; we found no published independent audit.
 
-- **What it does:** sorts applications by how well they match the job. According to Gupy, the ranking does not approve, reject, or apply a cut-off score, and every application stays visible to the company. The [knockout questions](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) a company sets up are separate and can eliminate candidates.
-- **Default ranking, six criteria:** work experience, education, courses and certificates, distance (on-site or hybrid jobs only), employee referral, and internal application.
-- **Custom ranking:** the company picks the criteria and weights, and may add skills, languages, and cultural fit.
-- **What you can do:** fill in experience, education, and courses, describe what you did in each role (not just the title), and list languages and skills you really have. Gupy itself says there is no formula for moving up the list.
-- **Where Gupy's pages disagree:** its [blog](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) highlights the Experience and Skills fields; the help center says skills only count in the custom ranking. When in doubt, fill in both.
+- **What it does:** sorts applications into four match bands (very high, high, medium, and low). According to Gupy, the ranking does not approve, reject, or apply a cut-off score, and every application stays visible to the company. The [knockout questions](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) a company sets up are separate and can eliminate candidates.
+- **Default ranking, [ten criteria](https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas):** experience, education, courses and certificates, skills, languages, salary, distance, employee referral, internal application, and pre-interview. Most depend on the job: skills and languages only count if the company registered them, salary only if both the range and the expectation are given, distance only for on-site or hybrid jobs.
+- **Custom ranking:** the company picks the criteria and weights, and may add cultural fit.
+- **Quick Apply (Candidatura Rápida):** has its own ranking with fixed criteria.
+
+#### Common questions
+
+| Question | What Gupy publishes |
+| --- | --- |
+| **Does it compare with LinkedIn?** | We found no page saying so. The ranking [does not consider what is not in the application](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). LinkedIn appears as the source of a [file to import](https://www.gupy.io/blog-do-emprego/preenchimento-de-curriculo). A recruiter may still open the profile on their own. |
+| **Does it look for keywords or meaning?** | The [technical overview](https://suporte.gupy.io/s/suporte/article/Como-a-Inteligencia-Artificial-da-Gupy-funciona-na-ordenacao-de-pessoas-candidatas-visao-tecnica?language=pt_BR) describes language processing and an in-house machine learning model, with no generative AI in the calculation. Courses and certificates are compared by name or area. |
+| **Do referrals count?** | Yes, they are one of the ten criteria. Under the [terms of use](https://www.gupy.io/termos-de-uso-recrutamento-e-selecao-candidatos), the person who referred you must confirm it. |
+| **Do skills need proof?** | No page we read says the AI checks whether the information is true. It compares what was written. Showing where you used a skill helps the person reading. |
+| **Does a low match mean a bad profile?** | Not necessarily. An incomplete resume tends to lower the match, which indicates [less information, not necessarily a worse profile](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). |
+
+#### What being at the top means
+
+Gupy defines the top as the profile [closest to whom the company, or the market, has historically hired](https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas) for that type of job. It warns that this may [reproduce past hiring behavior](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). It measures similarity, not quality.
+
+The company also reports that [65% of hires come from the first 10 ranked resumes](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy). The figure comes with no method or sample, and has at least two readings: the order gets it right, or recruiters stop reading early. Both can be true at once.
+
+- **False positive:** someone at the top who does not fit the job. The company finds out in the interview.
+- **False negative:** someone who would fit and landed at the bottom. If nobody reads the resume, nobody notices, and the error never becomes data. We found no published rate for either.
+
+#### Where Gupy's pages disagree
+
+- **Criteria:** the [blog](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) highlights Experience and Skills; the help center for candidates lists six criteria and leaves skills to the custom ranking; the support pages for companies, dated 2026-12-04, list ten. We use the most recent and detailed ones.
+- **PDF:** one page says PDFs are [read as images](https://www.gupy.io/blog-do-emprego/boas-praticas-curriculo-gupy) and recommends `.doc` or `.docx`; another also recommends the [file exported from LinkedIn](https://www.gupy.io/blog-do-emprego/preenchimento-de-curriculo). Both agree on a single column.
+
+**What you can do:** fill in every field that is true for you, describe what you did in each role (not just the title), write in the language of the job, and review what was imported from the file.
 
 Gupy is here because it publishes this explanation, not out of preference. If you know an equivalent page from Sólides, Quickin, or another platform, [open an issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
 
@@ -102,6 +127,22 @@ Its local **Fit score (0 to 100)** flips the lens into **transparent job-for-can
 1. Which technical requirements in a posting are backed by real evidence in your resume, and which ones are genuine gaps.
 2. Whether the seniority, track, and work model (remote, hybrid, or on-site) match what you actually want.
 3. Which skills appear most often across your target market, helping guide honest study without keyword stuffing or mass auto-apply spam.
+
+### How Fit handles the same problems
+
+Every automated screening makes mistakes. The difference is being able to see the math. Fit adds up requirements (45), area (20), location (20), and seniority (15), and shows the reason for each part.
+
+| Problem | What Fit does | Limit |
+| --- | --- | --- |
+| **The job uses another name for what you know** | Compares through groups of synonyms and acronyms. | It does no semantic analysis: a term outside the groups goes unnoticed. |
+| **One name contains another** | "React Native" alone does not count as React. | Depends on the terms registered for your area. |
+| **Repeating words to climb** | Each term counts once, even if repeated. | |
+| **Short or vague posting** | With fewer than six recognized terms, the requirements score moves toward the middle, and the screen says so. | A middle score means little information, not an average job. |
+| **Generic terms in a job from another area** | Excel, English, and similar terms add no points when the title is from another area. | |
+| **A plus treated as a requirement** | What the posting calls a plus counts half. | Depends on the posting separating the two. |
+| **Skill without proof** | "Evidence in your profile" means the skill is in the profile you confirmed. | VagaXcore does not check whether it is true. |
+
+Referrals and salary are not part of Fit. It does not predict your position in any company's list. A low Fit can be a false negative: read the posting before dropping a job you care about.
 
 ---
 

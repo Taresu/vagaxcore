@@ -327,6 +327,10 @@ O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pont
 
 **ATS** (*Applicant Tracking System*, ou **Sistema de Rastreamento de Candidatos**) é o software usado por departamentos de RH e consultorias para receber currículos, extrair texto, aplicar perguntas eliminatórias, filtrar perfis por critérios ou palavras-chave e organizar processos seletivos em grande volume.
 
+> **65% das contratações feitas na Gupy saem dos 10 primeiros currículos ordenados pela IA**, segundo a [própria empresa](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy).
+>
+> Ninguém precisa reprovar você: basta que a leitura pare antes do seu currículo. Quem recruta vê o motivo da posição de cada pessoa. Não encontramos página da Gupy que mostre isso a quem se candidatou. O número não vem com método nem amostra, e também pode indicar que a ordem acerta. Veja [o que significa estar no topo](docs/ATS.md#o-que-significa-estar-no-topo).
+
 <details>
 <summary><strong>Ver estudos sobre triagem automática e plataformas ATS no Brasil e no mundo</strong></summary>
 

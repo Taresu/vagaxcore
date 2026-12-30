@@ -327,6 +327,10 @@ The contribution workflow is in [CONTRIBUTING.md](CONTRIBUTING.md), and the exte
 
 An **ATS** (*Applicant Tracking System*) is the software HR teams and recruiting agencies use to collect resumes, extract text, apply knockout questions, filter profiles by criteria or keywords, and manage high-volume hiring pipelines.
 
+> **65% of hires made on Gupy, a major Brazilian ATS, come from the first 10 resumes ranked by its AI**, according to the [company itself](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy).
+>
+> Nobody has to reject you: it is enough for the reading to stop before your resume. Recruiters see the reason for each position. We found no Gupy page showing it to the applicants. The figure comes with no method or sample, and may also mean the order gets it right. See [what being at the top means](docs/ATS.en.md#what-being-at-the-top-means).
+
 <details>
 <summary><strong>Show research on automated screening and ATS platforms in Brazil and worldwide</strong></summary>
 

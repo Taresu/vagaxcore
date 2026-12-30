@@ -18,7 +18,7 @@ Antes de avaliar vagas ou ajustar seu currículo, vale entender o software que c
 
 ## 2. O que mostram estatísticas, estudos e meta-análises confiáveis
 
-A primeira tabela traz só trabalhos **revisados por pares**, e diz se cada número foi conferido no texto completo da versão publicada. A segunda traz pesquisas de opinião feitas por empresas e trabalhos ainda sem revisão: servem de contexto, não de prova. O site e o README usam só a primeira.
+A primeira tabela traz só trabalhos **revisados por pares**, e diz se cada número foi conferido no texto completo da versão publicada. A segunda traz pesquisas de opinião feitas por empresas e trabalhos ainda sem revisão: servem de contexto, não de prova. O site e o README usam só a primeira, com uma exceção identificada: o número da Gupy sobre os 10 primeiros currículos, explicado na [seção 3](#o-que-significa-estar-no-topo).
 
 | Fonte e tipo | Ano | Principais achados verificados | Referência |
 | --- | --- | --- | --- |
@@ -79,13 +79,38 @@ Muitas vezes você já passou por um ATS sem perceber: basta clicar em "Candidat
 
 ### O que a Gupy diz sobre a própria ordenação
 
-Resumo da [central de ajuda da Gupy para candidatos](https://suporte-candidatos.gupy.io/s/article/Como-as-empresas-utilizam-a-nova-ordena%C3%A7%C3%A3o-de-candidaturas-da-Gupy?language=pt_BR), lida em 30/12/2026. É a empresa descrevendo o próprio produto; não encontramos auditoria independente publicada.
+Resumo de páginas da própria Gupy, lidas em 30/12/2026. As principais são a [visão técnica](https://suporte.gupy.io/s/suporte/article/Como-a-Inteligencia-Artificial-da-Gupy-funciona-na-ordenacao-de-pessoas-candidatas-visao-tecnica?language=pt_BR), a página da [Ordenação Padrão](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas) e a [central de ajuda para candidatos](https://suporte-candidatos.gupy.io/s/article/Como-as-empresas-utilizam-a-nova-ordena%C3%A7%C3%A3o-de-candidaturas-da-Gupy?language=pt_BR). É a empresa descrevendo o próprio produto; não encontramos auditoria independente publicada.
 
-- **O que faz:** ordena as candidaturas pela aderência à vaga. Segundo a Gupy, a ordenação não aprova, não reprova e não aplica nota de corte, e todas as candidaturas continuam visíveis para a empresa. As [perguntas eliminatórias](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) que a empresa cadastra são outra coisa e podem eliminar.
-- **Ordenação Padrão, seis critérios:** experiência profissional, formação acadêmica, cursos e certificados, distância (só em vaga presencial ou híbrida), indicação e candidatura interna.
-- **Ordenação personalizada:** a empresa escolhe os critérios e os pesos, e pode incluir habilidades, idiomas e fit cultural.
-- **O que você pode fazer:** preencher experiência, formação e cursos, descrever as atividades de cada cargo (não só o título) e informar idiomas e habilidades verdadeiros. A própria Gupy diz que não existe fórmula para subir na lista.
-- **Onde as páginas da Gupy divergem:** o [blog](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) destaca os campos Experiência e Habilidades; a central de ajuda diz que habilidades só contam na ordenação personalizada. Na dúvida, preencha os dois.
+- **O que faz:** ordena as candidaturas em quatro faixas de aderência (muito alta, alta, média e baixa). Segundo a Gupy, a ordenação não aprova, não reprova e não aplica nota de corte, e todas as candidaturas continuam visíveis para a empresa. As [perguntas eliminatórias](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) que a empresa cadastra são outra coisa e podem eliminar.
+- **Ordenação Padrão, [dez critérios](https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas):** experiência, formação, cursos e certificados, habilidades, idiomas, salário, distância, indicação, candidatura interna e pré-entrevista. Quase todos dependem da vaga: habilidades e idiomas só contam se a empresa os cadastrou, salário só se há faixa e pretensão informadas, distância só em vaga presencial ou híbrida.
+- **Ordenação personalizada:** a empresa escolhe os critérios e os pesos, e pode incluir fit cultural.
+- **Candidatura Rápida:** tem ordenação própria, com critérios fixos.
+
+#### Perguntas comuns
+
+| Pergunta | O que a Gupy publica |
+| --- | --- |
+| **Compara com o LinkedIn?** | Não encontramos nenhuma página que diga isso. A ordenação [não considera o que não está na candidatura](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). O LinkedIn aparece como origem de um [arquivo para importar](https://www.gupy.io/blog-do-emprego/preenchimento-de-curriculo). Quem recruta pode abrir o perfil por conta própria. |
+| **Busca palavras-chave ou entende o sentido?** | A [visão técnica](https://suporte.gupy.io/s/suporte/article/Como-a-Inteligencia-Artificial-da-Gupy-funciona-na-ordenacao-de-pessoas-candidatas-visao-tecnica?language=pt_BR) descreve processamento de linguagem e um modelo próprio de aprendizado de máquina, sem IA generativa no cálculo. Cursos e certificados são comparados pelo nome ou pela área. |
+| **Indicação conta?** | Sim, é um dos dez critérios. Pelos [termos de uso](https://www.gupy.io/termos-de-uso-recrutamento-e-selecao-candidatos), quem indicou precisa validar. |
+| **Precisa comprovar as habilidades?** | Nenhuma página lida diz que a IA confere se a informação é verdadeira. Ela compara o que foi escrito. Mostrar onde você usou a habilidade ajuda a pessoa que lê. |
+| **Aderência baixa quer dizer perfil ruim?** | Não necessariamente. Currículo incompleto tende a reduzir a aderência, e isso indica [menos informação, não necessariamente um perfil pior](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). |
+
+#### O que significa estar no topo
+
+A Gupy define o topo como o perfil [mais próximo de quem a empresa, ou o mercado, historicamente contratou](https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas) para aquele tipo de vaga. Ela mesma avisa que isso pode [reproduzir comportamentos passados de contratação](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). É uma medida de semelhança, não de qualidade.
+
+A empresa também informa que [65% das contratações acontecem entre os 10 primeiros currículos ordenados](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy). O número não vem com método nem amostra, e tem pelo menos duas leituras: a ordem acerta, ou quem recruta para de ler cedo. As duas podem valer ao mesmo tempo.
+
+- **Falso positivo:** alguém no topo que não serve para a vaga. A empresa percebe na entrevista.
+- **Falso negativo:** alguém que serviria e ficou embaixo. Se ninguém lê, ninguém percebe, e o erro não vira dado. Não encontramos taxa publicada de nenhum dos dois.
+
+#### Onde as páginas da Gupy divergem
+
+- **Critérios:** o [blog](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) destaca Experiência e Habilidades; a central de ajuda para candidatos lista seis critérios e deixa habilidades para a ordenação personalizada; as páginas de suporte para empresas, de 04/12/2026, listam dez. Usamos as mais recentes e detalhadas.
+- **PDF:** uma página diz que PDFs são [lidos como imagem](https://www.gupy.io/blog-do-emprego/boas-praticas-curriculo-gupy) e recomenda `.doc` ou `.docx`; outra recomenda também o [arquivo exportado do LinkedIn](https://www.gupy.io/blog-do-emprego/preenchimento-de-curriculo). As duas concordam em uma coluna só.
+
+**O que você pode fazer:** preencher todos os campos que forem verdade, descrever as atividades de cada cargo (não só o título), usar o idioma da vaga e revisar o que foi importado do arquivo.
 
 A Gupy aparece aqui porque publica essa explicação, não por preferência. Se você conhece uma página equivalente da Sólides, da Quickin ou de outra plataforma, [abra uma Issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
 
@@ -102,6 +127,22 @@ O **Fit local (0 a 100)** faz o caminho inverso: uma **triagem transparente da v
 1. Quais requisitos técnicos do anúncio têm evidência real no seu currículo e quais são lacunas genuínas.
 2. Se a senioridade, a área e a modalidade (remoto, híbrido ou presencial) combinam com o que você procura.
 3. Quais competências aparecem com mais frequência nas vagas da sua área, para orientar seu estudo de forma honesta, sem *keyword stuffing* e sem bots de candidatura em massa.
+
+### Como o Fit lida com os mesmos problemas
+
+Toda triagem automática erra. A diferença é poder ver a conta. O Fit soma requisitos (45), área (20), local (20) e nível (15), e mostra o motivo de cada parte.
+
+| Problema | O que o Fit faz | Limite |
+| --- | --- | --- |
+| **A vaga usa outro nome para o que você sabe** | Compara por grupos de sinônimos e siglas. | Não faz análise semântica: um termo fora dos grupos passa em branco. |
+| **Um nome contém o outro** | "React Native" sozinho não conta como React. | Depende dos termos cadastrados para a sua área. |
+| **Repetir palavras para subir** | Cada termo conta uma vez, mesmo repetido. | |
+| **Anúncio curto ou vago** | Com menos de seis termos reconhecidos, a nota de requisitos vai para perto do meio, e a tela avisa. | Nota no meio quer dizer pouca informação, não vaga mediana. |
+| **Termos genéricos em vaga de outra área** | Excel, inglês e parecidos não somam pontos quando o título é de outra área. | |
+| **Diferencial tratado como obrigatório** | O que o anúncio chama de diferencial vale metade. | Depende de o anúncio separar as duas coisas. |
+| **Habilidade sem comprovação** | "Evidência no perfil" quer dizer que a habilidade está no perfil que você confirmou. | O VagaXcore não verifica se é verdade. |
+
+Indicação e salário não entram no Fit. Ele não prevê a posição na lista de nenhuma empresa. Um Fit baixo pode ser falso negativo: leia o anúncio antes de descartar uma vaga que interessa.
 
 ---
 
