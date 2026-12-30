@@ -16,6 +16,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- O site, os READMEs e os guias diziam que 85,1% das comparações currículo-vaga favoreciam nomes associados a pessoas brancas. O número é dos testes estatísticos do estudo, e o resultado muda conforme a frequência dos nomes usados.
 - O VagaXcore abre mesmo quando outro programa já usa a porta 7433: ele passa para a próxima porta livre e abre o navegador nela. Antes, encerrava com erro, e a janela podia fechar sem mostrar o motivo.
 - Abrir o VagaXcore pela segunda vez leva à cópia que já está aberta, em vez de falhar. Uma porta escolhida com `--port` nunca é trocada.
 - O `iniciar-mac-linux.sh` mantém a janela aberta quando há erro, até apertar Enter, e mostra a etapa 1 de 3 também quando o `uv` já está instalado.
