@@ -30,7 +30,7 @@ Available for Windows, macOS, and Linux (page in Portuguese)
 
 ---
 
-[Overview](#overview) · [Install](#getting-started) · [Why use it](#why-use-vagaxcore) · [How it works](#how-it-works) · [Development](#development) · [Security](#security-and-privacy) · [FAQ](#frequently-asked-questions-faq)
+[Overview](#overview) · [Install](#getting-started) · [Why use it](#why-use-vagaxcore) · [How it works](#how-it-works) · [Development](#development) · [Security](#security-and-privacy) · [FAQ](#frequently-asked-questions-faq) · [How to help](#how-to-help)
 
 [Leia em português](README.md)
 
@@ -434,7 +434,7 @@ VagaXcore runs completely standalone from the terminal and browser. When opened 
 
 </details>
 
-- **Code signing:** `VagaXcore.exe` and the Windows installer are not code-signed (Authenticode) yet, so SmartScreen may warn before the first run. From 1.0.0 on, the updater only installs releases signed with the author's minisign key. See build, privacy, and team role details in [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Code signing:** `VagaXcore.exe` and the Windows installer are not code-signed (Authenticode) yet, so SmartScreen may warn before the first run. Signing them is a future step: SignPath's free program for open source reviews a project's reputation and did not accept VagaXcore for now, because it is new and still little known. You can [help change that](#how-to-help). From 1.0.0 on, the updater only installs releases signed with the author's minisign key. See build, privacy, and team role details in [SECURITY.md](SECURITY.md#code-signing-policy).
 
 ---
 
@@ -488,6 +488,19 @@ VagaXcore accepts selectable-text PDF, Word (`.docx`), TXT, and Markdown (`.md`)
 Yes. VagaXcore is MIT-licensed and decoupled via domain packs (`packs/`), versioned schemas, and `entry_points`. You can fork the repository to customize filters and synonyms for any field, or publish a standalone pack documented in [docs/SCHEMAS.md](docs/SCHEMAS.md).
 
 </details>
+
+---
+
+## How to help
+
+VagaXcore is free, open source, and maintained by one person, with a lot of time and dedication. If it helped you, these gestures help the project too:
+
+- **Leave a star** on the [repository](https://github.com/Taresu/vagaxcore). It takes one click and helps other people find the project.
+- **Share** the [website](https://vagaxcore.thales-salata.dev/) with people looking for a job: friends, groups, communities, and social networks such as [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fvagaxcore.thales-salata.dev%2F).
+- **Tell us what did not work** or suggest an improvement in the [Issues](https://github.com/Taresu/vagaxcore/issues). Do not include your resume or personal data.
+- **Contribute** code, text, or terms from your field, following [CONTRIBUTING.md](CONTRIBUTING.md).
+
+A better-known project also has a better chance of getting free signing for its Windows files. The options reviewed are in [SECURITY.md](SECURITY.md#options-for-signing-the-windows-files).
 
 ---
 

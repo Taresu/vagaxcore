@@ -12,6 +12,7 @@ Primeira versão estável. A partir dela, mudanças incompatíveis só entram nu
 
 ### Adicionado
 
+- Seção **Como ajudar** no README, e no `SECURITY.md` as opções avaliadas para assinar os arquivos do Windows, que é um passo futuro.
 - Alerta **Várias especialidades numa vaga só**, quando os requisitos obrigatórios juntam frentes de trabalho de pessoas ou times diferentes, como Pentest, DevOps, design e frontend. Frentes da área da própria vaga valem 1 ponto e de outras áreas valem 2, e o alerta vem com 6 pontos (em júnior e estágio, com 3 frentes). Com 3 frentes sem chegar ao alerta, a vaga recebe o selo neutro **Vaga ampla**. Os limites foram auditados em 1.342 vagas reais da Gupy e da Sólides, lidas à mão, e medidos depois em vagas que as regras não tinham visto. Diferenciais, a stack e a descrição da empresa, os benefícios, o time com quem a vaga trabalha e o que a pessoa vai estudar não contam; cargos híbridos como DevSecOps, SRE e auditoria contam como uma frente; e o Fit não muda. Vagas que se declaram generalistas ("primeira pessoa de segurança") recebem só o selo, mais o selo **Primeira ou única pessoa de segurança**. Explicação completa em `docs/ALERTAS.md`.
 - Selo neutro **Estágio acima de 6h por dia ou 30h semanais**, pela Lei 11.788/2008, art. 10, que lê horas por semana, por dia e horários como "das 9h às 18h", sem contar horas de curso, almoço informado nem janelas de horário.
 - Aviso **Teste sem pagamento**, quando a mesma frase fala de um teste, desafio ou trabalho para um cliente e diz que ele não é remunerado.
@@ -55,6 +56,7 @@ Primeira versão estável. A partir dela, mudanças incompatíveis só entram nu
 
 ### Segurança
 
+- Um valor de salário absurdo num anúncio, com centenas de dígitos, não interrompe mais a coleta: o app o ignora.
 - A política de conteúdo (CSP) do app só executa os arquivos de script do próprio app e os scripts da página que trazem um *nonce* novo a cada resposta. Os botões deixaram de usar `onclick` no HTML.
 - A leitura de páginas de empresas conecta exatamente ao endereço IP que foi verificado, sem uma segunda consulta de DNS que permitiria *DNS rebinding*.
 - A leitura de PDFs para em 40 páginas e 200 mil caracteres, para um arquivo malicioso não travar o app.

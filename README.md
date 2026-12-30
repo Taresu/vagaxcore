@@ -30,7 +30,7 @@ Disponível para Windows, macOS e Linux
 
 ---
 
-[Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Por que usar](#por-que-usar-o-vagaxcore) · [Como funciona](#como-funciona) · [Desenvolvimento](#desenvolvimento) · [Segurança](#segurança-e-privacidade) · [FAQ](#perguntas-frequentes-faq)
+[Visão geral](#visão-geral) · [Instalar](#primeiros-passos) · [Por que usar](#por-que-usar-o-vagaxcore) · [Como funciona](#como-funciona) · [Desenvolvimento](#desenvolvimento) · [Segurança](#segurança-e-privacidade) · [FAQ](#perguntas-frequentes-faq) · [Como ajudar](#como-ajudar)
 
 [Read in English](README.en.md)
 
@@ -434,7 +434,7 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 
 </details>
 
-- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. A partir da 1.0.0, o atualizador só instala versões assinadas com a chave minisign do autor. Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. Assinar esses arquivos é um passo futuro: o programa gratuito da SignPath para código aberto avalia a reputação do projeto e não aceitou o VagaXcore por enquanto, porque ele é novo e ainda pouco conhecido. Você pode [ajudar a mudar isso](#como-ajudar). A partir da 1.0.0, o atualizador só instala versões assinadas com a chave minisign do autor. Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
 
 ---
 
@@ -488,6 +488,19 @@ O VagaXcore aceita PDF com texto selecionável, Word (`.docx`), TXT e Markdown (
 Sim. O projeto é MIT e desacoplado por *domain packs* (`packs/`), schemas versionados e pontos de extensão (`entry_points`). Você pode fazer um fork para adaptar filtros e sinônimos à sua área ou publicar um pack separado seguindo [docs/SCHEMAS.md](docs/SCHEMAS.md).
 
 </details>
+
+---
+
+## Como ajudar
+
+O VagaXcore é gratuito, de código aberto e mantido por uma pessoa só, com bastante tempo e dedicação. Se ele ajudou você, estes gestos também ajudam o projeto:
+
+- **Deixe uma estrela** no [repositório](https://github.com/Taresu/vagaxcore). Leva um clique e ajuda outras pessoas a encontrarem o projeto.
+- **Compartilhe** o [site](https://vagaxcore.thales-salata.dev/) com quem está procurando vaga: colegas, grupos, comunidades e redes sociais, como o [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fvagaxcore.thales-salata.dev%2F).
+- **Conte o que não funcionou** ou sugira uma melhoria nas [Issues](https://github.com/Taresu/vagaxcore/issues). Não inclua currículo nem dados pessoais.
+- **Contribua** com código, textos ou termos da sua área, seguindo o [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Um projeto mais conhecido também tem mais chance de conseguir a assinatura gratuita dos arquivos do Windows. As opções avaliadas estão em [SECURITY.md](SECURITY.md#options-for-signing-the-windows-files).
 
 ---
 
