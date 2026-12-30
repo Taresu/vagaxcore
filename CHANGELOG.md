@@ -20,8 +20,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Modificado
 
-- Outros aparelhos (celular no mesmo Wi-Fi ou pelo Tailscale) agora sempre precisam da chave de acesso. Ao ligar o modo rede local, o terminal cria a chave se faltar e explica como parear o celular. No Docker, quem usa o `docker-compose.yml` do projeto continua abrindo sem chave, porque a porta só abre no próprio computador; em outras configurações, todo acesso pede a chave, a menos que o container inicie com `VAGAXCORE_TRUST_CONTAINER_GATEWAY=1`. Para voltar ao comportamento anterior numa rede só sua, use `require_key_on_lan: false`.
+- Outros aparelhos (celular no mesmo Wi-Fi ou pelo Tailscale) agora sempre precisam da chave de acesso. Ao ligar o modo rede local, o terminal cria a chave se faltar e explica como parear o celular. No Docker, o computador onde o container roda continua abrindo sem chave. Para voltar ao comportamento anterior numa rede só sua, use `require_key_on_lan: false`.
 - Quando outros aparelhos podem se conectar, o VagaXcore usa o servidor Waitress no lugar do servidor de desenvolvimento do Flask.
+- No Docker, abrir sem chave vale para o `docker-compose.yml` do projeto, que só abre a porta no próprio computador. Em outras configurações, como `docker run`, todo acesso pede a chave, a menos que o container inicie com `VAGAXCORE_TRUST_CONTAINER_GATEWAY=1`.
 - O título do site termina a animação em **Encontre**, o mesmo verbo do título da página, e o leitor de tela lê só o verbo dentro do título.
 - Fontes e telas do site ficam no cache do navegador, e o HTML continua sempre atualizado.
 
