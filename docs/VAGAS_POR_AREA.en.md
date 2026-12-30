@@ -22,7 +22,7 @@ It complements the [main guide](VAGAS_ABUSIVAS.en.md), which holds the definitio
 **Whether AI is to blame is still unknown.** Two studies point in different directions. Both are working papers, not peer-reviewed, and neither covers Brazil:
 
 - **United States:** in [ADP payroll records through June 2026](https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/), employment of people aged 22 to 25 in the occupations most exposed to AI stands 19% below where it would be had it kept pace with less-exposed ones. The authors say this does not prove causation, that the gap shrinks when education is taken into account, and that it is larger in this data than in national surveys.
-- **Denmark:** [Humlum and Vestergaard, September 2025 version](https://bfi.uchicago.edu/wp-content/uploads/2025/04/BFI_WP_2025-56-4.pdf), also found a decline in early-career jobs in exposed occupations, but it was not driven by the firms that adopted AI chatbots.
+- **Denmark:** [Humlum and Vestergaard, March 2026 version](https://www.nber.org/papers/w33777), also found a decline in early-career jobs in several exposed occupations, including software development, but it was not driven by the firms that adopted AI chatbots. The data only runs through December 2024, and the authors do not rule out other causes, such as the economy or firms holding back hiring in anticipation.
 
 **Using AI at work is already common.** In the [2026 Stack Overflow survey](https://stackoverflow.co/company/press/archive/stack-overflow-annual-developer-survey-ai-trust-conditional/), with over 30,000 responses from 169 countries, 66% use coding assistants or agents and 26.2% use automated agent workflows. It is an opinion survey, with no breakdown for Brazil in what we read.
 
@@ -193,6 +193,6 @@ Checked with AI assistance on 2026-12-30. Check the original before quoting.
 
 - **Official text:** Laws 6.615, 9.609, 9.610, and 13.369 (Planalto) and Veto 47/2015 (National Congress).
 - **Page of whoever did the research:** Stack Overflow, NN/g, Figma, Designer Fund, and Robert Half's role pages. For the Figma reports and AI in Design, we read the publishers' articles, not the full reports.
-- **Studies:** in the Stanford paper, we read the abstract, the introduction, and the sections on education, earlier trends, and national comparison; in the Danish one, the abstract, the introduction, and the early-career results. The Danish paper has a [March 2026 version](https://www.nber.org/papers/w33777) under another title, of which we could open only the abstract.
+- **Studies:** in the Stanford paper, we read the abstract, the introduction, and the sections on education, earlier trends, and national comparison; in the Danish one, the abstract, the introduction, the data, the results on workplace employment, the conclusion, and the appendix on age groups.
 - **Secondary source:** the Gupy data (IT Forum article) and the two TST rulings (Migalhas and ConJur).
 - **Not found:** a study on unbalanced Tech or Design jobs in Brazil, solid pay ranges for Design, and a law on unpaid tests.

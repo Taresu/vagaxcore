@@ -22,7 +22,7 @@ Ele complementa o [guia principal](VAGAS_ABUSIVAS.md), que traz as definições,
 **Se a culpa é da IA, ainda não se sabe.** Dois estudos apontam para lados diferentes. Os dois são textos para discussão, sem revisão por pares, e nenhum trata do Brasil:
 
 - **Estados Unidos:** em [folhas de pagamento da ADP até junho de 2026](https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/), o emprego de pessoas de 22 a 25 anos nas ocupações mais expostas à IA está 19% abaixo do que estaria se tivesse acompanhado o das menos expostas. Os autores dizem que isso não prova causa, que a diferença diminui quando se considera a escolaridade e que ela é maior nessa base do que nas pesquisas nacionais.
-- **Dinamarca:** [Humlum e Vestergaard, versão de setembro de 2025](https://bfi.uchicago.edu/wp-content/uploads/2025/04/BFI_WP_2025-56-4.pdf), também encontraram queda no início de carreira em ocupações expostas, mas ela não foi puxada pelas empresas que adotaram chatbots de IA.
+- **Dinamarca:** [Humlum e Vestergaard, versão de março de 2026](https://www.nber.org/papers/w33777), também encontraram queda no início de carreira em várias ocupações expostas, inclusive desenvolvimento de software, mas ela não foi puxada pelas empresas que adotaram chatbots de IA. Os dados vão só até dezembro de 2024, e os autores não descartam outras causas, como a economia ou empresas que seguram contratações por antecipação.
 
 **Usar IA no trabalho já é comum.** Na [pesquisa de 2026 do Stack Overflow](https://stackoverflow.co/company/press/archive/stack-overflow-annual-developer-survey-ai-trust-conditional/), com mais de 30 mil respostas de 169 países, 66% usam assistentes ou agentes de código e 26,2% usam fluxos automáticos com agentes. É pesquisa de opinião, sem recorte do Brasil no que lemos.
 
@@ -193,6 +193,6 @@ Consulta feita com ajuda de IA em 30/12/2026. Confira o original antes de citar.
 
 - **Texto oficial:** Leis 6.615, 9.609, 9.610 e 13.369 (Planalto) e Veto 47/2015 (Congresso Nacional).
 - **Página de quem fez a pesquisa:** Stack Overflow, NN/g, Figma, Designer Fund e as páginas de cargo da Robert Half. Dos relatórios da Figma e do AI in Design, lemos os artigos de quem os publicou, não os relatórios completos.
-- **Estudos:** do texto de Stanford, lemos o resumo, a introdução e as seções sobre escolaridade, tendências anteriores e comparação com dados nacionais; do dinamarquês, o resumo, a introdução e os resultados sobre início de carreira. O dinamarquês tem uma [versão de março de 2026](https://www.nber.org/papers/w33777), com outro título, da qual só conseguimos abrir o resumo.
+- **Estudos:** do texto de Stanford, lemos o resumo, a introdução e as seções sobre escolaridade, tendências anteriores e comparação com dados nacionais; do dinamarquês, o resumo, a introdução, os dados, os resultados sobre emprego nas empresas, a conclusão e o apêndice sobre faixas de idade.
 - **Fonte secundária:** os dados da Gupy (reportagem do IT Forum) e as duas decisões do TST (Migalhas e ConJur).
 - **Não encontrado:** estudo sobre vagas desequilibradas em Tech ou Design no Brasil, faixa salarial sólida para Design e lei sobre teste não remunerado.
