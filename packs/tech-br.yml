@@ -987,6 +987,44 @@ scope_alerts:
       - "pj, com emissão de nota fiscal"
       - "pj e emissão de nota fiscal"
       - "mediante emissão de nota fiscal"
+  - key: tech_design_drift
+    label: "Acúmulo de função: Design"
+    detail: "A vaga pede para criar a marca, os layouts ou a pesquisa com usuários, além do trabalho técnico. Isso não reduz seu Fit técnico, mas costuma ser o trabalho de outra pessoa."
+    skip_tracks: []
+    require_title_area: true
+    skip_titles: [design, designer, ux, ui, "ux/ui", "ui/ux", produto, product]
+    # Creating the design, not building it: "implementar layouts do Figma" is frontend work.
+    signals:
+      - "criar a identidade visual"
+      - "criar identidade visual"
+      - "criação de identidade visual"
+      - "criação da identidade visual"
+      - "criar layouts"
+      - "criação de layouts"
+      - "conduzir pesquisas com usuários"
+      - "conduzir pesquisa com usuários"
+    not_signals:
+      - "criar layouts responsivos"
+      - "criação de layouts responsivos"
+  - key: unpaid_test
+    label: "Teste sem pagamento"
+    detail: "A vaga pede um trabalho de seleção sem remuneração. Antes de aceitar, confira o tamanho, o prazo e se a entrega vai ser usada para um cliente de verdade."
+    skip_tracks: []
+    # The selection steps often sit outside the requirements, so the whole posting counts.
+    whole_posting: true
+    signals:
+      - "sem remuneração"
+      - "sem pagamento"
+      - "não remunerado"
+      - "não remunerada"
+      - "não remunerados"
+      - "não será remunerado"
+      - "não será remunerada"
+      - "não é remunerado"
+      - "não é remunerada"
+    # Only when the same sentence is about the test or a client's work: an unpaid
+    # volunteer programme or internship is another subject.
+    same_sentence: [teste, testes, desafio, case, "etapa prática", "para nosso cliente", "para um cliente", "cliente real"]
 
 info_signals:
   - key: solo_security
@@ -1265,11 +1303,11 @@ role_fronts:
     - key: infra
       area: infra
       label: "Infraestrutura e DevOps"
-      signals: [devops, sre, "site reliability", "infraestrutura como codigo", terraform, "administracao de servidores", "administracao de redes", "monitorar infraestrutura", "monitoramento de infraestrutura", "sustentacao de infraestrutura", "suporte a infraestrutura", "configuracao de switches", "configuracao de roteadores"]
+      signals: [devops, sre, "site reliability", "infraestrutura como codigo", terraform, "administracao de servidores", "administracao de redes", "monitorar infraestrutura", "monitoramento de infraestrutura", "sustentacao de infraestrutura", "suporte a infraestrutura", "configuracao de switches", "configuracao de roteadores", "administrar servidores", "administrar redes", "administrar clusters", "administracao de clusters", "gerenciar clusters"]
     - key: development
       area: development
       label: "Desenvolvimento de software"
-      signals: [frontend, "front end", backend, "back end", fullstack, "full stack", "desenvolvimento de software", "desenvolvimento web", "desenvolvimento mobile", "desenvolvimento do frontend", "desenvolvimento do backend", "desenvolver aplicacoes", "desenvolvimento de aplicacoes", "abrir o backend", react, angular, vue, flutter, "react native"]
+      signals: [frontend, "front end", backend, "back end", fullstack, "full stack", "desenvolvimento de software", "desenvolvimento web", "desenvolvimento mobile", "desenvolvimento do frontend", "desenvolvimento do backend", "desenvolver aplicacoes", "desenvolvimento de aplicacoes", "abrir o backend", react, angular, vue, flutter, "react native", "desenvolver correcoes"]
     - key: data
       area: data
       label: "Dados e IA"
@@ -1282,4 +1320,11 @@ role_fronts:
       area: design
       label: "Design"
       # Not the bare word: "security by design", "padrões de design" and "revisões de design" are other work.
-      signals: [designer, "design de telas", "montar design", "design de interfaces", "ui design", "ux design", "product design", ux, "ux/ui", "ui/ux", "design grafico", "identidade visual", "web design", "prototipacao de telas", "prototipacao de interfaces", "criacao de layouts"]
+      signals: [designer, "design de telas", "montar design", "design de interfaces", "ui design", "ux design", "product design", ux, "ux/ui", "ui/ux", "design grafico", "identidade visual", "web design", "prototipacao de telas", "prototipacao de interfaces", "criacao de layouts", "criar layouts"]
+      # Building or following someone else's design.
+      not_signals: ["criar layouts responsivos", "criacao de layouts responsivos", "seguir a identidade visual", "seguindo a identidade visual"]
+    - key: product
+      area: product
+      label: "Produto e gestão ágil"
+      # Holding the role, not working with who holds it.
+      signals: ["atuar como scrum master", "atuar como product owner", "atuar como po", "gestao de produto", "gestao de produtos"]

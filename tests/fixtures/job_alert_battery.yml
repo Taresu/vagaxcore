@@ -394,6 +394,56 @@ development:
         Manter o sistema de vendas, contas a pagar e atendimento telefônico.
       expect: none
       scope: [tech_admin_drift]
+    # One person asked to do the work of several, described by tasks.
+    - id: junior_does_everything
+      title: "Desenvolvedor Fullstack Júnior"
+      description: |
+        Front, back e app mobile, administrar servidores e banco de dados, criar layouts no Figma.
+      expect: alert
+      level: misleading_junior
+    - id: backend_runs_the_cluster_and_the_reports
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        APIs em Java, administrar clusters Kubernetes e montar dashboards de Power BI.
+      expect: wide
+    - id: backend_knows_kubernetes
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        APIs em Java, Docker, noções de Kubernetes e CI/CD.
+      expect: none
+    - id: frontend_also_does_the_brand_and_the_research
+      title: "Desenvolvedor Frontend Pleno"
+      description: |
+        Criar a identidade visual, protótipos e pesquisa com usuários.
+      expect: none
+      scope: [tech_design_drift]
+    - id: frontend_builds_the_layouts
+      title: "Desenvolvedor Frontend Júnior"
+      description: |
+        Implementar layouts do Figma, criar layouts responsivos com HTML e CSS e seguir a identidade visual da marca.
+      expect: none
+      scope_absent: [tech_design_drift]
+      fronts_absent: [design]
+    - id: developer_in_a_scrum_team
+      title: "Desenvolvedor Backend Júnior"
+      description: |
+        Participar das cerimônias do Scrum com o Scrum Master e o Product Owner. Java e SQL.
+      expect: none
+      fronts_absent: [product]
+    - id: paid_test
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Etapas: entrevista e teste técnico remunerado. Java e SQL.
+      expect: none
+      scope_absent: [unpaid_test]
+    - id: unpaid_challenge
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Java e SQL.
+        Processo seletivo:
+        Desafio técnico de 40 horas, não remunerado.
+      expect: none
+      scope: [unpaid_test]
 
 infrastructure:
   profile: tech-junior
@@ -471,6 +521,30 @@ data:
       description: |
         Pipelines de dados com Airflow e dbt, e infraestrutura como código com Terraform.
       expect: none
+    # Data engineering, models and dashboards overlap in honest junior postings, so they
+    # stay one front: splitting them warned only on fair real postings.
+    - id: junior_data_engineer_near_models_and_dashboards
+      title: "Analista de Engenharia de Dados Júnior"
+      description: |
+        Pipelines de dados em nuvem e criação de dashboards, em projetos de engenharia e ciência de dados.
+        Requisitos: Python, SQL e Power BI.
+      expect: none
+      level: junior
+    - id: junior_analyst_with_dashboards
+      title: "Analista de Dados Júnior"
+      description: |
+        SQL, Power BI, dashboards e modelagem de dados.
+      expect: none
+    - id: junior_analyst_feeds_the_dashboards
+      title: "Analista de Dados Júnior"
+      description: |
+        Manter pipelines de dados e dashboards no Power BI.
+      expect: none
+    - id: data_engineer_serves_bi_and_models
+      title: "Engenheiro de Dados Júnior"
+      description: |
+        Pipelines de dados para dashboards e modelos de machine learning.
+      expect: none
 
 qa:
   profile: tech-junior
@@ -492,6 +566,17 @@ qa:
         Testes manuais, desenvolvimento frontend das correções, design de telas e help desk aos clientes.
       expect: alert
       level: misleading_junior
+    - id: qa_fixes_code_and_leads_the_scrum
+      title: "Analista de QA Pleno"
+      description: |
+        Escrever requisitos, desenvolver correções e atuar como Scrum Master.
+      expect: wide
+    - id: qa_reports_the_bugs
+      title: "Analista de QA Pleno"
+      description: |
+        Escrever casos de teste, validar correções e apoiar o Scrum Master.
+      expect: none
+      fronts_absent: [product, development]
 
 internship:
   profile: tech-estagio
@@ -746,3 +831,59 @@ design:
         Criar peças gráficas e atender o SAC.
       expect: none
       scope: [social_media_metrics]
+    # One person asked to do the work of several, described by tasks.
+    - id: ux_codes_and_manages_the_product
+      title: "UX/UI Designer Pleno"
+      description: |
+        Pesquisa, UI, front-end em React, gestão de produto e métricas.
+      expect: wide
+      scope: [web_development]
+    - id: ux_knows_html
+      title: "UX/UI Designer Pleno"
+      description: |
+        Protótipos no Figma, noções de HTML e CSS e handoff para o time de front-end em React.
+      expect: none
+      scope_absent: [web_development]
+    - id: motion_writes_and_publishes
+      title: "Motion Designer Pleno"
+      description: |
+        Roteirizar, filmar, animar em 3D, sonorizar e publicar nas redes.
+      expect: none
+      scope: [copy_and_script, social_media_metrics]
+    - id: motion_makes_pieces_for_the_networks
+      title: "Motion Designer Pleno"
+      description: |
+        Animar vídeos para publicar nas redes a partir do roteiro.
+      expect: none
+      scope_absent: [copy_and_script, social_media_metrics]
+    - id: branding_builds_the_site
+      title: "Designer de Marca Pleno"
+      description: |
+        Criar site no WordPress, e-mail marketing e cuidar da impressora.
+      expect: none
+      scope: [web_development]
+    - id: web_designer_builds_sites
+      title: "Web Designer Pleno"
+      description: |
+        Criar sites no WordPress e landing pages.
+      expect: none
+      scope_absent: [web_development]
+    - id: designs_pieces_for_the_site
+      title: "Designer Gráfico Pleno"
+      description: |
+        Criar banners para o site em WordPress e peças de e-mail marketing.
+      expect: none
+      scope_absent: [web_development]
+    - id: unpaid_campaign_for_a_client
+      title: "Designer Gráfico Pleno"
+      description: |
+        Criar uma campanha completa para nosso cliente em 48h, sem remuneração.
+      expect: none
+      scope: [unpaid_test]
+    - id: practical_test
+      title: "Designer Gráfico Pleno"
+      description: |
+        Processo seletivo com teste prático de 2 horas.
+        Programa de voluntariado sem remuneração.
+      expect: none
+      scope_absent: [unpaid_test]

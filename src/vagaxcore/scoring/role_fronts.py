@@ -249,6 +249,19 @@ def full_text(job: dict[str, Any]) -> str:
     return _fold(job.get("title") or "") + "\n" + _fold(job.get("description") or "")
 
 
+def posting_sentences(job: dict[str, Any]) -> str:
+    """Title and the whole description, folded, with its line breaks: each line ends a sentence."""
+    return "\n".join(_fold(line) for line in [str(job.get("title") or ""), *str(job.get("description") or "").split("\n")])
+
+
+def _shares_sentence(signal: str, text: str, companions: list[str]) -> bool:
+    """True when a sentence with this signal also has one of ``companions``."""
+    return any(
+        _found(signal, sentence, None) and any(_pattern(word).search(sentence) for word in companions)
+        for sentence in _CLAUSE_END.split(text)
+    )
+
+
 def matches(
     job: dict[str, Any],
     rule: dict[str, Any],
@@ -264,7 +277,9 @@ def matches(
     Social Media" names two jobs); ``person_signals`` count only in a clause that does
     not describe the company ("apoiar o Blue Team 24/7", not "a empresa monitora 24x7").
     ``product_words`` name what the person builds ("app de edição de vídeo"), so what
-    they govern is not a task. What the posting rules out ("não há plantão") never counts.
+    they govern is not a task. ``same_sentence`` lists words of which at least one must
+    share the signal's sentence ("teste" with "sem remuneração"). What the posting rules
+    out ("não há plantão") never counts.
     """
     hidden = required_text(job) if text is None else text
     for namesake in sorted((str(t) for t in rule.get("not_signals") or []), key=len, reverse=True):
@@ -274,6 +289,9 @@ def matches(
         signals += [str(sig) for sig in rule.get("home_only_signals") or []]
     products = [str(word) for word in rule.get("product_words") or []]
     found = [sig for sig in signals if _found(sig, hidden, qualifiers, products)]
+    companions = [str(word) for word in rule.get("same_sentence") or []]
+    if companions:
+        found = [sig for sig in found if _shares_sentence(sig, hidden, companions)]
     # Words such as "24x7" that count only when they describe the person's own work.
     found += [str(sig) for sig in rule.get("person_signals") or [] if _about_the_person(str(sig), hidden)]
     title = _fold(job.get("title") or "")

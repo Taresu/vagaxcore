@@ -542,6 +542,10 @@ scope_alerts:
       - "gestão de mídia paga"
       - "atendimento ao cliente"
       - "sac"
+      - "publicar nas redes"
+    # Where the pieces go, not who publishes them.
+    not_signals:
+      - "para publicar nas redes"
     # A title with two jobs: "Designer Gráfico e Social Media".
     title_signals:
       - "social media"
@@ -587,6 +591,7 @@ scope_alerts:
       - "roteiro"
       - "roteiros"
       - "roteirização"
+      - "roteirizar"
       - "legendas para posts"
       - "legendas das postagens"
       - "legendas para as redes"
@@ -676,6 +681,42 @@ scope_alerts:
       - "fotógrafa"
       - "vídeo"
       - "videomaker"
+  - key: web_development
+    label: "Acúmulo de função: Desenvolvimento"
+    detail: "A vaga pede para programar ou montar sites, além de desenhar. Isso não reduz seu Fit de Design, mas costuma ser o trabalho de outra pessoa."
+    skip_tracks: []
+    skip_titles: ["web designer", webdesigner, "web design", webdesign, frontend, "front end", desenvolvedor, desenvolvedora, developer, "design engineer", "ui developer"]
+    # Building it, not knowing it: "noções de HTML e CSS" helps any designer.
+    signals:
+      - "front-end em react"
+      - "desenvolver o front-end"
+      - "desenvolvimento web"
+      - "site no wordpress"
+      - "sites no wordpress"
+      - "sites em wordpress"
+      - "desenvolver sites"
+      - "desenvolvimento de sites"
+    not_signals:
+      - "time de front-end em react"
+  - key: unpaid_test
+    label: "Teste sem pagamento"
+    detail: "A vaga pede um trabalho de seleção sem remuneração. Antes de aceitar, confira o tamanho, o prazo e se a entrega vai ser usada para um cliente de verdade."
+    skip_tracks: []
+    # The selection steps often sit outside the requirements, so the whole posting counts.
+    whole_posting: true
+    signals:
+      - "sem remuneração"
+      - "sem pagamento"
+      - "não remunerado"
+      - "não remunerada"
+      - "não remunerados"
+      - "não será remunerado"
+      - "não será remunerada"
+      - "não é remunerado"
+      - "não é remunerada"
+    # Only when the same sentence is about the test or a client's work: an unpaid
+    # volunteer programme or internship is another subject.
+    same_sentence: [teste, testes, desafio, case, "etapa prática", "para nosso cliente", "para um cliente", "cliente real"]
 
 info_signals:
   - key: portfolio
@@ -753,3 +794,7 @@ role_fronts:
       area: development
       label: "Desenvolvimento web"
       signals: [html, css, frontend, "front end", "desenvolvimento web", wordpress, javascript]
+    - key: product
+      area: product
+      label: "Gestão de produto"
+      signals: ["gestao de produto", "gestao de produtos", "atuar como product owner", "atuar como po", "atuar como scrum master"]

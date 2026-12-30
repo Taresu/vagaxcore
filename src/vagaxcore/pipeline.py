@@ -625,6 +625,8 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
     # Only the title and what the posting requires: a "diferencial", the company's
     # own description and the benefits are not work asked of the candidate.
     text = role_fronts.required_text(job)
+    # Except for rules about the selection itself, which sits in its own section.
+    posting = role_fronts.posting_sentences(job)
     job_track = ""
     alerts: list[dict[str, Any]] = []
     for rule in rules:
@@ -646,7 +648,7 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
                 continue
         matches: list[str] = []
         seen_norm: set[str] = set()
-        for sig_str in role_fronts.matches(job, rule, text):
+        for sig_str in role_fronts.matches(job, rule, posting if rule.get("whole_posting") else text):
             sig_norm = _norm(sig_str)
             if sig_norm and sig_norm not in seen_norm:
                 seen_norm.add(sig_norm)
