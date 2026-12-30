@@ -355,7 +355,7 @@ vagaxcore/
 │   ├── tech-br.yml      # Pack curado PT/EN de Tecnologia e Cibersegurança
 │   └── design-br.yml    # Pack curado PT/EN de Design (UX/UI, Gráfico, Branding, Motion, Research)
 ├── examples/            # Personas fictícias: tech-junior, tech-estagio, tech-seguranca e design-ux-ui
-├── docs/                # Guias ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, ícones e capturas
+├── docs/                # Guias ATS.md, VAGAS_ABUSIVAS.md, VAGAS_POR_AREA.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, ícones e capturas
 ├── tests/               # Suíte pytest: motor, segurança, fontes, setup e plugins
 ├── windows/             # Iniciador nativo (VagaXcore.exe) e instalador Inno Setup (VagaXcore-Setup.exe)
 ├── iniciar-windows.bat  # Atalho de duplo clique para quem baixou o .zip no Windows
@@ -404,6 +404,7 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 - **Packs disponíveis (`packs/`):**
   - **`tech-br.yml`:** mais de 500 habilidades (550+ contando certificações) em 8 trilhas Tech e Cibersegurança, incluindo AWS/Azure/GCP/Oracle, IA e Agentes de IA (MCP, RAG, LLMs, bancos vetoriais), Pacote Office/Excel/Power Platform, frameworks e documentação, além de `ambiguous_terms`, `scope_alerts` (suporte geral, comercial/social media, rotinas administrativas/SAC) e selos neutros (**`Plantão / Escala`**, **`Possui teste técnico`**, **`Exige CNH / Viagens`**).
   - **`design-br.yml`:** sinônimos PT/EN para 6 trilhas de Design (Figma, Adobe Creative Cloud, Design Systems, Branding, Motion, Research), `meuhome.areas: ["Design"]`, `programathor` desativado por padrão, exclusões contra falsos positivos (sobrancelhas, unhas, cílios, interiores, moda), alertas de desvio/acúmulo de função (`scope_alerts` para Social Media/métricas, copy/roteiro e vídeo/captação) e selo neutro **`Pede portfólio`** sem penalizar o Fit.
+  - **Alertas de vagas abusivas (ambos os pacotes):** júnior ou estágio pedindo experiência, **Várias especialidades numa vaga só** (frentes de pessoas ou times diferentes nos requisitos obrigatórios, como Pentest, DevOps, design e frontend), selo neutro **Vaga ampla** e salário com regime no cartão, sem mudar o Fit. As definições de nível, as regras e a calibragem estão em [`docs/ALERTAS.md`](docs/ALERTAS.md).
 
 </details>
 
@@ -433,7 +434,7 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 
 </details>
 
-- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. A partir da 0.10.0, o atualizador só instala versões assinadas com a chave minisign do autor. Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. A partir da 1.0.0, o atualizador só instala versões assinadas com a chave minisign do autor. Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
 
 ---
 
@@ -497,6 +498,8 @@ Sim. O projeto é MIT e desacoplado por *domain packs* (`packs/`), schemas versi
 - [docs/DESIGN.md](docs/DESIGN.md): identidade conceitual, marca, paleta de cores e diretrizes visuais.
 - [docs/SCHEMAS.md](docs/SCHEMAS.md): schemas versionados (`config.yml`, `jobs.json`), plugins (`entry_points`) e hooks de extensão.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): dependências diretas, APIs/MCPs oficiais e inspirações conceituais.
+- [docs/VAGAS_ABUSIVAS.md](docs/VAGAS_ABUSIVAS.md): como diferenciar uma vaga exigente, desequilibrada ou com indício de ilegalidade, com as leis brasileiras, referências de escopo e salário, e a leitura por nível em cibersegurança.
+- [docs/VAGAS_POR_AREA.md](docs/VAGAS_POR_AREA.md): o que é justo pedir em cada trilha de Tech e de Design, com dados do mercado, faixas de salário em Tech e as leis que pesam mais nessas áreas.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.
 - Licença: [MIT](LICENSE).

@@ -294,17 +294,19 @@ def test_scope_alerts_portfolio_badge_and_track_scoped_gaps(tmp_path: Path) -> N
     assert item["score"] >= 75
 
     alert_keys = {a["key"] for a in item["scope_alerts"]}
-    assert alert_keys == {"social_media_metrics", "copy_and_script", "video_capture_edit"}
+    # A junior UX role that also asks for copy and video spans three fronts. Google
+    # Analytics is part of a UX job, so it is no longer a "Social Media / Métricas" detour.
+    assert alert_keys == {"copy_and_script", "video_capture_edit", "mixed_fronts"}
     info_keys = {b["key"] for b in item["info_badges"]}
     assert "portfolio" in info_keys
     assert any(b["label"] == "Pede portfólio" for b in item["info_badges"])
 
-    # Motion track skips video_capture_edit alert while keeping social_media_metrics
+    # Motion track skips video_capture_edit alert while keeping copy_and_script
     motion_cfg = {**cfg, "profile": {**cfg["profile"], "selected_tracks": ["motion_3d"]}}
     motion_scored = pipeline.score_all([job], motion_cfg)[0]
     motion_alert_keys = {a["key"] for a in motion_scored["scope_alerts"]}
     assert "video_capture_edit" not in motion_alert_keys
-    assert "social_media_metrics" in motion_alert_keys
+    assert "copy_and_script" in motion_alert_keys
 
     # UI templates render both badges cleanly
     output_dir = tmp_path / "output"
@@ -315,7 +317,7 @@ def test_scope_alerts_portfolio_badge_and_track_scoped_gaps(tmp_path: Path) -> N
 
     hoje_html = client.get("/").get_data(as_text=True)
     assert "Pede portfólio" in hoje_html
-    assert "Possível desvio: Social Media / Métricas" in hoje_html
+    assert "Acúmulo de função: Copy / Roteiro" in hoje_html
 
     vagas_html = client.get("/vagas").get_data(as_text=True)
     assert "Pede portfólio" in vagas_html

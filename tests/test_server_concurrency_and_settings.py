@@ -200,6 +200,7 @@ def _package_release(version: str, payload: bytes) -> dict:
 
 
 def test_package_update_keeps_the_previous_version_at_hand(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(updater.release_signature, "TRUSTED_KEYS", ())  # Signatures: test_release_signature.py.
     monkeypatch.setattr(updater, "__version__", "0.6.2")
     monkeypatch.setattr(updater, "fetch_release", lambda version=None: _package_release(version or "0.7.0", b"wheel"))
     job = updater.prepare_update(tmp_path, install=updater.Install("package"), download=lambda _url: b"wheel")

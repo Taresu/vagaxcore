@@ -24,6 +24,7 @@ from vagaxcore.scoring import fit_engine, scorer
         ("Estágio em Lead Generation", "internship"),
         ("Tech Lead Sênior", "specialist"),
         ("Especialista em Dados", "specialist"),
+        ("Pessoa Desenvolvedora Backend Especialista I", "specialist"),
     ],
 )
 def test_explicit_level_in_the_title(title: str, level: str) -> None:

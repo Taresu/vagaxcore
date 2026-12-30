@@ -4,9 +4,9 @@
 
 | Version | Supported |
 | --- | --- |
+| `1.0.x` | Yes |
 | `0.9.x` | Yes |
-| `0.8.x` | Yes |
-| `<= 0.7.x` | No |
+| `<= 0.8.x` | No |
 
 ## Reporting a Vulnerability
 
@@ -34,7 +34,7 @@ The Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are not code-si
 
 - **Official builds:** All Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are built strictly from this repository (`Taresu/vagaxcore`) via GitHub Actions (`.github/workflows/release.yml`).
 - **Privacy & integrity:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. VagaXcore runs locally by default with zero telemetry, no mass auto-apply, no cookie scraping, and no remote command execution. When triggered by the user (or an opt-in local schedule), it only sends read requests to configured public job boards (such as Gupy, Sólides, Quickin, Catho, Indeed, Glassdoor, LinkedIn public guest pages, ProgramaThor, Trampos.co, and MeuHome), checks GitHub Releases for app updates, or queries an optional user-configured BYOK search API.
-- **Update integrity:** every release lists SHA-256 digests in `SHA256SUMS.txt`, and from 0.10.0 on the updater also requires the author's minisign signature (see [Release Signatures](#release-signatures)).
+- **Update integrity:** every release lists SHA-256 digests in `SHA256SUMS.txt`, and from 1.0.0 on the updater also requires the author's minisign signature (see [Release Signatures](#release-signatures)).
 - **Team roles:**
   - Committers and reviewers: [@Taresu](https://github.com/Taresu)
   - Approvers: [@Taresu](https://github.com/Taresu)
@@ -43,7 +43,7 @@ The Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are not code-si
 
 GitHub's SHA-256 digest of a release file only proves that the download was not damaged: GitHub computes it for whatever was uploaded, so a release published from a stolen account or token would pass. The automatic updater therefore also checks a [minisign](https://jedisct1.github.io/minisign/) signature made with a key that never touches GitHub.
 
-- The trusted public keys are pinned in `src/vagaxcore/core/release_signature.py` (`TRUSTED_KEYS`). While that tuple is empty, the updater keeps checking only GitHub's digest.
+- The trusted public keys are pinned in `src/vagaxcore/core/release_signature.py` (`TRUSTED_KEYS`). If that tuple were empty, the updater would check only GitHub's digest.
 - Every version that ships a key refuses updates whose files have no valid `<file>.minisig` signature by that key. The signature's trusted comment must name the file (`file:<name>`), so a signature cannot be reused for another file.
 - When the key is pinned, `release.yml` publishes each new release as a **draft**, so the updater never offers a release before it is signed.
 

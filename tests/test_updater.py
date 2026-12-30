@@ -59,6 +59,8 @@ def test_detects_source_installs(tmp_path: Path, git: bool, kind: str) -> None:
 
 @pytest.fixture(autouse=True)
 def _installed_version(monkeypatch: pytest.MonkeyPatch) -> None:
+    # These tests cover the download, swap and rollback; test_release_signature.py covers signatures.
+    monkeypatch.setattr(updater.release_signature, "TRUSTED_KEYS", ())
     monkeypatch.setattr(updater, "__version__", "0.3.2")
 
 

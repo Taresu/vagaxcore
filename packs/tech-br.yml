@@ -892,77 +892,210 @@ study_courses:
     free: true
 
 scope_alerts:
+  # Only the title and the required items count, and each rule names the work asked
+  # for: a data analyst who studies "faturamento" or "Google Ads" results is doing data
+  # work; one who issues invoices or runs the ads is doing another job.
+  # Audited on 1,500 real Gupy and Sólides tech postings (Dec 28, 2026).
   - key: it_general_support
     label: "Acúmulo de função: Suporte / TI Geral"
     detail: "A vaga mistura atribuições de suporte presencial ou manutenção física de TI com desenvolvimento ou segurança. Confira o escopo real."
     skip_tracks: []
+    # A support, help desk or infrastructure job is not drifting into support.
+    require_title_area: true
+    skip_titles: [suporte, "help desk", helpdesk, "service desk", "suporte tecnico", infraestrutura, hardware, redes, "tecnico de ti", "tecnico em ti", "estagio em ti", "estagio ti", "estagio em t i", "estagio em t.i", "estagiario de ti", "analista de ti", "estagio em tecnologia da informacao", "estagio tecnologia da informacao", "estagiario tecnologia da informacao", "estagiario de tecnologia da informacao", "estagiario de ti", "estagiario ti", aprendiz, "tecnico de rede", "tecnico de redes", rede]
     signals:
-      - "manutencao de impressoras"
       - "manutenção de impressoras"
-      - "suporte tecnico presencial"
       - "suporte técnico presencial"
       - "suporte de campo"
       - "field service"
       - "cabeamento estruturado"
-      - "formatacao de computadores"
       - "formatação de computadores"
-      - "manutencao de hardware"
       - "manutenção de hardware"
-      - "montagem e manutencao"
       - "montagem e manutenção"
-      - "help desk"
-      - "service desk"
+      - "instalação de computadores e impressoras"
+      - "atendimento de help desk"
+      - "atuar no help desk"
+      - "atendimento no service desk"
+      - "atuar no service desk"
       - "suporte n1"
+      # Support described by its tasks, not its name.
+      - "trocar toner"
+      - "troca de toner"
+      - "configurar notebooks"
+      - "configuração de notebooks"
+      - "configurar impressoras"
+      - "configuração de impressoras"
+      - "formatar computadores"
   - key: tech_sales_marketing
     label: "Possível desvio: Comercial / Social Media"
     detail: "A vaga pede prospecção comercial, metas de vendas ou gestão de redes/criativos junto com Tech. Isso não reduz seu Fit técnico, mas sinaliza escopo amplo."
     skip_tracks: []
+    # Only a posting whose title names a tech area can drift away from it.
+    require_title_area: true
+    # Analysing campaign or sales data is data work.
+    skip_job_tracks: [data_ai]
+    skip_titles: [vendas, comercial, "pre vendas", "pre-vendas", marketing, growth, crm]
+    # What the person builds is not the task: "app de edição de vídeo". "Software" and
+    # "ferramenta" stay out, because "domínio de softwares de edição de vídeo" is a demand.
+    product_words: [app, apps, aplicativo, aplicativos, api, apis, "módulo", "módulos"]
     signals:
-      - "prospeccao de clientes"
       - "prospecção de clientes"
-      - "metas comerciais"
+      - "prospectar clientes"
+      - "metas de vendas"
+      - "bater metas comerciais"
       - "fechamento de vendas"
-      - "gestao de redes sociais"
+      - "fechar vendas"
       - "gestão de redes sociais"
-      - "social media"
-      - "trafego pago"
-      - "tráfego pago"
-      - "meta ads"
-      - "google ads"
-      - "criacao de artes"
+      - "gerenciar as redes sociais"
+      - "gestão de tráfego"
+      - "gestão de campanhas"
       - "criação de artes"
-      - "edicao de video"
+      - "criar artes"
       - "edição de vídeo"
+      - "edição de vídeos"
       - "capcut"
+    title_signals:
+      - "social media"
+      - "tráfego pago"
   - key: tech_admin_drift
     label: "Acúmulo de função: Rotinas Administrativas / SAC"
     detail: "A vaga combina atividades administrativas ou atendimento telefônico/SAC com atuação técnica. Vale confirmar o foco real do dia a dia."
     skip_tracks: []
+    # Only a posting whose title names a tech area can drift away from it.
+    require_title_area: true
+    skip_job_tracks: [data_ai]
+    skip_titles: [administrativo, administrativa, financeiro, financeira, atendimento, sac, "customer success", "suporte ao cliente", crm]
+    # "APIs do módulo de faturamento e contas a pagar" is the product, not the task.
+    product_words: [app, apps, aplicativo, aplicativos, api, apis, "módulo", "módulos", sistema, sistemas, software, softwares, erp]
     signals:
-      - "emissao de nota fiscal"
       - "emissão de nota fiscal"
-      - "faturamento"
-      - "rotinas administrativas"
-      - "atendimento telefonico"
+      - "emissão de notas fiscais"
+      - "emitir notas fiscais"
+      - "rotinas de faturamento"
+      - "rotinas administrativas do escritório"
       - "atendimento telefônico"
-      - "atendimento ao cliente"
-      - "sac"
+      - "atender ligações"
+      - "atender telefone"
+      - "atuar no sac"
+      - "atendimento sac"
       - "contas a pagar"
+      - "contas a receber"
+      - "lançamento de notas"
+    # A PJ contractor issues invoices for their own pay; that is the contract, not the job.
+    not_signals:
+      - "pj com emissão de nota fiscal"
+      - "pj, com emissão de nota fiscal"
+      - "pj e emissão de nota fiscal"
+      - "mediante emissão de nota fiscal"
+  - key: tech_design_drift
+    label: "Acúmulo de função: Design"
+    detail: "A vaga pede para criar a marca, os layouts ou a pesquisa com usuários, além do trabalho técnico. Isso não reduz seu Fit técnico, mas costuma ser o trabalho de outra pessoa."
+    skip_tracks: []
+    require_title_area: true
+    skip_titles: [design, designer, ux, ui, "ux/ui", "ui/ux", produto, product]
+    # Creating the design, not building it: "implementar layouts do Figma" is frontend work.
+    signals:
+      - "criar a identidade visual"
+      - "criar identidade visual"
+      - "criação de identidade visual"
+      - "criação da identidade visual"
+      - "criar layouts"
+      - "criação de layouts"
+      - "conduzir pesquisas com usuários"
+      - "conduzir pesquisa com usuários"
+    not_signals:
+      - "criar layouts responsivos"
+      - "criação de layouts responsivos"
+  - key: unpaid_test
+    label: "Teste sem pagamento"
+    detail: "A vaga pede um trabalho de seleção sem remuneração. Antes de aceitar, confira o tamanho, o prazo e se a entrega vai ser usada para um cliente de verdade."
+    skip_tracks: []
+    # The selection steps often sit outside the requirements, so the whole posting counts.
+    whole_posting: true
+    signals:
+      - "sem remuneração"
+      - "sem pagamento"
+      - "não remunerado"
+      - "não remunerada"
+      - "não remunerados"
+      - "não será remunerado"
+      - "não será remunerada"
+      - "não é remunerado"
+      - "não é remunerada"
+    # Only when the same sentence is about the test or a client's work: an unpaid
+    # volunteer programme or internship is another subject.
+    same_sentence: [teste, testes, desafio, case, "etapa prática", "para nosso cliente", "para um cliente", "cliente real"]
 
 info_signals:
+  - key: solo_security
+    label: "Primeira ou única pessoa de segurança"
+    detail: "A vaga diz que você seria a primeira ou a única pessoa de segurança. Confira quem cobre incidentes fora do horário e que apoio e orçamento existem."
+    signals:
+      - "first security hire"
+      - "early security hire"
+      - "only security person"
+      - "primeira pessoa de segurança"
+      - "primeiro profissional de segurança"
+      - "primeira profissional de segurança"
+      - "única pessoa de segurança"
+      - "único profissional de segurança"
+      - "única profissional de segurança"
+      - "head of security"
+      - "head de segurança"
   - key: oncall_shift
     label: "Plantão / Escala"
-    detail: "A vaga menciona regime de plantão, sobreaviso ou escala especial (12x36, 6x1, noturno ou 24x7). Confirme a remuneração e folgas."
+    detail: "A vaga menciona plantão, sobreaviso, rodízio on-call ou escala especial (12x36, 6x1, noturno ou 24x7). Confirme a remuneração e as folgas."
+    # The person's own schedule, not the company's: "a empresa monitora clientes 24x7"
+    # or "folga aos finais de semana" is no shift. What the posting rules out
+    # ("não há plantão") never counts.
     signals:
-      - "plantao"
       - "plantão"
+      - "plantões"
       - "sobreaviso"
+      - "on-call"
+      - "on call"
+      - "oncall"
+      - "acionamentos fora do horário"
+      - "acionamento fora do horário"
       - "12x36"
       - "escala 6x1"
       - "turno noturno"
-      - "finais de semana"
+      - "trabalho aos finais de semana"
+      - "trabalhar aos finais de semana"
+      - "trabalhar nos finais de semana"
+      - "trabalho em finais de semana"
+      - "atuar aos finais de semana"
+      - "atuar nos finais de semana"
+      - "atuar em finais de semana"
+      - "disponibilidade aos finais de semana"
+      - "disponibilidade para finais de semana"
+      - "finais de semana alternados"
+      - "folgas alternadas"
+      - "folgas são alternadas"
+      - "trabalho em turnos"
+      - "atuação em turnos"
+      - "turnos e finais de semana"
+      - "escala de revezamento"
+      - "turnos de revezamento"
+      - "escala 24x7"
+      - "escala 24/7"
+      - "turnos 24x7"
+      - "regime 24x7"
+      - "atuação 24x7"
+    title_signals:
       - "24x7"
       - "24/7"
+      - "noturno"
+      - "plantonista"
+    person_signals:
+      - "24x7"
+      - "24/7"
+    not_signals:
+      - "folga em finais de semana"
+      - "folga aos finais de semana"
+      - "folga nos finais de semana"
+      - "folgas em finais de semana"
+      - "folgas aos finais de semana"
   - key: technical_test
     label: "Possui teste técnico"
     detail: "O processo seletivo inclui teste técnico, desafio prático, case ou live coding."
@@ -984,3 +1117,214 @@ info_signals:
       - "veiculo proprio"
       - "veículo próprio"
       - "disponibilidade para viagens"
+
+# Years of required experience that already go beyond the level in the title.
+# Lei 11.788/2008, art. 1: an internship is a supervised educational act, so any
+# required prior experience is a warning; a junior role asked for 2+ years wants
+# someone who already works on their own.
+seniority_limits:
+  junior_years: 2
+  internship_years: 1
+
+# Fronts of work that usually belong to different people or teams. Only the title
+# and the required items count (a "diferencial" never does), and the Fit never changes.
+# Security is multidisciplinary: at `wide_at` fronts the card shows a neutral
+# "Vaga ampla" badge, and only at a weighted score of `alert_at` a warning, where
+# fronts of the posting's own area count 1 and fronts of other areas count
+# `other_weight`. Calibrated on 590 real Gupy and Sólides postings (Dec 28, 2026):
+# counting fronts alike, 21% of security postings warned at 4; a SOC analyst who
+# also handles IAM and GRC is common, one who also builds the frontend is not.
+# Junior and internship postings warn at `junior_at` fronts; leadership one step later.
+role_fronts:
+  wide_at: 3
+  alert_at: 6
+  junior_at: 3
+  other_weight: 2
+  # The posting's own area, by track. Fronts of that area count 1, others count other_weight.
+  track_areas:
+    security: security
+    backend: development
+    frontend: development
+    fullstack: development
+    mobile: development
+    cloud_devops: infra
+    data_ai: data
+    qa: qa
+  # The area the title names wins over the track: "Analista de Segurança" listing
+  # Kubernetes and Terraform is still a security job. Checked in this order.
+  area_titles:
+    security: [seguranca, security, cyber, ciberseguranca, cybersecurity, appsec, devsecops, soc, pentest, pentester, "red team", "blue team", grc, csirt]
+    qa: [qa, "quality assurance", testes, tester, sdet]
+    data: [dados, data, bi, analytics, "machine learning", mlops, ia, ai, "inteligencia artificial", llm]
+    infra: [sre, devops, infraestrutura, infra, cloud, plataforma, redes, sysadmin, "site reliability"]
+    development: [desenvolvedor, desenvolvedora, developer, programador, programadora, "engenheiro de software", "engenheira de software", "software engineer", frontend, "front end", backend, "back end", fullstack, "full stack", mobile]
+  alert_label: "Várias especialidades numa vaga só"
+  alert_detail: "Os requisitos obrigatórios cobrem {n} frentes que costumam ser de pessoas ou times diferentes. Confira o que é dia a dia e o que é eventual."
+  wide_label: "Vaga ampla"
+  wide_detail: "Os requisitos cobrem {n} frentes. Em segurança e infraestrutura isso pode ser normal; confira o que é dia a dia e o que é eventual."
+  # A posting that says openly that one person covers the whole field is broad by
+  # design: it gets the neutral badge, never the warning.
+  generalist_signals:
+    - "first security hire"
+    - "early security hire"
+    - "only security person"
+    - "primeira pessoa de seguranca"
+    - "primeiro profissional de seguranca"
+    - "primeira profissional de seguranca"
+    - "unica pessoa de seguranca"
+    - "unico profissional de seguranca"
+    - "unica profissional de seguranca"
+    - "head of security"
+    - "head de seguranca"
+    - "estruturar a area de seguranca"
+    - "criar a area de seguranca"
+  # A title that names one of these roles covers its fronts as one: a DevSecOps engineer
+  # secures pipelines, cloud and access; an AppSec engineer tests and reviews the code.
+  bundles:
+    - title_signals: [devsecops]
+      fronts: [appsec, cloud_security, identity, infra]
+    - title_signals: ["cloud security", "seguranca em nuvem", "seguranca cloud", "seguranca de cloud"]
+      fronts: [cloud_security, identity, infra]
+    - title_signals: [appsec, "application security", "seguranca de aplicacoes", "seguranca de aplicacao", "product security"]
+      fronts: [appsec, offensive, development]
+    - title_signals: [soc, csirt, "resposta a incidentes", "incident response", "blue team"]
+      fronts: [defensive, dfir]
+    # DevOps today also runs the pipeline's security scans.
+    - title_signals: [sre, "site reliability", "platform engineer", "engenheiro de plataforma", "engenheira de plataforma", devops]
+      fronts: [infra, development, appsec, cloud_security]
+    - title_signals: [mlops, "ml engineer", "engenheiro de machine learning", "engenheira de machine learning"]
+      fronts: [data, infra, development]
+    - title_signals: ["analytics engineer", "engenheiro de analytics", "engenheira de analytics", "engenheiro de dados", "engenheira de dados", "data engineer"]
+      fronts: [data, development]
+    - title_signals: [sdet, "qa automation", "automacao de testes", "test automation"]
+      fronts: [qa, development]
+    - title_signals: ["purple team"]
+      fronts: [offensive, defensive]
+  # Attacking and defending in one role, outside a Purple Team, adds one point.
+  conflicting_pairs:
+    - [offensive, defensive]
+  # An audit, risk or compliance job reviews every front of its own area: that is one job.
+  reviewer_titles: [auditoria, auditor, auditora, riscos, "controles internos", compliance, governanca, grc]
+  # A talent pool lists every profile it collects.
+  pool_titles: ["banco de talentos", "talent pool", "talent community"]
+  # In a security job, other-area work qualified by these words is security work:
+  # "segurança para containers, kubernetes e infraestrutura como código".
+  area_qualifiers:
+    security: [seguranca, seguro, segura, seguros, seguras, security, secure, hardening, vulnerabilidades, scanning, varredura, sbom, pentest, pentests, owasp, ataque, ataques, ameacas]
+  # Words that only look like a front.
+  not_fronts:
+    - "azure devops"
+    # QA as an environment or a pipeline stage, not a testing job.
+    - "desenvolvimento, qa e producao"
+    - "desarrollo, qa y produccion"
+    - "dev, qa e prod"
+    - "qa e producao"
+    - "qa e deploy"
+    - "ambiente de qa"
+    - "ambientes de qa"
+    # Certifications are proof of knowledge, not a second job.
+    - "google cloud security engineer"
+    - "aws security specialty"
+    - "aws certified security"
+    - "az 500"
+    - "design patterns"
+    - "design pattern"
+    - "padroes de projeto"
+    - "system design"
+    - "design de sistemas"
+    - "design de software"
+    - "design de api"
+    - "design de apis"
+    - "api design"
+    - "design de banco"
+    - "design de dados"
+    - "design de solucoes"
+    - "design de arquitetura"
+    - "design thinking"
+    - "domain driven design"
+    - "design system"
+    - "design systems"
+    - "cultura devops"
+    - "praticas devops"
+    - "time de qa"
+    - "time de design"
+    - "time de desenvolvimento"
+    - "times de desenvolvimento"
+    - "time de devops"
+    - "junto ao time"
+    - "apis backend"
+    # Where development is the context of the work, not a second job.
+    - "ciclo de desenvolvimento de software"
+    - "ciclo de vida de desenvolvimento de software"
+    - "ciclo de vida do desenvolvimento de software"
+    - "ciclo de desenvolvimento"
+    - "processo de desenvolvimento de software"
+    - "equipe de desenvolvimento"
+    - "equipes de desenvolvimento"
+    - "testes de back end"
+    - "testes de backend"
+    - "testes de front end"
+    - "testes de frontend"
+  fronts:
+    - key: offensive
+      area: security
+      label: "Segurança ofensiva (Pentest / Red Team)"
+      signals: [pentest, pentests, pentester, pentesters, "pen test", "pen tests", "penetration test", "penetration tests", "penetration testing", "red team", "seguranca ofensiva", "offensive security", "teste de intrusao", "testes de intrusao", "bug bounty", "exploracao de vulnerabilidades"]
+    - key: defensive
+      area: security
+      label: "Defesa e monitoramento (SOC / Blue Team)"
+      signals: [soc, siem, "blue team", "monitoramento de seguranca", "threat hunting", "analise de alertas", "triagem de alertas", "security operations", "engenharia de deteccao", "detection engineering", "resposta a incidentes de seguranca", "incidentes de seguranca", "security incident", "security incidents"]
+      # In an SRE or development job an incident is an outage, not a SOC task.
+      home_only_signals: ["resposta a incidentes", "incident response"]
+      # SOC 1 and SOC 2 are audit reports, not a security operations center.
+      not_signals: ["soc 1", "soc 2", "soc2", "soc 3", "soc type"]
+    - key: dfir
+      area: security
+      label: "Forense e resposta a incidentes (DFIR)"
+      signals: [dfir, forense, "analise forense", "forense digital", "csirt", "analise de malware", "engenharia reversa", forensics]
+    - key: appsec
+      area: security
+      label: "Segurança de aplicações (AppSec)"
+      signals: [appsec, "application security", "seguranca de aplicacoes", sast, dast, "secure code review", "revisao de codigo seguro", "desenvolvimento seguro", "threat modeling", "threat model", "modelagem de ameacas"]
+    - key: cloud_security
+      area: security
+      label: "Segurança em nuvem"
+      signals: ["cloud security", "seguranca em nuvem", "seguranca em cloud", "seguranca de cloud", cspm, cnapp, devsecops]
+    - key: grc
+      area: security
+      label: "Governança, riscos e conformidade (GRC)"
+      signals: [grc, "governanca de seguranca", "iso 27001", "gestao de riscos", "auditoria de seguranca", "conformidade regulatoria", sgsi, "soc 2", soc2]
+    - key: identity
+      area: security
+      label: "Identidade e acesso (IAM)"
+      signals: ["gestao de identidades", "gestao de acessos", "identity and access", "identity governance", "acessos privilegiados"]
+      # Cloud IAM roles are part of running cloud infrastructure.
+      home_only_signals: [iam, pam]
+    - key: infra
+      area: infra
+      label: "Infraestrutura e DevOps"
+      signals: [devops, sre, "site reliability", "infraestrutura como codigo", terraform, "administracao de servidores", "administracao de redes", "monitorar infraestrutura", "monitoramento de infraestrutura", "sustentacao de infraestrutura", "suporte a infraestrutura", "configuracao de switches", "configuracao de roteadores", "administrar servidores", "administrar redes", "administrar clusters", "administracao de clusters", "gerenciar clusters"]
+    - key: development
+      area: development
+      label: "Desenvolvimento de software"
+      signals: [frontend, "front end", backend, "back end", fullstack, "full stack", "desenvolvimento de software", "desenvolvimento web", "desenvolvimento mobile", "desenvolvimento do frontend", "desenvolvimento do backend", "desenvolver aplicacoes", "desenvolvimento de aplicacoes", "abrir o backend", react, angular, vue, flutter, "react native", "desenvolver correcoes"]
+    - key: data
+      area: data
+      label: "Dados e IA"
+      signals: ["ciencia de dados", "engenharia de dados", "data science", "data engineering", "machine learning", "power bi", "business intelligence", "pipelines de dados", "modelagem de dados"]
+    - key: qa
+      area: qa
+      label: "QA e testes"
+      signals: [qa, "quality assurance", "analista de testes", "testes manuais", "testes funcionais"]
+    - key: design
+      area: design
+      label: "Design"
+      # Not the bare word: "security by design", "padrões de design" and "revisões de design" are other work.
+      signals: [designer, "design de telas", "montar design", "design de interfaces", "ui design", "ux design", "product design", ux, "ux/ui", "ui/ux", "design grafico", "identidade visual", "web design", "prototipacao de telas", "prototipacao de interfaces", "criacao de layouts", "criar layouts"]
+      # Building or following someone else's design.
+      not_signals: ["criar layouts responsivos", "criacao de layouts responsivos", "seguir a identidade visual", "seguindo a identidade visual"]
+    - key: product
+      area: product
+      label: "Produto e gestão ágil"
+      # Holding the role, not working with who holds it.
+      signals: ["atuar como scrum master", "atuar como product owner", "atuar como po", "gestao de produto", "gestao de produtos"]
