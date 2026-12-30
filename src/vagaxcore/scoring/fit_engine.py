@@ -19,7 +19,7 @@ from typing import Any
 from vagaxcore.core import location_tiers
 from vagaxcore.core.areas import active_area, area_evidence, specialty_matches, title_evidence
 from vagaxcore.scoring.optional_terms import split_requirements
-from vagaxcore.scoring.scorer import detect_seniority, normalize_gendered_roles
+from vagaxcore.scoring.scorer import detect_seniority, normalize_gendered_roles, seniority_limits
 
 REQUIREMENTS_MAX = 45
 AREA_MAX = 20
@@ -283,9 +283,12 @@ def level_part(
     """Compute the 0-15 seniority score and optional total Fit cap."""
     mode = resolve_seniority_mode(config)
     if seniority_level is None:
+        junior_years, internship_years = seniority_limits(config)
         seniority_level, detected_evidence = detect_seniority(
             str(job.get("title") or ""),
             str(job.get("description") or ""),
+            junior_years=junior_years,
+            internship_years=internship_years,
         )
         mismatch_evidence = detected_evidence
 
@@ -310,6 +313,8 @@ def level_part(
 
     if seniority_level == "misleading_junior" and mismatch_evidence:
         reason += f" Pontos de atenção: {'; '.join(mismatch_evidence[:3])}."
+    elif seniority_level == "internship" and mismatch_evidence:
+        reason += f" O estágio pede experiência prévia: {'; '.join(mismatch_evidence[:3])}."
 
     penalize_assistant = (config.get("scoring") or {}).get("penalize_assistant_title", mode != "internship")
     if penalize_assistant and mode != "internship" and _in_text("assistente", _norm(job.get("title", ""))):

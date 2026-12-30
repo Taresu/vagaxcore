@@ -355,7 +355,7 @@ vagaxcore/
 │   ├── tech-br.yml      # Curated PT/EN Technology and Cybersecurity pack
 │   └── design-br.yml    # Curated PT/EN Design pack (UX/UI, Graphic, Branding, Motion, Research)
 ├── examples/            # Fictional personas: tech-junior, tech-estagio, tech-seguranca, design-ux-ui
-├── docs/                # ATS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, icons, and screenshots
+├── docs/                # ATS.md, VAGAS_ABUSIVAS.md, VAGAS_POR_AREA.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, icons, and screenshots
 ├── tests/               # pytest suite: scoring, security, sources, setup, and plugins
 ├── windows/             # Native launcher (VagaXcore.exe) and Inno Setup installer (VagaXcore-Setup.exe)
 ├── iniciar-windows.bat  # Double-click starter script for Windows .zip users
@@ -404,6 +404,7 @@ You can also filter by **preferred work model** (`remote`, `hybrid`, `on-site`, 
 - **Included domain packs (`packs/`):**
   - **`tech-br.yml`:** over 500 skills (550+ including certifications) across 8 Tech and Cybersecurity tracks covering AWS/Azure/GCP/Oracle, AI and AI Agents (MCP, RAG, LLMs, vector databases), Microsoft Office/Excel/Power Platform, frameworks and documentation, plus `ambiguous_terms`, `scope_alerts` (general IT support, sales/social media, admin/SAC), and neutral badges (**`Plantão / Escala`**, **`Possui teste técnico`**, **`Exige CNH / Viagens`**).
   - **`design-br.yml`:** PT/EN synonyms across 6 design tracks (Figma, Adobe Creative Cloud, Design Systems, Branding, Motion, Research), `meuhome.areas: ["Design"]`, `programathor` disabled by default, exclusions for common false positives (beauty/lash/nail/eyebrow, interior, and fashion design), scope-creep alerts (`scope_alerts` for social media/metrics, copy/scripts, and video capture/editing), and a neutral **`Pede portfólio`** badge that never lowers Fit.
+  - **Inflated-posting alerts (both packs):** junior or internship roles that ask for experience, **Várias especialidades numa vaga só** (required items that span work of different people or teams, such as Pentest, DevOps, design and frontend), a neutral **Vaga ampla** badge, and the stated pay with its contract type on the card, without changing Fit. Level definitions, rules and calibration are in [`docs/ALERTAS.md`](docs/ALERTAS.md) (Portuguese).
 
 </details>
 
@@ -497,6 +498,8 @@ Yes. VagaXcore is MIT-licensed and decoupled via domain packs (`packs/`), versio
 - [docs/DESIGN.md](docs/DESIGN.md): conceptual identity, brand mark, color system, and visual guidelines.
 - [docs/SCHEMAS.md](docs/SCHEMAS.md): versioned schemas (`config.yml`, `jobs.json`), plugins (`entry_points`), and extension hooks.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): direct dependencies, official APIs/MCPs, and conceptual inspirations.
+- [docs/VAGAS_ABUSIVAS.en.md](docs/VAGAS_ABUSIVAS.en.md): how to tell demanding, unbalanced, and possibly illegal job ads apart, with Brazilian law, scope and pay references, and a reading by level in cybersecurity.
+- [docs/VAGAS_POR_AREA.en.md](docs/VAGAS_POR_AREA.en.md): what is fair to ask in each Tech and Design track, with market data, Tech pay ranges, and the laws that matter most in these areas.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
 - [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.
 - License: [MIT](LICENSE).

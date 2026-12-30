@@ -205,6 +205,7 @@
           {% if job_level != 'unspecified' %}<span class="badge{% if job_level == 'misleading_junior' %} badge-warn{% endif %}">{{ level_labels.get(job_level, job_level) }}</span>{% endif %}
           <span class="badge">{{ job.modality_label }}</span>
           {% if job.contract_label %}<span class="badge">{{ job.contract_label }}</span>{% endif %}
+          {% if job.pay_text %}<span class="badge{% if job.pay_stated %} badge-accent{% endif %}">{{ job.pay_text }}</span>{% endif %}
           {% if job.multi_city_locations %}<span class="badge badge-accent" title="Também em: {{ job.multi_city_locations | join(', ') }}">+{{ job.multi_city_locations | length }} cidade(s): {{ job.multi_city_locations[:3] | join(', ') }}{% if job.multi_city_locations | length > 3 %}…{% endif %}</span>{% endif %}
           {% if job.talent_pool %}<span class="badge badge-warn">Banco de talentos</span>{% endif %}
           {% if job.freshness_date %}<span class="badge badge-good">Publicada: {{ job.freshness_date }}</span>{% else %}<span class="badge">Data não verificada</span>{% endif %}
@@ -212,8 +213,8 @@
           {% if job.covered_terms %}<span class="badge badge-good">Cobre: {{ job.covered_terms[:4] | join(', ') }}</span>{% endif %}
           {% if job.gaps %}<span class="badge badge-warn">Gaps: {{ job.gaps[:4] | join(', ') }}</span>{% endif %}
           {% for ib in job.info_badges or [] %}<span class="badge badge-info" title="{{ ib.detail }}">{{ ib.label }}</span>{% endfor %}
-          {% for pa in job.proficiency_alerts or [] %}<span class="badge badge-warn" title="{{ pa.detail }}">⚠ {{ pa.label }}</span>{% endfor %}
-          {% for sa in job.scope_alerts or [] %}<span class="badge badge-warn" title="{{ sa.detail }} ({{ sa.matches | join(', ') }})">⚠ {{ sa.label }}</span>{% endfor %}
+          {% for pa in job.proficiency_alerts or [] %}<span class="badge badge-warn" title="{{ pa.detail }}"><span aria-hidden="true">⚠</span><span class="sr-only">Atenção:</span> {{ pa.label }}</span>{% endfor %}
+          {% for sa in job.scope_alerts or [] %}<span class="badge badge-warn" title="{{ sa.detail }} ({{ sa.matches | join(', ') }})"><span aria-hidden="true">⚠</span><span class="sr-only">Atenção:</span> {{ sa.label }}</span>{% endfor %}
         </div>
 
         <div class="job-actions">

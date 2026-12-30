@@ -500,71 +500,223 @@ study_courses:
     track: "all"
     free: true
 
+# Jobs that only share a word with design ("Vendedor | Shopping Rio Design") get no scope alert.
+scope_skip_titles: [vendedor, vendedora, "operador de caixa", "operadora de caixa", caixa, "auxiliar de loja", "assistente de loja", loja, especificador, especificadora, "consultor de vendas", "consultora de vendas", professor, professora, "mediador pedagogico", educator]
+
 scope_alerts:
+  # Only the title and the required items count: a "diferencial", the company's own
+  # description and the benefits do not. Each rule names the work being asked for,
+  # not where the pieces go: "peças para social media" or "criativos para tráfego pago"
+  # is design work; "gestão das redes sociais" or "gestão de tráfego" is another job.
+  # Audited on 211 real Gupy and Sólides design postings (Dec 28, 2026).
   - key: social_media_metrics
-    label: "Possível desvio: Social Media / Métricas"
-    detail: "A vaga pede atribuições típicas de Social Media, tráfego pago ou análise de métricas. Isso não reduz seu Fit de Design, mas vale conferir se o escopo está balanceado."
+    label: "Possível desvio: Social Media / Tráfego"
+    detail: "A vaga pede para gerenciar redes sociais, campanhas ou tráfego pago, além de criar as peças. Isso não reduz seu Fit de Design, mas costuma ser o trabalho de outra pessoa."
     skip_tracks:
       - social_content
+    signals:
+      - "gestão de redes sociais"
+      - "gestão das redes sociais"
+      - "gerenciamento de redes sociais"
+      - "gerenciamento das redes sociais"
+      - "gerenciar redes sociais"
+      - "gerenciar as redes sociais"
+      - "administrar as redes sociais"
+      - "calendário editorial"
+      - "planejamento de conteúdo"
+      - "planejamento de conteúdos"
+      - "responder comentários"
+      - "responder mensagens"
+      - "interação com seguidores"
+      - "gestão de tráfego"
+      - "gestão de tráfego pago"
+      - "gestor de tráfego"
+      - "gestora de tráfego"
+      - "gerenciar campanhas"
+      - "gestão de campanhas"
+      - "configurar campanhas"
+      - "configuração de campanhas"
+      - "otimização de campanhas"
+      - "otimizar campanhas"
+      - "subir campanhas"
+      - "gestão de mídia paga"
+      - "atendimento ao cliente"
+      - "sac"
+      - "publicar nas redes"
+    # Where the pieces go, not who publishes them.
+    not_signals:
+      - "para publicar nas redes"
+    # A title with two jobs: "Designer Gráfico e Social Media".
+    title_signals:
+      - "social media"
+      - "mídias sociais"
+      - "tráfego pago"
+      - "gestor de tráfego"
+      - "gestora de tráfego"
+  - key: metrics_reporting
+    label: "Possível desvio: Métricas e relatórios"
+    detail: "A vaga pede análise de métricas ou relatórios de desempenho junto com a criação. Em UX isso é parte do trabalho; em design gráfico, costuma ser de outra área."
+    skip_tracks:
+      - social_content
+    # Product and UX designers read analytics as part of the job.
+    skip_job_tracks:
+      - ux_ui
+      - ux_research
     signals:
       - "google analytics"
       - "ga4"
-      - "meta ads"
-      - "facebook ads"
-      - "google ads"
-      - "trafego pago"
-      - "tráfego pago"
-      - "midia paga"
-      - "mídia paga"
-      - "gestao de redes sociais"
-      - "gestão de redes sociais"
-      - "gerenciamento de redes sociais"
-      - "calendario editorial"
-      - "calendário editorial"
-      - "metricas de redes sociais"
       - "métricas de redes sociais"
-      - "metricas de engajamento"
       - "métricas de engajamento"
-      - "relatorios de performance"
+      - "análise de métricas"
       - "relatórios de performance"
-      - "social media"
-      - "atendimento ao cliente"
-      - "sac"
+      - "relatórios de desempenho"
   - key: copy_and_script
     label: "Acúmulo de função: Copy / Roteiro"
-    detail: "A vaga cobra redação publicitária, copy ou roteiro junto com Design. Confira na descrição se há apoio de time de conteúdo."
+    detail: "A vaga cobra redação, copy ou roteiro junto com Design. Confira na descrição se há apoio de time de conteúdo."
     skip_tracks:
       - social_content
       - ux_research
+    # Scripts and texts are the job itself here, or the job leads the writers.
+    skip_titles: ["designer instrucional", "design instrucional", "designer educacional", "design educacional", "content designer", "ux writer", redator, redatora, copywriter, "editor de video", "editor de videos", "editora de video", videomaker, roteirista, "diretor de criacao", "diretora de criacao", "diretor(a) de criacao"]
     signals:
       - "copywriting"
       - "copywriter"
-      - "redacao publicitaria"
+      - "copys"
+      - "criação de copys"
       - "redação publicitária"
+      - "redação"
+      - "criação de textos"
+      - "produção de textos"
+      - "escrever textos"
       - "roteiro"
       - "roteiros"
-      - "roteirizacao"
       - "roteirização"
-      - "legenda"
-      - "legendas"
+      - "roteirizar"
+      - "legendas para posts"
+      - "legendas das postagens"
+      - "legendas para as redes"
+    # Working from someone else's script is design work; subtitles on a video are editing;
+    # "redação" is often the team of writers the designer works with.
+    not_signals:
+      - "time de redação"
+      - "equipe de redação"
+      - "com a redação"
+      - "com redação"
+      - "briefings de redação"
+      - "briefing de redação"
+      - "gostar de redação"
+      - "redação e direção de arte"
+      - "transformar roteiros"
+      - "transformar conceitos, roteiros"
+      - "roteiros e conceitos"
+      - "referências visuais, roteiros"
+      - "a partir de roteiros"
+      - "a partir do roteiro"
+      - "roteiros definidos"
+      - "roteiros fornecidos"
+      - "roteiros prontos"
+      - "seguindo roteiros"
+      - "seguindo o roteiro"
+      # Research scripts are UX work.
+      - "roteiro de teste"
+      - "roteiro de testes"
+      - "roteiros de teste"
+      - "roteiros de testes"
+      - "roteiro de entrevista"
+      - "roteiro de entrevistas"
+      - "roteiros de entrevista"
+      - "roteiros de entrevistas"
+      - "roteiro de pesquisa"
+      - "roteiros de pesquisa"
   - key: video_capture_edit
-    label: "Acúmulo de função: Vídeo / Captação"
-    detail: "A vaga exige captação, gravação ou edição de vídeo fora da trilha de Motion. Não penaliza seu Fit principal, mas sinaliza escopo amplo."
+    label: "Acúmulo de função: Vídeo / Foto / Captação"
+    detail: "A vaga exige captação, gravação, fotografia ou edição de vídeo fora da trilha de Motion. Não penaliza seu Fit principal, mas sinaliza escopo amplo."
     skip_tracks:
       - motion_3d
+    skip_job_tracks:
+      - motion_3d
+    # Video and photo are the job itself here.
+    skip_titles: ["editor de video", "editor de videos", "editora de video", videomaker, "video maker", audiovisual, fotografo, fotografa, cinegrafista, "motion designer", "motion design", "motion graphics"]
     signals:
-      - "captacao de video"
       - "captação de vídeo"
-      - "gravacao de video"
+      - "captação de vídeos"
+      - "captação de imagens"
+      - "captação de fotos"
       - "gravação de vídeo"
-      - "gravacao de reels"
+      - "gravação de vídeos"
       - "gravação de reels"
-      - "edicao de video"
       - "edição de vídeo"
+      - "edição de vídeos"
+      - "produção de vídeo"
+      - "produção de vídeos"
+      - "foto e vídeo"
+      - "fotos e vídeos"
+      - "fotografar"
+      - "produção de fotos"
+      - "produção fotográfica"
+      - "ensaios fotográficos"
+      - "produção de conteúdos visuais, incluindo fotografias"
+      - "fotografias e imagens"
+      - "captações mobile"
+      - "captação mobile"
+      - "captações de vídeo"
+      - "captações audiovisuais"
       - "capcut"
       - "premiere"
       - "premiere pro"
       - "filmagem"
+      - "videomaker"
+    # Retouching a photo is design work.
+    not_signals:
+      - "tratamento de fotografias"
+      - "tratamento de fotografia"
+      - "tratamento de fotos"
+      - "tratamento de imagens"
+      - "banco de imagens"
+    title_signals:
+      - "produtor de conteúdo"
+      - "produtora de conteúdo"
+      - "fotografia"
+      - "fotógrafo"
+      - "fotógrafa"
+      - "vídeo"
+      - "videomaker"
+  - key: web_development
+    label: "Acúmulo de função: Desenvolvimento"
+    detail: "A vaga pede para programar ou montar sites, além de desenhar. Isso não reduz seu Fit de Design, mas costuma ser o trabalho de outra pessoa."
+    skip_tracks: []
+    skip_titles: ["web designer", webdesigner, "web design", webdesign, frontend, "front end", desenvolvedor, desenvolvedora, developer, "design engineer", "ui developer"]
+    # Building it, not knowing it: "noções de HTML e CSS" helps any designer.
+    signals:
+      - "front-end em react"
+      - "desenvolver o front-end"
+      - "desenvolvimento web"
+      - "site no wordpress"
+      - "sites no wordpress"
+      - "sites em wordpress"
+      - "desenvolver sites"
+      - "desenvolvimento de sites"
+    not_signals:
+      - "time de front-end em react"
+  - key: unpaid_test
+    label: "Teste sem pagamento"
+    detail: "A vaga pede um trabalho de seleção sem remuneração. Antes de aceitar, confira o tamanho, o prazo e se a entrega vai ser usada para um cliente de verdade."
+    skip_tracks: []
+    # The selection steps often sit outside the requirements, so the whole posting counts.
+    whole_posting: true
+    signals:
+      - "sem remuneração"
+      - "sem pagamento"
+      - "não remunerado"
+      - "não remunerada"
+      - "não remunerados"
+      - "não será remunerado"
+      - "não será remunerada"
+      - "não é remunerado"
+      - "não é remunerada"
+    # Only when the same sentence is about the test or a client's work: an unpaid
+    # volunteer programme or internship is another subject.
+    same_sentence: [teste, testes, desafio, case, "etapa prática", "para nosso cliente", "para um cliente", "cliente real"]
 
 info_signals:
   - key: portfolio
@@ -577,3 +729,72 @@ info_signals:
       - "dribbble"
       - "case study"
       - "cases de design"
+
+# Years of required experience that already go beyond the level in the title.
+# Lei 11.788/2008, art. 1: an internship is a supervised educational act.
+seniority_limits:
+  junior_years: 2
+  internship_years: 1
+
+# Fronts of work that usually belong to different people. Only the title and the
+# required items count, and the Fit never changes. See packs/tech-br.yml.
+role_fronts:
+  wide_at: 3
+  alert_at: 6
+  junior_at: 3
+  other_weight: 2
+  track_areas:
+    ux_ui: design
+    graphic_visual: design
+    branding: design
+    motion_3d: design
+    ux_research: design
+    social_content: content
+  alert_label: "Várias especialidades numa vaga só"
+  alert_detail: "Os requisitos obrigatórios cobrem {n} frentes que costumam ser de pessoas diferentes. Confira o que é dia a dia e o que é eventual."
+  wide_label: "Vaga ampla"
+  wide_detail: "Os requisitos cobrem {n} frentes. Confira o que é dia a dia e o que é eventual."
+  not_fronts:
+    - "design thinking"
+    - "time de marketing"
+    - "time de desenvolvimento"
+    - "junto ao time"
+  fronts:
+    - key: ux_ui
+      area: design
+      label: "UX/UI e produto digital"
+      signals: ["ux/ui", "ui/ux", ux, "ui design", "design de interfaces", "product design", "product designer", "design de produto", "ux research", "pesquisa com usuarios", "testes de usabilidade", "arquitetura de informacao"]
+    - key: graphic
+      area: design
+      label: "Design gráfico e marca"
+      signals: ["design grafico", "designer grafico", "identidade visual", branding, "pecas graficas", "materiais impressos", diagramacao, "direcao de arte"]
+    - key: motion_video
+      label: "Motion, vídeo e 3D"
+      area: design
+      signals: ["motion design", "motion designer", "motion graphics", "edicao de video", "edicao de videos", "editor de video", "captacao de video", "captacao de videos", "foto e video", "fotos e videos", fotografia, animacao, animacoes, "modelagem 3d", "design 3d", videomaker]
+      not_signals: ["tratamento de fotografias", "tratamento de fotografia", "tratamento de fotos"]
+    - key: social
+      label: "Social media e conteúdo"
+      area: content
+      # Running the accounts, not making artwork for them.
+      signals: ["gestao de redes sociais", "gestao das redes sociais", "gerenciamento de redes sociais", "gerenciar redes sociais", "gerenciar as redes sociais", "calendario editorial", "planejamento de conteudo", "planejamento de conteudos", "producao de conteudo", "responder comentarios"]
+      title_signals: ["social media", "midias sociais", "produtor de conteudo", "produtora de conteudo"]
+    - key: copy
+      label: "Redação e roteiro"
+      area: content
+      signals: [copywriting, copywriter, copys, "redacao publicitaria", redacao, "criacao de textos", "producao de textos", roteiro, roteiros, roteirizacao]
+      not_signals: ["a partir de roteiros", "a partir do roteiro", "roteiros definidos", "roteiros fornecidos", "roteiros prontos", "seguindo roteiros", "roteiro de teste", "roteiro de testes", "roteiros de teste", "roteiros de testes", "roteiro de entrevista", "roteiro de entrevistas", "roteiros de entrevista", "roteiros de entrevistas", "roteiro de pesquisa", "roteiros de pesquisa"]
+    - key: marketing
+      label: "Marketing e tráfego"
+      area: marketing
+      # Running the campaigns, not making their pieces.
+      signals: ["gestao de trafego", "gestor de trafego", "gestora de trafego", "gestao de campanhas", "gerenciar campanhas", "otimizacao de campanhas", "configuracao de campanhas", "gestao de midia paga"]
+      title_signals: ["trafego pago", "gestor de trafego", "gestora de trafego"]
+    - key: development
+      area: development
+      label: "Desenvolvimento web"
+      signals: [html, css, frontend, "front end", "desenvolvimento web", wordpress, javascript]
+    - key: product
+      area: product
+      label: "Gestão de produto"
+      signals: ["gestao de produto", "gestao de produtos", "atuar como product owner", "atuar como po", "atuar como scrum master"]

@@ -1,0 +1,889 @@
+# Fictional postings, one area at a time, for the job-posting alerts.
+# Each case says which example profile reads it and what the card must show:
+#   expect: alert (warning "Várias especialidades numa vaga só"), wide (neutral
+#   "Vaga ampla" badge only) or none.
+# Optional: level (detected seniority), internship_alert, fronts_absent, pay, badge,
+# badge_absent, scope (scope alerts that must show) and scope_absent (scope alerts that must not).
+# Every company, product and person here is invented. Cases marked "post" follow the
+# examples in a LinkedIn post about Brazilian security job ads; "real" is a posting a
+# reader received, rewritten without the company, the link or any contact.
+#
+# The level definitions the alerts rest on:
+#   - internship: "ato educativo escolar supervisionado" (Lei 11.788/2008, art. 1);
+#     asking for prior professional experience is a warning;
+#   - junior: works on a defined scope with guidance; 2+ required years, or a scope
+#     of 3+ fronts, is a senior job with a junior title;
+#   - mid: works alone inside their own scope; senior: takes the undefined problem.
+# Pentest finds flaws in an agreed scope and time; Red Team emulates an adversary to
+# test whether the defense notices (NIST glossary, CNSSI 4009-2022); Purple Team joins
+# both to improve detection. Those are one front (offensive) plus defense, not three.
+
+security:
+  profile: tech-seguranca
+  cases:
+    # A security word earlier in a list does not make the next item security work.
+    - id: pentest_comma_frontend
+      title: "Analista de SOC Pleno"
+      description: |
+        SIEM e resposta a incidentes. Pentest, frontend React e design de telas.
+      expect: alert
+    - id: weekend_availability
+      title: "Analista de Suporte em Segurança"
+      description: |
+        Disponibilidade para atuar aos finais de semana e feriados; folgas são alternadas.
+      expect: none
+      badge: oncall_shift
+    # Shifts: the person's own schedule, and never what the posting rules out.
+    - id: shift_ruled_out
+      title: "Analista de SOC Júnior"
+      description: |
+        Não há plantão nem sobreaviso. Horário comercial.
+      expect: none
+      badge_absent: [oncall_shift]
+    - id: company_runs_24x7
+      title: "Analista GRC Pleno"
+      description: |
+        Nossa empresa monitora clientes 24x7. Vaga em horário comercial.
+      expect: none
+      badge_absent: [oncall_shift]
+    - id: weekends_off
+      title: "Analista GRC Pleno"
+      description: |
+        Folga em finais de semana e feriados.
+      expect: none
+      badge_absent: [oncall_shift]
+    - id: oncall_rotation
+      title: "Analista de SOC Pleno"
+      description: |
+        Disponibilidade para acionamentos fora do horário e rodízio on-call.
+      expect: none
+      badge: oncall_shift
+    - id: not_only_is_not_a_negation
+      title: "Analista de SOC Pleno"
+      description: |
+        Não só monitoramento, mas também plantão aos sábados.
+      expect: none
+      badge: oncall_shift
+    - id: support_by_its_tasks
+      title: "Analista de Segurança da Informação Pleno"
+      description: |
+        Atender usuários, trocar toner e configurar notebooks.
+      expect: none
+      scope: [it_general_support]
+    - id: secops_certifications_are_not_fronts
+      title: "Analista SecOps Sênior - Resposta a Incidentes"
+      description: |
+        SIEM, SOAR e forense avançada. Certificações desejáveis: GCIH, AZ-500, Google Cloud Security Engineer ou AWS Security Specialty.
+      expect: none
+      fronts_absent: [cloud_security]
+    - id: company_services_are_not_requirements
+      title: "Analista Júnior de IAM"
+      description: |
+        Somos uma consultoria oferecendo soluções em desenvolvimento de software, infraestrutura e dados.
+        Apoiar iniciativas de gestão de identidades e conformidade com ISO 27001.
+      expect: none
+      level: junior
+    - id: post_pentester_pleno
+      title: "Pentester Pleno"
+      description: |
+        Requisitos:
+        - Domínio de pentest em Web, API, Mobile, Cloud e Infraestrutura
+        - Saber ajudar os DevOps
+        - Montar design de telas e ajudar no desenvolvimento do frontend
+        Remuneração: R$ 4 mil PJ
+      expect: alert
+      level: mid
+      pay: "R$ 4.000 · PJ"
+    - id: post_red_team_everything
+      title: "Analista Red Team"
+      description: |
+        Atividades:
+        - Atuar em Purple Team e tocar demandas de todo lado
+        - Monitorar infraestrutura e apoiar o Blue Team 24/7
+        - Abrir o backend para corrigir falhas que o time de desenvolvimento deixou
+      expect: alert
+      badge: oncall_shift
+    - id: post_junior_everything
+      title: "Analista de Segurança Júnior"
+      description: |
+        Requisitos: experiência em Blue Team, Pentest, DFIR, Active Directory, Cloud e análise de vulnerabilidades.
+      expect: alert
+      level: misleading_junior
+    - id: post_soc_junior_three_years
+      title: "Analista SOC Júnior"
+      description: |
+        Requisitos: 3 anos de experiência com SIEM e triagem de alertas.
+      expect: none
+      level: misleading_junior
+    - id: soc_junior_two_years
+      title: "Analista SOC Jr"
+      description: |
+        Requisitos: experiência mínima de 2 anos com SIEM.
+      expect: none
+      level: misleading_junior
+    - id: soc_junior_honest
+      title: "Analista SOC Júnior"
+      description: |
+        Monitoramento de eventos no SIEM, triagem de alertas e apoio à resposta a incidentes.
+        Requisitos: noções de redes, Linux e Windows.
+        Diferenciais: Python e certificação Security+.
+        Salário: R$ 3.200 por mês, CLT.
+      expect: none
+      level: junior
+      pay: "R$ 3.200/mês · CLT"
+    - id: pentester_honest
+      title: "Pentester Pleno"
+      description: |
+        Pentest em aplicações web, APIs e mobile, com relatórios técnicos.
+        Requisitos: OWASP Top 10, Burp Suite e Linux. Diferencial: OSCP.
+      expect: none
+    - id: appsec_honest
+      title: "Analista AppSec Pleno"
+      description: |
+        Atuar com SAST e DAST no pipeline de CI/CD, threat modeling e revisão de código seguro junto ao time de desenvolvimento.
+        Requisitos: experiência com desenvolvimento backend em Java ou Python.
+      expect: none
+    - id: generalist_analyst_supports_audits
+      title: "Analista de Segurança da Informação Pleno"
+      description: |
+        Gestão de vulnerabilidades, análise de alertas no SIEM, apoio a auditorias ISO 27001 e gestão de acessos.
+      expect: none
+      # Supporting audits is another team's work (VAGAS_ABUSIVAS.md, section 7).
+      fronts_absent: [grc]
+    - id: real_first_security_hire
+      title: "Security Engineer"
+      description: |
+        Salary up to:
+        US$6,000
+        Requirements
+        8+ years in Security Engineering
+        Deep cloud security experience, ideally in Azure
+        Strong application security skills including threat modeling and secure code review
+        Experience building or running a security program at a SaaS company, as the first or an early security hire
+        Experience taking a company through SOC 2 Type II with automated evidence collection
+        Experience running incident response and managing external penetration tests
+        Bonus Skills
+        .NET / C# and TypeScript experience
+        About the Role
+        Harden the Azure environment across IAM, network boundaries, secrets, logging and detection
+        Threat-model new features and integrate security checks into CI/CD
+        Own SOC 2 Type II evidence and controls
+        Scope and manage external pen tests and drive remediation
+        Build incident response playbooks, run drills and lead incident management
+        Engineering Team & Methodology
+        Project's Core Tech Stack
+        Frontend: React, JavaScript, TypeScript
+        Backend: .NET, Node
+        DevOps: Amazon Web Services, Azure
+      expect: wide
+      badge: solo_security
+      fronts_absent: [development, infra, design]
+      pay: "até US$ 6.000"
+    - id: coordinator_wide
+      title: "Coordenador de Segurança da Informação"
+      description: |
+        Coordenar as frentes de SOC, resposta a incidentes, GRC e IAM, com equipe de 6 pessoas.
+      expect: none
+      level: specialist
+    # DevSecOps is one role: application, cloud and pipeline security together.
+    - id: devsecops_is_one_role
+      title: "Engenheiro DevSecOps Pleno"
+      description: |
+        Integrar segurança ao CI/CD com SAST e DAST, segurança em nuvem na AWS e infraestrutura como código com Terraform.
+      expect: none
+    - id: devsecops_junior_is_one_role
+      title: "Analista DevSecOps Júnior"
+      description: |
+        Segurança nos pipelines com SAST e análise de dependências, fundamentos de segurança em nuvem e IAM, Terraform.
+      expect: none
+      level: junior
+    # The people the role works with are not work it does.
+    - id: appsec_works_with_the_squad
+      title: "Analista AppSec Pleno"
+      description: |
+        Priorizar os achados de pentest e acompanhar a correção junto com tech lead, back end, front end, QA e DevOps.
+        SAST e análise de dependências no CI/CD. Participação em resposta a incidentes.
+      expect: none
+      fronts_absent: [development, qa, infra]
+    - id: security_tools_are_not_devops
+      title: "Analista de Segurança da Informação Sênior"
+      description: |
+        Integrar SAST e DAST ao Azure DevOps, segurança para containers, Kubernetes e infraestrutura como código,
+        gestão de vulnerabilidades e resposta a incidentes de segurança.
+      expect: none
+    # An auditor reviews every front of security: that is one job.
+    - id: audit_reviews_every_front
+      title: "Auditor(a) Interno(a) de TI Pleno"
+      description: |
+        Avaliar pentests, SOC e SIEM, gestão de identidades, segurança em nuvem e aderência à ISO 27001.
+      expect: none
+    - id: talent_pool_lists_everything
+      title: "Banco de Talentos | Segurança da Informação"
+      description: |
+        Pentest, SOC, DFIR, AppSec, GRC, gestão de identidades e segurança em nuvem.
+      expect: none
+    - id: soc2_is_an_audit
+      title: "Analista AppSec Pleno"
+      description: |
+        SAST, DAST e apoio à auditoria SOC 2 Type II.
+      expect: none
+      fronts_absent: [defensive]
+    - id: pluses_do_not_count
+      title: "Analista SOC Pleno"
+      description: |
+        Requisitos: SIEM e triagem de alertas.
+        Diferenciais: pentest, desenvolvimento frontend e design.
+      expect: none
+    - id: security_by_design_is_not_design
+      title: "Engenheiro de Segurança da Informação Sr"
+      description: |
+        Requisitos: security by design, padrões de design seguro, revisões de design de arquitetura, SAST e DAST.
+      expect: none
+      fronts_absent: [design]
+    - id: company_section_does_not_count
+      title: "Analista SOC Pleno"
+      description: |
+        Sobre a empresa
+        Somos referência em desenvolvimento de software, design e DevOps.
+        Requisitos
+        SIEM, triagem de alertas e threat hunting.
+      expect: none
+      fronts_absent: [development, design, infra]
+
+development:
+  profile: tech-junior
+  cases:
+    # From the guide's "Quando não avisar" table: the company's product is not the task.
+    - id: billing_software_company
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Empresa de software de faturamento e contas a pagar. Requisitos: Java e Spring.
+      expect: none
+      scope_absent: [tech_admin_drift]
+    # Found in the third sample, after the rules were frozen: time since graduation.
+    - id: trainee_graduated_a_year_ago
+      title: "Programa Trainee - Desenvolvimento de Software"
+      description: |
+        Requisitos: ter concluído a formação há, no mínimo, 1 ano e, no máximo, 2 anos.
+      expect: none
+      level: junior
+    # Patterns from the second, unseen sample of real postings.
+    - id: system_analyst_opens_vendor_tickets
+      title: "Analista de Sistemas Pleno"
+      description: |
+        Sustentação do ERP, abertura de chamados com fornecedores e atendimento de chamados dos usuários do sistema.
+      expect: none
+      scope_absent: [it_general_support]
+    - id: devops_runs_security_scans
+      title: "Analista DevOps Sênior"
+      description: |
+        Pipelines de CI/CD com SAST e DAST, maturidade de DevSecOps, ambientes de desenvolvimento, QA e produção.
+        Contratação PJ, com emissão de nota fiscal.
+      expect: none
+      scope_absent: [tech_admin_drift]
+    - id: support_junior_six_months
+      title: "Analista de Suporte Júnior"
+      description: |
+        Requisitos: experiência de 6 meses a 2 anos em suporte técnico.
+      expect: none
+      level: junior
+    - id: support_junior_two_years
+      title: "Analista de Suporte Júnior"
+      description: |
+        Requisitos: experiência mínima de 2 anos em suporte e infraestrutura.
+      expect: none
+      level: misleading_junior
+    # Scope alerts in tech: the work asked for, not the people around it.
+    - id: developer_fixes_printers
+      title: "Desenvolvedor Júnior"
+      description: |
+        Desenvolvimento em PHP, manutenção de impressoras, formatação de computadores e emissão de notas fiscais.
+      expect: none
+      scope: [it_general_support, tech_admin_drift]
+    - id: system_analyst_supports_its_users
+      title: "Analista de Sistemas Pleno"
+      description: |
+        Desenvolvimento em C# e suporte aos usuários do sistema.
+      expect: none
+      scope_absent: [it_general_support]
+    - id: help_desk_job_is_help_desk
+      title: "Analista de Suporte Júnior"
+      description: |
+        Atendimento de chamados, suporte N1 e formatação de computadores.
+      expect: none
+      scope_absent: [it_general_support]
+    - id: compliance_cites_the_service_desk
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        APIs em Java. Validar controles implementados pela infraestrutura e pelo service desk.
+      expect: none
+      scope_absent: [it_general_support]
+    - id: fullstack_junior_honest
+      title: "Desenvolvedor Fullstack Júnior"
+      description: |
+        Desenvolvimento frontend em React e backend em Node.js, Docker, CI/CD, cultura DevOps e testes automatizados.
+      expect: none
+      level: junior
+      pay: "Salário não informado"
+    - id: backend_design_patterns
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Python, Django, design patterns, system design, APIs REST e práticas DevOps.
+      expect: none
+      fronts_absent: [design, infra]
+    - id: junior_four_fronts
+      title: "Desenvolvedor Júnior"
+      description: |
+        Desenvolvimento frontend e backend, administração de servidores, design de telas UX/UI e análise com Power BI.
+      expect: alert
+      level: misleading_junior
+    - id: junior_two_years
+      title: "Desenvolvedor Júnior"
+      description: |
+        Requisitos: experiência mínima de 2 anos com JavaScript.
+      expect: none
+      level: misleading_junior
+    - id: junior_up_to_two_years
+      title: "Desenvolvedor Júnior"
+      description: |
+        Experiência de até 2 anos com React.
+      expect: none
+      level: junior
+    - id: junior_years_as_a_plus
+      title: "Desenvolvedor Júnior"
+      description: |
+        Requisitos: JavaScript e Git.
+        Diferenciais: 2 anos de experiência com React.
+      expect: none
+      level: junior
+    - id: mobile_honest
+      title: "Desenvolvedor Mobile Pleno"
+      description: |
+        Flutter e Dart, publicação nas lojas e integração com APIs backend.
+      expect: none
+    - id: frontend_with_ux_notions
+      title: "Desenvolvedor Frontend Pleno"
+      description: |
+        React, TypeScript, noções de UX e acessibilidade, trabalhando com o time de design.
+        Vale-refeição de R$ 35 por dia.
+      expect: none
+      pay: "Salário não informado"
+    # The product the person builds is not the task: from the area guide's list of wrong warnings.
+    - id: backend_builds_a_billing_module
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        APIs do módulo de faturamento e contas a pagar do nosso ERP.
+      expect: none
+      scope_absent: [tech_admin_drift]
+    - id: mobile_builds_a_video_app
+      title: "Desenvolvedor Mobile Pleno"
+      description: |
+        App de edição de vídeo usado por milhares de pessoas.
+      expect: none
+      scope_absent: [tech_sales_marketing]
+    # Naming a system first does not hide a real admin task in the same sentence.
+    - id: backend_keeps_a_system_and_issues_invoices
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Manter o sistema de vendas e emitir notas fiscais.
+      expect: none
+      scope: [tech_admin_drift]
+    - id: backend_keeps_a_system_and_pays_bills
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Manter o sistema de vendas, contas a pagar e atendimento telefônico.
+      expect: none
+      scope: [tech_admin_drift]
+    # One person asked to do the work of several, described by tasks.
+    - id: junior_does_everything
+      title: "Desenvolvedor Fullstack Júnior"
+      description: |
+        Front, back e app mobile, administrar servidores e banco de dados, criar layouts no Figma.
+      expect: alert
+      level: misleading_junior
+    - id: backend_runs_the_cluster_and_the_reports
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        APIs em Java, administrar clusters Kubernetes e montar dashboards de Power BI.
+      expect: wide
+    - id: backend_knows_kubernetes
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        APIs em Java, Docker, noções de Kubernetes e CI/CD.
+      expect: none
+    - id: frontend_also_does_the_brand_and_the_research
+      title: "Desenvolvedor Frontend Pleno"
+      description: |
+        Criar a identidade visual, protótipos e pesquisa com usuários.
+      expect: none
+      scope: [tech_design_drift]
+    - id: frontend_builds_the_layouts
+      title: "Desenvolvedor Frontend Júnior"
+      description: |
+        Implementar layouts do Figma, criar layouts responsivos com HTML e CSS e seguir a identidade visual da marca.
+      expect: none
+      scope_absent: [tech_design_drift]
+      fronts_absent: [design]
+    - id: developer_in_a_scrum_team
+      title: "Desenvolvedor Backend Júnior"
+      description: |
+        Participar das cerimônias do Scrum com o Scrum Master e o Product Owner. Java e SQL.
+      expect: none
+      fronts_absent: [product]
+    - id: paid_test
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Etapas: entrevista e teste técnico remunerado. Java e SQL.
+      expect: none
+      scope_absent: [unpaid_test]
+    - id: unpaid_challenge
+      title: "Desenvolvedor Backend Pleno"
+      description: |
+        Java e SQL.
+        Processo seletivo:
+        Desafio técnico de 40 horas, não remunerado.
+      expect: none
+      scope: [unpaid_test]
+
+infrastructure:
+  profile: tech-junior
+  cases:
+    - id: sysadmin_automates_admin_routines
+      title: "Analista de Infraestrutura Pleno"
+      description: |
+        Automação de rotinas administrativas com PowerShell e Bash, Active Directory e backup.
+      expect: none
+      scope_absent: [tech_admin_drift]
+    # A junior title asking "de 1 a 3 anos" asks for one year: within the level.
+    - id: junior_range_starts_at_one_year
+      title: "Desenvolvedor Backend Júnior"
+      description: |
+        Requisitos: experiência de 1 a 3 anos em desenvolvimento de software com Java.
+      expect: none
+      level: junior
+    # A rotation program teaches several areas; studying them is not doing them.
+    - id: rotation_program_studies_several_areas
+      title: "Desenvolvedor Júnior"
+      description: |
+        Programa de formação: estudar conteúdos de infraestrutura, DevOps e dados.
+        Interesse em ciência de dados e Power BI. Apoiar projetos de desenvolvimento web.
+      expect: none
+      level: junior
+    # In an SRE job an incident is an outage and IAM is part of running the cloud.
+    - id: sre_incident_is_an_outage
+      title: "SRE Pleno"
+      description: |
+        Observabilidade, monitoramento e resposta a incidentes. Terraform e infraestrutura como código.
+        Conhecimento de IAM e service accounts no GCP.
+      expect: none
+      fronts_absent: [defensive]
+    - id: devops_honest
+      title: "Engenheiro DevOps Pleno"
+      description: |
+        Kubernetes, Terraform, AWS, CI/CD e observabilidade com Prometheus e Grafana.
+      expect: none
+    - id: infra_everything
+      title: "Analista de Infraestrutura Pleno"
+      description: |
+        Configuração de switches e roteadores, AWS, Docker, Nginx e DevOps.
+        Desenvolvimento backend em Node, monitoramento do SOC e pentest interno.
+      expect: alert
+    - id: networks_honest
+      title: "Analista de Redes Júnior"
+      description: |
+        Redes, Wi-Fi, firewall e experiência com diversos fabricantes. Desejável CCNA.
+      expect: none
+
+data:
+  profile: tech-junior
+  cases:
+    # Studying sales or ad results is data work, not selling or running the ads.
+    - id: data_analyst_reads_billing_and_ads
+      title: "Analista de Dados Pleno"
+      description: |
+        Análise de faturamento, atendimento ao cliente e resultados de Google Ads e Meta Ads em dashboards no Power BI.
+      expect: none
+      scope_absent: [tech_admin_drift, tech_sales_marketing]
+    - id: data_analyst_honest
+      title: "Analista de Dados Júnior"
+      description: |
+        SQL, Power BI, Python e análise de dados para o time comercial.
+      expect: none
+      level: junior
+    - id: data_junior_three_fronts
+      title: "Cientista de Dados Júnior"
+      description: |
+        Machine learning, engenharia de dados com Spark, desenvolvimento backend das APIs e administração de servidores.
+      expect: alert
+      level: misleading_junior
+    - id: data_engineer_honest
+      title: "Engenheiro de Dados Pleno"
+      description: |
+        Pipelines de dados com Airflow e dbt, e infraestrutura como código com Terraform.
+      expect: none
+    # Data engineering, models and dashboards overlap in honest junior postings, so they
+    # stay one front: splitting them warned only on fair real postings.
+    - id: junior_data_engineer_near_models_and_dashboards
+      title: "Analista de Engenharia de Dados Júnior"
+      description: |
+        Pipelines de dados em nuvem e criação de dashboards, em projetos de engenharia e ciência de dados.
+        Requisitos: Python, SQL e Power BI.
+      expect: none
+      level: junior
+    - id: junior_analyst_with_dashboards
+      title: "Analista de Dados Júnior"
+      description: |
+        SQL, Power BI, dashboards e modelagem de dados.
+      expect: none
+    - id: junior_analyst_feeds_the_dashboards
+      title: "Analista de Dados Júnior"
+      description: |
+        Manter pipelines de dados e dashboards no Power BI.
+      expect: none
+    - id: data_engineer_serves_bi_and_models
+      title: "Engenheiro de Dados Júnior"
+      description: |
+        Pipelines de dados para dashboards e modelos de machine learning.
+      expect: none
+
+qa:
+  profile: tech-junior
+  cases:
+    - id: qa_honest
+      title: "Analista de QA Pleno"
+      description: |
+        Testes automatizados com Cypress, testes funcionais e CI/CD.
+      expect: none
+    - id: qa_senior_in_the_development_cycle
+      title: "Analista de Qualidade (QA) Sênior"
+      description: |
+        Testes funcionais em todo o ciclo de desenvolvimento de software, testes de back end e de APIs, cultura DevOps e trabalho junto à equipe de desenvolvimento.
+      expect: none
+      fronts_absent: [development, infra]
+    - id: qa_junior_everything
+      title: "Analista de QA Júnior"
+      description: |
+        Testes manuais, desenvolvimento frontend das correções, design de telas e help desk aos clientes.
+      expect: alert
+      level: misleading_junior
+    - id: qa_fixes_code_and_leads_the_scrum
+      title: "Analista de QA Pleno"
+      description: |
+        Escrever requisitos, desenvolver correções e atuar como Scrum Master.
+      expect: wide
+    - id: qa_reports_the_bugs
+      title: "Analista de QA Pleno"
+      description: |
+        Escrever casos de teste, validar correções e apoiar o Scrum Master.
+      expect: none
+      fronts_absent: [product, development]
+
+internship:
+  profile: tech-estagio
+  cases:
+    - id: internship_six_hours_with_lunch
+      title: "Estágio em Desenvolvimento"
+      description: |
+        Disponibilidade para estagiar 6 horas diárias, de segunda a sexta, das 08h às 16h.
+        Horário alternativo: das 09h às 17h com 2h de almoço.
+      expect: none
+      badge_absent: [internship_hours]
+    - id: internship_window_is_not_a_schedule
+      title: "Estágio em Dados"
+      description: |
+        Horário a ser definido, dentro do período das 8h às 17h, de segunda a sexta.
+      expect: none
+      badge_absent: [internship_hours]
+    # Lei 11.788/2008, art. 10: up to 6 hours a day and 30 a week.
+    - id: internship_forty_hours
+      title: "Estágio em Segurança da Informação"
+      description: |
+        Carga horária de 40h semanais, das 9h às 18h.
+      expect: none
+      badge: internship_hours
+    - id: internship_thirty_hours_and_a_course
+      title: "Estágio em Segurança da Informação"
+      description: |
+        Curso de 40h de treinamento interno. Jornada de 30 horas semanais.
+      expect: none
+      badge_absent: [internship_hours]
+    - id: internship_one_year_available
+      title: "Estágio em Desenvolvimento"
+      description: |
+        Obrigatório: ter, no mínimo, 1 ano disponível para estágio; cursando Computação.
+      expect: none
+      internship_alert: false
+    - id: internship_course_names_are_not_fronts
+      title: "Estágio em Desenvolvimento"
+      description: |
+        Formação: ensino superior em andamento em Ciência de Dados, Engenharia de Software ou Design de Interfaces.
+      expect: none
+      internship_alert: false
+    # Age and contract length are not prior experience.
+    - id: internship_age_and_contract
+      title: "Estágio em Desenvolvimento"
+      description: |
+        A empresa tem cerca de 50 anos de experiência no mercado.
+        Requisitos: ser maior de 18 anos; disponibilidade para estagiar por no mínimo 1 ano; cursando Computação.
+      expect: none
+      internship_alert: false
+    - id: internship_honest
+      title: "Estágio em Desenvolvimento"
+      description: |
+        Requisitos: cursando Ciência da Computação a partir do 3º semestre.
+        Você terá mentoria e acompanhamento de uma pessoa do time.
+        Bolsa-auxílio de R$ 1.500.
+      expect: none
+      level: internship
+      internship_alert: false
+      pay: "R$ 1.500 · Estágio"
+    - id: internship_one_year
+      title: "Estágio em Segurança da Informação"
+      description: |
+        Requisitos: experiência de 1 ano com pentest e SOC.
+      expect: none
+      level: internship
+      internship_alert: true
+    - id: internship_three_fronts
+      title: "Estágio em TI"
+      description: |
+        Suporte a infraestrutura, desenvolvimento web e análise de dados com Power BI.
+      expect: alert
+      level: internship
+      internship_alert: true
+    - id: internship_college_years
+      title: "Estágio em Dados"
+      description: |
+        Requisitos: ter concluído pelo menos 2 anos de faculdade em Estatística ou Computação.
+      expect: none
+      internship_alert: false
+
+design:
+  profile: design-ux-ui
+  cases:
+    - id: ux_honest
+      title: "UX/UI Designer Pleno"
+      description: |
+        Figma, prototipação, design system, testes de usabilidade e noções de HTML e CSS.
+      expect: none
+    - id: graphic_honest
+      title: "Designer Gráfico Pleno"
+      description: |
+        Identidade visual, peças gráficas e artes para redes sociais.
+      expect: none
+      fronts_absent: [social]
+    - id: designer_junior_everything
+      title: "Designer Júnior"
+      description: |
+        UX/UI, identidade visual, edição de vídeos, gestão de redes sociais e tráfego pago.
+      expect: alert
+      level: misleading_junior
+    - id: designer_wide
+      title: "Designer Pleno"
+      description: |
+        Identidade visual, motion design para campanhas e gestão das redes sociais.
+      expect: wide
+    - id: product_designer_senior_wide
+      title: "Product Designer Sênior"
+      description: |
+        UX research, UI design, front-end em React e copywriting das telas.
+      expect: wide
+    # Scope alerts name the work asked for, not where the pieces go.
+    - id: pieces_for_paid_media_are_design
+      title: "Designer Gráfico Pleno"
+      description: |
+        Criação de peças para social media e criativos para tráfego pago. Photoshop e Illustrator.
+      expect: none
+      scope_absent: [social_media_metrics]
+    - id: graphic_also_runs_the_accounts
+      title: "Designer Gráfico Pleno"
+      description: |
+        Peças gráficas, gestão das redes sociais e calendário editorial.
+      expect: none
+      scope: [social_media_metrics]
+    - id: two_jobs_in_the_title
+      title: "Designer Gráfico e Social Media"
+      description: |
+        Peças para Instagram e campanhas da marca.
+      expect: none
+      scope: [social_media_metrics]
+    - id: ux_reads_analytics
+      title: "Product Designer Pleno"
+      description: |
+        Figma, pesquisa com usuários e análise de métricas no Google Analytics.
+      expect: none
+      scope_absent: [metrics_reporting, social_media_metrics]
+    - id: graphic_designer_writes_reports
+      title: "Designer Gráfico Pleno"
+      description: |
+        Peças gráficas e relatórios de performance das campanhas no Google Analytics.
+      expect: none
+      scope: [metrics_reporting]
+    - id: animation_from_the_team_script
+      title: "Designer Gráfico Pleno"
+      description: |
+        Animações simples a partir de roteiros definidos pelo time de conteúdo.
+      expect: none
+      scope_absent: [copy_and_script]
+    - id: designer_writes_the_copy
+      title: "Designer Gráfico Pleno"
+      description: |
+        Peças para redes sociais, criação de copys e legendas para posts.
+      expect: none
+      scope: [copy_and_script]
+    - id: photo_and_video_capture
+      title: "Designer Gráfico Pleno"
+      description: |
+        Peças gráficas e captação de fotos e vídeos nos eventos da empresa.
+      expect: none
+      scope: [video_capture_edit]
+    - id: photo_retouching_is_design
+      title: "Designer Gráfico Pleno"
+      description: |
+        Tratamento de fotos e imagens para o e-commerce.
+      expect: none
+      scope_absent: [video_capture_edit]
+    - id: video_only_as_a_plus
+      title: "Designer Gráfico Pleno"
+      description: |
+        Requisitos:
+        Photoshop e Illustrator.
+        Diferenciais:
+        Edição de vídeo e Premiere.
+      expect: none
+      scope_absent: [video_capture_edit]
+    - id: the_company_sells_paid_traffic
+      title: "Designer Gráfico Pleno"
+      description: |
+        Sobre a empresa
+        Somos uma agência de tráfego pago e gestão de redes sociais.
+        Requisitos
+        Identidade visual e peças gráficas.
+      expect: none
+      scope_absent: [social_media_metrics]
+    # Patterns from the second, unseen sample of real postings.
+    - id: instructional_design_writes_scripts
+      title: "Designer Instrucional Pleno"
+      description: |
+        Transformar necessidades do negócio em roteiros, trilhas e storyboards de treinamentos.
+      expect: none
+      scope_absent: [copy_and_script]
+    - id: video_editor_edits_video
+      title: "Editor de Vídeo"
+      description: |
+        Edição de vídeos no Premiere e CapCut a partir dos roteiros da equipe.
+      expect: none
+      scope_absent: [video_capture_edit, copy_and_script]
+    - id: store_clerk_at_a_design_mall
+      title: "Vendedor | Loja Exemplo | Shopping Design Center"
+      description: |
+        Atendimento ao cliente, organização da loja e metas de vendas.
+      expect: none
+      scope_absent: [social_media_metrics]
+    - id: art_director_works_with_the_writers
+      title: "Diretor de Arte Pleno"
+      description: |
+        Interpretar briefings e colaborar ativamente com a redação para encontrar soluções visuais.
+      expect: none
+      scope_absent: [copy_and_script]
+    - id: art_director_shoots_on_mobile
+      title: "Diretor de Arte Pleno"
+      description: |
+        Campanhas social first, criação com IA generativa e captações mobile.
+      expect: none
+      scope: [video_capture_edit]
+    - id: designer_produces_photos
+      title: "Designer Pleno - Endomarketing"
+      description: |
+        Criar artes e apoiar a produção de conteúdos visuais, incluindo fotografias e imagens dos eventos.
+      expect: none
+      scope: [video_capture_edit]
+    - id: design_internship_course_names
+      title: "Estágio em Design"
+      description: |
+        Formação: ensino superior em andamento em Design Gráfico, Design de Interfaces ou Publicidade.
+        Noções de Figma e Illustrator.
+      expect: none
+      internship_alert: false
+    - id: usability_test_scripts_are_research
+      title: "UX/UI Designer Pleno"
+      description: |
+        Roteiros de teste de usabilidade e roteiro de entrevistas com usuários.
+      expect: none
+      scope_absent: [copy_and_script]
+    - id: ux_also_writes_video_scripts
+      title: "UX/UI Designer Pleno"
+      description: |
+        Roteiros de teste de usabilidade e roteiros para vídeos institucionais.
+      expect: none
+      scope: [copy_and_script]
+    - id: customer_service_named_in_a_benefit
+      title: "Designer Gráfico Pleno"
+      description: |
+        Benefício: desconto no SAC do clube.
+        Criar peças gráficas para a marca.
+      expect: none
+      scope_absent: [social_media_metrics]
+    - id: customer_service_after_a_benefit_line
+      title: "Designer Gráfico Pleno"
+      description: |
+        Benefício: desconto no clube.
+        Criar peças gráficas e atender o SAC.
+      expect: none
+      scope: [social_media_metrics]
+    # One person asked to do the work of several, described by tasks.
+    - id: ux_codes_and_manages_the_product
+      title: "UX/UI Designer Pleno"
+      description: |
+        Pesquisa, UI, front-end em React, gestão de produto e métricas.
+      expect: wide
+      scope: [web_development]
+    - id: ux_knows_html
+      title: "UX/UI Designer Pleno"
+      description: |
+        Protótipos no Figma, noções de HTML e CSS e handoff para o time de front-end em React.
+      expect: none
+      scope_absent: [web_development]
+    - id: motion_writes_and_publishes
+      title: "Motion Designer Pleno"
+      description: |
+        Roteirizar, filmar, animar em 3D, sonorizar e publicar nas redes.
+      expect: none
+      scope: [copy_and_script, social_media_metrics]
+    - id: motion_makes_pieces_for_the_networks
+      title: "Motion Designer Pleno"
+      description: |
+        Animar vídeos para publicar nas redes a partir do roteiro.
+      expect: none
+      scope_absent: [copy_and_script, social_media_metrics]
+    - id: branding_builds_the_site
+      title: "Designer de Marca Pleno"
+      description: |
+        Criar site no WordPress, e-mail marketing e cuidar da impressora.
+      expect: none
+      scope: [web_development]
+    - id: web_designer_builds_sites
+      title: "Web Designer Pleno"
+      description: |
+        Criar sites no WordPress e landing pages.
+      expect: none
+      scope_absent: [web_development]
+    - id: designs_pieces_for_the_site
+      title: "Designer Gráfico Pleno"
+      description: |
+        Criar banners para o site em WordPress e peças de e-mail marketing.
+      expect: none
+      scope_absent: [web_development]
+    - id: unpaid_campaign_for_a_client
+      title: "Designer Gráfico Pleno"
+      description: |
+        Criar uma campanha completa para nosso cliente em 48h, sem remuneração.
+      expect: none
+      scope: [unpaid_test]
+    - id: practical_test
+      title: "Designer Gráfico Pleno"
+      description: |
+        Processo seletivo com teste prático de 2 horas.
+        Programa de voluntariado sem remuneração.
+      expect: none
+      scope_absent: [unpaid_test]

@@ -31,7 +31,7 @@ from vagaxcore.core.query_catalog import (
 )
 from vagaxcore.core.runtime import collect_sources
 from vagaxcore.core.storage import locked, read_json, write_json
-from vagaxcore.scoring import fit_engine, proficiency, scorer
+from vagaxcore.scoring import fit_engine, proficiency, role_fronts, salary, scorer
 from vagaxcore.sources import (
     catho,
     employer_page,
@@ -365,7 +365,8 @@ def _allowed_seniority_levels(config: dict[str, Any]) -> set[str]:
         if lv == "internship":
             allowed.add("internship")
         elif lv in {"trainee", "junior"}:
-            allowed.add("junior")
+            # A junior title that asks for more stays visible, with its warning.
+            allowed.update({"junior", "misleading_junior"})
         elif lv == "mid":
             allowed.add("mid")
         elif lv == "senior":
@@ -492,7 +493,13 @@ def filter_jobs(
         elif exclude_mgmt and _is_management_title(title):
             reason = DROP_MANAGEMENT
         if reason is None and strict_preferences and allowed_levels:
-            detected_level, _ = fit_engine.detect_seniority(job, config)
+            junior_years, internship_years = scorer.seniority_limits(config)
+            detected_level, _ = fit_engine.detect_seniority(
+                str(job.get("title") or ""),
+                str(job.get("description") or ""),
+                junior_years=junior_years,
+                internship_years=internship_years,
+            )
             if detected_level != "unspecified" and detected_level not in allowed_levels:
                 reason = DROP_LEVEL_MISMATCH
         if reason is None and preferred_modalities:
@@ -580,28 +587,70 @@ def _selected_tracks(config: dict[str, Any]) -> set[str]:
     }
 
 
+def _title_tracks(job: dict[str, Any], config: dict[str, Any]) -> set[str]:
+    """Every track the title names: "Designer Gráfico e Social Media" names two."""
+    title_norm = _norm(job.get("title") or "")
+    return {
+        str(track.get("key") or "")
+        for track in config.get("tracks") or []
+        if any(_contains_signal(title_norm, sig) for sig in track.get("signals") or [] if _norm(sig))
+    }
+
+
+def _skipped_by_track(job: dict[str, Any], config: dict[str, Any], rule: dict[str, Any], selected: set[str]) -> bool:
+    """True when the work a scope rule warns about is what the person is looking for.
+
+    With only ``skip_tracks`` selected, always. With other tracks selected too, the
+    posting decides: someone who looks for graphic design and social media still wants to
+    know that a graphic design job also runs the accounts.
+    """
+    skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
+    if not skip & selected:
+        return False
+    if selected <= skip:
+        return True
+    named = _title_tracks(job, config) or {_classify_track(job, config)}
+    return named == {"other"} or bool(named & skip)
+
+
 def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
     """Return pack-defined scope-creep alerts applicable to the user's selected tracks."""
     rules = config.get("scope_alerts") or []
     if not rules:
         return []
+    # A store clerk at a "Rio Design" mall is not a designer drifting into sales.
+    if role_fronts.title_has(job, config.get("scope_skip_titles")):
+        return []
     selected = _selected_tracks(config)
-    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    # Only the title and what the posting requires: a "diferencial", the company's
+    # own description and the benefits are not work asked of the candidate.
+    text = role_fronts.required_text(job)
+    # Except for rules about the selection itself, which sits in its own section.
+    posting = role_fronts.posting_sentences(job)
+    job_track = ""
     alerts: list[dict[str, Any]] = []
     for rule in rules:
         if not isinstance(rule, dict):
             continue
-        skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
-        if skip and selected and selected.issubset(skip):
+        if _skipped_by_track(job, config, rule, selected):
             continue
-        if skip and selected and (skip & selected):
+        # A help desk job is not drifting into help desk.
+        if role_fronts.title_has(job, rule.get("skip_titles")):
             continue
+        # Drifting away from tech needs a tech title to drift from: an admin internship is admin.
+        if rule.get("require_title_area") and not role_fronts.title_areas(config, job):
+            continue
+        # The posting's own track: analytics is part of a UX job, not a detour from it.
+        skip_job = {str(t).strip().lower() for t in (rule.get("skip_job_tracks") or []) if str(t).strip()}
+        if skip_job:
+            job_track = job_track or _classify_track(job, config)
+            if job_track in skip_job:
+                continue
         matches: list[str] = []
         seen_norm: set[str] = set()
-        for sig in rule.get("signals") or []:
-            sig_str = str(sig).strip()
+        for sig_str in role_fronts.matches(job, rule, posting if rule.get("whole_posting") else text):
             sig_norm = _norm(sig_str)
-            if sig_norm and sig_norm not in seen_norm and _contains_signal(text, sig_str):
+            if sig_norm and sig_norm not in seen_norm:
                 seen_norm.add(sig_norm)
                 matches.append(sig_str)
         if matches:
@@ -614,22 +663,116 @@ def _scope_alerts(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str,
     return alerts
 
 
+def _level_with_fronts(
+    job: dict[str, Any], config: dict[str, Any], result: Any
+) -> tuple[str, list[str], dict[str, Any]]:
+    """Seniority level and evidence to show, counting a junior posting that spans many fronts as inflated.
+
+    Only for the label and the alerts: the Fit uses the level the scorer read, because
+    breadth warns and never costs points.
+    """
+    level = str(result.seniority_level)
+    evidence = list(result.seniority_mismatch_evidence or [])
+    fronts = role_fronts.evaluate(job, config, level, _classify_track(job, config))
+    count = int(fronts.get("count") or 0)
+    _wide, early_at = role_fronts.thresholds(config, "junior")
+    if count and count >= early_at and level in ("junior", "misleading_junior", "internship"):
+        evidence.append(f"{count} frentes diferentes nos requisitos")
+        if level == "junior":
+            level = "misleading_junior"
+    return level, evidence, fronts
+
+
+def _level_alerts(level: str, evidence: list[str], fronts: dict[str, Any]) -> list[dict[str, Any]]:
+    """Alerts for an internship that asks for a professional, and for a posting that spans many fronts."""
+    alerts: list[dict[str, Any]] = []
+    if level == "internship" and evidence:
+        alerts.append({
+            "key": "inflated_internship",
+            "label": "Estágio pedindo experiência",
+            "detail": (
+                "Pela Lei 11.788/2008, estágio é ato educativo escolar supervisionado. "
+                "Esta vaga pede o que se espera de quem já trabalha; confira se há supervisão e plano de aprendizado."
+            ),
+            "matches": evidence[:3],
+        })
+    if fronts["alert"]:
+        alerts.append(fronts["alert"])
+    return alerts
+
+
+# "30 horas semanais", "40h por semana", "6 horas diárias", "das 9h às 18h".
+_WEEKLY_HOURS = re.compile(r"\b(\d{2})\s?h(?:oras|rs)?\s?(?:semanais|por semana|/semana|na semana)\b")
+_DAILY_HOURS = re.compile(r"\b(\d{1,2})\s?h(?:oras|rs)?\s?(?:diarias|por dia|/dia)\b")
+_SPAN_HOURS = re.compile(r"\b(dentro do periodo |entre as )?das (\d{1,2})\s?h(\d{2})?\s?(?:as|a|ate) (\d{1,2})\s?h(\d{2})?(?:\s?com (\d)\s?h(?:oras?)? de (?:almoco|intervalo))?")
+# A course or training of 40 hours is not the internship's schedule.
+_HOURS_OF_SOMETHING_ELSE = re.compile(r"\b(?:curso|treinamento|capacitacao|certificacao|formacao|workshop|carga horaria do curso)\b")
+
+
+def _internship_hours_badge(job: dict[str, Any]) -> dict[str, Any] | None:
+    """Neutral badge for an internship scheduled above 6 hours a day or 30 a week.
+
+    Lei 11.788/2008, art. 10: higher education, mid-level professional education and
+    regular high school internships go up to 6 hours a day and 30 a week; up to 40 a week
+    only in periods without classes, when the course's pedagogical project provides for it.
+    The badge describes the schedule; it does not say the posting breaks the law.
+    """
+    text = role_fronts.full_text(job)
+    found: list[str] = []
+    stated_within = False
+    for pattern, limit, unit in ((_WEEKLY_HOURS, 30, "h semanais"), (_DAILY_HOURS, 6, "h por dia")):
+        for m in pattern.finditer(text):
+            clause = text[max(0, m.start() - 40) : m.end() + 20]
+            if _HOURS_OF_SOMETHING_ELSE.search(clause):
+                continue
+            if int(m.group(1)) > limit:
+                found.append(f"{m.group(1)}{unit}")
+                break
+            stated_within = True
+    if not found and not stated_within:
+        # "Das 9h às 18h": nine hours, eight of work after a one-hour lunch. A window
+        # ("dentro do período das 8h às 17h") or a schedule that states its own hours
+        # within the limit does not count.
+        for m in _SPAN_HOURS.finditer(text):
+            if m.group(1):
+                continue
+            start = int(m.group(2)) + int(m.group(3) or 0) / 60
+            end = int(m.group(4)) + int(m.group(5) or 0) / 60
+            lunch = int(m.group(6)) if m.group(6) else 1
+            if 0 <= start < end <= 24 and end - start - lunch > 7:
+                found.append(f"das {m.group(2)}h às {m.group(4)}h")
+                break
+    if not found:
+        return None
+    return {
+        "key": "internship_hours",
+        "label": "Estágio acima de 6h por dia ou 30h semanais",
+        "detail": (
+            "Pela Lei 11.788/2008, art. 10, estágio de ensino superior, educação profissional de nível médio "
+            "e ensino médio vai até 6 horas diárias e 30 semanais. Até 40 horas só valem em período sem aulas "
+            "presenciais, se o projeto pedagógico do curso prever. Confirme com a empresa e a sua instituição."
+        ),
+        "matches": found[:3],
+    }
+
+
 def _info_badges(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, Any]]:
     """Return neutral informational badges (e.g. portfolio requirement) that never lower Fit."""
     rules = config.get("info_signals") or []
     if not rules:
         return []
-    text = _norm(f"{job.get('title', '')} {job.get('description', '')}")
+    # The whole posting counts here (shifts and CNH often sit under "informações
+    # adicionais"), but what it rules out does not: "não há plantão".
+    text = role_fronts.full_text(job)
     badges: list[dict[str, Any]] = []
     for rule in rules:
         if not isinstance(rule, dict):
             continue
         matches: list[str] = []
         seen_norm: set[str] = set()
-        for sig in rule.get("signals") or []:
-            sig_str = str(sig).strip()
+        for sig_str in role_fronts.matches(job, rule, text):
             sig_norm = _norm(sig_str)
-            if sig_norm and sig_norm not in seen_norm and _contains_signal(text, sig_str):
+            if sig_norm and sig_norm not in seen_norm:
                 seen_norm.add(sig_norm)
                 matches.append(sig_str)
         if matches:
@@ -642,15 +785,14 @@ def _info_badges(job: dict[str, Any], config: dict[str, Any]) -> list[dict[str, 
     return badges
 
 
-def _excluded_gap_terms(config: dict[str, Any], canon: dict[str, str]) -> set[str]:
+def _excluded_gap_terms(job: dict[str, Any], config: dict[str, Any], canon: dict[str, str]) -> set[str]:
     """Normalized terms and synonym groups excluded from gap scoring (scope alerts & info signals)."""
     selected = _selected_tracks(config)
     excluded: set[str] = set()
     for rule in config.get("scope_alerts") or []:
         if not isinstance(rule, dict):
             continue
-        skip = {str(t).strip().lower() for t in (rule.get("skip_tracks") or []) if str(t).strip()}
-        if skip and selected and (skip & selected):
+        if _skipped_by_track(job, config, rule, selected):
             continue
         for sig in rule.get("signals") or []:
             norm_sig = _norm(sig)
@@ -679,7 +821,7 @@ def _gap_terms(
     confirmed = {_norm(h) for h in highlights}
     canon = _synonym_canon(config)
     confirmed_groups = {_norm(canon.get(h, h)) for h in confirmed}
-    excluded_groups = _excluded_gap_terms(config, canon)
+    excluded_groups = _excluded_gap_terms(job, config, canon)
 
     # Catalog evidence also matches related terms; a gap must be named by the job itself
     # and never belong to active scope alerts or neutral info signals.
@@ -896,6 +1038,7 @@ def score_all(
 
         eco_gaps = ecosystem_gaps(evidence, config)
         gaps = _gap_terms(raw, config, highlights, eco_gaps, matcher)
+        seniority_level, mismatch_evidence, fronts = _level_with_fronts(raw, config, result)
         parts = fit_engine.fit(
             raw,
             config,
@@ -903,8 +1046,9 @@ def score_all(
             canon=canon,
             gaps=gaps,
             evidence_terms=[m["term"] for m in evidence],
-            seniority_level=result.seniority_level,
-            mismatch_evidence=result.seniority_mismatch_evidence,
+            # Not the level with fronts: a scope warning never changes the Fit.
+            seniority_level=str(result.seniority_level),
+            mismatch_evidence=list(result.seniority_mismatch_evidence or []),
             in_text=lambda term, text: matcher.count(text, term) > 0,
         )
         total = int(parts["score"])
@@ -920,15 +1064,22 @@ def score_all(
             continue
 
         labels = _priority_labels(raw, config)
-        scope_alerts = _scope_alerts(raw, config)
+        scope_alerts = [*_scope_alerts(raw, config), *_level_alerts(seniority_level, mismatch_evidence, fronts)]
         prof = proficiency.evaluate_proficiencies(raw, config)
         info_badges = [*_info_badges(raw, config), *prof["info_badges"]]
+        if fronts["badge"]:
+            info_badges.append(fronts["badge"])
+        if seniority_level == "internship":
+            hours = _internship_hours_badge(raw)
+            if hours:
+                info_badges.append(hours)
         track_key = _classify_track(raw, config)
         track_info = tracks_by_key.get(track_key) or {"key": "other", "label": "Outros", "color": "#94a3b8"}
         loc_tier, _ = location_tiers.classify(raw, loc_priority)
         days_ago = _parse_date_days(raw.get("freshness_date") or raw.get("posted_at"), today)
         dl_days = _deadline_days(raw, today)
         contract = CONTRACT_LABELS.get(str(raw.get("job_type") or raw.get("employment_type") or ""), "")
+        pay = salary.describe(raw, contract)
         description = str(raw.get("description") or "")
 
         scored.append({
@@ -940,7 +1091,11 @@ def score_all(
             "role": parts["role"],
             "location_score": parts["location_score"],
             "seniority": parts["seniority"],
-            "seniority_level": result.seniority_level,
+            "seniority_level": seniority_level,
+            "seniority_evidence": mismatch_evidence,
+            "role_fronts": [f["label"] for f in fronts["fronts"]],
+            "pay_text": pay["text"],
+            "pay_stated": pay["stated"],
             "seniority_mode": parts["seniority_mode"],
             "technical_detail": parts["technical_detail"],
             "role_detail": parts["role_detail"],
