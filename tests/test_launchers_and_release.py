@@ -305,6 +305,16 @@ def test_website_structured_data_matches_the_visible_page() -> None:
     assert "--hash=sha256:" in (REPO_ROOT / "requirements-lock.txt").read_text(encoding="utf-8")
 
 
+def test_readme_images_exist_and_describe_themselves() -> None:
+    for name in ("README.md", "README.en.md"):
+        page = (REPO_ROOT / name).read_text(encoding="utf-8")
+        images = re.findall(r'<(?:img|source)\b[^>]*?\b(?:src|srcset)="(?!https?:)([^"]+)"', page)
+        assert "site/telas/hoje.webp" in images and "site/telas/hoje-escuro.webp" in images
+        assert [image for image in images if not (REPO_ROOT / image).is_file()] == []
+        for shown in re.findall(r'<img src="site/[^>]*>', page):
+            assert re.search(r'alt="[^"]{10,}"', shown), shown
+
+
 def test_the_fit_page_has_its_own_share_image() -> None:
     page = (REPO_ROOT / "site" / "fit" / "index.html").read_text(encoding="utf-8")
     image = (REPO_ROOT / "site" / "fit" / "og.png").read_bytes()
@@ -371,3 +381,9 @@ def test_website_example_uses_only_terms_the_packs_know() -> None:
     assert all(1 < len(specialties) <= 6 for specialties in areas.values())  # Two rows of three.
     assert all(len(set(terms)) == 6 for terms in lists)  # Fewer would not start at 55.
     assert {term.lower() for terms in lists for term in terms} <= known
+
+
+@pytest.mark.parametrize("name", ["hoje.png", "vagas-diagnostico.png"])
+def test_images_used_by_the_published_article_stay_in_place(name: str) -> None:
+    """The TabNews article about the project loads these two files from the main branch."""
+    assert (REPO_ROOT / "docs" / "screenshots" / name).read_bytes().startswith(b"\x89PNG")

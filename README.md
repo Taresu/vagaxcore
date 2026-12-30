@@ -4,21 +4,11 @@
 
 # VagaXcore
 
-<pre>
-                                   ██╗     ██╗                                  
-██╗   ██╗ █████╗  ██████╗  █████╗  ╚██╗   ██╔╝  ██████╗ ██████╗ ██████╗ ███████╗
-██║   ██║██╔══██╗██╔════╝ ██╔══██╗  ╚██╗ ██╔╝  ██╔════╝██╔═══██╗██╔══██╗██╔════╝
-██║   ██║███████║██║  ███╗███████║   ╚████╔╝   ██║     ██║   ██║██████╔╝█████╗  
-╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║   ██╔═██╗   ██║     ██║   ██║██╔══██╗██╔══╝  
- ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗
-  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
-                                   ╚═╝     ╚═╝                                  
-                  Local-First · Sem Login · Open Source (MIT)
-</pre>
-
 </div>
 
 **VagaXcore** (*Vaga Score* + *Vagas Core*) é um **agregador local de vagas**, gratuito e open source, para o Brasil. Ele reúne vagas de várias plataformas, mostra quanto cada uma combina com o seu currículo e organiza suas candidaturas em um **Kanban**. Tudo roda no seu computador, sem login obrigatório e sem envio automático de currículos.
+
+As empresas usam um **ATS** (sistema de recrutamento) para organizar candidatos. O VagaXcore é como um ATS do seu lado: reúne as vagas, mostra quanto cada uma combina com você e acompanha suas candidaturas. Ele não simula o ATS das empresas nem dá pontos a uma plataforma por ser ela.
 
 <div align="center">
 
@@ -35,6 +25,17 @@ Disponível para Windows, macOS e Linux
 [Read in English](README.en.md)
 
 </div>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/hoje-escuro.webp">
+  <img src="site/telas/hoje.webp" alt="Tela Hoje do VagaXcore: vagas do dia ordenadas pelo Fit (0 a 100), com prazo, data de publicação e atalhos para Gupy e LinkedIn">
+</picture>
+
+## Visão geral
+
+Buscar emprego ou estágio já exige tempo, planejamento e energia demais. Na era dos agentes de IA, esse desgaste aumentou: empresas filtram grandes volumes com sistemas **ATS**, enquanto plataformas ficam saturadas por candidaturas automáticas em massa.
+
+O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ruído: coleta vagas públicas de plataformas como **Gupy, Sólides, Quickin, LinkedIn público, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co e MeuHome**, remove texto escondido nos anúncios, compara os requisitos com o seu currículo e organiza suas candidaturas.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
@@ -58,13 +59,16 @@ mindmap
       Você decide onde se candidatar
 ```
 
-## Visão geral
+### De onde vem cada ponto
 
-Buscar emprego ou estágio já exige tempo, planejamento e energia demais. Na era dos agentes de IA, esse desgaste aumentou: empresas filtram grandes volumes com sistemas **ATS**, enquanto plataformas ficam saturadas por candidaturas automáticas em massa.
+Abra a **Nota detalhada** de qualquer vaga para ver os quatro critérios, o que falta no seu perfil e os alertas, como o de acúmulo de função.
 
-O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ruído: coleta vagas públicas de plataformas como **Gupy, Sólides, Quickin, LinkedIn público, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co e MeuHome**, remove texto escondido nos anúncios, compara os requisitos com o seu currículo e organiza suas candidaturas.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/raio-x-escuro.webp">
+  <img src="site/telas/raio-x.webp" alt="Nota detalhada de uma vaga: requisitos 45 de 45, área 20 de 20, localização 20 de 20, nível 15 de 15 e um alerta de acúmulo de função com suporte de TI">
+</picture>
 
-![Tela Hoje do VagaXcore: agregador local de vagas com pontuação de Fit (0 a 100), filtros, atalhos para Gupy e LinkedIn e prioridades do dia](docs/screenshots/hoje.png)
+No [site](https://vagaxcore.thales-salata.dev/), o exemplo é interativo: marque o que você sabe e veja a nota mudar.
 
 ### As 5 telas locais
 
@@ -79,23 +83,35 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 Na configuração inicial, **Sua área** define o universo da busca; **Especialidade que mais interessa** ajusta o Fit. Ela indica interesse, não domínio: não é preciso ter experiência nela. Por exemplo, Design com UX/UI continua buscando vagas de Design gráfico, marca, vídeo, redes sociais e pesquisa UX. A especialidade escolhida pode receber 20 pontos de área; as demais recebem 10 e continuam na lista, respeitando os outros filtros. Selecionar a área não acrescenta competências ao currículo.
 
 <details>
-<summary><strong>Ver mais telas (Nota detalhada, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
+<summary><strong>Ver mais telas (Candidaturas, Mercado, Configurar e Aparência)</strong></summary>
 
-**Vagas com modal Nota detalhada (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
+**Candidaturas:** a etapa, o prazo e as notas de cada candidatura, sem sair da sua máquina.
 
-![Modal Nota detalhada do VagaXcore aberto sobre a lista de vagas, detalhando requisitos, área, localização e nível](docs/screenshots/vagas-diagnostico.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/candidaturas-escuro.webp">
+  <img src="site/telas/candidaturas.webp" alt="Quadro Kanban de candidaturas com as colunas Salvas, Prioridade, Candidatada e Entrevista">
+</picture>
 
-**Candidaturas: Kanban local (tema escuro):** acompanhamento de status, prazos, notas e retornos sem sair da máquina.
+**Mercado:** o que as vagas mais pedem e você ainda não tem, além da distribuição por trilha, modalidade e Fit.
 
-![Quadro Kanban local de candidaturas do VagaXcore em tema escuro](docs/screenshots/candidaturas.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/mercado-escuro.webp">
+  <img src="site/telas/mercado.webp" alt="Tela Mercado, com gráficos do que estudar, das trilhas, das modalidades e das faixas de Fit">
+</picture>
 
-**Mercado e Lacunas (tema escuro):** competências mais pedidas fora do perfil, distribuição por trilha, modalidade e faixas de Fit.
+**Configurar:** envie o currículo ou escolha as opções pelo navegador.
 
-![Painel de Mercado e Lacunas do VagaXcore em tema escuro com gráficos por trilha e modalidade](docs/screenshots/mercado.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/configurar-escuro.webp">
+  <img src="site/telas/configurar.webp" alt="Tela Configurar, com as opções Subir currículo (CV) e Escolher opções pelo sistema">
+</picture>
 
-**Configurar (tema claro):** configuração inicial e edição de níveis, modalidade, contrato, trilhas, competências e fontes pelo navegador.
+**Aparência:** 12 paletas de cor, no tema claro ou escuro.
 
-![Tela Configurar do VagaXcore em tema claro com importação de currículo e seleção de preferências](docs/screenshots/configurar.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/aparencia-escuro.webp">
+  <img src="site/telas/aparencia.webp" alt="Aba Sistema e coleta, com o seletor de tema e as 12 paletas de cor">
+</picture>
 
 </details>
 
@@ -203,6 +219,19 @@ uv run vxcore schedule remove
 <details>
 <summary><strong>Acessar pelo celular (Wi-Fi local ou Tailscale)</strong></summary>
 
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/hoje-celular-escuro.webp">
+  <img src="site/telas/hoje-celular.webp" width="260" alt="Tela Hoje no celular">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/candidaturas-celular-escuro.webp">
+  <img src="site/telas/candidaturas-celular.webp" width="260" alt="Tela Candidaturas no celular">
+</picture>
+
+</div>
+
 Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computador). Para consultar vagas, atualizar o Kanban ou editar preferências pelo celular:
 
 ### Opção 1: Mesmo Wi-Fi (rede local)
@@ -298,6 +327,10 @@ O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pont
 
 **ATS** (*Applicant Tracking System*, ou **Sistema de Rastreamento de Candidatos**) é o software usado por departamentos de RH e consultorias para receber currículos, extrair texto, aplicar perguntas eliminatórias, filtrar perfis por critérios ou palavras-chave e organizar processos seletivos em grande volume.
 
+> **65% das contratações feitas na Gupy saem dos 10 primeiros currículos ordenados pela IA**, segundo a [própria empresa](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy).
+>
+> Ninguém precisa reprovar você: basta que a leitura pare antes do seu currículo. Quem recruta vê o motivo da posição de cada pessoa. Não encontramos página da Gupy que mostre isso a quem se candidatou. O número não vem com método nem amostra, e também pode indicar que a ordem acerta. Veja [o que significa estar no topo](docs/ATS.md#o-que-significa-estar-no-topo).
+
 <details>
 <summary><strong>Ver estudos sobre triagem automática e plataformas ATS no Brasil e no mundo</strong></summary>
 
@@ -305,7 +338,7 @@ Estudos revisados por pares, lidos por inteiro:
 
 - **Pessoas seguem a IA enviesada ([Wilson, Sim, Gueorguieva & Caliskan, 2025](https://doi.org/10.1609/aies.v8i3.36749), *AAAI/ACM AIES*):** em um experimento com **528 pessoas**, quem recebeu sugestões de uma IA com preferência racial seguiu essa preferência em até **90%** das vezes. Sem IA, as escolhas foram iguais entre os grupos.
 - **Menos tempo de leitura com recomendações de IA ([Wilson e outros, 2026](https://doi.org/10.1145/3805689.3812381), *ACM FAccT*):** uma reanálise do **mesmo experimento de 2025** encontrou associação entre recomendações e menos tempo de leitura. A condição sem IA vinha sempre primeiro; parte da diferença pode ser prática com a tarefa. Não é uma confirmação independente nem demonstra que só a IA causou a diferença. Os números e as páginas estão em [docs/ATS.md](docs/ATS.md).
-- **Viés em triagem por modelos de linguagem ([Wilson & Caliskan, 2024](https://doi.org/10.1609/aies.v7i1.31748), *AAAI/ACM AIES*):** em mais de **3 milhões de comparações currículo-vaga**, modelos de embeddings favoreceram nomes associados a pessoas brancas em **85,1%** dos casos, com desvantagem interseccional acentuada para homens negros.
+- **Viés em triagem por modelos de linguagem ([Wilson & Caliskan, 2024](https://doi.org/10.1609/aies.v7i1.31748), *AAAI/ACM AIES*):** com base em mais de **3 milhões de comparações currículo-vaga**, **85,1%** dos testes estatísticos de viés racial em três modelos de embeddings favoreceram nomes associados a pessoas brancas, com desvantagem interseccional acentuada para homens negros. O resultado depende dos nomes: com nomes de frequência parecida nos textos de referência, o padrão se inverteu.
 - **Automatizar não elimina viés ([Köchling & Wehner, 2020](https://doi.org/10.1007/s40685-020-00134-w), *Business Research*):** revisão de **36 artigos**, em sua maioria não empíricos, sobre discriminação e justiça em decisões algorítmicas no RH. Discute riscos nos dados e recomenda transparência e auditoria humana; não calcula uma taxa geral de rejeição por ATS.
 - **Pouca transparência dos fornecedores ([Raghavan, Barocas, Kleinberg & Levy, 2020](https://doi.org/10.1145/3351095.3372828), *ACM FAT\**):** ao analisar **18 fornecedores** de avaliação algorítmica de candidatos, os autores encontraram pouca informação pública sobre como as ferramentas são validadas e testadas contra viés.
 - **Plataformas ATS no Brasil:** [Gupy](https://www.gupy.io) (incorporou a Kenoby), [Sólides](https://solides.com.br/) e [Quickin](https://www.quickin.io/) (todas coletadas via rotas públicas pelo VagaXcore).
@@ -373,6 +406,10 @@ vagaxcore/
 
 O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS. O cálculo segue regras fixas, sem IA nem embeddings: a mesma vaga com o mesmo perfil recebe sempre a mesma nota. O módulo `semantic.py` só procura conceitos cadastrados no seu perfil para não descartar uma vaga relevante, e não altera o Fit.
 
+<img src="site/fit/og.png" width="720" alt="Exemplo do Fit de uma vaga de Analista de Dados Júnior: requisitos 30 de 45, área 20 de 20, localização 8 de 20 e nível 15 de 15, total 73 de 100">
+
+[Veja a conta deste exemplo, passo a passo](https://vagaxcore.thales-salata.dev/fit/#exemplo).
+
 <details>
 <summary><strong>Ver os quatro critérios e seus pesos</strong></summary>
 
@@ -392,7 +429,7 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 <details>
 <summary><strong>Ver fontes, personas de teste e packs</strong></summary>
 
-- **Fontes públicas sem login:** API do portal Gupy, [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
+- **Fontes públicas sem login:** o app usa o canal oficial para candidatos quando ele existe e atende à coleta, como na Sólides, e páginas ou rotas públicas nas demais. São elas: API do portal Gupy (o [MCP oficial da Gupy](https://candidatos.gupy.io/ia-para-pessoas-candidatas) é para assistentes de IA, e o app não o usa), [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Enriquecimento com cache:** `fetch_detail()` busca detalhes completos em Gupy, Sólides, Catho, LinkedIn público, MeuHome e ProgramaThor (apenas domínios permitidos, limite padrão de `120` detalhes por coleta e parada segura em 429/999) e reutiliza cache persistente em `data/cache/job_details_cache.json`. Quando uma fonte ainda não retorna o texto completo, a tela **Vagas** oferece link direto **Ler no site ↗**.
 - **`+ Analisar vaga avulsa` (vagas externas):** nas telas **Hoje** e **Vagas**, cole qualquer vaga recebida por WhatsApp, indicação ou LinkedIn para ver na hora o Fit (0 a 100), termos cobertos, gaps, `scope_alerts` e selos neutros, com opção de salvar em `data/manual_jobs.json` e no Kanban. Para tirar uma vaga avulsa da lista, use **Excluir** na tela **Vagas**.
 - **Descoberta opcional BYOK (`.env`):** publicações públicas no LinkedIn (`linkedin_posts`) usando sua própria chave Tavily, Serper ou Brave.
@@ -520,5 +557,6 @@ Conhece outra iniciativa aberta e gratuita? Sugira nas [Issues](https://github.c
 - [docs/VAGAS_ABUSIVAS.md](docs/VAGAS_ABUSIVAS.md): como diferenciar uma vaga exigente, desequilibrada ou com indício de ilegalidade, com as leis brasileiras, referências de escopo e salário, e a leitura por nível em cibersegurança.
 - [docs/VAGAS_POR_AREA.md](docs/VAGAS_POR_AREA.md): o que é justo pedir em cada trilha de Tech e de Design, com dados do mercado, faixas de salário em Tech e as leis que pesam mais nessas áreas.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
+- [Como venho construindo o VagaXcore](https://www.tabnews.com.br/Taresu/pitch-como-construi-o-vagaxcore-um-agregador-local-open-source-de-vagas-tech): artigo no TabNews, de dezembro de 2026, sobre as decisões técnicas do projeto.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.
 - Licença: [MIT](LICENSE).

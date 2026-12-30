@@ -179,6 +179,7 @@ code { font-family: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, Cons
 
 .wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
 main > section + section { margin-top: clamp(4.5rem, 10vw, 7.5rem); }
+main > .hero + section { margin-top: clamp(3.5rem, 6vw, 4.5rem); }
 
 .skip { position: absolute; left: -999px; }
 .skip:focus,
@@ -738,8 +739,12 @@ footer p + p { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; }
   .faq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; align-items: start; }
 }
 
+@media (min-width: 51.3125em) {
+  .hero { padding-top: clamp(2.25rem, 7vh, 4.5rem); }
+}
 @media (min-width: 51.3125em) and (max-height: 53.75em) {
-  .hero { padding-top: 0.85rem; }
+  /* Grows with the height that is left, so the download button stays on the first screen. */
+  .hero { padding-top: clamp(0.85rem, 14vh - 3.9rem, 3rem); }
   h1 { font-size: clamp(2.1rem, 6.4vh, 3.45rem); }
   .lead { margin-top: 0.85rem; font-size: 1rem; line-height: 1.45; }
   .hero-points { margin-top: 0.75rem; gap: 0.58rem; font-size: 0.93rem; line-height: 1.42; }

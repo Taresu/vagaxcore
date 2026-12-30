@@ -4,21 +4,11 @@
 
 # VagaXcore
 
-<pre>
-                                   ██╗     ██╗                                  
-██╗   ██╗ █████╗  ██████╗  █████╗  ╚██╗   ██╔╝  ██████╗ ██████╗ ██████╗ ███████╗
-██║   ██║██╔══██╗██╔════╝ ██╔══██╗  ╚██╗ ██╔╝  ██╔════╝██╔═══██╗██╔══██╗██╔════╝
-██║   ██║███████║██║  ███╗███████║   ╚████╔╝   ██║     ██║   ██║██████╔╝█████╗  
-╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║   ██╔═██╗   ██║     ██║   ██║██╔══██╗██╔══╝  
- ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗
-  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
-                                   ╚═╝     ╚═╝                                  
-                   Local-First · No Login · Open Source (MIT)
-</pre>
-
 </div>
 
 **VagaXcore** (*Vaga Score* + *Vagas Core*) is a free, **open-source, local-first job aggregator** for Brazil. It gathers postings from several job boards, shows how well each one matches your resume, and tracks your applications on a **Kanban** board. Everything runs on your computer, with no mandatory login and no automatic applications.
+
+Companies use an **ATS** (applicant tracking system) to organize candidates. VagaXcore is like an ATS on your side: it gathers the jobs, shows how well each one matches you, and tracks your applications. It does not simulate any company's ATS, and no job board earns points just for being that board.
 
 <div align="center">
 
@@ -35,6 +25,17 @@ Available for Windows, macOS, and Linux (page in Portuguese)
 [Leia em português](README.md)
 
 </div>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/hoje-escuro.webp">
+  <img src="site/telas/hoje.webp" alt="VagaXcore Hoje (Today) screen: the day's jobs sorted by Fit (0 to 100), with deadline, posting date, and Gupy and LinkedIn shortcuts">
+</picture>
+
+## Overview
+
+Searching for a job or internship already demands enough time, planning, and energy. In the era of AI agents, that friction escalated sharply: employers filter high volumes through **ATS** software, while job boards fill up with mass-generated automated applications.
+
+**VagaXcore** helps you **separate signal from noise** without adding to the spam: it gathers public listings from **Gupy, Sólides, Quickin, LinkedIn public guest search, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co, and MeuHome**, removes text hidden in postings, compares the requirements with your resume, and keeps your applications organized.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
@@ -58,13 +59,16 @@ mindmap
       You decide where to apply
 ```
 
-## Overview
+### Where each point comes from
 
-Searching for a job or internship already demands enough time, planning, and energy. In the era of AI agents, that friction escalated sharply: employers filter high volumes through **ATS** software, while job boards fill up with mass-generated automated applications.
+Open the **Nota detalhada** (Detailed score) of any job to see the four criteria, what your profile is missing, and warnings such as scope creep. The app's screens are in Portuguese.
 
-**VagaXcore** helps you **separate signal from noise** without adding to the spam: it gathers public listings from **Gupy, Sólides, Quickin, LinkedIn public guest search, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co, and MeuHome**, removes text hidden in postings, compares the requirements with your resume, and keeps your applications organized.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/raio-x-escuro.webp">
+  <img src="site/telas/raio-x.webp" alt="Detailed score of a job: requirements 45 of 45, area 20 of 20, location 20 of 20, level 15 of 15, and a scope-creep warning about IT support">
+</picture>
 
-![VagaXcore Hoje screen: local-first job aggregator with Fit scores (0 to 100), filters, Gupy and LinkedIn shortcuts, and daily priorities](docs/screenshots/hoje.png)
+The [website](https://vagaxcore.thales-salata.dev/) (in Portuguese) has an interactive example: mark what you know and watch the score change.
 
 ### The 5 local screens
 
@@ -79,23 +83,35 @@ Searching for a job or internship already demands enough time, planning, and ene
 In initial setup, **Sua área** defines the search scope; **Especialidade que mais interessa** (the specialty you are most interested in) adjusts the Fit. It means interest, not mastery: no experience in it is required. For example, Design with UX/UI still searches graphic design, branding, video, social media, and UX research jobs. The preferred specialty can receive 20 area points; others receive 10 and remain listed, subject to the other filters. Selecting an area does not add skills to a resume.
 
 <details>
-<summary><strong>View more screens (Detailed score, Applications Kanban, Market, and Configurar)</strong></summary>
+<summary><strong>View more screens (Applications, Market, Settings, and Appearance)</strong></summary>
 
-**Vagas with Detailed score modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
+**Candidaturas (Applications):** the stage, deadline, and notes of each application, kept on your machine.
 
-![VagaXcore Detailed score modal open over the jobs list showing requirements, area, location, and level scores](docs/screenshots/vagas-diagnostico.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/candidaturas-escuro.webp">
+  <img src="site/telas/candidaturas.webp" alt="Applications Kanban board with the Saved, Priority, Applied, and Interview columns">
+</picture>
 
-**Candidaturas: local Kanban (dark theme):** track status, deadlines, notes, and feedback locally.
+**Mercado (Market):** what jobs ask for most and you do not have yet, plus the split by track, work model, and Fit.
 
-![VagaXcore local applications Kanban board in dark theme](docs/screenshots/candidaturas.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/mercado-escuro.webp">
+  <img src="site/telas/mercado.webp" alt="Market screen with charts of what to study, tracks, work models, and Fit bands">
+</picture>
 
-**Mercado e Lacunas (dark theme):** most requested missing skills, track distribution, work model, and Fit bands.
+**Configurar (Settings):** upload your resume or choose the options in the browser.
 
-![VagaXcore Market and skill gaps dashboard in dark theme with track and work model charts](docs/screenshots/mercado.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/configurar-escuro.webp">
+  <img src="site/telas/configurar.webp" alt="Settings screen with the options to upload a resume or choose the options by hand">
+</picture>
 
-**Configurar (light theme):** browser-based first-run setup and ongoing editing of seniority levels, work model, contract type, tracks, skills, and sources.
+**Aparência (Appearance):** 12 color palettes, in the light or dark theme.
 
-![VagaXcore Configurar screen in light theme with resume upload and preference controls](docs/screenshots/configurar.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/aparencia-escuro.webp">
+  <img src="site/telas/aparencia.webp" alt="System tab with the theme selector and the 12 color palettes">
+</picture>
 
 </details>
 
@@ -203,6 +219,19 @@ uv run vxcore schedule remove
 <details>
 <summary><strong>Access from your phone (local Wi-Fi or Tailscale)</strong></summary>
 
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/hoje-celular-escuro.webp">
+  <img src="site/telas/hoje-celular.webp" width="260" alt="Hoje (Today) screen on a phone">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/candidaturas-celular-escuro.webp">
+  <img src="site/telas/candidaturas-celular.webp" width="260" alt="Candidaturas (Applications) screen on a phone">
+</picture>
+
+</div>
+
 By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). To review jobs, update the Kanban board, or edit preferences from your phone:
 
 ### Option 1: Same Wi-Fi (local network)
@@ -298,6 +327,10 @@ The contribution workflow is in [CONTRIBUTING.md](CONTRIBUTING.md), and the exte
 
 An **ATS** (*Applicant Tracking System*) is the software HR teams and recruiting agencies use to collect resumes, extract text, apply knockout questions, filter profiles by criteria or keywords, and manage high-volume hiring pipelines.
 
+> **65% of hires made on Gupy, a major Brazilian ATS, come from the first 10 resumes ranked by its AI**, according to the [company itself](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy).
+>
+> Nobody has to reject you: it is enough for the reading to stop before your resume. Recruiters see the reason for each position. We found no Gupy page showing it to the applicants. The figure comes with no method or sample, and may also mean the order gets it right. See [what being at the top means](docs/ATS.en.md#what-being-at-the-top-means).
+
 <details>
 <summary><strong>Show research on automated screening and ATS platforms in Brazil and worldwide</strong></summary>
 
@@ -305,7 +338,7 @@ Peer-reviewed studies, read in full:
 
 - **People follow biased AI ([Wilson, Sim, Gueorguieva & Caliskan, 2025](https://doi.org/10.1609/aies.v8i3.36749), *AAAI/ACM AIES*):** in an experiment with **528 people**, those given suggestions from an AI with a racial preference followed it up to **90%** of the time. Without AI, their choices were equal across groups.
 - **Less viewing time with AI recommendations ([Wilson and colleagues, 2026](https://doi.org/10.1145/3805689.3812381), *ACM FAccT*):** a reanalysis of the **same 2025 experiment** found an association between recommendations and less time viewing resumes. The no-AI condition always came first; practice with the task may explain part of the difference. This is neither independent confirmation nor proof that AI alone caused the difference. Figures and page references are in [docs/ATS.en.md](docs/ATS.en.md).
-- **Language-model screening bias ([Wilson & Caliskan, 2024](https://doi.org/10.1609/aies.v7i1.31748), *AAAI/ACM AIES*):** across more than **3 million resume-to-job comparisons**, text embedding models favored White-associated names in **85.1%** of cases, with pronounced intersectional disparities for Black males.
+- **Language-model screening bias ([Wilson & Caliskan, 2024](https://doi.org/10.1609/aies.v7i1.31748), *AAAI/ACM AIES*):** based on more than **3 million resume-to-job comparisons**, **85.1%** of the statistical tests for racial bias in three text embedding models favored White-associated names, with pronounced intersectional disparities for Black males. The result depends on the names: with names of similar frequency in the reference corpus, the pattern reversed.
 - **Automation does not remove bias ([Köchling & Wehner, 2020](https://doi.org/10.1007/s40685-020-00134-w), *Business Research*):** a review of **36 articles**, mostly non-empirical, on discrimination and fairness in algorithmic HR decisions. It discusses data risks and recommends transparency and human auditing; it does not calculate an overall ATS rejection rate.
 - **Little transparency from vendors ([Raghavan, Barocas, Kleinberg & Levy, 2020](https://doi.org/10.1145/3351095.3372828), *ACM FAT\**):** reviewing **18 vendors** of algorithmic pre-employment assessments, the authors found little public information on how the tools are validated and tested for bias.
 - **ATS platforms in Brazil:** [Gupy](https://www.gupy.io) (absorbed Kenoby), [Sólides](https://solides.com.br/), and [Quickin](https://www.quickin.io/) (all collected via public endpoints by VagaXcore).
@@ -373,6 +406,10 @@ vagaxcore/
 
 The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms. It follows fixed rules, with no AI or embeddings: the same job and the same profile always get the same score. The `semantic.py` module only looks for concepts recorded in your profile, to avoid discarding a relevant job, and does not change the Fit.
 
+<img src="site/fit/og.png" width="720" alt="Example of the Fit of a Junior Data Analyst job: requirements 30 of 45, area 20 of 20, location 8 of 20, and level 15 of 15, total 73 of 100">
+
+[See this example worked out step by step](https://vagaxcore.thales-salata.dev/fit/#exemplo) (in Portuguese).
+
 <details>
 <summary><strong>Show the four criteria and their weights</strong></summary>
 
@@ -392,7 +429,7 @@ You can also filter by **preferred work model** (`remote`, `hybrid`, `on-site`, 
 <details>
 <summary><strong>Show sources, test personas, and packs</strong></summary>
 
-- **Public no-login sources:** Gupy portal API, [Sólides official public candidate MCP](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (incremental sitemap and JSON-LD), LinkedIn public guest search, Catho, Indeed BR and Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co, and MeuHome. Technical notes live in [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
+- **Public no-login sources:** the app uses a board's official candidate channel when there is one that fits the collection, as with Sólides, and public pages or routes for the others. They are: Gupy portal API ([Gupy's official MCP](https://candidatos.gupy.io/ia-para-pessoas-candidatas) is meant for AI assistants, and the app does not use it), [Sólides official public candidate MCP](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (incremental sitemap and JSON-LD), LinkedIn public guest search, Catho, Indeed BR and Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co, and MeuHome. Technical notes live in [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Cached detail enrichment:** `fetch_detail()` fetches full details from Gupy, Sólides, Catho, LinkedIn public, MeuHome, and ProgramaThor (allowlisted domains only, default budget of `120` details per run, safe stop on 429/999) and persists them in `data/cache/job_details_cache.json`. When a board still omits full text, **Vagas** provides a direct **Ler no site ↗** link.
 - **`+ Analisar vaga avulsa` (external jobs):** on **Hoje** and **Vagas**, paste any posting from WhatsApp, referrals, or LinkedIn to inspect its Fit (0 to 100), covered terms, gaps, `scope_alerts`, and neutral badges locally, optionally saving it to `data/manual_jobs.json` and the Kanban board. To take an external job off the list, use **Excluir** on **Vagas**.
 - **Optional BYOK discovery (`.env`):** public LinkedIn hiring posts (`linkedin_posts`) using your own Tavily, Serper, or Brave API key.
@@ -520,5 +557,6 @@ Know another free and open initiative? Suggest it in the [Issues](https://github
 - [docs/VAGAS_ABUSIVAS.en.md](docs/VAGAS_ABUSIVAS.en.md): how to tell demanding, unbalanced, and possibly illegal job ads apart, with Brazilian law, scope and pay references, and a reading by level in cybersecurity.
 - [docs/VAGAS_POR_AREA.en.md](docs/VAGAS_POR_AREA.en.md): what is fair to ask in each Tech and Design track, with market data, Tech pay ranges, and the laws that matter most in these areas.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
+- [How I have been building VagaXcore](https://www.tabnews.com.br/Taresu/pitch-como-construi-o-vagaxcore-um-agregador-local-open-source-de-vagas-tech): TabNews article from December 2026 on the technical decisions behind the project (in Portuguese).
 - [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.
 - License: [MIT](LICENSE).

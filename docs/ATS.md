@@ -18,12 +18,12 @@ Antes de avaliar vagas ou ajustar seu currículo, vale entender o software que c
 
 ## 2. O que mostram estatísticas, estudos e meta-análises confiáveis
 
-A primeira tabela traz só trabalhos **revisados por pares**, e diz se cada número foi conferido no texto completo da versão publicada. A segunda traz pesquisas de opinião feitas por empresas e trabalhos ainda sem revisão: servem de contexto, não de prova. O site e o README usam só a primeira.
+A primeira tabela traz só trabalhos **revisados por pares**, e diz se cada número foi conferido no texto completo da versão publicada. A segunda traz pesquisas de opinião feitas por empresas e trabalhos ainda sem revisão: servem de contexto, não de prova. O site e o README usam só a primeira, com uma exceção identificada: o número da Gupy sobre os 10 primeiros currículos, explicado na [seção 3](#o-que-significa-estar-no-topo).
 
 | Fonte e tipo | Ano | Principais achados verificados | Referência |
 | --- | --- | --- | --- |
 | **Moritz, Pomrehn, Steinmetz & Wehner** (*Human Resource Management Review*, **meta-análise**) | 2026 | Meta-análise de **53 estudos** (**73 amostras**, **24.578 participantes** e **365 tamanhos de efeito**, publicados de 2019 a 2025) que comparam decisões por algoritmo e decisões humanas no RH, em seleção, carreira e avaliação de desempenho. Decisões por algoritmo estão associadas a percepção menor de justiça (inclusive procedimental), de equidade e de confiança, e a menor atratividade da empresa e intenção de se candidatar. Os efeitos são pequenos (correlações de 0,12 a 0,21), vêm quase todos de cenários experimentais e não apareceram entre gestores de RH. Conferido no texto completo. | [DOI: 10.1016/j.hrmr.2026.101135](https://doi.org/10.1016/j.hrmr.2026.101135) |
-| **Wilson & Caliskan** (University of Washington, *AAAI/ACM AIES*, auditoria empírica) | 2024 | Em mais de **3 milhões de comparações currículo-vaga** usando três modelos abertos de *embeddings* de texto, em 9 ocupações, nomes associados a pessoas brancas foram favorecidos em **85,1%** dos casos, com desvantagem interseccional acentuada para homens negros. Uma errata publicada pelas autoras no arXiv em agosto de 2026 informa que os resultados só de gênero estavam invertidos, por isso eles não aparecem aqui; os de raça e os interseccionais foram replicados. Lido por inteiro. | [DOI: 10.1609/aies.v7i1.31748](https://doi.org/10.1609/aies.v7i1.31748) |
+| **Wilson & Caliskan** (University of Washington, *AAAI/ACM AIES*, auditoria empírica) | 2024 | Com base em mais de **3 milhões de comparações currículo-vaga**, em três modelos abertos de *embeddings* de texto e 9 ocupações, **85,1%** dos testes estatísticos de viés racial favoreceram nomes associados a pessoas brancas e 8,6% favoreceram nomes associados a pessoas negras (p. 1584), com desvantagem interseccional acentuada para homens negros. Com nomes de frequência parecida no corpus de referência, o padrão se inverteu: 51,9% dos testes favoreceram nomes associados a pessoas negras e 22,2%, a pessoas brancas (p. 1585). Uma errata publicada pelas autoras no arXiv em agosto de 2026 informa que os resultados só de gênero estavam invertidos, por isso eles não aparecem aqui; os de raça e os interseccionais foram replicados. Lido por inteiro. | [DOI: 10.1609/aies.v7i1.31748](https://doi.org/10.1609/aies.v7i1.31748) |
 | **Wilson, Sim, Gueorguieva & Caliskan** (University of Washington, *AAAI/ACM AIES*, 2025, experimento revisado por pares) | 2025 | **528 pessoas** escolheram currículos com e sem sugestões de uma IA simulada. Sem IA, ou com IA sem preferência racial, escolheram todos os grupos por igual. Com IA enviesada, seguiram a preferência dela em até **90%** das vezes, e mesmo quem achou a sugestão ruim ou pouco importante podia ser influenciado. Lido por inteiro. | [DOI: 10.1609/aies.v8i3.36749](https://doi.org/10.1609/aies.v8i3.36749) |
 | **Wilson, Sim, Gueorguieva, Chatterjee & Caliskan** (*ACM FAccT*, reanálise do experimento de 2025) | 2026 | Reanalisa o tempo de leitura dos currículos do **mesmo experimento com 528 participantes**, não uma amostra independente. Após os filtros, analisa **6.417 observações** de currículos (pp. 5696–5697). O maior contraste relatado foi **55,6% mais tempo de leitura sem recomendações de IA do que com recomendações neutras** (razão 1,556; IC 95%: 1,425–1,70; p. 5701). A condição sem IA vinha sempre primeiro; a prática com a tarefa pode explicar parte da diferença, impedindo atribuí-la só à IA (apêndice I, pp. 5724–5725). São cenários experimentais nos Estados Unidos, não contratações reais. Versão publicada lida por inteiro. | [DOI: 10.1145/3805689.3812381](https://doi.org/10.1145/3805689.3812381) |
 | **Hunkenschroer & Luetge** (*Journal of Business Ethics*, **revisão sistemática**) | 2022 | Revisão sistemática de **51 artigos**, publicados em 40 periódicos de direito, gestão, psicologia organizacional e computação (a busca incluiu também textos para profissionais), sobre a ética do uso de IA no recrutamento e na seleção. Mapeia oportunidades, riscos (viés, falta de transparência e de explicação) e formas de reduzir esses riscos. Conferido no texto completo. | [DOI: 10.1007/s10551-022-05049-6](https://doi.org/10.1007/s10551-022-05049-6) |
@@ -77,9 +77,48 @@ Muitas vezes você já passou por um ATS sem perceber: basta clicar em "Candidat
 
 *(Nota: portais como LinkedIn, Indeed, Glassdoor, Catho, ProgramaThor, Trampos.co e MeuHome atuam primariamente como agregadores ou quadros de vagas que, com frequência, redirecionam a candidatura para um dos ATS acima.)*
 
+### O que a Gupy diz sobre a própria ordenação
+
+Resumo de páginas da própria Gupy, lidas em 30/12/2026. As principais são a [visão técnica](https://suporte.gupy.io/s/suporte/article/Como-a-Inteligencia-Artificial-da-Gupy-funciona-na-ordenacao-de-pessoas-candidatas-visao-tecnica?language=pt_BR), a página da [Ordenação Padrão](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas) e a [central de ajuda para candidatos](https://suporte-candidatos.gupy.io/s/article/Como-as-empresas-utilizam-a-nova-ordena%C3%A7%C3%A3o-de-candidaturas-da-Gupy?language=pt_BR). É a empresa descrevendo o próprio produto; não encontramos auditoria independente publicada.
+
+- **O que faz:** ordena as candidaturas em quatro faixas de aderência (muito alta, alta, média e baixa). Segundo a Gupy, a ordenação não aprova, não reprova e não aplica nota de corte, e todas as candidaturas continuam visíveis para a empresa. As [perguntas eliminatórias](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) que a empresa cadastra são outra coisa e podem eliminar.
+- **Ordenação Padrão, [dez critérios](https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas):** experiência, formação, cursos e certificados, habilidades, idiomas, salário, distância, indicação, candidatura interna e pré-entrevista. Quase todos dependem da vaga: habilidades e idiomas só contam se a empresa os cadastrou, salário só se há faixa e pretensão informadas, distância só em vaga presencial ou híbrida.
+- **Ordenação personalizada:** a empresa escolhe os critérios e os pesos, e pode incluir fit cultural.
+- **Candidatura Rápida:** tem ordenação própria, com critérios fixos.
+
+#### Perguntas comuns
+
+| Pergunta | O que a Gupy publica |
+| --- | --- |
+| **Compara com o LinkedIn?** | Não encontramos nenhuma página que diga isso. A ordenação [não considera o que não está na candidatura](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). O LinkedIn aparece como origem de um [arquivo para importar](https://www.gupy.io/blog-do-emprego/preenchimento-de-curriculo). Quem recruta pode abrir o perfil por conta própria. |
+| **Busca palavras-chave ou entende o sentido?** | A [visão técnica](https://suporte.gupy.io/s/suporte/article/Como-a-Inteligencia-Artificial-da-Gupy-funciona-na-ordenacao-de-pessoas-candidatas-visao-tecnica?language=pt_BR) descreve processamento de linguagem e um modelo próprio de aprendizado de máquina, sem IA generativa no cálculo. Cursos e certificados são comparados pelo nome ou pela área. |
+| **Indicação conta?** | Sim, é um dos dez critérios. Pelos [termos de uso](https://www.gupy.io/termos-de-uso-recrutamento-e-selecao-candidatos), quem indicou precisa validar. |
+| **Precisa comprovar as habilidades?** | Nenhuma página lida diz que a IA confere se a informação é verdadeira. Ela compara o que foi escrito. Mostrar onde você usou a habilidade ajuda a pessoa que lê. |
+| **Aderência baixa quer dizer perfil ruim?** | Não necessariamente. Currículo incompleto tende a reduzir a aderência, e isso indica [menos informação, não necessariamente um perfil pior](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). |
+
+#### O que significa estar no topo
+
+A Gupy define o topo como o perfil [mais próximo de quem a empresa, ou o mercado, historicamente contratou](https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas) para aquele tipo de vaga. Ela mesma avisa que isso pode [reproduzir comportamentos passados de contratação](https://suporte.gupy.io/s/suporte/article/Como-funciona-a-Ordenacao-Padrao-das-pessoas-candidatas). É uma medida de semelhança, não de qualidade.
+
+A empresa também informa que [65% das contratações acontecem entre os 10 primeiros currículos ordenados](https://www.gupy.io/blog/gaia-inteligencia-artificial-gupy). O número não vem com método nem amostra, e tem pelo menos duas leituras: a ordem acerta, ou quem recruta para de ler cedo. As duas podem valer ao mesmo tempo.
+
+- **Falso positivo:** alguém no topo que não serve para a vaga. A empresa percebe na entrevista.
+- **Falso negativo:** alguém que serviria e ficou embaixo. Se ninguém lê, ninguém percebe, e o erro não vira dado. Não encontramos taxa publicada de nenhum dos dois.
+
+#### Onde as páginas da Gupy divergem
+
+- **Critérios:** o [blog](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) destaca Experiência e Habilidades; a central de ajuda para candidatos lista seis critérios e deixa habilidades para a ordenação personalizada; as páginas de suporte para empresas, de 04/12/2026, listam dez. Usamos as mais recentes e detalhadas.
+- **PDF:** uma página diz que PDFs são [lidos como imagem](https://www.gupy.io/blog-do-emprego/boas-praticas-curriculo-gupy) e recomenda `.doc` ou `.docx`; outra recomenda também o [arquivo exportado do LinkedIn](https://www.gupy.io/blog-do-emprego/preenchimento-de-curriculo). As duas concordam em uma coluna só.
+
+**O que você pode fazer:** preencher todos os campos que forem verdade, descrever as atividades de cada cargo (não só o título), usar o idioma da vaga e revisar o que foi importado do arquivo.
+
+A Gupy aparece aqui porque publica essa explicação, não por preferência. Se você conhece uma página equivalente da Sólides, da Quickin ou de outra plataforma, [abra uma Issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
+
 ---
 
 ## 4. Como o VagaXcore se posiciona nesse cenário
+
+As empresas usam um ATS para organizar candidatos. O VagaXcore é como um ATS do lado de quem procura emprego: reúne vagas, compara com o seu perfil e acompanha as candidaturas.
 
 O **VagaXcore** **não** é um simulador oficial de algoritmos proprietários de ATS e **não** atribui uma nota punitiva ao candidato.
 
@@ -88,6 +127,22 @@ O **Fit local (0 a 100)** faz o caminho inverso: uma **triagem transparente da v
 1. Quais requisitos técnicos do anúncio têm evidência real no seu currículo e quais são lacunas genuínas.
 2. Se a senioridade, a área e a modalidade (remoto, híbrido ou presencial) combinam com o que você procura.
 3. Quais competências aparecem com mais frequência nas vagas da sua área, para orientar seu estudo de forma honesta, sem *keyword stuffing* e sem bots de candidatura em massa.
+
+### Como o Fit lida com os mesmos problemas
+
+Toda triagem automática erra. A diferença é poder ver a conta. O Fit soma requisitos (45), área (20), local (20) e nível (15), e mostra o motivo de cada parte.
+
+| Problema | O que o Fit faz | Limite |
+| --- | --- | --- |
+| **A vaga usa outro nome para o que você sabe** | Compara por grupos de sinônimos e siglas. | Não faz análise semântica: um termo fora dos grupos passa em branco. |
+| **Um nome contém o outro** | "React Native" sozinho não conta como React. | Depende dos termos cadastrados para a sua área. |
+| **Repetir palavras para subir** | Cada termo conta uma vez, mesmo repetido. | |
+| **Anúncio curto ou vago** | Com menos de seis termos reconhecidos, a nota de requisitos vai para perto do meio, e a tela avisa. | Nota no meio quer dizer pouca informação, não vaga mediana. |
+| **Termos genéricos em vaga de outra área** | Excel, inglês e parecidos não somam pontos quando o título é de outra área. | |
+| **Diferencial tratado como obrigatório** | O que o anúncio chama de diferencial vale metade. | Depende de o anúncio separar as duas coisas. |
+| **Habilidade sem comprovação** | "Evidência no perfil" quer dizer que a habilidade está no perfil que você confirmou. | O VagaXcore não verifica se é verdade. |
+
+Indicação e salário não entram no Fit. Ele não prevê a posição na lista de nenhuma empresa. Um Fit baixo pode ser falso negativo: leia o anúncio antes de descartar uma vaga que interessa.
 
 ---
 
