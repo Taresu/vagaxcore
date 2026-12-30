@@ -54,8 +54,54 @@ def test_the_key_on_the_wifi_can_still_be_turned_off(tmp_path: Path) -> None:
     assert client.get("/api/jobs", headers=LAN_HOST, environ_base=LAN_PHONE).status_code == 200
 
 
-def test_in_a_container_the_host_computer_needs_no_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_in_a_container_the_gateway_needs_the_key_by_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """With the port published to the network, other devices can also arrive from the gateway address."""
     monkeypatch.setattr(server_mod, "_container_gateway", lambda: "172.17.0.1")
+    gateway = {"REMOTE_ADDR": "172.17.0.1"}
+    for value in (None, "", "0", "false"):
+        if value is None:
+            monkeypatch.delenv("VAGAXCORE_TRUST_CONTAINER_GATEWAY", raising=False)
+        else:
+            monkeypatch.setenv("VAGAXCORE_TRUST_CONTAINER_GATEWAY", value)
+        data_dir = _data_dir(tmp_path / f"trust-{value}")
+        client = create_app(data_dir, allow_lan_ips=True).test_client()
+        key = _new_access_key(data_dir / ".access_key")
+        assert client.get("/api/jobs", headers=LAN_HOST, environ_base=gateway).status_code == 401
+        assert client.post("/api/access/pair", headers=LAN_HOST, environ_base=gateway).status_code == 403
+        assert client.post("/api/access/revoke", headers=LAN_HOST, environ_base=gateway).status_code == 403
+        assert client.get(f"/?k={key}", headers=LAN_HOST, environ_base=gateway).status_code == 302
+        assert client.get("/api/jobs", headers=LAN_HOST, environ_base=gateway).status_code == 200
+
+
+def test_compose_trusts_the_gateway_only_while_the_port_is_local() -> None:
+    import yaml
+
+    service = yaml.safe_load((REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8"))["services"]["vagaxcore"]
+    assert service["environment"]["VAGAXCORE_TRUST_CONTAINER_GATEWAY"] == "1"
+    assert service["ports"] and all(str(port).startswith("127.0.0.1:") for port in service["ports"])
+    # The image alone cannot know how its port is published.
+    assert "VAGAXCORE_TRUST_CONTAINER_GATEWAY" not in (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
+
+
+def test_an_untrusted_container_says_how_to_get_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(server_mod, "_container_gateway", lambda: "172.17.0.1")
+    monkeypatch.delenv("VAGAXCORE_TRUST_CONTAINER_GATEWAY", raising=False)
+    data_dir = _data_dir(tmp_path)
+    server_mod._announce_remote_access(data_dir, "0.0.0.0", 7433, {"allow_lan": True})  # noqa: S104
+    out = capsys.readouterr().out
+    assert ".access_key" in out and "VAGAXCORE_TRUST_CONTAINER_GATEWAY=1" in out
+    assert (data_dir / ".access_key").read_text(encoding="utf-8").strip() not in out
+
+    monkeypatch.setenv("VAGAXCORE_TRUST_CONTAINER_GATEWAY", "1")
+    server_mod._announce_remote_access(data_dir, "0.0.0.0", 7433, {"allow_lan": True})  # noqa: S104
+    assert "VAGAXCORE_TRUST_CONTAINER_GATEWAY" not in capsys.readouterr().out
+
+
+def test_in_a_trusted_container_the_host_computer_needs_no_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(server_mod, "_container_gateway", lambda: "172.17.0.1")
+    monkeypatch.setenv("VAGAXCORE_TRUST_CONTAINER_GATEWAY", "1")
     client = create_app(_data_dir(tmp_path), allow_lan_ips=True).test_client()
     host = {"Host": "127.0.0.1:17440"}
     assert client.get("/api/jobs", headers=host, environ_base={"REMOTE_ADDR": "172.17.0.1"}).status_code == 200
@@ -311,6 +357,7 @@ def test_disconnecting_all_devices_rotates_the_key(tmp_path: Path) -> None:
 
 def test_the_container_host_can_generate_codes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(server_mod, "_container_gateway", lambda: "172.17.0.1")
+    monkeypatch.setenv("VAGAXCORE_TRUST_CONTAINER_GATEWAY", "1")
     client = create_app(_data_dir(tmp_path), allow_lan_ips=True).test_client()
     gateway = {"headers": {"Host": "127.0.0.1:7433"}, "environ_base": {"REMOTE_ADDR": "172.17.0.1"}}
     assert client.post("/api/access/pair", **gateway).status_code == 200

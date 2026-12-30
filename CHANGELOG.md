@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Corrigido
+
+- O README, o `SECURITY.md` e o site não dizem mais que os executáveis do Windows são assinados pela SignPath Foundation: o programa não aceitou o projeto, e eles ainda não têm assinatura de código. A página explica o aviso do SmartScreen e a assinatura minisign das atualizações.
+
 ### Adicionado
 
 - O atualizador passa a conferir a assinatura do autor (minisign, Ed25519) além do código SHA-256 do GitHub, assim que a chave pública for incluída no app. Com isso, uma versão publicada por uma conta ou token do GitHub invadidos não é instalada. Enquanto a chave não estiver no app, nada muda. O passo a passo está em `SECURITY.md`, na seção *Release Signatures*.
@@ -18,6 +22,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 - Outros aparelhos (celular no mesmo Wi-Fi ou pelo Tailscale) agora sempre precisam da chave de acesso. Ao ligar o modo rede local, o terminal cria a chave se faltar e explica como parear o celular. No Docker, o computador onde o container roda continua abrindo sem chave. Para voltar ao comportamento anterior numa rede só sua, use `require_key_on_lan: false`.
 - Quando outros aparelhos podem se conectar, o VagaXcore usa o servidor Waitress no lugar do servidor de desenvolvimento do Flask.
+- No Docker, abrir sem chave vale para o `docker-compose.yml` do projeto, que só abre a porta no próprio computador. Em outras configurações, como `docker run`, todo acesso pede a chave, a menos que o container inicie com `VAGAXCORE_TRUST_CONTAINER_GATEWAY=1`.
 - O título do site termina a animação em **Encontre**, o mesmo verbo do título da página, e o leitor de tela lê só o verbo dentro do título.
 - Fontes e telas do site ficam no cache do navegador, e o HTML continua sempre atualizado.
 
