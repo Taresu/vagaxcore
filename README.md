@@ -553,5 +553,6 @@ Conhece outra iniciativa aberta e gratuita? Sugira nas [Issues](https://github.c
 - [docs/VAGAS_ABUSIVAS.md](docs/VAGAS_ABUSIVAS.md): como diferenciar uma vaga exigente, desequilibrada ou com indício de ilegalidade, com as leis brasileiras, referências de escopo e salário, e a leitura por nível em cibersegurança.
 - [docs/VAGAS_POR_AREA.md](docs/VAGAS_POR_AREA.md): o que é justo pedir em cada trilha de Tech e de Design, com dados do mercado, faixas de salário em Tech e as leis que pesam mais nessas áreas.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
+- [Como venho construindo o VagaXcore](https://www.tabnews.com.br/Taresu/pitch-como-construi-o-vagaxcore-um-agregador-local-open-source-de-vagas-tech): artigo no TabNews, de dezembro de 2026, sobre as decisões técnicas do projeto.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.
 - Licença: [MIT](LICENSE).

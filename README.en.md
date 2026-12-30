@@ -553,5 +553,6 @@ Know another free and open initiative? Suggest it in the [Issues](https://github
 - [docs/VAGAS_ABUSIVAS.en.md](docs/VAGAS_ABUSIVAS.en.md): how to tell demanding, unbalanced, and possibly illegal job ads apart, with Brazilian law, scope and pay references, and a reading by level in cybersecurity.
 - [docs/VAGAS_POR_AREA.en.md](docs/VAGAS_POR_AREA.en.md): what is fair to ask in each Tech and Design track, with market data, Tech pay ranges, and the laws that matter most in these areas.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
+- [How I have been building VagaXcore](https://www.tabnews.com.br/Taresu/pitch-como-construi-o-vagaxcore-um-agregador-local-open-source-de-vagas-tech): TabNews article from December 2026 on the technical decisions behind the project (in Portuguese).
 - [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.
 - License: [MIT](LICENSE).
