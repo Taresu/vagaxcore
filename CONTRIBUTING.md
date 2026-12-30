@@ -29,6 +29,16 @@ uv run pytest -v
 - **Security hygiene:** never use `shell=True`, `sh -c`, `hashlib.md5`, or `hashlib.sha1`. Validate external URLs via `safe_http_url` and keep Jinja2 `autoescape=True`.
 - **Evidence-first Fit:** never inflate Fit scores with bonuses; keep unknown fields explicit (`null`/empty) instead of guessing.
 
+## Screenshots
+
+The website and both READMEs share the images in `site/telas/`. After a visible change to a screen, retake them all, in both themes and on a phone, with fictional jobs (needs ImageMagick):
+
+```bash
+uv sync --extra dev --extra playwright
+uv run playwright install chromium
+uv run python scripts/site_screens.py
+```
+
 ## Pull Request Workflow
 
 1. Check open issues or open a new one describing the problem or proposal.

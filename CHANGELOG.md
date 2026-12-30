@@ -6,6 +6,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Alterado
+
+- Os READMEs abrem com a tela **Hoje** e mostram a **Nota detalhada**, a conta do Fit e as telas no celular. As imagens são as mesmas do site e seguem o tema claro ou escuro de quem visita. O mapa do projeto foi para **Como funciona**.
+- As telas do site e dos READMEs foram refeitas com a versão 1.0.0. `scripts/site_screens.py` refaz todas de uma vez, com dados fictícios.
+
 ## [1.0.0] - 2026-12-30
 
 Primeira versão estável. A partir dela, mudanças incompatíveis só entram numa nova versão principal (2.0.0).

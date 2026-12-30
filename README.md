@@ -4,18 +4,6 @@
 
 # VagaXcore
 
-<pre>
-                                   ██╗     ██╗                                  
-██╗   ██╗ █████╗  ██████╗  █████╗  ╚██╗   ██╔╝  ██████╗ ██████╗ ██████╗ ███████╗
-██║   ██║██╔══██╗██╔════╝ ██╔══██╗  ╚██╗ ██╔╝  ██╔════╝██╔═══██╗██╔══██╗██╔════╝
-██║   ██║███████║██║  ███╗███████║   ╚████╔╝   ██║     ██║   ██║██████╔╝█████╗  
-╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║   ██╔═██╗   ██║     ██║   ██║██╔══██╗██╔══╝  
- ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗
-  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
-                                   ╚═╝     ╚═╝                                  
-                  Local-First · Sem Login · Open Source (MIT)
-</pre>
-
 </div>
 
 **VagaXcore** (*Vaga Score* + *Vagas Core*) é um **agregador local de vagas**, gratuito e open source, para o Brasil. Ele reúne vagas de várias plataformas, mostra quanto cada uma combina com o seu currículo e organiza suas candidaturas em um **Kanban**. Tudo roda no seu computador, sem login obrigatório e sem envio automático de currículos.
@@ -36,27 +24,10 @@ Disponível para Windows, macOS e Linux
 
 </div>
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
-mindmap
-  root((VagaXcore))
-    Busca
-      Gupy, Sólides e Quickin
-      LinkedIn público e Catho
-      Indeed e outras fontes
-    Avalia
-      Remove texto oculto
-      Junta vagas repetidas
-      Fit de 0 a 100 explicado
-    Organiza
-      Hoje e Vagas
-      Kanban de candidaturas
-      Lacunas do mercado
-    Protege
-      Dados no seu computador
-      Sem login obrigatório
-      Você decide onde se candidatar
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/hoje-escuro.webp">
+  <img src="site/telas/hoje.webp" alt="Tela Hoje do VagaXcore: vagas do dia ordenadas pelo Fit (0 a 100), com prazo, data de publicação e atalhos para Gupy e LinkedIn">
+</picture>
 
 ## Visão geral
 
@@ -64,7 +35,16 @@ Buscar emprego ou estágio já exige tempo, planejamento e energia demais. Na er
 
 O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ruído: coleta vagas públicas de plataformas como **Gupy, Sólides, Quickin, LinkedIn público, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co e MeuHome**, remove texto escondido nos anúncios, compara os requisitos com o seu currículo e organiza suas candidaturas.
 
-![Tela Hoje do VagaXcore: agregador local de vagas com pontuação de Fit (0 a 100), filtros, atalhos para Gupy e LinkedIn e prioridades do dia](docs/screenshots/hoje.png)
+### De onde vem cada ponto
+
+Abra a **Nota detalhada** de qualquer vaga para ver os quatro critérios, o que falta no seu perfil e os alertas, como o de acúmulo de função.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/raio-x-escuro.webp">
+  <img src="site/telas/raio-x.webp" alt="Nota detalhada de uma vaga: requisitos 45 de 45, área 20 de 20, localização 20 de 20, nível 15 de 15 e um alerta de acúmulo de função com suporte de TI">
+</picture>
+
+No [site](https://vagaxcore.thales-salata.dev/), o exemplo é interativo: marque o que você sabe e veja a nota mudar.
 
 ### As 5 telas locais
 
@@ -79,23 +59,35 @@ O **VagaXcore** ajuda você a **separar o joio do trigo** sem alimentar esse ru�
 Na configuração inicial, **Sua área** define o universo da busca; **Especialidade que mais interessa** ajusta o Fit. Ela indica interesse, não domínio: não é preciso ter experiência nela. Por exemplo, Design com UX/UI continua buscando vagas de Design gráfico, marca, vídeo, redes sociais e pesquisa UX. A especialidade escolhida pode receber 20 pontos de área; as demais recebem 10 e continuam na lista, respeitando os outros filtros. Selecionar a área não acrescenta competências ao currículo.
 
 <details>
-<summary><strong>Ver mais telas (Nota detalhada, Candidaturas Kanban, Mercado e Configurar)</strong></summary>
+<summary><strong>Ver mais telas (Candidaturas, Mercado, Configurar e Aparência)</strong></summary>
 
-**Vagas com modal Nota detalhada (tema claro):** decomposição transparente dos 4 critérios do Fit (Requisitos /45, Área /20, Localização /20 e Nível /15).
+**Candidaturas:** a etapa, o prazo e as notas de cada candidatura, sem sair da sua máquina.
 
-![Modal Nota detalhada do VagaXcore aberto sobre a lista de vagas, detalhando requisitos, área, localização e nível](docs/screenshots/vagas-diagnostico.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/candidaturas-escuro.webp">
+  <img src="site/telas/candidaturas.webp" alt="Quadro Kanban de candidaturas com as colunas Salvas, Prioridade, Candidatada e Entrevista">
+</picture>
 
-**Candidaturas: Kanban local (tema escuro):** acompanhamento de status, prazos, notas e retornos sem sair da máquina.
+**Mercado:** o que as vagas mais pedem e você ainda não tem, além da distribuição por trilha, modalidade e Fit.
 
-![Quadro Kanban local de candidaturas do VagaXcore em tema escuro](docs/screenshots/candidaturas.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/mercado-escuro.webp">
+  <img src="site/telas/mercado.webp" alt="Tela Mercado, com gráficos do que estudar, das trilhas, das modalidades e das faixas de Fit">
+</picture>
 
-**Mercado e Lacunas (tema escuro):** competências mais pedidas fora do perfil, distribuição por trilha, modalidade e faixas de Fit.
+**Configurar:** envie o currículo ou escolha as opções pelo navegador.
 
-![Painel de Mercado e Lacunas do VagaXcore em tema escuro com gráficos por trilha e modalidade](docs/screenshots/mercado.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/configurar-escuro.webp">
+  <img src="site/telas/configurar.webp" alt="Tela Configurar, com as opções Subir currículo (CV) e Escolher opções pelo sistema">
+</picture>
 
-**Configurar (tema claro):** configuração inicial e edição de níveis, modalidade, contrato, trilhas, competências e fontes pelo navegador.
+**Aparência:** 12 paletas de cor, no tema claro ou escuro.
 
-![Tela Configurar do VagaXcore em tema claro com importação de currículo e seleção de preferências](docs/screenshots/configurar.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/aparencia-escuro.webp">
+  <img src="site/telas/aparencia.webp" alt="Aba Sistema e coleta, com o seletor de tema e as 12 paletas de cor">
+</picture>
 
 </details>
 
@@ -202,6 +194,19 @@ uv run vxcore schedule remove
 
 <details>
 <summary><strong>Acessar pelo celular (Wi-Fi local ou Tailscale)</strong></summary>
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/hoje-celular-escuro.webp">
+  <img src="site/telas/hoje-celular.webp" width="260" alt="Tela Hoje no celular">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/candidaturas-celular-escuro.webp">
+  <img src="site/telas/candidaturas-celular.webp" width="260" alt="Tela Candidaturas no celular">
+</picture>
+
+</div>
 
 Por padrão, o VagaXcore escuta apenas em `127.0.0.1:7433` (somente no computador). Para consultar vagas, atualizar o Kanban ou editar preferências pelo celular:
 
@@ -329,6 +334,28 @@ Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md).
 
 ## Como funciona
 
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
+mindmap
+  root((VagaXcore))
+    Busca
+      Gupy, Sólides e Quickin
+      LinkedIn público e Catho
+      Indeed e outras fontes
+    Avalia
+      Remove texto oculto
+      Junta vagas repetidas
+      Fit de 0 a 100 explicado
+    Organiza
+      Hoje e Vagas
+      Kanban de candidaturas
+      Lacunas do mercado
+    Protege
+      Dados no seu computador
+      Sem login obrigatório
+      Você decide onde se candidatar
+```
+
 1. **Coleta** (`sources/`): lê as fontes públicas escolhidas, sem login.
 2. **Limpeza** (`posting_guard`): remove texto escondido e tentativas de *prompt injection* dos anúncios.
 3. **Deduplicação:** junta vagas repetidas, inclusive a mesma vaga em várias cidades.
@@ -372,6 +399,10 @@ vagaxcore/
 ### Composição transparente do Fit (0 a 100)
 
 O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS. O cálculo segue regras fixas, sem IA nem embeddings: a mesma vaga com o mesmo perfil recebe sempre a mesma nota. O módulo `semantic.py` só procura conceitos cadastrados no seu perfil para não descartar uma vaga relevante, e não altera o Fit.
+
+<img src="site/fit/og.png" width="720" alt="Exemplo do Fit de uma vaga de Analista de Dados Júnior: requisitos 30 de 45, área 20 de 20, localização 8 de 20 e nível 15 de 15, total 73 de 100">
+
+[Veja a conta deste exemplo, passo a passo](https://vagaxcore.thales-salata.dev/fit/#exemplo).
 
 <details>
 <summary><strong>Ver os quatro critérios e seus pesos</strong></summary>

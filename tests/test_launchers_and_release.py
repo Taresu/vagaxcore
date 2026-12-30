@@ -305,6 +305,16 @@ def test_website_structured_data_matches_the_visible_page() -> None:
     assert "--hash=sha256:" in (REPO_ROOT / "requirements-lock.txt").read_text(encoding="utf-8")
 
 
+def test_readme_images_exist_and_describe_themselves() -> None:
+    for name in ("README.md", "README.en.md"):
+        page = (REPO_ROOT / name).read_text(encoding="utf-8")
+        images = re.findall(r'<(?:img|source)\b[^>]*?\b(?:src|srcset)="(?!https?:)([^"]+)"', page)
+        assert "site/telas/hoje.webp" in images and "site/telas/hoje-escuro.webp" in images
+        assert [image for image in images if not (REPO_ROOT / image).is_file()] == []
+        for shown in re.findall(r'<img src="site/[^>]*>', page):
+            assert re.search(r'alt="[^"]{10,}"', shown), shown
+
+
 def test_the_fit_page_has_its_own_share_image() -> None:
     page = (REPO_ROOT / "site" / "fit" / "index.html").read_text(encoding="utf-8")
     image = (REPO_ROOT / "site" / "fit" / "og.png").read_bytes()

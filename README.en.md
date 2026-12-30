@@ -4,18 +4,6 @@
 
 # VagaXcore
 
-<pre>
-                                   ██╗     ██╗                                  
-██╗   ██╗ █████╗  ██████╗  █████╗  ╚██╗   ██╔╝  ██████╗ ██████╗ ██████╗ ███████╗
-██║   ██║██╔══██╗██╔════╝ ██╔══██╗  ╚██╗ ██╔╝  ██╔════╝██╔═══██╗██╔══██╗██╔════╝
-██║   ██║███████║██║  ███╗███████║   ╚████╔╝   ██║     ██║   ██║██████╔╝█████╗  
-╚██╗ ██╔╝██╔══██║██║   ██║██╔══██║   ██╔═██╗   ██║     ██║   ██║██╔══██╗██╔══╝  
- ╚████╔╝ ██║  ██║╚██████╔╝██║  ██║  ██╔╝  ██╗  ╚██████╗╚██████╔╝██║  ██║███████╗
-  ╚═══╝  ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ██╔╝    ██╗  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
-                                   ╚═╝     ╚═╝                                  
-                   Local-First · No Login · Open Source (MIT)
-</pre>
-
 </div>
 
 **VagaXcore** (*Vaga Score* + *Vagas Core*) is a free, **open-source, local-first job aggregator** for Brazil. It gathers postings from several job boards, shows how well each one matches your resume, and tracks your applications on a **Kanban** board. Everything runs on your computer, with no mandatory login and no automatic applications.
@@ -36,27 +24,10 @@ Available for Windows, macOS, and Linux (page in Portuguese)
 
 </div>
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
-mindmap
-  root((VagaXcore))
-    Collects
-      Gupy, Sólides and Quickin
-      Public LinkedIn and Catho
-      Indeed and other sources
-    Evaluates
-      Removes hidden text
-      Merges repeated postings
-      Explained Fit from 0 to 100
-    Organizes
-      Hoje and Vagas
-      Applications Kanban
-      Market gaps
-    Protects
-      Data stays on your computer
-      No mandatory login
-      You decide where to apply
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/hoje-escuro.webp">
+  <img src="site/telas/hoje.webp" alt="VagaXcore Hoje (Today) screen: the day's jobs sorted by Fit (0 to 100), with deadline, posting date, and Gupy and LinkedIn shortcuts">
+</picture>
 
 ## Overview
 
@@ -64,7 +35,16 @@ Searching for a job or internship already demands enough time, planning, and ene
 
 **VagaXcore** helps you **separate signal from noise** without adding to the spam: it gathers public listings from **Gupy, Sólides, Quickin, LinkedIn public guest search, Catho, Indeed, Glassdoor, ProgramaThor, Trampos.co, and MeuHome**, removes text hidden in postings, compares the requirements with your resume, and keeps your applications organized.
 
-![VagaXcore Hoje screen: local-first job aggregator with Fit scores (0 to 100), filters, Gupy and LinkedIn shortcuts, and daily priorities](docs/screenshots/hoje.png)
+### Where each point comes from
+
+Open the **Nota detalhada** (Detailed score) of any job to see the four criteria, what your profile is missing, and warnings such as scope creep. The app's screens are in Portuguese.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/raio-x-escuro.webp">
+  <img src="site/telas/raio-x.webp" alt="Detailed score of a job: requirements 45 of 45, area 20 of 20, location 20 of 20, level 15 of 15, and a scope-creep warning about IT support">
+</picture>
+
+The [website](https://vagaxcore.thales-salata.dev/) (in Portuguese) has an interactive example: mark what you know and watch the score change.
 
 ### The 5 local screens
 
@@ -79,23 +59,35 @@ Searching for a job or internship already demands enough time, planning, and ene
 In initial setup, **Sua área** defines the search scope; **Especialidade que mais interessa** (the specialty you are most interested in) adjusts the Fit. It means interest, not mastery: no experience in it is required. For example, Design with UX/UI still searches graphic design, branding, video, social media, and UX research jobs. The preferred specialty can receive 20 area points; others receive 10 and remain listed, subject to the other filters. Selecting an area does not add skills to a resume.
 
 <details>
-<summary><strong>View more screens (Detailed score, Applications Kanban, Market, and Configurar)</strong></summary>
+<summary><strong>View more screens (Applications, Market, Settings, and Appearance)</strong></summary>
 
-**Vagas with Detailed score modal (light theme):** transparent breakdown of the 4 Fit dimensions (Requirements /45, Area /20, Location /20, and Level /15).
+**Candidaturas (Applications):** the stage, deadline, and notes of each application, kept on your machine.
 
-![VagaXcore Detailed score modal open over the jobs list showing requirements, area, location, and level scores](docs/screenshots/vagas-diagnostico.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/candidaturas-escuro.webp">
+  <img src="site/telas/candidaturas.webp" alt="Applications Kanban board with the Saved, Priority, Applied, and Interview columns">
+</picture>
 
-**Candidaturas: local Kanban (dark theme):** track status, deadlines, notes, and feedback locally.
+**Mercado (Market):** what jobs ask for most and you do not have yet, plus the split by track, work model, and Fit.
 
-![VagaXcore local applications Kanban board in dark theme](docs/screenshots/candidaturas.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/mercado-escuro.webp">
+  <img src="site/telas/mercado.webp" alt="Market screen with charts of what to study, tracks, work models, and Fit bands">
+</picture>
 
-**Mercado e Lacunas (dark theme):** most requested missing skills, track distribution, work model, and Fit bands.
+**Configurar (Settings):** upload your resume or choose the options in the browser.
 
-![VagaXcore Market and skill gaps dashboard in dark theme with track and work model charts](docs/screenshots/mercado.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/configurar-escuro.webp">
+  <img src="site/telas/configurar.webp" alt="Settings screen with the options to upload a resume or choose the options by hand">
+</picture>
 
-**Configurar (light theme):** browser-based first-run setup and ongoing editing of seniority levels, work model, contract type, tracks, skills, and sources.
+**Aparência (Appearance):** 12 color palettes, in the light or dark theme.
 
-![VagaXcore Configurar screen in light theme with resume upload and preference controls](docs/screenshots/configurar.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/aparencia-escuro.webp">
+  <img src="site/telas/aparencia.webp" alt="System tab with the theme selector and the 12 color palettes">
+</picture>
 
 </details>
 
@@ -202,6 +194,19 @@ uv run vxcore schedule remove
 
 <details>
 <summary><strong>Access from your phone (local Wi-Fi or Tailscale)</strong></summary>
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/hoje-celular-escuro.webp">
+  <img src="site/telas/hoje-celular.webp" width="260" alt="Hoje (Today) screen on a phone">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/telas/candidaturas-celular-escuro.webp">
+  <img src="site/telas/candidaturas-celular.webp" width="260" alt="Candidaturas (Applications) screen on a phone">
+</picture>
+
+</div>
 
 By default, VagaXcore binds strictly to `127.0.0.1:7433` (your computer only). To review jobs, update the Kanban board, or edit preferences from your phone:
 
@@ -329,6 +334,28 @@ Read the full guide and research table in [docs/ATS.en.md](docs/ATS.en.md).
 
 ## How it works
 
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"git0": "#334155", "gitBranchLabel0": "#ffffff", "cScale1": "#1d64a8", "cScaleLabel1": "#ffffff", "cScaleInv1": "#1d64a8", "cScale2": "#b45309", "cScaleLabel2": "#ffffff", "cScaleInv2": "#b45309", "cScale3": "#7c4a9e", "cScaleLabel3": "#ffffff", "cScaleInv3": "#7c4a9e", "cScale4": "#0f766e", "cScaleLabel4": "#ffffff", "cScaleInv4": "#0f766e"}}}%%
+mindmap
+  root((VagaXcore))
+    Collects
+      Gupy, Sólides and Quickin
+      Public LinkedIn and Catho
+      Indeed and other sources
+    Evaluates
+      Removes hidden text
+      Merges repeated postings
+      Explained Fit from 0 to 100
+    Organizes
+      Hoje and Vagas
+      Applications Kanban
+      Market gaps
+    Protects
+      Data stays on your computer
+      No mandatory login
+      You decide where to apply
+```
+
 1. **Collection** (`sources/`): reads the public sources you chose, without login.
 2. **Cleaning** (`posting_guard`): removes hidden text and prompt-injection attempts from postings.
 3. **Deduplication:** merges repeated postings, including the same job in several cities.
@@ -372,6 +399,10 @@ vagaxcore/
 ### Transparent Fit breakdown (0 to 100)
 
 The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms. It follows fixed rules, with no AI or embeddings: the same job and the same profile always get the same score. The `semantic.py` module only looks for concepts recorded in your profile, to avoid discarding a relevant job, and does not change the Fit.
+
+<img src="site/fit/og.png" width="720" alt="Example of the Fit of a Junior Data Analyst job: requirements 30 of 45, area 20 of 20, location 8 of 20, and level 15 of 15, total 73 of 100">
+
+[See this example worked out step by step](https://vagaxcore.thales-salata.dev/fit/#exemplo) (in Portuguese).
 
 <details>
 <summary><strong>Show the four criteria and their weights</strong></summary>
