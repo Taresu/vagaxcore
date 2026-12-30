@@ -187,8 +187,9 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
 
     security = (REPO_ROOT / "SECURITY.md").read_text(encoding="utf-8")
     assert "## Code Signing Policy" in security
-    assert "SignPath Foundation" in security
-    assert "Free code signing provided by" in security
+    # The SignPath Foundation program did not take the project, so no page may claim its certificate.
+    assert "SignPath Foundation" not in security
+    assert "SmartScreen" in security
     assert (
         "This program will not transfer any information to other networked systems "
         "unless specifically requested by the user or the person installing or operating it."
@@ -196,8 +197,9 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
 
     for rel in ("site/index.html", "README.md", "README.en.md"):
         doc = (REPO_ROOT / rel).read_text(encoding="utf-8")
-        assert "Code signing policy" in doc, rel
-        assert "SignPath Foundation" in doc, rel
+        assert "SECURITY.md#code-signing-policy" in doc, rel
+        assert "SmartScreen" in doc, rel
+        assert "SignPath Foundation" not in doc, rel
 
     workflow = (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert re.search(r"signpath/github-action-submit-signing-request@[0-9a-f]{40} # v3", workflow)

@@ -152,7 +152,7 @@ Com Python 3.12 ou mais novo, crie um ambiente com `python3 -m venv .venv` (no W
    ```
 4. Abra **`http://127.0.0.1:7433`** e configure pelo navegador. Para parar, use `docker compose down`.
 
-O container roda sem privilégios de administrador e só aceita conexões do próprio computador. A imagem não inclui os extras `boards` e `playwright`.
+O container roda sem privilégios de administrador e só aceita conexões do próprio computador, que por isso abre sem chave. Se você abrir a porta para a rede ou usar `docker run`, veja a opção `VAGAXCORE_TRUST_CONTAINER_GATEWAY` em [`docker-compose.yml`](docker-compose.yml): sem ela, todo acesso pede a chave guardada em `data/.access_key`. A imagem não inclui os extras `boards` e `playwright`.
 
 </details>
 
@@ -433,7 +433,7 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 
 </details>
 
-- **Code signing policy:** Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. A partir da 0.10.0, o atualizador só instala versões assinadas com a chave minisign do autor. Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
 
 ---
 

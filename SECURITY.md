@@ -24,15 +24,17 @@ We aim to acknowledge reports within **5 business days** and coordinate a fix be
 
 - VagaXcore runs locally by default (`127.0.0.1:7433`) with strict default `Host`-header validation (`localhost`, `127.0.0.1`, `::1`) to defend against DNS rebinding, no central server, no telemetry, and no mandatory external logins.
 - Remote/mobile access (same Wi-Fi or a private network such as Tailscale Serve) is opt-in. By default every device other than the computer itself needs the access key (`server.require_key_on_lan`, default `true`), then gets an HMAC session cookie, with rate limiting, `Origin`/`Sec-Fetch-Site` CSRF checks and hardened response headers. Those devices are served by [Waitress](https://docs.pylonsproject.org/projects/waitress/), not Flask's development server.
+- In a container, requests from the host computer and from other devices can arrive from the same gateway address, so all of them need the key. `VAGAXCORE_TRUST_CONTAINER_GATEWAY=1` lifts that for the gateway and is safe only while the port is published to `127.0.0.1`, as in `docker-compose.yml`.
 - The app's Content-Security-Policy runs only its own script files and inline scripts carrying a per-response nonce, so job text from third parties cannot run code even if escaping ever failed.
 - User data (`data/`, `.env`, `.access_key`) must never be committed to Git.
 
 ## Code Signing Policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+The Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are not code-signed (Authenticode) yet, so Windows SmartScreen may warn before the first run. `release.yml` signs them through [SignPath](https://about.signpath.io/) only when the repository has a SignPath organization configured.
 
-- **Official builds:** All signed Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are built strictly from this repository (`Taresu/vagaxcore`) via GitHub Actions (`.github/workflows/release.yml`).
+- **Official builds:** All Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are built strictly from this repository (`Taresu/vagaxcore`) via GitHub Actions (`.github/workflows/release.yml`).
 - **Privacy & integrity:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. VagaXcore runs locally by default with zero telemetry, no mass auto-apply, no cookie scraping, and no remote command execution. When triggered by the user (or an opt-in local schedule), it only sends read requests to configured public job boards (such as Gupy, Sólides, Quickin, Catho, Indeed, Glassdoor, LinkedIn public guest pages, ProgramaThor, Trampos.co, and MeuHome), checks GitHub Releases for app updates, or queries an optional user-configured BYOK search API.
+- **Update integrity:** every release lists SHA-256 digests in `SHA256SUMS.txt`, and from 0.10.0 on the updater also requires the author's minisign signature (see [Release Signatures](#release-signatures)).
 - **Team roles:**
   - Committers and reviewers: [@Taresu](https://github.com/Taresu)
   - Approvers: [@Taresu](https://github.com/Taresu)
