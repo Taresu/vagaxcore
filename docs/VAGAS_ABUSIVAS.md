@@ -2,7 +2,7 @@
 
 [English version](VAGAS_ABUSIVAS.en.md) · [Voltar ao README](../README.md)
 
-**Em resumo:** pedir muito não torna uma vaga abusiva. Alguns pedidos contrariam a lei brasileira, como exigir, em vaga CLT, comprovação de mais de 6 meses de experiência, ou estágio acima de 30 horas semanais, em regra. Outros são legais, mas desequilibrados: somam trabalho e responsabilidade sem somar salário, equipe ou autoridade. Este guia separa os dois casos, com foco em cibersegurança e no Brasil.
+**Em resumo:** pedir muito não torna uma vaga abusiva. Alguns pedidos contrariam a lei brasileira, como exigir, em vaga CLT, comprovação de mais de 6 meses de experiência, ou estágio acima de 30 horas semanais, em regra. Outros são legais, mas desequilibrados: somam trabalho e responsabilidade sem somar salário, equipe ou autoridade. Este guia separa os dois casos, com foco em cibersegurança e no Brasil. Para as demais trilhas de Tech e para Design, veja [o que é justo pedir em cada área](VAGAS_POR_AREA.md).
 
 Serve a quem procura vaga e a quem mantém os avisos do VagaXcore. Fontes consultadas em 28/12/2026.
 

@@ -2,7 +2,7 @@
 
 O VagaXcore avisa quando uma vaga pede mais do que o próprio título diz. Os avisos são informativos: o Fit não muda por causa deles, com uma exceção que já existia, a vaga júnior que exige anos de experiência ou liderança de nível acima, que perde pontos de senioridade. Cobrir muitas frentes avisa, mas não tira pontos.
 
-Este documento diz o que o app faz. O que a lei brasileira diz sobre anúncios de vaga, as referências de salário e os princípios que esses avisos seguem estão no guia [Vaga abusiva, exigente ou ilegal?](VAGAS_ABUSIVAS.md). Os avisos descrevem o anúncio e não afirmam que a empresa cometeu ilegalidade.
+Este documento diz o que o app faz. O que a lei brasileira diz sobre anúncios de vaga, as referências de salário e os princípios que esses avisos seguem estão no guia [Vaga abusiva, exigente ou ilegal?](VAGAS_ABUSIVAS.md), e a leitura de cada trilha está em [Vagas de Tech e Design](VAGAS_POR_AREA.md). Os avisos descrevem o anúncio e não afirmam que a empresa cometeu ilegalidade.
 
 ## O que cada nível significa
 

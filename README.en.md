@@ -355,7 +355,7 @@ vagaxcore/
 │   ├── tech-br.yml      # Curated PT/EN Technology and Cybersecurity pack
 │   └── design-br.yml    # Curated PT/EN Design pack (UX/UI, Graphic, Branding, Motion, Research)
 ├── examples/            # Fictional personas: tech-junior, tech-estagio, tech-seguranca, design-ux-ui
-├── docs/                # ATS.md, VAGAS_ABUSIVAS.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, icons, and screenshots
+├── docs/                # ATS.md, VAGAS_ABUSIVAS.md, VAGAS_POR_AREA.md, DESIGN.md, SCHEMAS.md, SOURCES_NOTES.md, TERMOS_DO_SITE.md, icons, and screenshots
 ├── tests/               # pytest suite: scoring, security, sources, setup, and plugins
 ├── windows/             # Native launcher (VagaXcore.exe) and Inno Setup installer (VagaXcore-Setup.exe)
 ├── iniciar-windows.bat  # Double-click starter script for Windows .zip users
@@ -499,6 +499,7 @@ Yes. VagaXcore is MIT-licensed and decoupled via domain packs (`packs/`), versio
 - [docs/SCHEMAS.md](docs/SCHEMAS.md): versioned schemas (`config.yml`, `jobs.json`), plugins (`entry_points`), and extension hooks.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): direct dependencies, official APIs/MCPs, and conceptual inspirations.
 - [docs/VAGAS_ABUSIVAS.en.md](docs/VAGAS_ABUSIVAS.en.md): how to tell demanding, unbalanced, and possibly illegal job ads apart, with Brazilian law, scope and pay references, and a reading by level in cybersecurity.
+- [docs/VAGAS_POR_AREA.en.md](docs/VAGAS_POR_AREA.en.md): what is fair to ask in each Tech and Design track, with market data, Tech pay ranges, and the laws that matter most in these areas.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
 - [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.
 - License: [MIT](LICENSE).

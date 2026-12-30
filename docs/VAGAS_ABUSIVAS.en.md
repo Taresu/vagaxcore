@@ -2,7 +2,7 @@
 
 [Leia em Português](VAGAS_ABUSIVAS.md) · [Back to README](../README.en.md)
 
-**In short:** asking for a lot does not make a job abusive. Some requests conflict with Brazilian law, such as requiring proof of more than 6 months of experience for a CLT job (regular employment under the labor code), or an internship above 30 hours a week, as a rule. Others are legal but unbalanced: they add work and accountability without adding pay, team, or authority. This guide separates the two, focusing on cybersecurity and Brazil.
+**In short:** asking for a lot does not make a job abusive. Some requests conflict with Brazilian law, such as requiring proof of more than 6 months of experience for a CLT job (regular employment under the labor code), or an internship above 30 hours a week, as a rule. Others are legal but unbalanced: they add work and accountability without adding pay, team, or authority. This guide separates the two, focusing on cybersecurity and Brazil. For the other Tech tracks and for Design, see [what is fair to ask in each area](VAGAS_POR_AREA.en.md).
 
 It is meant for job seekers and for maintainers of VagaXcore alerts. Sources checked on 2026-12-28.
 
