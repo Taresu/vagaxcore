@@ -77,9 +77,23 @@ Muitas vezes você já passou por um ATS sem perceber: basta clicar em "Candidat
 
 *(Nota: portais como LinkedIn, Indeed, Glassdoor, Catho, ProgramaThor, Trampos.co e MeuHome atuam primariamente como agregadores ou quadros de vagas que, com frequência, redirecionam a candidatura para um dos ATS acima.)*
 
+### O que a Gupy diz sobre a própria ordenação
+
+Resumo da [central de ajuda da Gupy para candidatos](https://suporte-candidatos.gupy.io/s/article/Como-as-empresas-utilizam-a-nova-ordena%C3%A7%C3%A3o-de-candidaturas-da-Gupy?language=pt_BR), lida em 30/12/2026. É a empresa descrevendo o próprio produto; não encontramos auditoria independente publicada.
+
+- **O que faz:** ordena as candidaturas pela aderência à vaga. Segundo a Gupy, a ordenação não aprova, não reprova e não aplica nota de corte, e todas as candidaturas continuam visíveis para a empresa. As [perguntas eliminatórias](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) que a empresa cadastra são outra coisa e podem eliminar.
+- **Ordenação Padrão, seis critérios:** experiência profissional, formação acadêmica, cursos e certificados, distância (só em vaga presencial ou híbrida), indicação e candidatura interna.
+- **Ordenação personalizada:** a empresa escolhe os critérios e os pesos, e pode incluir habilidades, idiomas e fit cultural.
+- **O que você pode fazer:** preencher experiência, formação e cursos, descrever as atividades de cada cargo (não só o título) e informar idiomas e habilidades verdadeiros. A própria Gupy diz que não existe fórmula para subir na lista.
+- **Onde as páginas da Gupy divergem:** o [blog](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) destaca os campos Experiência e Habilidades; a central de ajuda diz que habilidades só contam na ordenação personalizada. Na dúvida, preencha os dois.
+
+A Gupy aparece aqui porque publica essa explicação, não por preferência. Se você conhece uma página equivalente da Sólides, da Quickin ou de outra plataforma, [abra uma Issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
+
 ---
 
 ## 4. Como o VagaXcore se posiciona nesse cenário
+
+As empresas usam um ATS para organizar candidatos. O VagaXcore é como um ATS do lado de quem procura emprego: reúne vagas, compara com o seu perfil e acompanha as candidaturas.
 
 O **VagaXcore** **não** é um simulador oficial de algoritmos proprietários de ATS e **não** atribui uma nota punitiva ao candidato.
 

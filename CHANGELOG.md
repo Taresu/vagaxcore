@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Alterado
 
+- Os READMEs explicam o VagaXcore como um ATS do lado do candidato e dizem quais fontes usam canal oficial. `docs/ATS.md` resume o que a Gupy publica sobre a própria ordenação, e `docs/SOURCES_NOTES.md` registra que o MCP da Gupy para candidatos é oficial.
 - Os READMEs abrem com a tela **Hoje** e mostram a **Nota detalhada**, a conta do Fit e as telas no celular. As imagens são as mesmas do site e seguem o tema claro ou escuro de quem visita. O mapa do projeto foi para **Como funciona**.
 - As telas do site e dos READMEs foram refeitas com a versão 1.0.0. `scripts/site_screens.py` refaz todas de uma vez, com dados fictícios.
 

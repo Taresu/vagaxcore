@@ -8,6 +8,8 @@
 
 **VagaXcore** (*Vaga Score* + *Vagas Core*) é um **agregador local de vagas**, gratuito e open source, para o Brasil. Ele reúne vagas de várias plataformas, mostra quanto cada uma combina com o seu currículo e organiza suas candidaturas em um **Kanban**. Tudo roda no seu computador, sem login obrigatório e sem envio automático de currículos.
 
+As empresas usam um **ATS** (sistema de recrutamento) para organizar candidatos. O VagaXcore é como um ATS do seu lado: reúne as vagas, mostra quanto cada uma combina com você e acompanha suas candidaturas. Ele não simula o ATS das empresas nem dá pontos a uma plataforma por ser ela.
+
 <div align="center">
 
 [![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
@@ -423,7 +425,7 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 <details>
 <summary><strong>Ver fontes, personas de teste e packs</strong></summary>
 
-- **Fontes públicas sem login:** API do portal Gupy, [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
+- **Fontes públicas sem login:** o app usa o canal oficial para candidatos quando ele existe e atende à coleta, como na Sólides, e páginas ou rotas públicas nas demais. São elas: API do portal Gupy (o [MCP oficial da Gupy](https://candidatos.gupy.io/ia-para-pessoas-candidatas) é para assistentes de IA, e o app não o usa), [MCP público oficial de candidatos da Sólides](https://solides.com.br/lp/mcp-solides-vagas/), Quickin (sitemap incremental e JSON-LD), LinkedIn público (guest), Catho, Indeed BR e Glassdoor (via [`python-jobspy`](https://github.com/speedyapply/JobSpy)), ProgramaThor, Trampos.co e MeuHome. Detalhes e limitações ficam em [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md).
 - **Enriquecimento com cache:** `fetch_detail()` busca detalhes completos em Gupy, Sólides, Catho, LinkedIn público, MeuHome e ProgramaThor (apenas domínios permitidos, limite padrão de `120` detalhes por coleta e parada segura em 429/999) e reutiliza cache persistente em `data/cache/job_details_cache.json`. Quando uma fonte ainda não retorna o texto completo, a tela **Vagas** oferece link direto **Ler no site ↗**.
 - **`+ Analisar vaga avulsa` (vagas externas):** nas telas **Hoje** e **Vagas**, cole qualquer vaga recebida por WhatsApp, indicação ou LinkedIn para ver na hora o Fit (0 a 100), termos cobertos, gaps, `scope_alerts` e selos neutros, com opção de salvar em `data/manual_jobs.json` e no Kanban. Para tirar uma vaga avulsa da lista, use **Excluir** na tela **Vagas**.
 - **Descoberta opcional BYOK (`.env`):** publicações públicas no LinkedIn (`linkedin_posts`) usando sua própria chave Tavily, Serper ou Brave.

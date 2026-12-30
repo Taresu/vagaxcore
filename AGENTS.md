@@ -7,7 +7,8 @@
 - **Code, docstrings, comments, tests, commits, and this file:** English.
 - **Web UI and primary `README.md`:** Brazilian Portuguese (`pt-BR`), with English mirror `README.en.md`.
 - **`CHANGELOG.md`:** `pt-BR`, because the release notes come from it and are read by the people who use the app.
-- **Positioning rule:** VagaXcore's Fit score (0–100) is *transparent local ATS-aware triage* evaluating the **job for the candidate**. **Never** describe it as an official ATS simulator, guarantee of passing proprietary ATS algorithms, or punitive candidate score.
+- **Positioning rule:** VagaXcore's Fit score (0–100) is *transparent local ATS-aware triage* evaluating the **job for the candidate**. **Never** describe it as an official ATS simulator, guarantee of passing proprietary ATS algorithms, or punitive candidate score. The analogy "like an ATS on the candidate's side" is fine, because it describes who the tool works for.
+- **Neutrality rule:** no job board gets Fit points, a better position, or more visibility for being that board.
 - **Ethical rule:** Never implement mass auto-apply, dishonest keyword stuffing, or logged-in cookie scrapers (`li_at`).
 
 ## Architecture

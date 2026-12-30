@@ -77,9 +77,23 @@ You have probably applied through an ATS without noticing: click "Apply" on a jo
 
 *(Note: platforms like LinkedIn, Indeed, Glassdoor, Catho, ProgramaThor, Trampos.co, and MeuHome act primarily as job boards or aggregators that frequently redirect applications into one of the ATS platforms above.)*
 
+### What Gupy says about its own ranking
+
+Summary of [Gupy's help center for candidates](https://suporte-candidatos.gupy.io/s/article/Como-as-empresas-utilizam-a-nova-ordena%C3%A7%C3%A3o-de-candidaturas-da-Gupy?language=pt_BR) (in Portuguese), read on 2026-12-30. This is the company describing its own product; we found no published independent audit.
+
+- **What it does:** sorts applications by how well they match the job. According to Gupy, the ranking does not approve, reject, or apply a cut-off score, and every application stays visible to the company. The [knockout questions](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) a company sets up are separate and can eliminate candidates.
+- **Default ranking, six criteria:** work experience, education, courses and certificates, distance (on-site or hybrid jobs only), employee referral, and internal application.
+- **Custom ranking:** the company picks the criteria and weights, and may add skills, languages, and cultural fit.
+- **What you can do:** fill in experience, education, and courses, describe what you did in each role (not just the title), and list languages and skills you really have. Gupy itself says there is no formula for moving up the list.
+- **Where Gupy's pages disagree:** its [blog](https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy) highlights the Experience and Skills fields; the help center says skills only count in the custom ranking. When in doubt, fill in both.
+
+Gupy is here because it publishes this explanation, not out of preference. If you know an equivalent page from Sólides, Quickin, or another platform, [open an issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
+
 ---
 
 ## 4. Where VagaXcore stands
+
+Companies use an ATS to organize candidates. VagaXcore is like an ATS on the job seeker's side: it gathers jobs, compares them with your profile, and tracks your applications.
 
 **VagaXcore** is **not** an official simulator of proprietary ATS algorithms and **not** a punitive score for candidates.
 
