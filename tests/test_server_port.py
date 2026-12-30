@@ -156,3 +156,20 @@ def test_the_window_stays_open_only_after_an_error(tmp_path: Path, code: int, wa
     assert proc.returncode == code
     assert ("Enter para fechar" in out) is waits
     assert "[1/3]" in out
+
+
+def test_a_probe_that_reaches_itself_does_not_count_as_busy(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The system may give the probe the very port it is checking, and then it connects to itself."""
+
+    def connect_from_the_same_port(address: tuple[str, int], **_kwargs: object) -> socket.socket:
+        probe = socket.socket()
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(address)
+        probe.connect(address)
+        return probe
+
+    with socket.socket() as finder:
+        finder.bind(("127.0.0.1", 0))
+        port = finder.getsockname()[1]
+    monkeypatch.setattr(server_mod.socket, "create_connection", connect_from_the_same_port)
+    assert server_mod._port_is_busy("127.0.0.1", port) is False

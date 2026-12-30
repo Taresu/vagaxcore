@@ -1887,8 +1887,10 @@ def _local_url(host: str, port: int) -> str:
 def _port_is_busy(host: str, port: int) -> bool:
     """Whether something already answers on the port, or the system refuses it for being in use."""
     try:
-        with socket.create_connection((_local_address(host), port), timeout=0.5):
-            return True
+        with socket.create_connection((_local_address(host), port), timeout=0.5) as probe:
+            # The system may pick this same port for the probe, which then connects to itself.
+            if probe.getsockname() != probe.getpeername():
+                return True
     except OSError:
         pass
     with socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET) as probe:
