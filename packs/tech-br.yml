@@ -87,6 +87,7 @@ synonyms:
   - ["javascript", "js", "ecmascript", "es6"]
   - ["typescript", "ts"]
   - ["node.js", "nodejs", "node"]
+  - ["mainframe", "mainframes"]
   - ["react", "reactjs", "react.js"]
   - ["next.js", "nextjs"]
   - ["vue", "vue.js", "vuejs"]
@@ -361,7 +362,7 @@ skill_families:
   "php": ["laravel", "symfony", "codeigniter"]
   "ruby": ["rails"]
   "graphql": ["apollo"]
-  "sql": ["postgresql", "mysql", "mariadb", "sqlite", "oracle", "sql server", "t-sql", "pl/sql"]
+  "sql": ["postgresql", "mysql", "mariadb", "sqlite", "oracle", "sql server", "db2", "t-sql", "pl/sql"]
   "nosql": ["mongodb", "redis", "dynamodb", "cassandra"]
   "kubernetes": ["helm", "eks", "aks", "gke", "openshift"]
   "iac": ["terraform", "ansible", "pulumi", "cloudformation"]
@@ -565,7 +566,7 @@ category_signals:
   security: ["seguranca da informacao", "seguranca de aplicacoes", "seguranca ofensiva", "seguranca em nuvem", "seguranca de redes", "ciberseguranca", "cyber", "security", "infosec", "appsec", "devsecops", "soc", "pentest", "pentester", "siem", "soar", "edr", "xdr", "red team", "blue team", "purple team", "grc", "owasp", "iam", "csirt", "dfir", "threat hunting", "threat intelligence", "vulnerabilidades", "iso 27001", "lgpd", "zero trust"]
 
 keywords:
-  backend: ["python", "java", "node.js", "go", "c#", ".net", "vb.net", "unity", "php", "codeigniter", "clojure", "advpl", "salesforce", "rpa", "sql", "postgresql", "mysql", "redis", "rest api", "graphql", "grpc", "websocket", "openapi", "json schema", "asyncapi", "docker", "git", "linux", "pytest", "spring boot", "quarkus", "micronaut", "fastapi", "django", "flask", "sqlalchemy", "pydantic", "celery", "nestjs", "typeorm", "sequelize", "entity framework", "blazor", "gin", "fiber", "elixir", "delphi", "abap", "sap", "cobol", "kafka", "rabbitmq", "mongodb", "sql server", "oracle", "microsserviços", "clean architecture", "arquitetura orientada a eventos", "arquitetura hexagonal", "design patterns", "solid", "ddd", "tdd", "jwt", "kotlin", "rust", "c++", "c/c++", "assembly", "scala", "ruby", "elasticsearch", "opensearch", "postman", "insomnia", "jira", "confluence", "markdown"]
+  backend: ["python", "java", "node.js", "go", "c#", ".net", "vb.net", "unity", "php", "codeigniter", "clojure", "advpl", "salesforce", "rpa", "sql", "postgresql", "mysql", "redis", "rest api", "graphql", "grpc", "websocket", "openapi", "json schema", "asyncapi", "docker", "git", "linux", "pytest", "spring boot", "quarkus", "micronaut", "fastapi", "django", "flask", "sqlalchemy", "pydantic", "celery", "nestjs", "typeorm", "sequelize", "entity framework", "blazor", "gin", "fiber", "elixir", "delphi", "abap", "sap", "cobol", "mainframe", "jcl", "cics", "db2", "kafka", "rabbitmq", "mongodb", "sql server", "oracle", "microsserviços", "clean architecture", "arquitetura orientada a eventos", "arquitetura hexagonal", "design patterns", "solid", "ddd", "tdd", "jwt", "kotlin", "rust", "c++", "c/c++", "assembly", "scala", "ruby", "elasticsearch", "opensearch", "postman", "insomnia", "jira", "confluence", "markdown"]
   frontend: ["javascript", "typescript", "react", "next.js", "vue", "nuxt.js", "svelte", "angular", "html", "css", "sass", "tailwind", "bootstrap", "redux", "zustand", "vite", "webpack", "storybook", "shadcn/ui", "material ui", "wordpress", "git", "rest api", "jest", "vitest", "cypress", "jira", "confluence"]
   fullstack: ["javascript", "typescript", "react", "node.js", "python", "sql", "postgresql", "docker", "git", "rest api", "openapi", "html", "css", "ci/cd", "jira", "confluence"]
   mobile: ["flutter", "dart", "react native", "kotlin", "android", "jetpack compose", "swift", "ios", "maui", "git", "rest api", "firebase"]

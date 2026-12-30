@@ -101,13 +101,27 @@ def test_gap_is_found_when_job_uses_an_alias(alias: str, gap: str) -> None:
     assert _score(["figma"], f"Exigimos {alias}.")["gaps"] == [gap]
 
 
+@pytest.mark.parametrize(
+    ("written", "gap"),
+    [("mainframe", "mainframe"), ("Mainframes", "mainframe"), ("JCL", "jcl"), ("CICS", "cics"), ("DB2", "db2")],
+)
+def test_mainframe_requirements_are_reported_as_gaps(written: str, gap: str) -> None:
+    assert _score(["figma"], f"Exigimos {written}.")["gaps"] == [gap]
+
+
+def test_cobol_is_not_evidence_of_the_other_mainframe_skills() -> None:
+    job = _score(["cobol"], "Exigimos COBOL, JCL, CICS, DB2 e mainframe.")
+    assert job["covered_terms"] == ["cobol"]
+    assert set(job["gaps"]) == {"jcl", "cics", "db2", "mainframe"}
+
+
 def test_common_english_words_do_not_become_gaps() -> None:
     assert _score(["figma"], "We make great products and go the extra mile.")["gaps"] == []
 
 
 @pytest.mark.parametrize(
     ("skill", "requested"),
-    [("flask", "python"), ("aws ec2", "aws"), ("openvpn", "vpn"), ("fortinet", "firewall"), ("sql server", "sql")],
+    [("flask", "python"), ("aws ec2", "aws"), ("openvpn", "vpn"), ("fortinet", "firewall"), ("sql server", "sql"), ("db2", "sql")],
 )
 def test_specific_technology_covers_its_base(skill: str, requested: str) -> None:
     job = _score([skill], f"Exigimos {requested}.")
