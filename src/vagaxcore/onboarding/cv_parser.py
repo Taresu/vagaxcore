@@ -8,8 +8,8 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from vagaxcore.core.areas import area_tracks, areas_for_pack
-from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
-from vagaxcore.onboarding.parsed_cv import CvFile, read_cv_file
+from vagaxcore.core.query_catalog import SkillMatcher
+from vagaxcore.onboarding.parsed_cv import CvFile, _fold, read_cv_file, skill_hits
 from vagaxcore.scoring.proficiency import (
     detect_cv_transversal_skills,
     detect_english_requirement,
@@ -61,11 +61,6 @@ def _extract_cv_hosts(cv_text: str) -> set[str]:
 
 def _has_host(hosts: set[str], domain: str) -> bool:
     return any(h == domain or h.endswith("." + domain) for h in hosts)
-
-
-def _fold(text: str) -> str:
-    folded = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode("ascii")
-    return " ".join(folded.lower().split())
 
 
 def _cv_text(file: CvFile) -> str:
@@ -243,26 +238,8 @@ def match_cv_against_pack(cv_text: str, pack: dict[str, Any]) -> dict[str, Any]:
             "detected_state_code": "",
         }
 
-    # Build canonical term mapping from synonyms.
-    canonical_map: dict[str, str] = {}
-    groups: dict[str, list[str]] = {}
-    for group in pack.get("synonyms") or []:
-        if not group:
-            continue
-        canonical = str(group[0]).strip()
-        groups[canonical] = [str(term).strip() for term in group if str(term).strip()]
-        for term in groups[canonical]:
-            canonical_map[_fold(term)] = canonical
-
     # Record only skills the CV names; umbrella skills are derived when scoring.
-    matcher = SkillMatcher(pack)
-    skill_scores: dict[str, int] = {}
-    for kw in resume_vocabulary(pack):
-        canonical = canonical_map.get(_fold(kw), kw)
-        variants = groups.get(canonical, [kw])
-        hits = sum(matcher.count(folded, v) for v in variants)
-        if hits > 0:
-            skill_scores[canonical] = max(skill_scores.get(canonical, 0), hits)
+    skill_scores, groups = skill_hits(folded, pack, SkillMatcher(pack))
 
     skills = [
         term
