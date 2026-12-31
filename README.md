@@ -333,6 +333,8 @@ O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pont
 >
 > Ninguém precisa reprovar você: basta que a leitura pare antes do seu currículo. Quem recruta vê o motivo da posição de cada pessoa. Não encontramos página da Gupy que mostre isso a quem se candidatou. Ficar fora dos 10 primeiros não quer dizer que você não serve para a vaga: com muitos candidatos, gente qualificada também fica de fora. O número não vem com método nem amostra, e também pode indicar que a ordem acerta. Veja [o que significa estar no topo](docs/ATS.md#o-que-significa-estar-no-topo).
 
+**Um currículo não resolve todas as plataformas.** Na Gupy, o currículo do perfil é um só para todas as vagas e entra na ordenação da IA. O texto do Apresente-se muda a cada vaga, [não é avaliado pela IA](<https://suporte-candidatos.gupy.io/s/article/Como-personalizar-sua-candidatura?language=pt_BR>) e vai para o RH. Não dá para saber o que pesou em cada decisão, então vale cuidar dos dois. Veja [como preparar cada campo](docs/ATS.md#cada-plataforma-pede-informações-diferentes-prepare-cada-uma).
+
 <details>
 <summary><strong>Ver estudos sobre triagem automática e plataformas ATS no Brasil e no mundo</strong></summary>
 

@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Adicionado
+
+- O site, os READMEs e `docs/ATS.md` mostram que cada plataforma pede informações diferentes. Na Gupy, dizem o que entra na ordenação da IA, o que vai só para o RH e como preparar cada campo.
+
 ## [1.0.1] - 2026-12-30
 
 ### Adicionado

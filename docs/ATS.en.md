@@ -112,7 +112,31 @@ The company also reports that [65% of hires come from the first 10 ranked resume
 
 **What you can do:** fill in every field that is true for you, describe what you did in each role (not just the title), write in the language of the job, and review what was imported from the file.
 
-Gupy is here because it publishes this explanation, not out of preference. If you know an equivalent page from Sólides, Quickin, or another platform, [open an issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
+### Each platform asks for different things. Prepare each one.
+
+Being found and being chosen are not the same. From the outside, nobody can tell what weighed in each decision: it changes with the company, the job, and who reads. So take care of every field and tell the same story in all of them.
+
+On Gupy, according to its own pages (in Portuguese), read on 2026-12-30:
+
+| What you fill in | Does the AI ranking use it? | How to prepare |
+| --- | --- | --- |
+| **Profile resume** | Yes. | You [can only have one](<https://www.gupy.io/blog-do-emprego/boas-praticas-curriculo-gupy>), so it goes to every job. Write it for the role you want most, while still serving the other jobs you care about. |
+| **Work experience** | Yes, for every job. | Describe what you did, the tools, and the [results it brought](<https://www.gupy.io/blog-do-emprego/informacoes-no-curriculo>), with numbers when they exist. If you do not have the number, do not make one up: say what changed. |
+| **Skills ([up to 30](<https://suporte-candidatos.gupy.io/s/article/Como-adicionar-habilidades-ao-seu-curriculo-na-Gupy?language=pt_BR>))** | It depends. [They only count if the company registered skills for the job](<https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas>). | Fill in what is true and shows up in your experience. |
+| **Personalize application (Apresente-se)**, up to 1,500 characters | [No](<https://suporte-candidatos.gupy.io/s/article/Como-personalizar-sua-candidatura?language=pt_BR>). The text is sent to the company's HR. | It is optional and changes with each job. Link one or two of your results to the challenge in the posting. You can change it after sending. |
+| **Company questions** | They are not among the [ten criteria](<https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas>), but [knockout questions](<https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy>) can eliminate you. | Read carefully: answers [cannot be edited after you send them](<https://conteudos.gupy.io/hubfs/Ebook_Manual_completo_para_conquistar_a_vaga_dos_sonhos_2.pdf>). |
+
+**Being outside the ranking does not mean weighing less.** Someone may show up near the top and move forward because of the Apresente-se text, for example. Gupy does not publish how many HR people read it or how much it weighs.
+
+**On any platform, before you send:**
+
+- Check whether one resume goes to every job or you can send one file per job. With a single one, it has to serve the jobs you care about most. With one per job, highlight what that posting asks for.
+- Look for the part that changes with each application, such as a letter, a message, or questions, and use it for what the resume does not show.
+- Make sure the resume, skills, answers, and text tell the same story.
+
+We have not read official pages from other platforms on how many resumes each account keeps, so we make no claims about them.
+
+Gupy is here because it publishes these explanations, not out of preference. If you know an equivalent page from Sólides, Quickin, or another platform, [open an issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
 
 ---
 

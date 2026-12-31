@@ -112,7 +112,31 @@ A empresa também informa que [65% das contratações acontecem entre os 10 prim
 
 **O que você pode fazer:** preencher todos os campos que forem verdade, descrever as atividades de cada cargo (não só o título), usar o idioma da vaga e revisar o que foi importado do arquivo.
 
-A Gupy aparece aqui porque publica essa explicação, não por preferência. Se você conhece uma página equivalente da Sólides, da Quickin ou de outra plataforma, [abra uma Issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
+### Cada plataforma pede informações diferentes. Prepare cada uma.
+
+Ser encontrado e ser escolhido não são a mesma coisa. Não dá para saber de fora o que pesou em cada decisão: isso muda conforme a empresa, a vaga e quem lê. Por isso, vale cuidar de todos os campos e manter a mesma história em todos.
+
+Na Gupy, segundo páginas dela lidas em 30/12/2026:
+
+| O que você preenche | Entra na ordenação da IA? | Como preparar |
+| --- | --- | --- |
+| **Currículo do perfil** | Sim. | Você [só pode ter um](<https://www.gupy.io/blog-do-emprego/boas-praticas-curriculo-gupy>), então ele vai para todas as vagas. Pense no cargo que mais quer, sem deixar de servir às outras vagas de interesse. |
+| **Experiências** | Sim, em toda vaga. | Descreva as atividades, as ferramentas e os [resultados que elas trouxeram](<https://www.gupy.io/blog-do-emprego/informacoes-no-curriculo>), com números quando existirem. Se você não tem o número, não invente: conte o que mudou. |
+| **Habilidades ([até 30](<https://suporte-candidatos.gupy.io/s/article/Como-adicionar-habilidades-ao-seu-curriculo-na-Gupy?language=pt_BR>))** | Depende. [Só contam se a empresa cadastrou habilidades na vaga](<https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas>). | Preencha com o que é verdade e aparece nas suas experiências. |
+| **Personalizar candidatura (Apresente-se)**, até 1.500 caracteres | [Não](<https://suporte-candidatos.gupy.io/s/article/Como-personalizar-sua-candidatura?language=pt_BR>). O texto é enviado ao RH da empresa. | É opcional e muda a cada vaga. Ligue um ou dois resultados seus ao desafio descrito no anúncio. Dá para alterar depois de enviar. |
+| **Perguntas da empresa** | Não estão entre os [dez critérios](<https://suporte.gupy.io/s/suporte/article/Como-a-Gupy-IA-ordena-as-pessoas-candidatas>), mas as [eliminatórias](<https://www.gupy.io/blog-do-emprego/como-funciona-a-ordenacao-da-gupy>) podem eliminar. | Leia com calma: a resposta [não pode ser editada depois do envio](<https://conteudos.gupy.io/hubfs/Ebook_Manual_completo_para_conquistar_a_vaga_dos_sonhos_2.pdf>). |
+
+**Ficar fora da ordenação não quer dizer pesar menos.** Uma pessoa pode aparecer no alto da lista e avançar por causa do Apresente-se, por exemplo. A Gupy não publica quantas pessoas do RH leem esse texto nem quanto ele pesa.
+
+**Em qualquer plataforma, antes de enviar:**
+
+- Veja se o currículo é um só para todas as vagas ou se você pode mandar um arquivo por vaga. Com um só, ele precisa servir às vagas que mais interessam. Com um por vaga, destaque o que aquele anúncio pede.
+- Procure o espaço que muda a cada candidatura, como carta, mensagem ou perguntas, e use para o que o currículo não mostra.
+- Confira se currículo, habilidades, respostas e texto contam a mesma história.
+
+Ainda não lemos páginas oficiais de outras plataformas sobre quantos currículos cada conta guarda, então não afirmamos nada sobre elas.
+
+A Gupy aparece aqui porque publica essas explicações, não por preferência. Se você conhece uma página equivalente da Sólides, da Quickin ou de outra plataforma, [abra uma Issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
 
 ---
 

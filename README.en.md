@@ -333,6 +333,8 @@ An **ATS** (*Applicant Tracking System*) is the software HR teams and recruiting
 >
 > Nobody has to reject you: it is enough for the reading to stop before your resume. Recruiters see the reason for each position. We found no Gupy page showing it to the applicants. Being outside the first 10 does not mean you are wrong for the job: with many applicants, qualified people are left out too. The figure comes with no method or sample, and may also mean the order gets it right. See [what being at the top means](docs/ATS.en.md#what-being-at-the-top-means).
 
+**One resume does not fit every platform.** On Gupy, the profile resume is the same for every job and is part of the AI ranking. The Apresente-se text changes with each job, is [not evaluated by the AI](<https://suporte-candidatos.gupy.io/s/article/Como-personalizar-sua-candidatura?language=pt_BR>), and goes to HR. Nobody can tell from the outside what weighed in each decision, so take care of both. See [how to prepare each field](docs/ATS.en.md#each-platform-asks-for-different-things-prepare-each-one).
+
 <details>
 <summary><strong>Show research on automated screening and ATS platforms in Brazil and worldwide</strong></summary>
 
