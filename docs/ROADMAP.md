@@ -20,11 +20,11 @@ O que mudou em cada versão está no [histórico de versões](../CHANGELOG.md).
 
 ## Próxima versão: 1.2.0
 
-Ícone ao lado do relógio no Windows, uma área nova e a tabela de fontes mais clara.
+Ícone ao lado do relógio, uma área nova e a tabela de fontes mais clara.
 
-### Ícone ao lado do relógio (Windows)
+### Ícone ao lado do relógio (Windows, Linux e macOS)
 
-Abrir, buscar vagas, conferir atualizações e encerrar o app pela bandeja do sistema, sem manter uma janela de terminal aberta. Começa pelo Windows; Linux e macOS vêm depois.
+Abrir, buscar vagas, conferir atualizações e encerrar o app pela bandeja do sistema (ou barra superior no macOS), sem manter uma janela de terminal aberta. No Linux, onde o ambiente não tiver bandeja, o app continua abrindo como hoje.
 
 ### Área "Suporte e atendimento de TI"
 
