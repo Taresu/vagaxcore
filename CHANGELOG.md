@@ -17,6 +17,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- A contagem de termos do site misturava vagas de eletricista, encanador e redes sociais em **Redes**. A página foi refeita em 30/12/2026, e a contagem agora para, sem publicar, se a Gupy não responder.
 - O site mostrava por até 3 dias as telas da versão anterior a quem já tinha visitado a página. Agora o endereço da imagem muda junto com ela, e os testes exigem telas novas a cada versão.
 
 ## [1.0.1] - 2026-12-30

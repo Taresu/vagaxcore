@@ -9,8 +9,8 @@ export const ALIASES = {
   'Motion': 'vídeo e 3D', 'Pesquisa UX': 'serviços',
 };
 
-// Areas, specialties and six terms that recur in their open jobs on Gupy (counted on
-// 2026-12-22). Plain JSON after the "=", so that a test can check every term against packs/.
+// Areas, specialties and six terms that recur in their open jobs on Gupy (chosen on
+// 2026-12-22, latest count in docs/TERMOS_DO_SITE.md). Plain JSON after the "=", so that a test can check every term against packs/.
 export const AREAS = {
   "Dados e IA": {
     "Análise e BI": ["SQL", "Power BI", "Python", "Excel", "DAX", "ETL"],

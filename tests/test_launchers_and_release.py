@@ -376,6 +376,9 @@ def test_website_terms_have_their_published_count() -> None:
         for line in (REPO_ROOT / "docs" / "TERMOS_DO_SITE.md").read_text(encoding="utf-8").splitlines()
         if line.startswith("| ") and not line.startswith(("| Especialidade", "| ---"))
     }
+    # The page shows the date of the published count.
+    counted = re.search(r"Contagem feita em (\S+)", (REPO_ROOT / "docs" / "TERMOS_DO_SITE.md").read_text(encoding="utf-8"))
+    assert counted and f"em {counted[1]}</a>" in (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
     # Run scripts/site_terms.py after changing site/areas.js.
     for specialties in areas.values():
         for specialty, terms in specialties.items():
