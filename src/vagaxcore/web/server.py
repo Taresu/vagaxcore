@@ -52,6 +52,7 @@ from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_
 from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.onboarding import wizard
 from vagaxcore.onboarding.cv_parser import extract_cv_text, inspect_cv_across_packs, inspect_cv_file
+from vagaxcore.onboarding.cv_rules import load_cv_rules
 from vagaxcore.pipeline import (
     MANUAL_JOBS_FILE,
     MANUAL_SOURCE,
@@ -1070,6 +1071,10 @@ def create_app(
     @app.route("/candidaturas")
     def candidaturas_page():
         return render_template("candidaturas.html.j2", **_common_ctx("candidaturas"))
+
+    @app.route("/guia-curriculo")
+    def guia_curriculo_page():
+        return render_template("guia_curriculo.html.j2", **_common_ctx("guia-curriculo"), rules=load_cv_rules())
 
     @app.route("/mercado")
     def mercado_page():

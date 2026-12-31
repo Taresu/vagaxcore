@@ -2108,6 +2108,36 @@ th {
   font-weight: 700;
 }
 
+.guide-heading {
+  margin-top: 0;
+}
+
+.guide-rule {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.guide-rule h3,
+.guide-rule p,
+.guide-example p {
+  margin: 0 0 4px;
+}
+
+.guide-rule h3 {
+  font-size: 1rem;
+}
+
+.guide-source {
+  font-size: 0.84rem;
+}
+
+.guide-example {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
 .manual-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

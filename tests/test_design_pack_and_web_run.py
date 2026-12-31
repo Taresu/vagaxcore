@@ -219,7 +219,7 @@ def test_all_pages_include_collect_banner_and_script(tmp_path: Path) -> None:
         ).status_code
         == 200
     )
-    for route in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar"):
+    for route in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar", "/guia-curriculo"):
         resp = client.get(route)
         assert resp.status_code == 200, route
         html = resp.get_data(as_text=True)

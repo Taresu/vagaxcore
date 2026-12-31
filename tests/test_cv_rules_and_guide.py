@@ -1,6 +1,7 @@
 """Tests for the resume rule catalog, the three audit states, and the guide page."""
 from __future__ import annotations
 
+import html
 import io
 from datetime import date
 from pathlib import Path
@@ -122,3 +123,21 @@ def test_setup_page_uses_the_three_states(tmp_path: Path) -> None:
     for label in ("Corrigir", "Vale revisar", "Confira você", "Sugestão nossa"):
         assert label in page
     assert "ok_count" not in page and "total_count" not in page
+
+
+def test_guide_shows_every_rule_before_setup(tmp_path: Path) -> None:
+    client = create_app(tmp_path, include_entry_points=False).test_client()
+    resp = client.get("/guia-curriculo")
+    page = html.unescape(resp.get_data(as_text=True))
+    assert resp.status_code == 200
+    for heading in ("O que incluir", "O que tirar", "Como mostrar resultados", "Antes de enviar"):
+        assert heading in page
+    for rule in load_cv_rules():
+        assert rule.title in page and rule.reason in page and rule.action in page
+        assert rule.source is None or rule.source.url in page
+    assert "Sugestão nossa" in page
+
+
+def test_setup_links_to_the_guide(tmp_path: Path) -> None:
+    client = create_app(tmp_path, include_entry_points=False).test_client()
+    assert 'href="/guia-curriculo"' in client.get("/configurar").get_data(as_text=True)

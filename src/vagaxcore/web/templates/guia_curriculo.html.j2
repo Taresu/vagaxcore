@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark light">
+  <meta name="darkreader-lock">
+  <title>VagaXcore | Guia de currículo</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  {% include '_nav.html.j2' %}
+  <main id="conteudo" tabindex="-1" class="container">
+    <header class="page-header">
+      <div>
+        <h1>Guia de currículo</h1>
+        <p class="subtitle">O que ajuda na leitura, de onde vem cada conselho e o que só você pode conferir.</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn" href="/configurar">Voltar para Configurar</a>
+      </div>
+    </header>
+
+    {% for key, heading in (
+      ("include", "O que incluir"),
+      ("remove", "O que tirar"),
+      ("results", "Como mostrar resultados"),
+      ("before_sending", "Antes de enviar"),
+    ) %}
+    <section class="card" aria-labelledby="guia-{{ key }}">
+      <h2 id="guia-{{ key }}" class="guide-heading">{{ heading }}</h2>
+      {% for rule in rules if rule.section == key %}
+      <article class="guide-rule">
+        <h3>{{ rule.title }}</h3>
+        <p>{{ rule.reason }}</p>
+        <p><strong>O que fazer:</strong> {{ rule.action }}</p>
+        <p class="muted guide-source">
+          {% if rule.source %}Fonte: <a href="{{ rule.source.url }}" target="_blank" rel="noopener noreferrer">{{ rule.source.name }}</a>{% else %}Sugestão nossa{% endif %}{% if rule.automated %} · O VagaXcore confere quando você sobe o currículo{% endif %}
+        </p>
+      </article>
+      {% endfor %}
+      {% if key == "results" %}
+      <div class="guide-example">
+        <p><strong>Antes:</strong> Responsável pelos relatórios internos.</p>
+        <p><strong>Depois:</strong> Reescrevi as consultas dos relatórios internos, e o tempo de geração caiu de 40 para 15 minutos.</p>
+        <p><strong>Sem número?</strong> Conte o que mudou: Organizei os relatórios em um só lugar, e a equipe parou de pedir por e-mail.</p>
+        <p class="muted">Exemplos fictícios. Use só o que aconteceu com você.</p>
+      </div>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </main>
+</body>
+</html>
