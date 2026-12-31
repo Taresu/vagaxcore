@@ -3,24 +3,19 @@ from __future__ import annotations
 
 import re
 import unicodedata
-import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from pypdf import PdfReader
-from pypdf.errors import FileNotDecryptedError, PdfReadError
-
 from vagaxcore.core.areas import area_tracks, areas_for_pack
 from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
+from vagaxcore.onboarding.parsed_cv import CvFile, read_cv_file
 from vagaxcore.scoring.proficiency import (
     detect_cv_transversal_skills,
     detect_english_requirement,
     detect_excel_requirement,
 )
 
-_MAX_DOCX_XML_BYTES = 10 * 1024 * 1024
 _EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 _URL_TOKEN_RE = re.compile(r"(?:https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:/[^\s,;)>\]]*)?")
 _METRIC_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|mil|k\b|x\b|dias?|meses|anos?|usuarios?|clientes?|projetos?|requisicoes|req/s)", re.I)
@@ -73,133 +68,27 @@ def _fold(text: str) -> str:
     return " ".join(folded.lower().split())
 
 
-def _local_tag(tag: str) -> str:
-    return tag.rsplit("}", 1)[-1] if "}" in tag else tag
-
-
-class _NoDoctype(ET.TreeBuilder):
-    """Tree builder that refuses documents carrying a DOCTYPE."""
-
-    def doctype(self, name: str, pubid: str | None, system: str | None) -> None:
-        raise ValueError("Arquivo .docx rejeitado por conter declarações XML não permitidas.")
-
-
-def _extract_docx_data(path: Path) -> tuple[str, bool, bool]:
-    """Extract paragraph text plus table/textbox indicators from a ``.docx`` file."""
-    try:
-        with zipfile.ZipFile(path, "r") as zf:
-            try:
-                info = zf.getinfo("word/document.xml")
-            except KeyError as exc:
-                raise ValueError("Arquivo .docx inválido: conteúdo principal ausente.") from exc
-            if info.file_size > _MAX_DOCX_XML_BYTES:
-                raise ValueError("Arquivo .docx excede o limite seguro de leitura.")
-            raw_xml = zf.read(info)
-    except zipfile.BadZipFile as exc:
-        raise ValueError("Arquivo .docx inválido ou corrompido. Salve novamente pelo Word ou LibreOffice.") from exc
-
-    if len(raw_xml) > _MAX_DOCX_XML_BYTES:
-        raise ValueError("Arquivo .docx excede o limite seguro de leitura.")
-
-    try:
-        # _NoDoctype refuses the declarations entity expansion depends on, in any encoding.
-        root = ET.fromstring(raw_xml, parser=ET.XMLParser(target=_NoDoctype()))  # noqa: S314
-    except ET.ParseError as exc:
-        raise ValueError("Conteúdo XML do .docx inválido ou corrompido.") from exc
-
-    has_tables = False
-    has_textboxes = False
-    collected: list[list[str]] = []
-    stack: list[tuple[ET.Element, list[str] | None]] = [(root, None)]
-    while stack:
-        elem, current = stack.pop()
-        tag = _local_tag(elem.tag)
-        if tag in ("Fallback", "pPr"):
-            # Fallback repeats the same text box for old Word versions; pPr only holds settings.
-            continue
-        if tag == "tbl":
-            has_tables = True
-        elif tag == "txbxContent":
-            has_textboxes = True
-        elif tag == "p":
-            current = []
-            collected.append(current)
-        elif current is not None:
-            if tag == "t":
-                current.append(elem.text or "")
-            elif tag == "tab":
-                current.append(" ")
-            elif tag in ("br", "cr"):
-                current.append("\n")
-        stack.extend((child, current) for child in reversed(elem))
-
-    paragraphs = [line for line in ("".join(parts).strip() for parts in collected) if line]
-    return "\n".join(paragraphs).strip(), has_tables, has_textboxes
-
-
-# A crafted PDF can make text extraction take very long. A CV (even a long Lattes export) or a job
-# ad fits well within these limits; anything past them is not read.
-MAX_PDF_PAGES = 40
-MAX_PDF_TEXT_CHARS = 200_000
-
-
-def _extract_pdf_text(target: Path) -> str:
-    """Extract text from a PDF, unlocking empty user-password files and falling back to layout mode."""
-    try:
-        reader = PdfReader(str(target))
-        if reader.is_encrypted:
-            try:
-                unlocked = reader.decrypt("")
-            except Exception as exc:
-                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
-            if not unlocked:
-                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.")
-        pages: list[str] = []
-        total = 0
-        for index, page in enumerate(reader.pages):
-            if index >= MAX_PDF_PAGES or total >= MAX_PDF_TEXT_CHARS:
-                break
-            try:
-                page_text = page.extract_text() or ""
-                if not page_text.strip():
-                    page_text = page.extract_text(extraction_mode="layout") or ""
-            except FileNotDecryptedError as exc:
-                raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
-            except Exception:
-                page_text = ""
-            if page_text.strip():
-                pages.append(page_text[: MAX_PDF_TEXT_CHARS - total])
-                total += len(pages[-1])
-    except ValueError:
-        raise
-    except FileNotDecryptedError as exc:
-        raise ValueError("PDF protegido por senha. Exporte uma cópia sem senha para importar.") from exc
-    except (PdfReadError, Exception) as exc:
-        raise ValueError("PDF inválido ou corrompido. Exporte novamente o currículo.") from exc
-    return "\n".join(pages).strip()
-
-
-def extract_cv_text(path: Path) -> str:
-    """Extract plain text from a ``.pdf``, ``.docx``, ``.txt``, or ``.md`` resume file."""
-    target = Path(path)
-    if not target.exists():
-        raise FileNotFoundError(f"CV file not found: {target}")
-    suffix = target.suffix.lower()
-    if suffix == ".pdf":
-        text = _extract_pdf_text(target)
-    elif suffix == ".docx":
-        text, _has_tables, _has_textboxes = _extract_docx_data(target)
-    elif suffix in (".txt", ".md", ".markdown"):
-        text = target.read_text(encoding="utf-8", errors="replace").strip()
-    else:
-        raise ValueError(f"Formato de currículo não suportado: {suffix!r}. Use .pdf, .docx, .txt ou .md.")
-    if not text:
+def _cv_text(file: CvFile) -> str:
+    if not file.text:
         raise ValueError(
             "Nenhum texto extraível no currículo. O VagaXcore não possui OCR; "
             "para PDF digitalizado ou imagem, aplique OCR localmente e revise o texto, "
             "ou forneça um PDF com texto, DOCX, TXT ou Markdown não vazio."
         )
-    return text
+    return file.text
+
+
+def extract_cv_text(path: Path) -> str:
+    """Extract plain text from a ``.pdf``, ``.docx``, ``.txt``, or ``.md`` resume file."""
+    return _cv_text(read_cv_file(path))
+
+
+def _read_for_inspection(path: Path) -> CvFile:
+    file = read_cv_file(path)
+    if file.format == "docx" and not file.text:
+        raise ValueError("Nenhum texto extraível no arquivo .docx. Verifique se o conteúdo não está em imagens.")
+    _cv_text(file)
+    return file
 
 
 def _count_term(text_folded: str, term: str) -> int:
@@ -625,26 +514,16 @@ def audit_cv_readability(
 
 def inspect_cv_file(path: Path, pack: dict[str, Any]) -> dict[str, Any]:
     """Extract text, match pack skills, and run the local readability audit."""
-    target = Path(path)
-    suffix = target.suffix.lower()
-    has_tables = False
-    has_textboxes = False
-    if suffix == ".docx":
-        text, has_tables, has_textboxes = _extract_docx_data(target)
-        if not text:
-            raise ValueError(
-                "Nenhum texto extraível no arquivo .docx. Verifique se o conteúdo não está em imagens."
-            )
-    else:
-        text = extract_cv_text(target)
+    file = _read_for_inspection(path)
+    text = file.text
 
     match = match_cv_against_pack(text, pack)
     audit = audit_cv_readability(
         text,
         pack=pack,
-        file_format=suffix,
-        has_tables=has_tables,
-        has_textboxes=has_textboxes,
+        file_format=file.format,
+        has_tables=file.has_tables,
+        has_textboxes=file.has_textboxes,
     )
     return {"text": text, "match": match, "audit": audit}
 
@@ -653,18 +532,8 @@ def inspect_cv_across_packs(
     path: Path, packs: dict[str, dict[str, Any]], preferred_pack: str
 ) -> dict[str, Any]:
     """Extract CV text once, evaluate every pack, and return the strongest match."""
-    target = Path(path)
-    suffix = target.suffix.lower()
-    has_tables = False
-    has_textboxes = False
-    if suffix == ".docx":
-        text, has_tables, has_textboxes = _extract_docx_data(target)
-        if not text:
-            raise ValueError(
-                "Nenhum texto extraível no arquivo .docx. Verifique se o conteúdo não está em imagens."
-            )
-    else:
-        text = extract_cv_text(target)
+    file = _read_for_inspection(path)
+    text = file.text
 
     best_pack_key = preferred_pack
     best_match: dict[str, Any] | None = None
@@ -689,8 +558,8 @@ def inspect_cv_across_packs(
     audit = audit_cv_readability(
         text,
         pack=packs[best_pack_key],
-        file_format=suffix,
-        has_tables=has_tables,
-        has_textboxes=has_textboxes,
+        file_format=file.format,
+        has_tables=file.has_tables,
+        has_textboxes=file.has_textboxes,
     )
     return {"pack": best_pack_key, "text": text, "match": best_match, "audit": audit}
