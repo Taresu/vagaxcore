@@ -85,12 +85,18 @@ def build_zip(
             archive.writestr(info, (root / name).read_bytes())
 
 
+POLICY_NOTE = (
+    "[Code signing policy](https://github.com/Taresu/vagaxcore/blob/main/SECURITY.md#code-signing-policy) · "
+    "[Como desinstalar](https://github.com/Taresu/vagaxcore#primeiros-passos)\n"
+)
+
+
 def release_notes(changelog: str, version: str) -> str:
-    """Return the changelog section of ``version``."""
+    """Return the changelog section of ``version``, with the links a download page needs."""
     match = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", changelog, re.MULTILINE | re.DOTALL)
     if not match or not match.group(1).strip():
         raise SystemExit(f"CHANGELOG.md has no section for {version}")
-    return match.group(1).strip() + "\n"
+    return match.group(1).strip() + "\n\n---\n\n" + POLICY_NOTE
 
 
 def build(root: Path, output: Path) -> list[Path]:
