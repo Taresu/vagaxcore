@@ -108,32 +108,51 @@
       </section>
     </div>
 
-    {% if health and health.sources %}
+    {% if health_view and health_view.rows %}
     <section class="card">
       <h2 style="margin-top:0">Saúde e cobertura por fonte</h2>
+      <p class="muted source-health-note">
+        {{ health_view.checked_at_label or "Data da coleta não registrada" }} · Encontradas são as vagas trazidas antes dos filtros; Descrição completa mede anúncios com texto de pelo menos 200 caracteres.
+      </p>
       <div class="table-wrap">
-        <table>
+        <table class="source-health-table">
           <thead>
             <tr>
               <th>Fonte</th>
               <th>Status</th>
-              <th>Vagas</th>
-              <th>Modalidade</th>
-              <th>Data verificada</th>
-              <th>Prazo</th>
-              <th>Descrição ≥200c</th>
+              <th class="num">Encontradas</th>
+              <th class="num">Mantidas</th>
+              <th>Principal descarte ou aviso</th>
+              <th class="num">Modalidade</th>
+              <th class="num">Data verificada</th>
+              <th class="num">Prazo</th>
+              <th class="num">Descrição completa</th>
             </tr>
           </thead>
           <tbody>
-            {% for key, info in health.sources.items() %}
+            {% for row in health_view.rows %}
             <tr>
-              <td>{{ key }}</td>
-              <td>{{ info.status }}</td>
-              <td>{{ info.count }}</td>
-              <td>{{ info.coverage.modality_pct }}%</td>
-              <td>{{ info.coverage.verified_date_pct }}%</td>
-              <td>{{ info.coverage.deadline_pct }}%</td>
-              <td>{{ info.coverage.description_pct }}%</td>
+              <td>{{ row.label }}</td>
+              <td><span class="badge {{ row.status_cls }}">{{ row.status_label }}</span></td>
+              <td class="num">{{ row.found if row.found is not none else "—" }}</td>
+              <td class="num">{{ row.kept }}</td>
+              <td class="source-health-reason">
+                {% if row.optional_dep %}
+                  Instale {{ row.optional_dep.package }}: <code>{{ row.optional_dep.install_command }}</code>
+                {% elif row.top_drop_reason %}
+                  {{ row.top_drop_count }} · {{ row.top_drop_label }}{% if row.other_drops %} (+{{ row.other_drops }} {{ 'outro' if row.other_drops == 1 else 'outros' }}){% endif %}
+                {% elif row.dedup_only_count %}
+                  {{ row.dedup_only_count }} {{ 'repetida agrupada' if row.dedup_only_count == 1 else 'repetidas agrupadas' }}
+                {% elif row.found == 0 and row.status in ("unavailable", "error") %}
+                  Nenhuma vaga retornada na coleta
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td class="num">{{ row.coverage.modality_pct ~ "%" if row.kept > 0 else "—" }}</td>
+              <td class="num">{{ row.coverage.verified_date_pct ~ "%" if row.kept > 0 else "—" }}</td>
+              <td class="num">{{ row.coverage.deadline_pct ~ "%" if row.kept > 0 else "—" }}</td>
+              <td class="num">{{ row.coverage.description_pct ~ "%" if row.kept > 0 else "—" }}</td>
             </tr>
             {% endfor %}
           </tbody>

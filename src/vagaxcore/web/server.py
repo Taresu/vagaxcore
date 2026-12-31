@@ -1085,8 +1085,10 @@ def create_app(
         dropped = read_json(dropped_path, [])
         if not isinstance(dropped, list):
             dropped = []
+        ctx = _common_ctx("mercado")
+        health_view = source_health.present_source_health(ctx["health"], dropped=dropped, config=cfg)
         market = build_market_context(jobs, dropped, cfg, history=_load_history())
-        return render_template("mercado.html.j2", **_common_ctx("mercado"), market=market)
+        return render_template("mercado.html.j2", **ctx, market=market, health_view=health_view)
 
     # ── APIs ─────────────────────────────────────────────────────────────────
 
