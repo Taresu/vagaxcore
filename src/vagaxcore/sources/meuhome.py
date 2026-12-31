@@ -11,7 +11,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from vagaxcore.sources.modality import detect_modality
-from vagaxcore.sources.retry import retry_call, stable_hash
+from vagaxcore.sources.retry import Blocked, retry_call, stable_hash
 
 BASE_URL = "https://www.meuhome.com.br"
 HEADERS = {
@@ -167,6 +167,9 @@ def fetch(config: dict[str, Any]) -> list[dict[str, Any]]:
 
             try:
                 resp = retry_call(load, "MeuHome")
+            except Blocked as exc:
+                print(f"  [MeuHome] o site recusou o acesso ({exc}); a fonte para nesta busca.")
+                return list(jobs.values())
             except Exception as exc:
                 print(f"  [MeuHome] erro em '{area}' p{page}: {type(exc).__name__}")
                 break

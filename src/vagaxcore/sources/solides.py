@@ -11,7 +11,7 @@ import requests
 
 from vagaxcore import __version__
 from vagaxcore.core.query_catalog import queries_for_source
-from vagaxcore.sources.retry import retry_call
+from vagaxcore.sources.retry import Blocked, retry_call
 
 URL = "https://mcp.solides.com.br/ats/candidate"
 PROTOCOL = "2025-06-18"
@@ -144,6 +144,9 @@ def fetch(config: dict[str, Any], client: Client | None = None, sleep=time.sleep
                     ),
                     "Solides",
                 )
+            except Blocked as exc:
+                print(f"  [Solides] o site recusou o acesso ({exc}); a fonte para nesta busca.")
+                return list(jobs.values())
             except Exception as error:
                 print(f"  [Solides] erro em '{query}' p{page}: {type(error).__name__}")
                 break

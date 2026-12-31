@@ -8,7 +8,7 @@ from typing import Any
 import requests
 
 from vagaxcore.core.query_catalog import queries_for_source
-from vagaxcore.sources.retry import retry_call, stable_hash
+from vagaxcore.sources.retry import Blocked, retry_call, stable_hash
 
 BASE_URL = "https://trampos.co/oportunidades"
 HEADERS = {
@@ -36,6 +36,9 @@ def _fetch_noscript(config: dict[str, Any]) -> list[dict[str, Any]]:
                 return response
 
             html = retry_call(load_page, "Trampos").text
+        except Blocked as exc:
+            print(f"  [Trampos] o site recusou o acesso ({exc}); a fonte para nesta busca.")
+            return jobs
         except Exception as exc:
             print(f"  [Trampos] erro em '{query}': {type(exc).__name__}")
             continue

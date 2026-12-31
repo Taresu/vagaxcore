@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 
 from vagaxcore.core.query_catalog import queries_for_source
 from vagaxcore.sources.modality import detect_modality, modality_from_description
-from vagaxcore.sources.retry import retry_call, stable_hash
+from vagaxcore.sources.retry import Blocked, retry_call, stable_hash
 
 SITE_BASE = "https://www.catho.com.br"
 HEADERS = {
@@ -164,6 +164,9 @@ def _fetch_requests(config: dict[str, Any]) -> list[dict[str, Any]]:
 
                     resp = retry_call(load_page, "Catho")
                     soup = BeautifulSoup(resp.text, "html.parser")
+                except Blocked as exc:
+                    print(f"  [Catho] o site recusou o acesso ({exc}); a fonte para nesta busca.")
+                    return jobs
                 except Exception as exc:
                     print(f"  [Catho] erro em '{query}' p{page}: {type(exc).__name__}")
                     break

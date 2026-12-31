@@ -50,6 +50,17 @@ def infer_selection(pack: dict[str, Any], tracks: list[str]) -> tuple[str, str]:
     return area["key"], specialties[0]["key"] if len(specialties) == 1 else ""
 
 
+def areas_of_roles(config: dict[str, Any]) -> list[dict[str, Any]]:
+    """Areas named by the target roles and tracks of a profile saved before areas existed."""
+    roles = [{"title": str(role)} for role in config.get("target_roles") or []]
+    tracks = [str(track) for track in (config.get("profile") or {}).get("selected_tracks") or []]
+    inferred, _ = infer_selection(config, tracks)
+    return [
+        area for area in areas_for_pack(config)
+        if area["key"] == inferred or any(title_evidence(role, area) for role in roles)
+    ]
+
+
 def query_catalog(area: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
     """Build bilingual searches for every specialty of the selected area."""
     pairs: list[dict[str, str]] = [
@@ -96,6 +107,11 @@ def _pattern(term: str) -> re.Pattern[str]:
 def _matches(text: str, terms: list[str]) -> list[str]:
     folded = _fold(text)
     return [term for term in terms if _pattern(term).search(folded)]
+
+
+def title_names(title: str, terms: list[str]) -> bool:
+    """Whether the title has one of the terms, as whole words, in the plural or as "Vendedor(a)"."""
+    return bool(_matches(title, terms))
 
 
 def _without_namesakes(job: dict[str, Any], area: dict[str, Any]) -> tuple[str, str]:

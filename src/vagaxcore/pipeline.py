@@ -18,7 +18,7 @@ from jinja2 import Environment, FileSystemLoader
 from vagaxcore import __version__
 from vagaxcore.core import freshness, location_tiers, plugins, posting_guard, schemas, source_health
 from vagaxcore.core.applications import ApplicationStore
-from vagaxcore.core.areas import active_area, area_evidence
+from vagaxcore.core.areas import active_area, area_evidence, title_names
 from vagaxcore.core.cache import SourceCache
 from vagaxcore.core.config import load_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path
@@ -279,13 +279,9 @@ def _is_management_title(title: str) -> bool:
 
 
 def _is_off_target_title(title: str, config: dict[str, Any]) -> bool:
-    terms = (config.get("search") or {}).get("exclude_title_terms") or []
-    folded = _norm(title)
-    return any(
-        re.search(rf"(?<![a-z0-9]){re.escape(_norm(term))}(?![a-z0-9])", folded)
-        for term in terms
-        if str(term).strip()
-    )
+    search = config.get("search") or {}
+    terms = [*(search.get("exclude_title_terms") or []), *(search.get("other_professions") or [])]
+    return title_names(title, [str(term) for term in terms if str(term).strip()])
 
 
 def _is_talent_pool(job: dict[str, Any], config: dict[str, Any]) -> bool:
@@ -1720,6 +1716,7 @@ def render_static_pages(
         active_tab="hoje",
         top_jobs=select_today_jobs(jobs, limit=30),
         recommended_count=sum(1 for j in jobs if j.get("is_recommended")),
+        dated_count=sum(1 for j in jobs if j.get("freshness_date")),
         jobs_json=jobs[:200],
     )
     vagas_html = env.get_template("vagas.html.j2").render(
