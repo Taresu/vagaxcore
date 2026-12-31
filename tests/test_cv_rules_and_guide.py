@@ -67,13 +67,18 @@ def test_repeated_id_is_rejected() -> None:
         parse_cv_rules([_VALID, _VALID])
 
 
+def _checks(text: str, file_format: str = "", pack: str = "tech-br") -> dict[str, dict]:
+    audit = audit_cv_readability(text, pack=load_pack(pack), file_format=file_format)
+    return {c["key"]: c for c in audit["checks"]}
+
+
 def _states(text: str) -> dict[str, str]:
-    return {c["key"]: c["state"] for c in audit_cv_readability(text, pack=load_pack("tech-br"))["checks"]}
+    return {key: check["state"] for key, check in _checks(text).items()}
 
 
 def test_states_come_from_the_catalog() -> None:
     states = _states("Currículo curto")
-    assert states["text_extraction"] == "fix"
+    assert states["text_extraction"] == "review"
     assert states["contact_email"] == "fix"
     assert states["sections"] == "review"
 
@@ -141,3 +146,60 @@ def test_guide_shows_every_rule_before_setup(tmp_path: Path) -> None:
 def test_setup_links_to_the_guide(tmp_path: Path) -> None:
     client = create_app(tmp_path, include_entry_points=False).test_client()
     assert 'href="/guia-curriculo"' in client.get("/configurar").get_data(as_text=True)
+
+
+def test_guide_example_is_recognized_as_a_result(tmp_path: Path) -> None:
+    example = "o tempo de geração caiu de 40 para 15 minutos"
+    client = create_app(tmp_path, include_entry_points=False).test_client()
+    assert example in client.get("/guia-curriculo").get_data(as_text=True)
+    assert _states(example)["concrete_evidence"] == "ok"
+
+
+@pytest.mark.parametrize("text", [
+    "Atendi 120 chamados por semana",
+    "Economizei R$ 50.000 por ano",
+    "Treinei 15 pessoas",
+    "Reduzi o tempo de 3 horas para 20 minutos",
+    "Os erros caíram de 40 para 15",
+    "Served 200 users and 12 clients",
+    "3 years of experience",
+    "3 anos de experiência",
+    "Handled 50 tickets per day",
+    "Reduzi em 30% o custo",
+])
+def test_quantities_are_recognized(text: str) -> None:
+    assert _states(text)["concrete_evidence"] == "ok"
+
+
+@pytest.mark.parametrize("text", [
+    "Responsável por atividades diversas. Tenho 28 anos.",
+    "Solteira, 28 anos",
+    "28 anos de idade",
+    "Empresa Exemplo, de 2019 a 2021",
+    "Python 3 e HTML5",
+])
+def test_age_dates_and_versions_are_not_results(text: str) -> None:
+    assert _states(text)["concrete_evidence"] == "review"
+
+
+def test_short_readable_resume_is_not_called_an_image() -> None:
+    short = "Ana Exemplo ana@example.com Experiência Estágio em suporte Formação Computação Habilidades Python"
+    check = _checks(short, ".pdf")["text_extraction"]
+    assert check["state"] == "review"
+    assert check["detail"].startswith("Lemos só 11 palavras")
+    assert check["action"].startswith("Se nem todo o texto pode ser selecionado")
+    assert _checks(short, ".txt")["text_extraction"]["state"] == "ok"
+    assert _checks(short, ".md")["text_extraction"]["state"] == "ok"
+
+
+def test_personal_site_is_not_denied() -> None:
+    detail = _checks("Ana Souza ana@example.com anasouza.com.br", pack="design-br")["contact_links"]["detail"]
+    assert "Não encontramos" not in detail
+    assert "site próprio" in detail
+
+
+def test_copy_matches_what_the_sources_say() -> None:
+    assert "pesquisas" not in rule_by_id("length").reason
+    assert rule_by_id("personal_data").action.startswith("Mantenha só cidade e estado.")
+    email = rule_by_id("contact_email")
+    assert email.source is not None and "Greenhouse" in email.source.name and "Greenhouse" in email.reason

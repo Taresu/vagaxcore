@@ -58,7 +58,7 @@ Link em `/configurar`, ao lado do envio do currículo. Não entra na navegação
 
 | Regra | Estado | Observação |
 | --- | --- | --- |
-| Pouco texto extraído | Corrigir | Já existe |
+| Pouco texto extraído | Vale revisar | Já existe. É um indício: o currículo pode ser curto mesmo. Arquivo sem nenhum texto já é recusado antes |
 | Contato só no cabeçalho, no rodapé ou em caixa de texto do `.docx` | Corrigir | Ler também `word/header*.xml` e `word/footer*.xml`, com o limite de tamanho e a recusa de DOCTYPE atuais |
 | Falta e-mail ou telefone | Corrigir | LinkedIn e portfólio ausentes ficam em "Vale revisar" |
 | Tabelas, caixas de texto ou possíveis colunas | Vale revisar | Já existe. A detecção de colunas no PDF é aproximada |

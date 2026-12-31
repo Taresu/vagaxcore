@@ -118,7 +118,7 @@ def test_parse_cv_endpoint_accepts_docx_and_returns_audit(tmp_path: Path) -> Non
 
     # Readability audit warns when text is tiny
     tiny_audit = audit_cv_readability("Currículo curto", pack=load_pack("tech-br"))
-    assert {c["key"]: c["state"] for c in tiny_audit["checks"]}["text_extraction"] == "fix"
+    assert {c["key"]: c["state"] for c in tiny_audit["checks"]}["text_extraction"] == "review"
 
 
 def test_manual_job_analyze_and_save_persists_across_rerender(tmp_path: Path) -> None:

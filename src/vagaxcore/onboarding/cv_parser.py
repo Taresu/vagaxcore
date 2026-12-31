@@ -24,7 +24,15 @@ from vagaxcore.scoring.proficiency import (
 _MAX_DOCX_XML_BYTES = 10 * 1024 * 1024
 _EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 _URL_TOKEN_RE = re.compile(r"(?:https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:/[^\s,;)>\]]*)?")
-_METRIC_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:%|mil|k\b|x\b|dias?|meses|anos?|usuarios?|clientes?|projetos?|requisicoes|req/s)", re.I)
+# Quantities in folded text. A bare "28 anos" is usually an age, so years only count as "3 anos de ...".
+_METRIC_RE = re.compile(
+    r"\b\d+(?:[.,]\d+)*\s*(?:%|(?:mil|k|x|min|minutos?|horas?|dias?|semanas?|mes|meses|usuarios?|clientes?"
+    r"|projetos?|pessoas?|alunos?|pacientes?|chamados?|atendimentos?|pedidos?|vendas?|requisicoes|req/s"
+    r"|minutes?|hours?|days?|weeks?|months?|users?|clients?|customers?|projects?|people|tickets?)\b"
+    r"|anos? de (?!idade\b)|years? of (?!age\b))"
+    r"|(?:r\$|us\$)\s*\d"
+    r"|\bde \d{1,3} para \d{1,3}\b"
+)
 _BR_UFS = frozenset({
     "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG",
     "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
@@ -490,12 +498,13 @@ def audit_cv_readability(
         })
 
     # 1. Text extraction
-    if word_count >= 80:
+    # Plain text has no image to lose; a file with no text at all never gets here.
+    if word_count >= 80 or fmt in ("txt", "md", "markdown"):
         add("text_extraction", True, "Texto selecionável", f"{word_count} palavras lidas.")
     else:
         add(
             "text_extraction", False, "Pouco texto lido",
-            f"Só {word_count} palavra(s) lida(s). Pode acontecer com arquivo escaneado ou exportado como imagem.",
+            f"Lemos só {word_count} palavras. Se o seu currículo é curto mesmo, ignore este aviso.",
         )
 
     # 2. Core sections
@@ -533,7 +542,7 @@ def audit_cv_readability(
         "contact_links", bool(found_links), "LinkedIn e trabalhos",
         f"Encontrado no texto: {', '.join(found_links)}."
         if found_links
-        else f"Não encontramos LinkedIn nem {work_label} no texto lido.",
+        else f"Não reconhecemos LinkedIn nem {work_label}. Se você colocou um site próprio, ignore este aviso.",
     )
 
     # 4. Formatting risks (tables, textboxes, fragmented multi-column PDF)
@@ -559,7 +568,7 @@ def audit_cv_readability(
         "concrete_evidence", has_metric, "Resultados",
         "O texto traz números, prazos ou quantidades."
         if has_metric
-        else "Não encontramos números, prazos ou quantidades. Um resultado sem número também vale.",
+        else "Não reconhecemos um resultado com número. Se ele já está no texto, ou se não há número, ignore este aviso.",
     )
 
     return {
