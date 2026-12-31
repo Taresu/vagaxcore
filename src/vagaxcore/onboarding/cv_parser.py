@@ -14,6 +14,7 @@ from pypdf.errors import FileNotDecryptedError, PdfReadError
 
 from vagaxcore.core.areas import area_tracks, areas_for_pack
 from vagaxcore.core.query_catalog import SkillMatcher, resume_vocabulary
+from vagaxcore.onboarding.cv_rules import load_cv_rules, rule_by_id
 from vagaxcore.scoring.proficiency import (
     detect_cv_transversal_skills,
     detect_english_requirement,
@@ -473,26 +474,29 @@ def audit_cv_readability(
     fmt = file_format.lower().lstrip(".")
     pack_name = str((pack or {}).get("name") or "").strip().lower()
 
-    checks: list[dict[str, str]] = []
+    checks: list[dict[str, Any]] = []
+
+    def add(rule_id: str, passed: bool, label: str, detail: str) -> None:
+        """Record what was found; state, reason, action and source come from the catalog."""
+        rule = rule_by_id(rule_id)
+        checks.append({
+            "key": rule_id,
+            "state": "ok" if passed else rule.state,
+            "label": label,
+            "detail": detail,
+            "reason": rule.reason,
+            "action": rule.action,
+            "source": {"name": rule.source.name, "url": rule.source.url} if rule.source else None,
+        })
 
     # 1. Text extraction
     if word_count >= 80:
-        checks.append({
-            "key": "text_extraction",
-            "status": "ok",
-            "label": "Texto selecionável",
-            "detail": f"{word_count} palavras extraídas localmente.",
-        })
+        add("text_extraction", True, "Texto selecionável", f"{word_count} palavras lidas.")
     else:
-        checks.append({
-            "key": "text_extraction",
-            "status": "warn",
-            "label": "Pouco texto extraído",
-            "detail": (
-                f"Apenas {word_count} palavra(s) lida(s). Se o arquivo foi exportado do Canva "
-                "ou escaneado como imagem, reexporte com texto selecionável."
-            ),
-        })
+        add(
+            "text_extraction", False, "Pouco texto lido",
+            f"Só {word_count} palavra(s) lida(s). Pode acontecer com arquivo escaneado ou exportado como imagem.",
+        )
 
     # 2. Core sections
     section_hits = []
@@ -502,121 +506,67 @@ def audit_cv_readability(
         section_hits.append("formação")
     if any(k in folded for k in ("competencia", "habilidade", "skills", "tecnologia", "ferramenta")):
         section_hits.append("competências")
-
-    if len(section_hits) >= 2:
-        checks.append({
-            "key": "sections",
-            "status": "ok",
-            "label": "Estrutura de seções",
-            "detail": f"Seções identificadas: {', '.join(section_hits)}.",
-        })
-    else:
-        checks.append({
-            "key": "sections",
-            "status": "warn",
-            "label": "Estrutura de seções",
-            "detail": "Inclua cabeçalhos simples como Experiência, Formação e Competências para facilitar a leitura.",
-        })
+    found_sections = ", ".join(section_hits) or "nenhuma"
+    add("sections", len(section_hits) >= 2, "Seções", f"Seções reconhecidas: {found_sections}.")
 
     # 3. Contact & portfolio/repo links
     hosts = _extract_cv_hosts(cv_text or "")
     has_email = bool(_EMAIL_RE.search(cv_text or ""))
     has_linkedin = _has_host(hosts, "linkedin.com")
-    has_portfolio_word = bool(re.search(r"\bportfolio\b", folded))
-    is_design = pack_name == "design-br"
-    if is_design:
-        has_work_link = (
-            _has_host(hosts, "behance.net")
-            or _has_host(hosts, "dribbble.com")
-            or _has_host(hosts, "figma.com")
-            or has_portfolio_word
-        )
-        work_label = "portfólio (Behance, Dribbble ou site)"
-    else:
-        has_work_link = (
-            _has_host(hosts, "github.com")
-            or _has_host(hosts, "gitlab.com")
-            or _has_host(hosts, "behance.net")
-            or has_portfolio_word
-        )
-        work_label = "GitHub, GitLab ou portfólio"
-
-    if has_email and (has_linkedin or has_work_link):
-        found_items = [
-            label
-            for flag, label in ((has_email, "e-mail"), (has_linkedin, "LinkedIn"), (has_work_link, work_label))
-            if flag
-        ]
-        checks.append({
-            "key": "contact_links",
-            "status": "ok",
-            "label": "Contato e links",
-            "detail": f"Encontrado no texto: {', '.join(found_items)}.",
-        })
-    else:
-        missing = []
-        if not has_email:
-            missing.append("e-mail")
-        if not has_linkedin:
-            missing.append("LinkedIn")
-        if not has_work_link:
-            missing.append(work_label)
-        checks.append({
-            "key": "contact_links",
-            "status": "warn",
-            "label": "Contato e links",
-            "detail": f"Considere incluir no corpo do texto (fora de cabeçalho/rodapé): {', '.join(missing)}.",
-        })
+    work_hosts = (
+        ("behance.net", "dribbble.com", "figma.com")
+        if pack_name == "design-br"
+        else ("github.com", "gitlab.com", "behance.net")
+    )
+    has_work_link = any(_has_host(hosts, host) for host in work_hosts) or bool(
+        re.search(r"\bportfolio\b", folded)
+    )
+    work_label = (
+        "portfólio (Behance, Dribbble ou site)" if pack_name == "design-br" else "GitHub, GitLab ou portfólio"
+    )
+    add(
+        "contact_email", has_email, "E-mail",
+        "E-mail encontrado no texto." if has_email else "Não encontramos um e-mail no texto lido.",
+    )
+    found_links = [label for flag, label in ((has_linkedin, "LinkedIn"), (has_work_link, work_label)) if flag]
+    add(
+        "contact_links", bool(found_links), "LinkedIn e trabalhos",
+        f"Encontrado no texto: {', '.join(found_links)}."
+        if found_links
+        else f"Não encontramos LinkedIn nem {work_label} no texto lido.",
+    )
 
     # 4. Formatting risks (tables, textboxes, fragmented multi-column PDF)
     short_lines = sum(1 for line in non_empty_lines if len(line.split()) <= 2)
     fragmented_pdf = fmt == "pdf" and len(non_empty_lines) >= 15 and (short_lines / len(non_empty_lines)) > 0.45
-    if has_tables or has_textboxes or fragmented_pdf:
-        reasons = []
-        if has_tables:
-            reasons.append("tabelas no .docx")
-        if has_textboxes:
-            reasons.append("caixas de texto no .docx")
-        if fragmented_pdf:
-            reasons.append("muitas linhas curtas (possível layout em colunas no PDF)")
-        checks.append({
-            "key": "formatting",
-            "status": "warn",
-            "label": "Atenção à formatação",
-            "detail": (
-                f"Detectado: {', '.join(reasons)}. Coluna única sem tabelas ou caixas de texto "
-                "costuma ser lida com mais fidelidade por sistemas ATS."
-            ),
-        })
-    else:
-        checks.append({
-            "key": "formatting",
-            "status": "ok",
-            "label": "Formatação linear",
-            "detail": "Sem sinais fortes de tabelas, caixas de texto ou colunas fragmentadas.",
-        })
+    risks = [
+        label
+        for flag, label in (
+            (has_tables, "tabelas no .docx"),
+            (has_textboxes, "caixas de texto no .docx"),
+            (fragmented_pdf, "muitas linhas curtas no PDF, o que pode indicar colunas"),
+        )
+        if flag
+    ]
+    add(
+        "formatting", not risks, "Formatação",
+        f"Encontrado: {', '.join(risks)}." if risks else "Sem sinais de tabelas, caixas de texto ou colunas.",
+    )
 
     # 5. Concrete evidence / measurable outcomes
-    if _METRIC_RE.search(folded):
-        checks.append({
-            "key": "concrete_evidence",
-            "status": "ok",
-            "label": "Evidências concretas",
-            "detail": "O texto contém números, prazos ou resultados mensuráveis.",
-        })
-    else:
-        checks.append({
-            "key": "concrete_evidence",
-            "status": "warn",
-            "label": "Evidências concretas",
-            "detail": "Quando for verdade na sua experiência, cite resultados concretos (ex.: número de projetos, prazos ou impacto).",
-        })
+    has_metric = bool(_METRIC_RE.search(folded))
+    add(
+        "concrete_evidence", has_metric, "Resultados",
+        "O texto traz números, prazos ou quantidades."
+        if has_metric
+        else "Não encontramos números, prazos ou quantidades. Um resultado sem número também vale.",
+    )
 
-    ok_count = sum(1 for item in checks if item["status"] == "ok")
     return {
         "checks": checks,
-        "ok_count": ok_count,
-        "total_count": len(checks),
+        "self_checks": [
+            {"label": rule.title, "action": rule.action} for rule in load_cv_rules() if rule.state == "self_check"
+        ],
         "word_count": word_count,
         "has_tables": has_tables,
         "has_textboxes": has_textboxes,

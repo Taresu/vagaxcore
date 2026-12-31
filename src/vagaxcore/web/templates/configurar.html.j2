@@ -1015,26 +1015,53 @@
         return;
       }
       box.textContent = '';
-      const heading = document.createElement('strong');
-      heading.textContent = `Checklist local de legibilidade (${audit.ok_count}/${audit.total_count} ok):`;
-      const note = document.createElement('p');
-      note.className = 'muted';
-      note.style.margin = '4px 0 8px';
-      note.style.fontSize = '0.82rem';
-      note.textContent = 'Triagem local de estrutura e leitura do arquivo (não simula algoritmos proprietários de ATS).';
-      box.append(heading, note);
+      const make = (tag, text, className) => {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text) el.textContent = text;
+        return el;
+      };
+      box.append(
+        make('h3', 'O que vimos no seu currículo', 'cv-audit-heading'),
+        make('p', 'Leitura feita no seu computador. Não simula o ATS de nenhuma empresa.', 'muted cv-audit-note'),
+      );
 
-      audit.checks.forEach((item) => {
-        const row = document.createElement('div');
-        row.className = item.status === 'ok' ? 'cv-audit-item' : 'cv-audit-item cv-audit-warn';
-        const title = document.createElement('span');
-        title.className = 'cv-audit-label';
-        title.textContent = `${item.status === 'ok' ? '✓' : '⚠'} ${item.label || ''}`;
-        const detail = document.createElement('span');
-        detail.textContent = item.detail || '';
-        row.append(title, detail);
-        box.append(row);
-      });
+      const warnings = audit.checks.filter((item) => item.state !== 'ok');
+      if (!warnings.length) {
+        box.append(make('p', 'Não encontramos problemas de leitura. Isso não avalia sua experiência nem prevê a resposta da empresa.'));
+      }
+      const addGroup = (title, state, items, fill) => {
+        if (!items.length) return;
+        box.append(make('h4', title, 'cv-audit-group'));
+        items.forEach((item) => {
+          const row = make('div', '', `cv-audit-item cv-audit-${state}`);
+          row.append(make('span', item.label, 'cv-audit-label'));
+          fill(row, item);
+          box.append(row);
+        });
+      };
+      const fillWarning = (row, item) => {
+        row.append(
+          make('span', item.detail),
+          make('span', `Por quê: ${item.reason}`),
+          make('span', `O que fazer: ${item.action}`),
+        );
+        if (item.source) {
+          const link = make('a', `Fonte: ${item.source.name}`);
+          link.href = item.source.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          row.append(link);
+        } else {
+          row.append(make('span', 'Sugestão nossa', 'muted'));
+        }
+      };
+      addGroup('Corrigir', 'fix', warnings.filter((item) => item.state === 'fix'), fillWarning);
+      addGroup('Vale revisar', 'review', warnings.filter((item) => item.state === 'review'), fillWarning);
+      addGroup('Confira você', 'self', audit.self_checks || [], (row, item) => row.append(make('span', item.action)));
+
+      const passed = audit.checks.filter((item) => item.state === 'ok').map((item) => item.label);
+      if (passed.length) box.append(make('p', `Sem aviso em: ${passed.join(', ')}.`, 'muted cv-audit-note'));
       box.hidden = false;
     }
 

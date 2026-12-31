@@ -1,11 +1,16 @@
 """Tests for the resume rule catalog, the three audit states, and the guide page."""
 from __future__ import annotations
 
+import io
 from datetime import date
+from pathlib import Path
 
 import pytest
 
+from vagaxcore.core.config import load_pack
+from vagaxcore.onboarding.cv_parser import audit_cv_readability
 from vagaxcore.onboarding.cv_rules import load_cv_rules, parse_cv_rules, rule_by_id
+from vagaxcore.web.server import create_app
 
 
 def test_catalog_is_complete_and_unique() -> None:
@@ -59,3 +64,61 @@ def test_invalid_rule_is_rejected(change: dict, field: str) -> None:
 def test_repeated_id_is_rejected() -> None:
     with pytest.raises(ValueError, match="id"):
         parse_cv_rules([_VALID, _VALID])
+
+
+def _states(text: str) -> dict[str, str]:
+    return {c["key"]: c["state"] for c in audit_cv_readability(text, pack=load_pack("tech-br"))["checks"]}
+
+
+def test_states_come_from_the_catalog() -> None:
+    states = _states("Currículo curto")
+    assert states["text_extraction"] == "fix"
+    assert states["contact_email"] == "fix"
+    assert states["sections"] == "review"
+
+
+def test_missing_linkedin_is_only_a_review() -> None:
+    states = _states("Ana Exemplo ana@example.com")
+    assert states["contact_email"] == "ok"
+    assert states["contact_links"] == "review"
+
+
+def test_a_work_link_without_email_is_still_a_fix() -> None:
+    states = _states("Ana Exemplo github.com/ana")
+    assert states["contact_email"] == "fix"
+    assert states["contact_links"] == "ok"
+
+
+def test_every_check_is_an_automated_rule_with_reason_and_action() -> None:
+    checks = audit_cv_readability("Currículo curto", pack=load_pack("tech-br"))["checks"]
+    assert {c["key"] for c in checks} == {r.id for r in load_cv_rules() if r.automated}
+    for check in checks:
+        rule = rule_by_id(check["key"])
+        assert (check["reason"], check["action"]) == (rule.reason, rule.action)
+        assert check["source"] == ({"name": rule.source.name, "url": rule.source.url} if rule.source else None)
+
+
+def test_audit_has_no_counter_and_lists_self_checks() -> None:
+    audit = audit_cv_readability("Currículo curto", pack=load_pack("tech-br"))
+    assert not {"ok_count", "total_count"} & set(audit)
+    assert len(audit["self_checks"]) == 4
+    assert all(item["label"] and item["action"] for item in audit["self_checks"])
+
+
+def test_unrecognized_resume_still_returns_the_audit(tmp_path: Path) -> None:
+    client = create_app(tmp_path, include_entry_points=False).test_client()
+    resp = client.post(
+        "/api/setup/parse-cv",
+        data={"pack": "tech-br", "cv": (io.BytesIO(b"Texto sem habilidades"), "cv.txt")},
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 400
+    assert resp.get_json()["audit"]["checks"]
+
+
+def test_setup_page_uses_the_three_states(tmp_path: Path) -> None:
+    client = create_app(tmp_path, include_entry_points=False).test_client()
+    page = client.get("/configurar").get_data(as_text=True)
+    for label in ("Corrigir", "Vale revisar", "Confira você", "Sugestão nossa"):
+        assert label in page
+    assert "ok_count" not in page and "total_count" not in page
