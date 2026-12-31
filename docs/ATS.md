@@ -128,15 +128,30 @@ Na Gupy, segundo páginas dela lidas em 30/12/2026:
 
 **Ficar fora da ordenação não quer dizer pesar menos.** Uma pessoa pode aparecer no alto da lista e avançar por causa do Apresente-se, por exemplo. A Gupy não publica quantas pessoas do RH leem esse texto nem quanto ele pesa.
 
+Na Sólides, segundo páginas dela lidas em 31/12/2026:
+
+| O que você preenche | O que a Sólides informa | Como preparar |
+| --- | --- | --- |
+| **Perguntas da empresa** | Podem aparecer [no envio](https://ajuda.solides.com.br/hc/pt-br/articles/15662669892749-Como-se-candidatar-e-acessar-as-vagas-atrav%C3%A9s-do-Portal-S%C3%B3lides-Vagas) ou [chegar depois, por e-mail](https://ajuda.solides.com.br/hc/pt-br/articles/47708758141325-Como-funciona-a-Nova-Candidatura-Simplificada). Em uma candidatura que vimos, a tela avisava que elas eram eliminatórias e não podiam ser editadas. | Leia todas antes de escrever e responda só o que é verdade. Confira a resposta antes de salvar. |
+| **"Habilidades para a vaga"** | São as que a empresa pede naquele anúncio. Você marca Nenhum, Básico, Intermediário ou Avançado em cada uma. Na mesma candidatura, a tela dizia que elas eram eliminatórias. Não encontramos uma página que explique qual nível elimina. | Alguns anúncios mostram o nível pedido ao lado de cada habilidade: leia antes. Marque o nível que você consegue explicar com um exemplo na entrevista. |
+| **"Suas habilidades"** | São as do seu perfil, também com nível. Na lista que vimos, quase todas eram comportamentais, com poucas ferramentas, como Pacote Office. | Não conte só com essa lista para mostrar o que você sabe de técnico: escreva as ferramentas nas experiências, com o que fez com elas. Se a mesma habilidade estiver nos dois campos, use o mesmo nível, ainda que o nome mude um pouco. |
+| **Idiomas** | Na mesma candidatura, havia sete níveis, de Nenhum a Domínio Pleno, cada um com uma descrição do que a pessoa consegue fazer. | Escolha pela descrição, não pelo nome do nível. Use o mesmo nível no currículo e esteja pronto para conversar no idioma, se a vaga pedir. |
+| **Pendências depois do envio** | O [e-mail automático sai uma vez só](https://ajuda.solides.com.br/hc/pt-br/articles/47708758141325-Como-funciona-a-Nova-Candidatura-Simplificada). O filtro "Pré-candidatura", em "Minhas Candidaturas", mostra o que falta. | Entre lá depois de se candidatar. Se aparecer "Continuar candidatura", ainda falta responder algo. Na tela da vaga, procure campos em vermelho: o resumo ao lado pode dizer que nada falta. |
+| **Dados do perfil** | A Candidatura Rápida [usa o que já está cadastrado](https://ajuda.solides.com.br/hc/pt-br/articles/15662669892749-Como-se-candidatar-e-acessar-as-vagas-atrav%C3%A9s-do-Portal-S%C3%B3lides-Vagas). | Atualize o perfil antes. A Candidatura Completa leva você até ele. |
+| **Profiler (teste de perfil)** | É [obrigatório para o processo andar](https://ajuda.solides.com.br/hc/pt-br/articles/47708758141325-Como-funciona-a-Nova-Candidatura-Simplificada), mas pode ser pedido só depois. Leva [cerca de 7 minutos](https://ajuda.solides.com.br/hc/pt-br/articles/49668140706317-Como-preencher-o-teste-Profiler-Para-Candidatos), e a Sólides diz que não há resposta certa ou errada. | Responda com calma e sinceridade quando o pedido chegar. |
+
+As perguntas mudam conforme a vaga. Algumas pedem fatos rápidos, como CNH, cidade, viagens e início imediato. Outras perguntam por uma experiência específica: diga onde e como você fez aquilo ou, se não fez, diga que não.
+
 **Em qualquer plataforma, antes de enviar:**
 
 - Veja se o currículo é um só para todas as vagas ou se você pode mandar um arquivo por vaga. Com um só, ele precisa servir às vagas que mais interessam. Com um por vaga, destaque o que aquele anúncio pede.
 - Procure o espaço que muda a cada candidatura, como carta, mensagem ou perguntas, e use para o que o currículo não mostra.
 - Confira se currículo, habilidades, respostas e texto contam a mesma história.
+- Depois de enviar, veja no site e no e-mail se ficou alguma pergunta ou teste pendente.
 
 Ainda não lemos páginas oficiais de outras plataformas sobre quantos currículos cada conta guarda, então não afirmamos nada sobre elas.
 
-A Gupy aparece aqui porque publica essas explicações, não por preferência. Se você conhece uma página equivalente da Sólides, da Quickin ou de outra plataforma, [abra uma Issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
+A Gupy e a Sólides aparecem aqui porque publicam essas explicações, não por preferência. Se você conhece uma página equivalente da Quickin ou de outra plataforma, [abra uma Issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
 
 ---
 

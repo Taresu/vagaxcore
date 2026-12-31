@@ -18,9 +18,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Guia de currículo**, com link na tela **Configurar**: o que incluir, o que tirar, como mostrar resultados e o que conferir antes de enviar. Cada conselho mostra a fonte lida ou diz que é sugestão nossa.
 
 - **Onde você usou cada competência**, em **Configurar**: depois de ler o currículo, o app mostra se cada uma aparece em um trabalho, em um projeto ou só citada, com o tempo, o nível e o trecho. Você confere, corrige e escolhe se quer guardar os trechos no seu computador. Quem não envia currículo pode responder à mão. Isso ainda não muda o Fit.
+- **Roadmap no site**, com o que vem na próxima versão, o que está em estudo e o que não vamos fazer. O link também está em **Configurar**, **Sobre e atualizações**.
 
 ### Alterado
 
+- O guia sobre ATS explica como preparar a candidatura na Sólides: perguntas e habilidades que podem eliminar, pendências que chegam por e-mail depois do envio e o Profiler.
 - Ao importar o currículo, a verificação separa o que corrigir, o que vale revisar e o que só você pode conferir, com o motivo e o que fazer. O contador "x/5 ok" saiu: ele parecia uma nota.
 - O site e os READMEs dizem logo na explicação da nota que Requisitos ainda só compara termos, sem ler o nível pedido nem onde cada habilidade foi usada.
 - O exemplo interativo do site avisa que é uma simplificação e leva à conta completa.

@@ -10,6 +10,7 @@
 - **Positioning rule:** VagaXcore's Fit score (0–100) is *transparent local ATS-aware triage* evaluating the **job for the candidate**. **Never** describe it as an official ATS simulator, guarantee of passing proprietary ATS algorithms, or punitive candidate score. The analogy "like an ATS on the candidate's side" is fine, because it describes who the tool works for.
 - **Neutrality rule:** no job board gets Fit points, a better position, or more visibility for being that board.
 - **Ethical rule:** Never implement mass auto-apply, dishonest keyword stuffing, or logged-in cookie scrapers (`li_at`).
+- **Submission rule:** no agent, prompt, or feature ever submits an application for the person, on any website. Stop before the final step and leave the click to them. This includes one-click buttons that submit at once, such as "Candidatura Rápida" or "Salvar e Finalizar" on Sólides. When it is unclear whether a button submits, do not click it: ask.
 
 ## Architecture
 
@@ -46,5 +47,6 @@ uv run vxcore schedule install --dry-run --data-dir /tmp/vagaxcore-check
 - When assisting a user locally with their own `data/candidate_profile.yml`, only add skills/evidence truthfully supported by the user's real experience.
 - Versions follow SemVer. Before 1.0.0, a new feature or an incompatible change raises the middle number (0.6.1 to 0.7.0); a release with only fixes raises the last one (0.6.1 to 0.6.2).
 - Guides on the website are built from `docs/`. Run `scripts/site_guides.py` after changing a guide listed there or after `scripts/site_terms.py`.
+- `docs/ROADMAP.md` is the public roadmap, and `/roadmap/` on the website is built from it by the same script. A PR that delivers one of its items also moves that item. Issue #71 keeps the technical details.
 - Every new version retakes the screenshots of the website and the READMEs with `scripts/site_screens.py`.
 - Every commit created by an AI agent must include its `Co-authored-by:` trailer after a blank line.

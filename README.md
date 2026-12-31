@@ -605,7 +605,8 @@ Conhece outra iniciativa aberta e gratuita? Sugira nas [Issues](https://github.c
 ## Documentação de referência e créditos
 
 - [docs/ATS.md](docs/ATS.md): o que é um ATS, estudos, meta-análises, estatísticas verificadas e plataformas reais.
-- [CHANGELOG.md](CHANGELOG.md): histórico de versões e roadmap público (SemVer).
+- [CHANGELOG.md](CHANGELOG.md): histórico de versões (SemVer).
+- [docs/ROADMAP.md](docs/ROADMAP.md): o que vem na próxima versão e o que está em estudo, também [no site](https://vagaxcore.thales-salata.dev/roadmap/).
 - [docs/DESIGN.md](docs/DESIGN.md): identidade conceitual, marca, paleta de cores e diretrizes visuais.
 - [docs/SCHEMAS.md](docs/SCHEMAS.md): schemas versionados (`config.yml`, `jobs.json`), plugins (`entry_points`) e hooks de extensão.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): dependências diretas, APIs/MCPs oficiais e inspirações conceituais.

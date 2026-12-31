@@ -17,6 +17,7 @@ O currículo e as candidaturas ficam no computador da pessoa, por decisão de se
 - [Alertas de vagas](https://vagaxcore.thales-salata.dev/guias/alertas/): o que cada aviso significa e onde ele erra
 - [Decisões técnicas](https://vagaxcore.thales-salata.dev/guias/decisoes-tecnicas/): por que o projeto foi feito assim e o que cada escolha custa
 - [Termos mais citados nas vagas](https://vagaxcore.thales-salata.dev/guias/termos-das-vagas/): contagem em vagas públicas da Gupy, com os limites
+- [Roadmap](https://vagaxcore.thales-salata.dev/roadmap/): o que já saiu, o que vem na próxima versão e o que está em estudo
 
 ## Projeto
 
