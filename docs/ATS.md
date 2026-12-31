@@ -128,6 +128,13 @@ Na Gupy, segundo páginas dela lidas em 30/12/2026:
 
 **Ficar fora da ordenação não quer dizer pesar menos.** Uma pessoa pode aparecer no alto da lista e avançar por causa do Apresente-se, por exemplo. A Gupy não publica quantas pessoas do RH leem esse texto nem quanto ele pesa.
 
+**Banco de Talentos Gupy: empresas também podem achar você sem candidatura.** Segundo páginas lidas em 31/12/2026:
+
+- **Como funciona:** quem recruta [procura perfis com filtros ou recebe recomendações](<https://suporte.gupy.io/s/suporte/article/O-que-e-o-Banco-de-Talentos-Gupy?language=pt_BR>) e pode incluir você em uma vaga. Isso não garante entrevista.
+- **Pode já estar ligado:** ao concluir uma candidatura, seu currículo [entra no banco automaticamente](<https://suporte-candidatos.gupy.io/s/article/Como-aumentar-a-possibilidade-de-seu-perfil-ser-localizado-por-uma-recrutadora-atraves-do-Banco-de-Talentos-Gupy?language=pt_BR>), e uma mensagem avisa no final. Dados de diversidade só entram se você escolher.
+- **Como mudar:** no Portal de Vagas, em **Minha conta > Gerenciar compartilhamento com o Banco de Talentos Gupy**. Se você sair, [não aparece mais nas buscas nem recebe indicações](<https://suporte-candidatos.gupy.io/s/article/Estou-recebendo-e-mails-que-nao-sao-sobre-o-meu-processo-seletivo-O-que-sao?language=pt_BR>).
+- **Se quiser que achem você:** mantenha o currículo atualizado e acompanhe o e-mail e a área **Minhas candidaturas**. Quando uma empresa inclui você em uma vaga, [ainda pode faltar responder às perguntas dela](<https://suporte-candidatos.gupy.io/s/article/Estou-recebendo-e-mails-que-nao-sao-sobre-o-meu-processo-seletivo-O-que-sao?language=pt_BR>), e ela passa a ver seus dados de contato.
+
 Na Sólides, segundo páginas dela lidas em 31/12/2026:
 
 | O que você preenche | O que a Sólides informa | Como preparar |
