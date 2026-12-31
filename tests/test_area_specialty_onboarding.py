@@ -1,9 +1,11 @@
 """Area-wide collection and specialty preference through public onboarding APIs."""
 from __future__ import annotations
 
+import zipfile
 from pathlib import Path
 
 import pytest
+import yaml
 
 from vagaxcore.core.areas import areas_for_pack, infer_selection
 from vagaxcore.core.config import load_config, load_pack, validate_config
@@ -213,3 +215,61 @@ def test_description_only_match_scores_low_and_respects_min_score(tmp_path: Path
 def test_specialty_is_presented_as_interest_not_mastery(tmp_path: Path) -> None:
     page = setup_client(tmp_path).get("/configurar").get_data(as_text=True)
     assert "Não precisa ter experiência nem dominar o assunto" in page
+
+
+
+def _older_profile(tmp_path: Path, roles: list[str]):
+    """A profile saved by a version that had no areas."""
+    from vagaxcore.web import server
+
+    client = server.create_app(tmp_path, include_entry_points=False).test_client()
+    setup = {"pack": "tech-br", "display_name": "Alex Silva", "level": "junior", "target_levels": ["junior"],
+             "city": "Curitiba", "state_code": "PR", "area": "programming", "skills": ["Python"]}
+    assert client.post("/api/setup", json=setup).status_code == 200
+    assert 'id="area-notice"' not in client.get("/").get_data(as_text=True)
+    path = tmp_path / "config.yml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for key in ("selected_area", "selected_specialty", "selected_tracks"):
+        config["profile"].pop(key, None)
+    config["target_roles"] = roles
+    config["search"]["max_days"] = 9
+    path.write_text(yaml.safe_dump(config, allow_unicode=True), encoding="utf-8")
+    return client, path
+
+
+def test_older_profile_is_moved_to_the_area_the_person_confirms(tmp_path: Path) -> None:
+    client, path = _older_profile(tmp_path, ["analista de segurança da informação", "analista soc"])
+    before, person = path.read_bytes(), (tmp_path / "candidate_profile.yml").read_bytes()
+    page = client.get("/").get_data(as_text=True)
+    assert 'id="area-notice"' in page
+    assert '<option value="security" selected>' in page
+    assert path.read_bytes() == before  # Looking changes nothing.
+
+    assert client.post("/api/profile-area", json={"area": "security"}).status_code == 200
+    saved = yaml.safe_load(path.read_text(encoding="utf-8"))
+    old = yaml.safe_load(before)
+    assert saved["profile"].pop("selected_area") == "security"
+    assert saved["profile"].pop("selected_specialty") == ""
+    assert saved["profile"].pop("selected_tracks")
+    assert saved == old  # Everything else stays, manual settings included.
+    assert (tmp_path / "candidate_profile.yml").read_bytes() == person
+    backup = next((tmp_path / "backups").glob("*.zip"))
+    with zipfile.ZipFile(backup) as archive:
+        assert archive.read("config.yml") == before
+    assert 'id="area-notice"' not in client.get("/").get_data(as_text=True)
+
+
+def test_older_profile_with_several_areas_gets_no_suggestion(tmp_path: Path) -> None:
+    client, _ = _older_profile(tmp_path, ["desenvolvedor backend", "analista de dados", "analista de qa"])
+    page = client.get("/").get_data(as_text=True)
+    assert "Programação, Dados e IA e QA" in page or "Dados e IA, Programação e QA" in page
+    assert '<option value="" selected>' in page
+
+
+def test_an_unknown_area_changes_nothing(tmp_path: Path) -> None:
+    client, path = _older_profile(tmp_path, ["desenvolvedor backend"])
+    before = path.read_bytes()
+    for body in ({"area": "design"}, {"area": ""}, {}, []):
+        assert client.post("/api/profile-area", json=body).status_code == 400
+    assert path.read_bytes() == before
+    assert not (tmp_path / "backups").exists()

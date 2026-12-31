@@ -39,7 +39,14 @@ from vagaxcore.core import (
     updater,
 )
 from vagaxcore.core.applications import STATUSES, ApplicationStore
-from vagaxcore.core.areas import area_tracks, areas_for_pack, infer_selection, resolve_selection
+from vagaxcore.core.areas import (
+    active_area,
+    area_tracks,
+    areas_for_pack,
+    areas_of_roles,
+    infer_selection,
+    resolve_selection,
+)
 from vagaxcore.core.config import assemble_config, list_packs, load_config, load_pack, validate_config
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
@@ -827,6 +834,20 @@ def create_app(
             "extra_tabs": nav_extra_tabs,
         }
 
+    def _area_notice() -> dict[str, Any] | None:
+        """Offer an area to a profile saved before areas existed; the person decides."""
+        cfg = _cfg()
+        options = areas_for_pack(cfg)
+        if not options or active_area(cfg):
+            return None
+        found = areas_of_roles(cfg)
+        labels = [str(area["label"]) for area in found]
+        return {
+            "options": options,
+            "suggested": found[0]["key"] if len(found) == 1 else "",
+            "several": f"{', '.join(labels[:-1])} e {labels[-1]}" if len(labels) > 1 else "",
+        }
+
     def _log_activity(entry: dict[str, Any]) -> None:
         now = datetime.now().astimezone().isoformat(timespec="seconds")
         _append_jsonl(activity_path, {**entry, "at": now})
@@ -871,8 +892,10 @@ def create_app(
             **_common_ctx("hoje"),
             top_jobs=select_today_jobs(jobs, handled_ids=handled_ids, limit=30),
             recommended_count=sum(1 for j in jobs if j.get("is_recommended")),
+            dated_count=sum(1 for j in jobs if j.get("freshness_date")),
             jobs_json=jobs[:200],
             is_local_desktop=_is_local_desktop(),
+            area_notice=_area_notice(),
         )
 
     @app.route("/configurar")
@@ -1549,6 +1572,30 @@ def create_app(
             "skills_count": len(profile["candidate"]["skills"]),
             "rerendered": rerendered,
         })
+
+    @app.route("/api/profile-area", methods=["POST"])
+    def api_profile_area():
+        """Move a profile saved before areas existed to the area the person chose."""
+        payload = _json_object()
+        config_path = resolved_dir / "config.yml"
+        if not isinstance(payload, dict) or not config_path.exists():
+            return jsonify({"error": "Escolha uma área."}), 400
+        try:
+            area, _ = resolve_selection(_cfg(), str(payload.get("area") or ""))
+        except ValueError:
+            return jsonify({"error": "Escolha uma área da lista."}), 400
+        config = _read_yaml(config_path)
+        config["profile"] = {
+            **(config.get("profile") or {}),
+            "selected_area": area["key"], "selected_specialty": "", "selected_tracks": area_tracks(area),
+        }
+        updater.backup_data(resolved_dir, label="antes-da-area")
+        atomic_write_text(config_path, yaml.safe_dump(config, allow_unicode=True, sort_keys=False))
+        try:
+            rerendered = bool((_load_jobs() or (output_dir / "raw_jobs.json").exists()) and recalculation.run())
+        except Exception:
+            rerendered = False
+        return jsonify({"ok": True, "rerendered": rerendered})
 
     @app.route("/api/update-check", methods=["GET"])
     def api_update_check():

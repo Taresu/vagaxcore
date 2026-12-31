@@ -61,6 +61,51 @@ ABOUT = (
     "projeto, participar das reuniões da semana e receber acompanhamento. Oferecemos horário flexível, vale-refeição, "
     "plano de saúde e apoio para estudar. O processo tem uma conversa com o time e uma entrevista com a liderança."
 )
+# The other results of the same search, so the screens show about as many jobs as a real one: hundreds, few with a
+# high Fit. Title, requirements.
+OTHER_ROLES = [
+    ("Analista de Suporte", "Requisitos: Windows, redes, ITIL e atendimento a usuários."),
+    ("Desenvolvedor Java", "Requisitos: Java, Spring Boot, Kafka, Oracle e JUnit."),
+    ("Desenvolvedor .NET", "Requisitos: C#, .NET, SQL Server, Azure e Angular."),
+    ("Desenvolvedor PHP", "Requisitos: PHP, Laravel, MySQL, Vue e Linux."),
+    ("Desenvolvedor Mobile", "Requisitos: Kotlin, Android, Swift, Firebase e Git."),
+    ("Engenheiro de Dados", "Requisitos: Spark, Airflow, Databricks, SQL e AWS."),
+    ("Analista de Dados", "Requisitos: SQL, Power BI, Excel e modelagem de dados."),
+    ("Analista de Segurança da Informação", "Requisitos: SIEM, EDR, ISO 27001 e resposta a incidentes."),
+    ("Engenheiro DevOps", "Requisitos: Kubernetes, Terraform, AWS, Ansible e Prometheus."),
+    ("Analista de QA", "Requisitos: Selenium, Cypress, Postman e testes de regressão."),
+    ("Desenvolvedor Frontend", "Requisitos: Angular, TypeScript, Sass e testes com Jest."),
+    ("Desenvolvedor Python", "Requisitos: Python, Django, AWS, Kafka, Kubernetes e Terraform."),
+    ("Desenvolvedor Backend", "Requisitos: Go, gRPC, Kafka, MongoDB e Kubernetes."),
+]
+OTHER_LEVELS = ["Júnior", "Pleno", "Sênior", "Pleno", "Júnior", "", "Sênior"]
+OTHER_PLACES = [
+    ("Rio de Janeiro, RJ", "presencial"), ("Remoto, Brasil", "remoto"), ("Curitiba, PR", "hibrido"),
+    ("Recife, PE", "presencial"), ("São Paulo, SP", "hibrido"), ("Porto Alegre, RS", "presencial"),
+    ("Belo Horizonte, MG", "hibrido"), ("Florianópolis, SC", "presencial"), ("Campinas, SP", "presencial"),
+    ("Salvador, BA", "presencial"), ("Fortaleza, CE", "hibrido"),
+]
+OTHER_COMPANIES = ["Aurora", "Horizonte", "Pampa", "Litoral", "Cerrado", "Serra", "Ipê", "Mangue", "Planalto", "Farol"]
+OTHER_KINDS = ["Sistemas", "Digital", "Tecnologia", "Serviços", "Dados", "Soluções", "Software"]
+OTHER_SOURCES = ["Gupy", "LinkedIn", "Catho", "Gupy", "Sólides", "ProgramaThor", "LinkedIn", "Quickin", "Trampos.co"]
+OTHER_TOTAL = 249  # About 240 are kept: the average of the 30 area and specialty pairs on Dec 30, 2026.
+
+
+def _pick(items: list[Any], step: int) -> Any:
+    return items[step % len(items)]
+
+
+def _other_jobs() -> list[tuple[str, str, str, str, str, int, int | None, str]]:
+    jobs = []
+    for n in range(OTHER_TOTAL):
+        role, text = _pick(OTHER_ROLES, n)
+        place, model = _pick(OTHER_PLACES, n // 3)
+        company = f"{_pick(OTHER_COMPANIES, n // 7)} {_pick(OTHER_KINDS, n)} Fictícia {n + 1}"
+        title = f"{role} {_pick(OTHER_LEVELS, n // 2)}".strip()
+        jobs.append((_pick(OTHER_SOURCES, n), title, company, place, model, 1 + n % 28, None, text))
+    return jobs
+
+
 # Job, stage, days to the deadline, note.
 APPLICATIONS: list[tuple[int, str, int | None, str]] = [
     (8, "saved", 8, "Revisar exemplos de SQL e ETL."),
@@ -80,7 +125,7 @@ def _write_demo(folder: Path) -> None:
     for name in ("config.yml", "candidate_profile.yml"):
         shutil.copyfile(REPO_ROOT / "examples" / "tech-junior" / name, folder / name)
     jobs: list[dict[str, Any]] = []
-    for index, (source, title, company, place, model, age, deadline, text) in enumerate(JOBS):
+    for index, (source, title, company, place, model, age, deadline, text) in enumerate([*JOBS, *_other_jobs()]):
         url = f"https://example.com/vaga/{index}"
         posted = day(-age)
         job = {
@@ -119,6 +164,7 @@ def _take(url: str, shots: Path) -> None:
             for device, phone in ((COMPUTER, ""), (PHONE, "-celular")):
                 context = browser.new_context(**device, locale="pt-BR", color_scheme=theme)
                 context.add_init_script(f"localStorage.setItem('vagaxcore-theme', '{theme}')")
+                context.add_init_script("localStorage.setItem('vagaxcore_area_notice_kept', '1')")
                 page = context.new_page()
                 for name, path in (
                     ("hoje", "/"), ("raio-x", "/vagas"), ("candidaturas", "/candidaturas"), ("mercado", "/mercado"),

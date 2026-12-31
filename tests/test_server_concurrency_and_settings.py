@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -235,3 +236,23 @@ def test_restored_files_are_reported_when_dependencies_fail(tmp_path: Path, caps
     assert (result["restored"], result["files_restored"]) == (False, True)
     assert (root / "a.txt").read_text(encoding="utf-8") == "old"
     assert "Os arquivos da v1 voltaram" in capsys.readouterr().out
+
+
+def test_today_and_market_say_which_jobs_their_numbers_count(client, tmp_path: Path) -> None:
+    jobs = [
+        {"id": f"j{n}", "title": "Dev", "company": "Exemplo", "url": f"https://example.com/{n}", "score": 80 if n < 2 else 40,
+         "is_recommended": n < 2, "freshness_date": "2026-12-20" if n < 45 else "", "gaps": ["docker"]}
+        for n in range(50)
+    ]
+    (tmp_path / "output").mkdir(exist_ok=True)
+    (tmp_path / "output" / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8")
+
+    # The Hoje screen lists 30 jobs, and the number is about all of them.
+    today = client.get("/").get_data(as_text=True)
+    assert re.search(r'kpi-value">45</div>\s*<div class="kpi-label">Com data de publicação verificada', today)
+    assert "nas 2 vagas com Fit ≥ 75" in client.get("/mercado").get_data(as_text=True)
+
+    for job in jobs:
+        job["is_recommended"] = False
+    (tmp_path / "output" / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8")
+    assert "com Fit ≥ 75, em ordem" not in client.get("/mercado").get_data(as_text=True)

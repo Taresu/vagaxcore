@@ -10,7 +10,7 @@ from typing import Any
 import requests
 
 from vagaxcore.core.query_catalog import queries_for_source
-from vagaxcore.sources.retry import retry_call
+from vagaxcore.sources.retry import Blocked, retry_call
 
 API_BASE = "https://portal.gupy.io/api/job-search/jobs"
 HEADERS = {
@@ -111,7 +111,7 @@ def fetch(
     seen_ids: set[str] = set()
     source_cfg = config.get("sources", {}).get("gupy", {})
     max_pages = int(source_cfg.get("max_pages", 3))
-    limit = 20
+    limit = 100  # The portal accepts 100, so one request reads what took five.
 
     for query in queries_for_source(config, "gupy"):
         for workplace in _workplace_filters(config):
@@ -130,6 +130,9 @@ def fetch(
                         return response
 
                     data = retry_call(load_page, "Gupy").json()
+                except Blocked as exc:
+                    print(f"  [Gupy] o site recusou o acesso ({exc}); a fonte para nesta busca.")
+                    return jobs
                 except Exception as exc:
                     print(f"  [Gupy] erro em '{query}' ({workplace}) p{page + 1}: {type(exc).__name__}")
                     break
@@ -165,6 +168,9 @@ def fetch(
                     return response
 
                 data = retry_call(load_sweep, "Gupy").json()
+            except Blocked as exc:
+                print(f"  [Gupy] o site recusou o acesso ({exc}); a fonte para nesta busca.")
+                return jobs
             except Exception as exc:
                 print(f"  [Gupy] erro na varredura de {job_type}: {type(exc).__name__}")
                 break

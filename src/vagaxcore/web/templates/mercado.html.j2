@@ -25,7 +25,7 @@
       <section class="card">
         <h2 style="margin-top:0">O que suas vagas mais pedem</h2>
         {% if market.gaps %}
-          <p class="muted">O que ainda não está no seu perfil, em ordem de quantas vagas pedem como requisito. Se você já sabe, acrescente ao perfil; não precisa estudar tudo.{% if market.gaps | selectattr("optional") | list %} A parte clara da barra e o número depois do “+” são vagas que citam só como diferencial.{% endif %}</p>
+          <p class="muted">O que ainda não está no seu perfil{% if market.recommended %} e aparece {{ "na vaga" if market.recommended == 1 else "nas " ~ market.recommended ~ " vagas" }} com Fit ≥ 75{% endif %}, em ordem de quantas pedem como requisito. Se você já sabe, acrescente ao perfil; não precisa estudar tudo.{% if market.gaps | selectattr("optional") | list %} A parte clara da barra e o número depois do “+” são vagas que citam só como diferencial.{% endif %}</p>
           {% for gap in market.gaps %}
           <div class="bar-row">
             <span>{{ gap.term }}</span>

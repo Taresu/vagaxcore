@@ -39,6 +39,30 @@
 
     <section id="update-banner" class="update-banner" hidden aria-live="polite"></section>
 
+    {% if area_notice %}
+    <section id="area-notice" class="update-banner" aria-labelledby="area-notice-title" hidden>
+      <div>
+        <strong id="area-notice-title">Atualize o seu perfil: escolha a sua área</strong>
+        <p class="muted" style="margin:4px 0 0">
+          Ele ainda não tem uma área definida e pode trazer vagas de outras profissões.
+          {% if area_notice.several %}Hoje ele passa por {{ area_notice.several }}. Escolher uma deixa a busca mais precisa, mas para de procurar nas outras.{% endif %}
+          Suas habilidades, candidaturas e ajustes continuam, e a configuração atual fica guardada em <code>data/backups</code>.
+        </p>
+        <p id="area-notice-error" class="muted" role="alert" hidden style="margin:4px 0 0"></p>
+      </div>
+      <div class="update-banner-actions">
+        <select id="area-notice-choice" aria-label="Sua área">
+          <option value=""{% if not area_notice.suggested %} selected{% endif %}>Escolha a área</option>
+          {% for area in area_notice.options %}
+          <option value="{{ area.key }}"{% if area.key == area_notice.suggested %} selected{% endif %}>{{ area.label }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" class="btn btn-primary" id="area-notice-save">Atualizar perfil</button>
+        <button type="button" class="btn" id="area-notice-keep">Manter como está</button>
+      </div>
+    </section>
+    {% endif %}
+
     {% if health and health.alerts %}
     <section class="alert-banner" aria-label="Alertas de saúde das fontes">
       <strong>Alertas de coleta:</strong>
@@ -60,7 +84,7 @@
         <div class="kpi-label">Com Fit ≥ 75 nesta coleta</div>
       </div>
       <div class="kpi">
-        <div class="kpi-value">{{ top_jobs | selectattr('freshness_date') | list | length }}</div>
+        <div class="kpi-value">{{ dated_count }}</div>
         <div class="kpi-label">Com data de publicação verificada</div>
       </div>
       <div class="kpi">
@@ -195,6 +219,35 @@
         showToast('Inicie o servidor (vxcore serve) para salvar alterações.');
       }
     }
+
+    (function wireAreaNotice() {
+      const notice = document.getElementById('area-notice');
+      if (!notice) return;
+      const KEY = 'vagaxcore_area_notice_kept';
+      try { if (localStorage.getItem(KEY)) return; } catch (_err) { /* private mode */ }
+      notice.hidden = false;
+      const choice = document.getElementById('area-notice-choice');
+      const save = document.getElementById('area-notice-save');
+      const error = document.getElementById('area-notice-error');
+      const fail = (message) => { error.textContent = message; error.hidden = false; save.disabled = false; };
+      document.getElementById('area-notice-keep').addEventListener('click', () => {
+        try { localStorage.setItem(KEY, '1'); } catch (_err) { /* private mode */ }
+        notice.hidden = true;
+      });
+      save.addEventListener('click', async () => {
+        if (!choice.value) { fail('Escolha uma área da lista.'); choice.focus(); return; }
+        save.disabled = true;
+        try {
+          const res = await fetch('/api/profile-area', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ area: choice.value }),
+          });
+          if (!res.ok) throw new Error((await res.json()).error);
+          window.location.reload();
+        } catch (err) {
+          fail(err.message || 'Não foi possível salvar. Tente de novo.');
+        }
+      });
+    })();
 
     (function wireTodayView() {
       const cards = Array.from(document.querySelectorAll('.today-card'));

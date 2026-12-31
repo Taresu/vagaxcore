@@ -8,8 +8,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [1.0.1] - 2026-12-30
 
+### Adicionado
+
+- Perfis criados antes de existirem as áreas recebem um aviso em **Hoje** para atualizar com um clique. O app sugere a área pelos cargos salvos e só muda depois da confirmação. Habilidades, candidaturas e ajustes continuam, e a configuração anterior fica em `data/backups`. Quem preferir pode manter como está.
+
 ### Alterado
 
+- As telas do site e dos READMEs mostram cerca de 240 vagas fictícias, poucas com Fit alto: a média das 30 combinações de área e especialidade, medida com buscas reais em 30/12/2026. Antes eram 12, quase todas com nota alta.
+- A lista **O que suas vagas mais pedem** diz de quantas vagas ela fala: as que têm Fit 75 ou mais.
+- A busca na Gupy lê até 100 vagas por página, em vez de 20. Traz mais vagas nas buscas grandes, com menos pedidos ao site.
 - A lista da tela **Mercado** agora se chama **O que suas vagas mais pedem**, no lugar de "O que estudar". Ela mostra o que ainda não está no seu perfil, e às vezes falta só registrar algo que você já sabe.
 - O site e os READMEs explicam que uma nota baixa não diz que você é um mau profissional, e que ficar fora dos 10 primeiros da lista não quer dizer que você não serve para a vaga.
 - O site e os READMEs mostram que, segundo a Gupy, 65% das contratações saem dos 10 primeiros currículos ordenados pela IA, e dizem o que esse número não prova.
@@ -20,6 +27,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- Vagas de outras profissões com nome parecido saem da busca, como "Desenvolvedor de Vendas", "Desenvolvedor de Negócios" e "Programador de Produção". Em Infra e Design, saem também "Redes Sociais", "Infraestrutura Urbana" e "Network Design". A lista também cobre farmácia, açougue, cozinha e produção, vale para quem já usa o app sem refazer a configuração e reconhece plural e "(a)".
+- Em **Hoje**, "Com data de publicação verificada" conta todas as vagas. Antes, contava só as 30 selecionadas para a tela.
+- Gupy, Sólides, Catho, ProgramaThor, MeuHome e Trampos.co respeitam quando o site pede para esperar (`Retry-After`) e param naquela busca quando ele recusa o acesso. Antes, o app insistia depois de 1 e 2 segundos e seguia para a busca seguinte. Os limites do LinkedIn não mudaram.
 - `mainframe`, `JCL`, `CICS` e `DB2` passam a ser reconhecidos. Antes, uma vaga que pedia mainframe não mostrava essa falta, porque só `COBOL` era conhecido. São habilidades separadas: saber COBOL não conta como saber as outras.
 - O site dizia que vaga júnior perde pontos a partir de 3 anos de experiência pedida. Desde a 1.0.0, o limite é de 2 anos.
 - O site, os READMEs e os guias diziam que 85,1% das comparações currículo-vaga favoreciam nomes associados a pessoas brancas. O número é dos testes estatísticos do estudo, e o resultado muda conforme a frequência dos nomes usados.
