@@ -20,9 +20,23 @@ O que mudou em cada versão está no [histórico de versões](../CHANGELOG.md).
 
 ## Próxima versão: 1.2.0
 
-O Fit vem do currículo, e o app ganha uma área nova.
+Ícone ao lado do relógio no Windows, uma área nova e a tabela de fontes mais clara.
 
-### Novo Fit
+### Ícone ao lado do relógio (Windows)
+
+Abrir, buscar vagas, conferir atualizações e encerrar o app pela bandeja do sistema, sem manter uma janela de terminal aberta. Começa pelo Windows; Linux e macOS vêm depois.
+
+### Área "Suporte e atendimento de TI"
+
+Buscas e termos para help desk, service desk, N1 e N2.
+
+### Tabela de saúde das fontes mais clara
+
+Em Mercado, mostrar a data da coleta, nomes e status em português, separar vagas encontradas de mantidas com o motivo do descarte e avisar quando a fonte depende de um pacote opcional.
+
+## Depois
+
+### 1.3.0: novo Fit
 
 Hoje, Requisitos só compara termos, e mais da metade da nota vem das suas preferências. A nota vai passar a vir do que a vaga pede e do que o seu currículo mostra.
 
@@ -31,13 +45,7 @@ Hoje, Requisitos só compara termos, e mais da metade da nota vem das suas prefe
 - Mostrar quais requisitos o app não conseguiu conferir.
 - Comparar a nota nova com a antiga em vagas avaliadas à mão antes de trocar.
 
-### Área "Suporte e atendimento de TI"
-
-Buscas e termos para help desk, service desk, N1 e N2.
-
-## Depois
-
-### 1.3.0: análise do currículo
+### 1.4.0: análise do currículo
 
 - Apontar o que vale revisar em cada experiência, com o trecho e o motivo. Sem nota.
 - Lembrar, antes do envio, o que cada plataforma pede.
@@ -48,7 +56,6 @@ Ideias que ainda dependem de teste, de desenho ou de autorização. Podem mudar 
 
 - **Currículo por vaga:** destacar o que você declara e consegue explicar em uma entrevista, com revisão de cada mudança.
 - **Respostas comuns para copiar:** pretensão salarial, disponibilidade e outras perguntas que se repetem nos formulários.
-- **Ícone ao lado do relógio:** abrir e encerrar o app por ali, sem manter uma janela de terminal aberta.
 - **Novas fontes de vagas**, só com acesso público e termos que permitam.
 - **Vagas afirmativas:** separar as reservadas das que só incentivam ou aceitam a candidatura.
 - **Entender o que dá retorno:** ver em que etapa as candidaturas param.
