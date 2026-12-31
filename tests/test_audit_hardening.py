@@ -154,7 +154,7 @@ def test_other_devices_are_served_by_waitress(monkeypatch: pytest.MonkeyPatch) -
 def test_every_page_runs_scripts_only_with_its_nonce(tmp_path: Path) -> None:
     client = create_app(_data_dir(tmp_path)).test_client()
     nonces = set()
-    for route in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar"):
+    for route in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar", "/guia-curriculo"):
         response = client.get(route)
         assert response.status_code == 200, route
         policy = response.headers["Content-Security-Policy"]
@@ -167,7 +167,7 @@ def test_every_page_runs_scripts_only_with_its_nonce(tmp_path: Path) -> None:
             assert f'nonce="{nonce}"' in tag, (route, tag)
         assert not re.search(r"<[^>]+\son[a-z]+=", page, re.IGNORECASE), route
         assert '<a class="skip-link" href="#conteudo">' in page and 'id="conteudo"' in page, route
-    assert len(nonces) == 5
+    assert len(nonces) == 6
     # The Kanban board scrolls sideways, so keyboard users must be able to focus it.
     assert re.search(r'id="kanban"[^>]*tabindex="0"', client.get("/candidaturas").get_data(as_text=True))
 

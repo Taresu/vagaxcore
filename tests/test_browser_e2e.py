@@ -226,7 +226,7 @@ def test_pages_have_no_serious_accessibility_violations(app: tuple[str, Path]) -
         })
         assert added.status == 201, added.text()
         found: list[str] = []
-        for path in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar"):
+        for path in ("/", "/vagas", "/candidaturas", "/mercado", "/configurar", "/guia-curriculo"):
             for scheme in ("dark", "light"):
                 page.emulate_media(color_scheme=scheme, reduced_motion="reduce")
                 page.goto(f"{url}{path}")
