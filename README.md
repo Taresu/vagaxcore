@@ -61,6 +61,14 @@ mindmap
       Você decide onde se candidatar
 ```
 
+### Por que os dados ficam com você
+
+Um currículo junta nome, telefone, e-mail e histórico profissional, e quem procura vaga entrega isso a muitas empresas e plataformas, sem saber como cada uma guarda.
+
+Em 2025, dois pesquisadores entraram no sistema de um chatbot de contratação do McDonald's com usuário e senha `123456`. Com uma segunda falha, [relataram ter acesso a dados de mais de 64 milhões de candidaturas](https://ian.sh/mcdonalds). A fornecedora [corrigiu em poucas horas e contesta a dimensão](https://www.paradox.ai/blog/responsible-security-update): diz que a maioria dos registros não tinha dados pessoais, que só cinco pessoas tiveram informações vistas e que nada vazou.
+
+Por isso o VagaXcore é *local-first*, ou seja, guarda tudo no seu computador: não existe um servidor nosso com currículos para alguém invadir. Isso não resolve tudo. Seu computador continua precisando de cuidado, e o que você envia ao se candidatar fica com a empresa.
+
 ### De onde vem cada ponto
 
 Abra a **Nota detalhada** de qualquer vaga para ver os quatro critérios, o que falta no seu perfil e os alertas, como o de acúmulo de função.
@@ -397,7 +405,7 @@ vagaxcore/
 ├── windows/             # Iniciador nativo (VagaXcore.exe) e instalador Inno Setup (VagaXcore-Setup.exe)
 ├── iniciar-windows.bat  # Atalho de duplo clique para quem baixou o .zip no Windows
 ├── iniciar-mac.command  # Atalho de duplo clique para macOS
-├── iniciar-mac-linux.sh # Início rápido pelo terminal em macOS e Linux
+├── iniciar-linux.sh     # Início rápido no Linux (o iniciar-mac.command também usa)
 ├── site/                # Página de download (publicada com cloudflare/ e wrangler.jsonc)
 ├── Dockerfile           # Imagem isolada opcional (non-root, read_only)
 ├── docker-compose.yml   # Execução local via container em 127.0.0.1:7433
@@ -408,7 +416,7 @@ vagaxcore/
 
 ### Composição transparente do Fit (0 a 100)
 
-O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS. O cálculo segue regras fixas, sem IA nem embeddings: a mesma vaga com o mesmo perfil recebe sempre a mesma nota. O módulo `semantic.py` só procura conceitos cadastrados no seu perfil para não descartar uma vaga relevante, e não altera o Fit.
+O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS. O cálculo segue regras fixas: a mesma vaga com o mesmo perfil recebe sempre a mesma nota. O módulo `semantic.py` só procura conceitos cadastrados no seu perfil para não descartar uma vaga relevante, e não altera o Fit.
 
 O Fit compara o texto do seu currículo com o da vaga. Nota baixa não diz que você é um mau profissional: às vezes falta escrever algo que você já faz, e às vezes é a vaga que pede demais.
 

@@ -4,6 +4,8 @@
 
 O Fit avalia a vaga para a pessoa, não a pessoa. Ele não é a nota de nenhum sistema de recrutamento (ATS) e não garante entrevista.
 
+O currículo e as candidaturas ficam no computador da pessoa, por decisão de segurança: não existe um servidor do projeto com currículos guardados.
+
 ## Páginas
 
 - [Página inicial](https://vagaxcore.thales-salata.dev/): o que o VagaXcore faz, telas, instalação e dúvidas comuns

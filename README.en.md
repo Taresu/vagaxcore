@@ -16,6 +16,14 @@ Companies use an **ATS** (applicant tracking system) to organize candidates. Vag
 
 [![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
+### Why your data stays with you
+
+A resume brings together your name, phone, email, and work history, and people looking for a job hand it to many companies and platforms without knowing how each one stores it.
+
+In 2025, two researchers got into the system of a McDonald's hiring chatbot with `123456` as both username and password. With a second flaw, they [reported access to data from more than 64 million applications](https://ian.sh/mcdonalds). The vendor [fixed it within a few hours and disputes the scale](https://www.paradox.ai/blog/responsible-security-update): it says most records had no personal data, that only five people had information viewed, and that nothing leaked.
+
+That is why VagaXcore is *local-first*, which means it keeps everything on your computer: we have no server full of resumes for someone to break into. This does not solve everything. Your computer still needs care, and what you send when you apply stays with the company.
+
 ### [Explore and install](https://vagaxcore.thales-salata.dev/)
 
 Available for Windows, macOS, and Linux (page in Portuguese)
@@ -397,7 +405,7 @@ vagaxcore/
 ├── windows/             # Native launcher (VagaXcore.exe) and Inno Setup installer (VagaXcore-Setup.exe)
 ├── iniciar-windows.bat  # Double-click starter script for Windows .zip users
 ├── iniciar-mac.command  # Double-click launcher for macOS
-├── iniciar-mac-linux.sh # Terminal quick start for macOS and Linux
+├── iniciar-linux.sh     # Quick start on Linux (iniciar-mac.command uses it too)
 ├── site/                # Download page (published with cloudflare/ and wrangler.jsonc)
 ├── Dockerfile           # Optional isolated image (non-root, read_only)
 ├── docker-compose.yml   # Local container execution bound to 127.0.0.1:7433
@@ -408,7 +416,7 @@ vagaxcore/
 
 ### Transparent Fit breakdown (0 to 100)
 
-The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms. It follows fixed rules, with no AI or embeddings: the same job and the same profile always get the same score. The `semantic.py` module only looks for concepts recorded in your profile, to avoid discarding a relevant job, and does not change the Fit.
+The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms. It follows fixed rules: the same job and the same profile always get the same score. The `semantic.py` module only looks for concepts recorded in your profile, to avoid discarding a relevant job, and does not change the Fit.
 
 The Fit compares the text of your resume with the text of the job. A low score does not say you are a bad professional: sometimes your resume leaves out something you already do, and sometimes the job asks for too much.
 

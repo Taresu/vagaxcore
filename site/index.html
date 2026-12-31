@@ -64,7 +64,7 @@
             "name": "Meu currículo vai para algum servidor?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Não. O currículo, as vagas e as candidaturas ficam na pasta data, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova."
+              "text": "Não. O currículo, as vagas e as candidaturas ficam na pasta data, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova. Foi uma decisão de segurança: sem um servidor nosso, não há currículos guardados para alguém invadir."
             }
           },
           {
@@ -437,7 +437,7 @@
         </ol>
         <details><summary>O Mac não deixou abrir</summary>
           <p>O aviso aparece porque o arquivo veio da internet e não tem assinatura paga da Apple. Vá em <b>Ajustes do Sistema</b>, <b>Privacidade e Segurança</b>, e clique em <b>Abrir Mesmo Assim</b>. Ou abra o Terminal e cole:</p>
-          <p class="command"><code id="cmd-mac">bash ~/vagaxcore/app/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-mac" hidden>Copiar</button></p>
+          <p class="command"><code id="cmd-mac">bash ~/vagaxcore/iniciar-mac.command</code><button type="button" data-copy="cmd-mac" hidden>Copiar</button></p>
         </details>
       </div>
 
@@ -446,7 +446,7 @@
         <ol class="steps">
           <li><strong><a data-os="linux" href="https://github.com/Taresu/vagaxcore/releases/latest/download/vagaxcore-linux.zip">Baixe</a> e extraia.</strong> Extraia <code>vagaxcore-linux.zip</code> na sua pasta pessoal. Seus dados ficarão nessa pasta.</li>
           <li><strong>Abra.</strong> No terminal, rode o comando abaixo. O navegador abre sozinho quando estiver pronto.
-            <span class="command"><code id="cmd-linux">bash ~/vagaxcore/iniciar-mac-linux.sh</code><button type="button" data-copy="cmd-linux" hidden>Copiar</button></span></li>
+            <span class="command"><code id="cmd-linux">bash ~/vagaxcore/iniciar-linux.sh</code><button type="button" data-copy="cmd-linux" hidden>Copiar</button></span></li>
           <li><strong>Configure.</strong> Escolha <b>Subir currículo (CV)</b> ou <b>Escolher opções pelo sistema</b>, revise e clique em <b>Salvar e buscar vagas agora</b>.</li>
         </ol>
       </div>
@@ -543,18 +543,25 @@ docker compose up -d --build</code></pre><button type="button" data-copy="cmd-do
       <p class="intro">Um agente de IA não só responde perguntas: <strong>ele executa tarefas</strong>. Procura candidatos, manda mensagem, conduz entrevista por voz. Em setembro de 2026, o LinkedIn <a href="https://economiasp.com/2026/09/16/ia-ganha-espaco-no-recrutamento-e-linkedin-lanca-agente-para-selecao-de-talentos-em-portugues/">lançou o dele em português</a> para recrutadores.</p>
 
       <p>Pesquisa revisada sobre agentes em processos seletivos ainda é pouca, e só citamos aqui o que lemos por inteiro. Por isso esta parte ainda não tem números.</p>
-      <p>O VagaXcore nasceu para organizar esse caos do lado de quem procura. Não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este, mas <em class="good">não envia candidaturas, não escreve currículos e não deixa uma IA calcular o Fit</em>. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
+      <p>O VagaXcore nasceu para organizar esse caos do lado de quem procura. Não conserta o mercado. Foi construído com agentes de IA, porque o mercado é este, mas <em class="good">não envia candidaturas, não escreve currículos e mostra o motivo de cada ponto do Fit</em>. Ele mostra onde vale gastar a sua energia. O resto é com você.</p>
 
       <details><summary>Uma máquina me recusou. E agora?</summary>
         <p>Se a decisão foi tomada só por um sistema automático, a LGPD permite pedir a revisão dela e informações claras sobre os critérios usados. A lei não garante que a revisão seja feita por uma pessoa. Veja o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm#art20">artigo 20</a>.</p>
       </details>
     </section>
 
+    <section class="wrap" id="dados" aria-labelledby="dados-titulo">
+      <h2 id="dados-titulo">Seu currículo não precisa ficar em mais um servidor</h2>
+      <p class="intro">Um currículo junta nome, telefone, e-mail e histórico profissional, e quem procura vaga entrega isso a muitas empresas, sem saber como cada uma guarda.</p>
+      <p>Em 2025, dois pesquisadores entraram no sistema de um chatbot de contratação do McDonald's com usuário e senha <code>123456</code>. Com uma segunda falha, <a href="https://ian.sh/mcdonalds">relataram ter acesso a dados de mais de 64 milhões de candidaturas</a>. A fornecedora <a href="https://www.paradox.ai/blog/responsible-security-update">corrigiu em poucas horas e contesta a dimensão</a>: diz que a maioria dos registros não tinha dados pessoais, que só cinco pessoas tiveram informações vistas e que nada vazou.</p>
+      <p>Por isso, no VagaXcore, <em class="good">seu currículo fica no seu computador</em>. Não existe um servidor nosso com currículos para alguém invadir. Isso não resolve tudo: seu computador continua precisando de cuidado, e o que você envia ao se candidatar fica com a empresa.</p>
+    </section>
+
     <section class="wrap" id="duvidas" aria-labelledby="duvidas-titulo">
       <h2 id="duvidas-titulo">Dúvidas comuns</h2>
       <div class="faq-grid">
         <div class="faq-col">
-          <details><summary>Meu currículo vai para algum servidor?</summary><p><strong>Não</strong>. O currículo, as vagas e as candidaturas ficam na pasta <code>data</code>, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova.</p></details>
+          <details><summary>Meu currículo vai para algum servidor?</summary><p><strong>Não</strong>. O currículo, as vagas e as candidaturas ficam na pasta <code>data</code>, no seu computador. O programa só acessa a internet para ler as fontes de vagas e verificar se há versão nova. Foi uma decisão de segurança: sem um servidor nosso, não há currículos guardados para alguém invadir.</p></details>
           <details><summary>Quais currículos funcionam?</summary><p>PDF com texto selecionável, Word (<code>.docx</code>), TXT ou Markdown. PDF escaneado como imagem ou com senha não funciona. Depois de enviar, confira as competências encontradas em <b>Configurar</b>.</p></details>
           <details><summary>Posso receber vagas todo dia sem abrir o programa?</summary><p><strong>Sim</strong>. Em <b>Configurar</b>, <b>Sistema e coleta</b>, <b>Agendamento automático</b>, escolha a frequência e o horário. O computador precisa estar ligado.</p></details>
           <details><summary>Posso abrir no celular ou no tablet?</summary><p><strong>Sim</strong>, enquanto o computador estiver ligado com o VagaXcore aberto. É preciso liberar o acesso uma vez, e o <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a> explica como, em <b>Acessar pelo celular</b>.</p></details>
