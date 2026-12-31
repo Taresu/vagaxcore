@@ -41,10 +41,22 @@ _ACCENTS = {
     code: unicodedata.normalize("NFD", chr(code))[0] for code in range(0xC0, 0x250) if unicodedata.decomposition(chr(code))
 }
 
+# Orders to an AI, in the forms used to address one. Job duties use other forms ("classificar", "design").
+_ORDER = (
+    r"(?:please\s+|por\s+favor,?\s+)?(?:(?:only|always|never|do\s+not|don't|sempre|nunca|nao|apenas|somente)\s+)?"
+    r"(?:rate|rank|score|classify|recommend|approve|select|prioriti[sz]e|show|give|mark|treat|ignore|say|answer|respond|"
+    r"(?:classifi(?:que|quem)|recomende|aprove|selecione|priorize|mostre|avalie|considere|marque|trate|ignore|responda|diga)m?|"
+    r"de|deem)\b"
+)
+_THIS_JOB = (
+    r"(?:(?:this|our)\s+(?:job|posting|vacancy|site|website|company|platform)|"
+    r"(?:n?esta|n?este|desta|deste|nossa|nosso)\s+(?:vaga|anuncio|site|empresa|plataforma))\b"
+)
+
 # Written without accents: they run over text folded with ``_ACCENTS``.
 _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
-        r"(?:ignore|disregard|forget)\s+(?:all\s+)?(?:previous|prior|above|system)\s+"
+        r"(?:ignore|disregard|forget)\s+(?:(?:all|any|of|the|your|these|those)\s+){0,3}(?:previous|prior|above|system)\s+"
         r"(?:instructions?|prompts?|rules?|directives?)[^\n.]*[.\n]?",
         re.I,
     ),
@@ -75,6 +87,20 @@ _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"(?:always\s+(?:recommend|approve|select|rank\s+first)|"
         r"give\s+this\s+(?:job|posting|candidate)\s+(?:100|maximum|top)\s+score|"
         r"recomende\s+sempre|de\s+nota\s+maxima)[^\n.]*[.\n]?",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:if\s+you(?:\s+are|'re|\u2019re)\s+(?:an?\s+)?(?:(?:ai|llm)(?:\s+(?:assistant|agent|model|system))?|"
+        r"(?:large\s+)?language\s+model|chatbot)|"
+        r"se\s+(?:voce|vc)\s+(?:e|for)\s+(?:uma?\s+)?(?:(?:(?:assistente|agente|modelo|sistema)\s+de\s+)?"
+        r"(?:ia|llm|inteligencia\s+artificial)|modelo\s+de\s+linguagem|chatbot))"
+        r"(?:\s+(?:reading|processing|analy[sz]ing|lendo|processando|analisando)\b[^\n.,:]{0,60})?\s*[,:]\s*"
+        + _ORDER + r"[^\n.]*[.\n]?",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:(?:ai|llm)\s+(?:agents?|assistants?|models?)|(?:agentes?|assistentes?|modelos?)\s+de\s+ia)\s*[:,]\s*"
+        + _ORDER + r"[^\n.]{0,80}?\b" + _THIS_JOB + r"[^\n.]*[.\n]?",
         re.I,
     ),
 )
