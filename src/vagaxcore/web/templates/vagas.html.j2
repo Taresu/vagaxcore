@@ -184,7 +184,7 @@
         data-has-alerts="{{ '1' if (job.scope_alerts or []) else '0' }}"
         data-english-gap="{{ '1' if job.english_gap else '0' }}"
         data-excel-gap="{{ '1' if job.excel_gap else '0' }}"
-        data-priority='{{ {"id": job.id or "", "score": job.score or 0, "freshness_date": job.freshness_date or "", "deadline_days": job.deadline_days if job.deadline_days is defined else none, "talent_pool": (true if job.talent_pool else false), "affirmative": (true if job.affirmative else false), "closed_at_source": (true if job.closed_at_source else false), "reposter": (true if job.reposter else false)} | tojson | forceescape }}'
+        data-priority='{{ {"id": job.id or "", "index": loop.index0, "score": job.score or 0, "freshness_date": job.freshness_date or "", "deadline_days": job.deadline_days if job.deadline_days is defined else none, "talent_pool": (true if job.talent_pool else false), "affirmative": (true if job.affirmative else false), "closed_at_source": (true if job.closed_at_source else false), "reposter": (true if job.reposter else false)} | tojson | forceescape }}'
         data-search="{{ (job.title ~ ' ' ~ job.company ~ ' ' ~ job.location ~ ' ' ~ ((job.multi_city_locations or []) | join(' ')) ~ ' ' ~ (job.covered_terms | join(' ')) ~ ' ' ~ (job.gaps | join(' '))) | lower }}"
       >
         <div class="job-card-head">

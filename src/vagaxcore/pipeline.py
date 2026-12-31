@@ -1,6 +1,8 @@
 """Decoupled VagaXcore pipeline: collect, deduplicate, filter, enrich, score, and render."""
 from __future__ import annotations
 
+import base64
+import hashlib
 import html as html_lib
 import json
 import random
@@ -133,6 +135,22 @@ def safe_http_url(url: object) -> str:
     return ""
 
 
+def _gupy_job_id(url: str) -> str:
+    """Read the posting number from ``/job/123``, ``/jobs/123`` or ``/job/<base64 of {"jobId": 123}>``."""
+    match = re.search(r"gupy\.io/jobs?/(?:(\d+)|([\w-]+))", url, re.I)
+    if not match:
+        return ""
+    if match.group(1):
+        return match.group(1)
+    token = match.group(2)
+    try:
+        payload = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+    except ValueError:
+        return ""
+    job_id = str(payload.get("jobId") or "") if isinstance(payload, dict) else ""
+    return job_id if job_id.isdecimal() else ""
+
+
 def _posting_keys(job: dict[str, Any]) -> list[str]:
     keys: list[str] = []
     req_id = str(job.get("requisition_id") or "").strip()
@@ -141,9 +159,9 @@ def _posting_keys(job: dict[str, Any]) -> list[str]:
         keys.append(f"{req_src}:{req_id}")
     for candidate_url in (job.get("apply_url"), job.get("url")):
         url = str(candidate_url or "")
-        match = re.search(r"gupy\.io/job/(\d+)", url, re.I)
-        if match:
-            keys.append(f"gupy:{match.group(1)}")
+        gupy_id = _gupy_job_id(url)
+        if gupy_id:
+            keys.append(f"gupy:{gupy_id}")
         match = re.search(r"jobs\.quickin\.io/[^/]+/jobs/([0-9a-f]{24})", url, re.I)
         if match:
             keys.append(f"quickin:{match.group(1)}")
@@ -164,6 +182,15 @@ def _cross_source_key(job: dict[str, Any]) -> str:
     else:
         city = raw_city
     return f"{title}|{city}"
+
+
+def _neutral_tiebreak(job: dict[str, Any]) -> str:
+    """Order tied jobs by what the posting says, never by its source, ID, or link.
+
+    The digest keeps the order stable between runs without favoring names early in the alphabet.
+    """
+    content = [_norm(job.get(field) or "") for field in ("title", "company", "location", "description")]
+    return hashlib.sha256(json.dumps(content).encode("utf-8")).hexdigest()
 
 
 def _different_companies(left: dict[str, Any], right: dict[str, Any]) -> bool:
@@ -1132,7 +1159,7 @@ def score_all(
             bool(j.get("reposter")),
             -int(j.get("score") or 0),
             j.get("days_ago") if j.get("days_ago") is not None else 9999,
-            str(j.get("id") or ""),
+            _neutral_tiebreak(j),
         ),
     )
 
@@ -1579,7 +1606,7 @@ def select_today_jobs(
             -score,
             1 if job.get("reposter") else 0,
             dl_days if (dl_days is not None and dl_days >= 0) else 99999,
-            job_id,
+            _neutral_tiebreak(job),
         )
 
     def _reasons(job: dict[str, Any]) -> list[str]:

@@ -1,6 +1,13 @@
 from __future__ import annotations
 
+import base64
+import json
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
+from bs4 import BeautifulSoup
 
 from vagaxcore.core.config import load_config
 from vagaxcore.core.storage import write_json
@@ -8,11 +15,14 @@ from vagaxcore.pipeline import (
     _classify_track,
     _format_description,
     _truncate_summary,
+    build_market_context,
     deduplicate,
     filter_jobs,
     group_multicity,
+    render_static_pages,
     run_pipeline,
     score_all,
+    select_today_jobs,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -353,3 +363,130 @@ def test_rerender_restores_filtered_jobs_and_applies_manual_modality_override(tm
     assert jobs_after_override["job_onsite"]["modality"] == "remoto"
     assert jobs_after_override["job_onsite"]["modality_source"] == "manual"
     assert jobs_after_override["job_onsite"]["location_score"] == 20
+
+
+def _gupy_token(payload: str) -> str:
+    return base64.urlsafe_b64encode(payload.encode("utf-8")).decode("ascii")
+
+
+_GUPY_TOKEN = _gupy_token('{"jobId":2724028,"source":"gupy_portal"}')
+
+
+def _gupy_job(url: str) -> dict:
+    return {
+        "id": "gupy_2724028",
+        "source": "Gupy",
+        "title": "Pessoa Desenvolvedora Backend Júnior",
+        "company": "Acme",
+        "location": "Curitiba, PR",
+        "requisition_id": "2724028",
+        "requisition_source": "Gupy",
+        "url": url,
+    }
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        f"job/{_GUPY_TOKEN}?jobBoardSource=gupy_portal",
+        f"job/{_GUPY_TOKEN.rstrip('=')}",
+        f"job/{_GUPY_TOKEN.replace('=', '%3D')}",
+        "jobs/2724028",
+        "jobs/2724028?jobBoardSource=linkedin",
+    ],
+)
+def test_deduplicate_reads_the_current_gupy_link_formats(path: str) -> None:
+    from_board = {
+        "id": "linkedin_9",
+        "source": "LinkedIn",
+        "title": "Dev Backend Jr",
+        "company": "Acme",
+        "location": "Brasil",
+        "url": "https://www.linkedin.com/jobs/view/9",
+        "apply_url": f"https://acme.gupy.io/{path}",
+    }
+    merged = deduplicate([_gupy_job("https://acme.gupy.io/job/2724028"), from_board])
+    assert [job["id"] for job in merged] == ["gupy_2724028"]
+    assert merged[0]["also_ids"] == ["linkedin_9"]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        f"job/{_gupy_token('{\"jobId\":2724029}')}",  # Another posting of the same company.
+        f"job/{_gupy_token('{\"jobId\":null}')}",
+        f"job/{_gupy_token('[2724028]')}",
+        "job/eyJ_nao_e_json",
+        "job/eyJ",
+        "jobs/2724029",
+    ],
+)
+def test_deduplicate_keeps_postings_with_another_or_unreadable_gupy_code(path: str) -> None:
+    other = {
+        "id": "linkedin_9",
+        "source": "LinkedIn",
+        "title": "Dev Backend Jr",
+        "company": "Acme",
+        "location": "Brasil",
+        "apply_url": f"https://acme.gupy.io/{path}",
+    }
+    assert len(deduplicate([_gupy_job("https://acme.gupy.io/job/2724028"), other])) == 2
+
+
+def _tied_jobs(sources: list[str]) -> list[dict]:
+    return [
+        {
+            "id": f"{source.lower()}_{n}",
+            "source": source,
+            "title": "Desenvolvedor Python Júnior",
+            "company": f"Empresa {n}",
+            "location": "Curitiba, PR",
+            "modality": "presencial",
+            "description": "Requisitos: Python, Git e SQL.",
+            "url": f"https://{source.lower()}.example/{n}",
+        }
+        for n, source in enumerate(sources)
+    ]
+
+
+def test_order_and_fit_do_not_change_with_the_source() -> None:
+    config = load_config(REPO_ROOT / "examples" / "tech-junior", packs_dir=REPO_ROOT / "packs")
+    boards = ["Catho", "Gupy", "LinkedIn", "Quickin", "Sólides", "Trampos"]
+
+    def ranking(sources: list[str], rank) -> list[tuple[str, int]]:
+        jobs = score_all(_tied_jobs(sources), config)
+        assert len(jobs) == len(boards)
+        assert len({job["score"] for job in jobs}) == 1  # Otherwise nothing is tied.
+        return [(job["company"], job["score"]) for job in rank(jobs)]
+
+    for rank in (list, select_today_jobs):
+        assert ranking(boards, rank) == ranking(boards[::-1], rank)
+
+
+def test_ties_do_not_follow_the_collection_order() -> None:
+    config = load_config(REPO_ROOT / "examples" / "tech-junior", packs_dir=REPO_ROOT / "packs")
+    batch = _tied_jobs(["Gupy"] * 6)
+    expected = [job["company"] for job in score_all(batch, config)]
+    assert [job["company"] for job in score_all(batch[::-1], config)] == expected
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
+def test_browser_priority_ties_keep_the_server_order() -> None:
+    script = (REPO_ROOT / "src/vagaxcore/web/static/job_priority.js").read_text(encoding="utf-8") + """
+        const tied = [{ id: 'solides_1', score: 80, index: 0 }, { id: 'gupy_1', score: 80, index: 1 }];
+        const ids = (jobs) => [...jobs].sort((a, b) => comparePriority(a, b)).map((job) => job.id);
+        console.log(JSON.stringify([ids(tied), ids([...tied].reverse())]));
+    """
+    result = subprocess.run(  # noqa: S603
+        [str(shutil.which("node")), "-e", script], check=True, capture_output=True, encoding="utf-8",
+    )
+    assert json.loads(result.stdout) == [["solides_1", "gupy_1"]] * 2
+
+
+def test_vagas_page_sends_the_server_order_to_the_browser(tmp_path: Path) -> None:
+    config = load_config(REPO_ROOT / "examples" / "tech-junior", packs_dir=REPO_ROOT / "packs")
+    jobs = score_all(_tied_jobs(["Gupy", "Catho", "Quickin"]), config)
+    render_static_pages(tmp_path, jobs, build_market_context(jobs, [], config), {}, config, "2026-12-31")
+    page = BeautifulSoup((tmp_path / "vagas.html").read_text(encoding="utf-8"), "html.parser")
+    sent = [json.loads(str(card["data-priority"])) for card in page.select(".job-item")]
+    assert [(item["id"], item["index"]) for item in sent] == [(job["id"], n) for n, job in enumerate(jobs)]
