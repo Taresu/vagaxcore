@@ -6,6 +6,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+## [1.1.0] - 2026-12-31
+
 ### Licença
 
 - **O VagaXcore passa da licença MIT para a [AGPL-3.0](LICENSE) a partir da 1.1.0.** Para quem usa o app, nada muda. Quem distribui o programa, ou oferece uma versão modificada pela internet, precisa manter o código aberto. As versões até a 1.0.1 continuam sob [MIT](LICENSES/MIT.txt).
@@ -16,7 +18,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - Guia [Decisões técnicas](docs/DECISOES.md), em português e inglês: o problema, a escolha e o custo de cada uma. Os READMEs ganham o desenho do caminho da vaga, e o site explica a data das vagas e a assinatura das versões.
 - **Guias no site**, com busca que roda no navegador: ATS, vaga abusiva, o que é justo pedir em cada área, alertas, decisões técnicas e termos das vagas. As páginas são geradas a partir de `docs/`. No celular, cada linha das tabelas vira um bloco, sem rolagem para o lado.
 - **Guia de currículo**, com link na tela **Configurar**: o que incluir, o que tirar, como mostrar resultados e o que conferir antes de enviar. Cada conselho mostra a fonte lida ou diz que é sugestão nossa.
-
 - **Onde você usou cada competência**, em **Configurar**: depois de ler o currículo, o app mostra se cada uma aparece em um trabalho, em um projeto ou só citada, com o tempo, o nível e o trecho. Você confere, corrige e escolhe se quer guardar os trechos no seu computador. Quem não envia currículo pode responder à mão. Isso ainda não muda o Fit.
 - **Roadmap no site**, com o que vem na próxima versão, o que está em estudo e o que não vamos fazer. O link também está em **Configurar**, **Sobre e atualizações**.
 

@@ -4,13 +4,7 @@ O que já saiu, o que vem na próxima versão e o que ainda está em estudo. A o
 
 ## Já saiu
 
-A versão publicada é a **1.0.1**. O que mudou em cada versão está no [histórico de versões](../CHANGELOG.md).
-
-## Próxima versão: 1.1.0
-
-Correções, guias e uma área nova.
-
-### Pronto
+A versão publicada é a **1.1.0**. Ela trouxe:
 
 - **Onde você usou cada competência:** o app mostra o que leu no currículo, e você confere e corrige. Ainda não muda o Fit.
 - **Guia de currículo**, com a fonte de cada conselho ou o aviso de que é sugestão nossa.
@@ -22,13 +16,13 @@ Correções, guias e uma área nova.
 - **Vaga antiga com inscrição aberta:** ela não é mais descartada pela idade quando o anúncio informa o prazo.
 - **Textos para enganar IA:** o app reconhece mais frases que tentam dar ordens a um assistente de IA dentro do anúncio.
 
-### Falta
+O que mudou em cada versão está no [histórico de versões](../CHANGELOG.md).
 
-- **Área "Suporte e atendimento de TI":** buscas e termos para help desk, service desk, N1 e N2. Se atrasar, a versão sai sem ela.
+## Próxima versão: 1.2.0
 
-## Depois
+O Fit vem do currículo, e o app ganha uma área nova.
 
-### 1.2.0: o Fit vem do currículo
+### Novo Fit
 
 Hoje, Requisitos só compara termos, e mais da metade da nota vem das suas preferências. A nota vai passar a vir do que a vaga pede e do que o seu currículo mostra.
 
@@ -36,6 +30,12 @@ Hoje, Requisitos só compara termos, e mais da metade da nota vem das suas prefe
 - Mostrar "dados insuficientes" quando o anúncio diz pouco, em vez de um número.
 - Mostrar quais requisitos o app não conseguiu conferir.
 - Comparar a nota nova com a antiga em vagas avaliadas à mão antes de trocar.
+
+### Área "Suporte e atendimento de TI"
+
+Buscas e termos para help desk, service desk, N1 e N2.
+
+## Depois
 
 ### 1.3.0: análise do currículo
 
@@ -48,6 +48,7 @@ Ideias que ainda dependem de teste, de desenho ou de autorização. Podem mudar 
 
 - **Currículo por vaga:** destacar o que você declara e consegue explicar em uma entrevista, com revisão de cada mudança.
 - **Respostas comuns para copiar:** pretensão salarial, disponibilidade e outras perguntas que se repetem nos formulários.
+- **Ícone ao lado do relógio:** abrir e encerrar o app por ali, sem manter uma janela de terminal aberta.
 - **Novas fontes de vagas**, só com acesso público e termos que permitam.
 - **Vagas afirmativas:** separar as reservadas das que só incentivam ou aceitam a candidatura.
 - **Entender o que dá retorno:** ver em que etapa as candidaturas param.

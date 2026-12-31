@@ -1,6 +1,6 @@
 # Fit baseado no currículo
 
-Desenho para revisão. Previsto para a 1.1.0, na [Issue #71](https://github.com/Taresu/vagaxcore/issues/71). A 1.0.1 não muda.
+Desenho para revisão. Previsto para a 1.2.0, na [Issue #71](https://github.com/Taresu/vagaxcore/issues/71). A 1.0.1 não muda.
 
 ## Intenção
 
