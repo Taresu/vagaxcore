@@ -78,7 +78,7 @@ Open the **Nota detalhada** (Detailed score) of any job to see the four criteria
   <img src="site/telas/raio-x.webp" alt="Detailed score of a job: requirements 45 of 45, area 20 of 20, location 20 of 20, level 15 of 15, and a scope-creep warning about IT support">
 </picture>
 
-The [website](https://vagaxcore.thales-salata.dev/) (in Portuguese) has an interactive example: mark what you know and watch the score change.
+The [website](https://vagaxcore.thales-salata.dev/) (in Portuguese) has a simplified interactive example: mark what you know and watch the score change. It uses only six terms and assumes an ideal area, city, and level, which also change the score in the app.
 
 ### The 5 local screens
 

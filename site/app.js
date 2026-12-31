@@ -431,7 +431,6 @@ function setupXray() {
   showSpecialties();
   seedExample();
   you.setAttribute('aria-label', 'Marque o que você sabe');
-  document.getElementById('xray-note').textContent = 'Toque nas habilidades para recalcular.';
   show(false);
 }
 setupXray();

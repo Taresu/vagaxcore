@@ -78,7 +78,7 @@ Abra a **Nota detalhada** de qualquer vaga para ver os quatro critérios, o que 
   <img src="site/telas/raio-x.webp" alt="Nota detalhada de uma vaga: requisitos 45 de 45, área 20 de 20, localização 20 de 20, nível 15 de 15 e um alerta de acúmulo de função com suporte de TI">
 </picture>
 
-No [site](https://vagaxcore.thales-salata.dev/), o exemplo é interativo: marque o que você sabe e veja a nota mudar.
+No [site](https://vagaxcore.thales-salata.dev/), há um exemplo interativo e simplificado: marque o que você sabe e veja a nota mudar. Ele usa só seis termos e supõe área, cidade e nível ideais, que no app também mudam a nota.
 
 ### As 5 telas locais
 
