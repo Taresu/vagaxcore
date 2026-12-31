@@ -1,6 +1,6 @@
 # VagaXcore
 
-> Agregador local de vagas para o Brasil, gratuito e open source (MIT). Lê vagas públicas de tecnologia e design, sem login, compara cada uma com o currículo da pessoa e mostra o Fit, uma nota de 0 a 100 com as regras abertas. Roda no computador da pessoa (Windows, macOS e Linux), sem envio automático de currículos.
+> Agregador local de vagas para o Brasil, gratuito e open source (AGPL-3.0; até a versão 1.0.1, MIT). Lê vagas públicas de tecnologia e design, sem login, compara cada uma com o currículo da pessoa e mostra o Fit, uma nota de 0 a 100 com as regras abertas. Roda no computador da pessoa (Windows, macOS e Linux), sem envio automático de currículos.
 
 O Fit avalia a vaga para a pessoa, não a pessoa. Ele não é a nota de nenhum sistema de recrutamento (ATS) e não garante entrevista.
 

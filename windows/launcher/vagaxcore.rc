@@ -26,11 +26,11 @@ BEGIN
     BEGIN
         BLOCK "041604b0"
         BEGIN
-            VALUE "CompanyName",      "VagaXcore Contributors\0"
+            VALUE "CompanyName",      "Thales Sgarbi Salata\0"
             VALUE "FileDescription",  "VagaXcore\0"
             VALUE "FileVersion",      APP_VERSION_STR "\0"
             VALUE "InternalName",     "VagaXcore\0"
-            VALUE "LegalCopyright",   "MIT License\0"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 Thales Sgarbi Salata, AGPL-3.0-only\0"
             VALUE "OriginalFilename", "VagaXcore.exe\0"
             VALUE "ProductName",      "VagaXcore\0"
             VALUE "ProductVersion",   APP_VERSION_STR "\0"

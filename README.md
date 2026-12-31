@@ -14,7 +14,7 @@ As empresas usam um **ATS** (sistema de recrutamento) para organizar candidatos.
 
 <div align="center">
 
-[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
+[![CI](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml/badge.svg)](https://github.com/Taresu/vagaxcore/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/Taresu/vagaxcore?color=0f766e&label=Release)](https://github.com/Taresu/vagaxcore/releases/latest) [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-teal.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org/downloads/)
 
 ### [Conhecer e instalar](https://vagaxcore.thales-salata.dev/)
 
@@ -331,7 +331,7 @@ O fluxo de contribuição está em [CONTRIBUTING.md](CONTRIBUTING.md), e os pont
 | **Envio automático em massa** | Não (decisão sempre humana) | Sim (alto ruído e risco) | Não | Não se aplica |
 | **Pede login / cookie do LinkedIn** | Não (zero `li_at`) | Frequentemente sim | Não | Conta obrigatória por plataforma |
 | **Transparência do critério** | Total (`Nota detalhada` aberta) | Baixa ou inexistente | Manual | Algoritmo proprietário fechado |
-| **Custo e licença** | Gratuito (MIT, open source) | Em geral pago | Gratuito | Gratuito para candidato |
+| **Custo e licença** | Gratuito (AGPL-3.0, open source) | Em geral pago | Gratuito | Gratuito para candidato |
 
 ### O que é um ATS e por que isso importa
 
@@ -473,11 +473,24 @@ Você também pode restringir **modalidade preferida** (`remoto`, `híbrido`, `p
 
 ### Personalize ou faça um fork
 
-Sob licença **MIT**, você pode adaptar o VagaXcore livremente:
+Você pode adaptar o VagaXcore livremente:
 
 - **No uso local:** edite pela tela **Configurar** ou direto em `data/config.yml` e `data/candidate_profile.yml`.
 - **Para mudar regras de busca, filtros ou levar para outra profissão:** faça um **Fork** no GitHub ou crie um plugin/pack usando os pontos de extensão oficiais (`entry_points` e hooks documentados em [docs/SCHEMAS.md](docs/SCHEMAS.md)).
 - Pull Requests com melhorias úteis para outras pessoas são bem-vindos (veja [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+### Licença
+
+Copyright © 2026 Thales Sgarbi Salata.
+
+O VagaXcore é software livre sob a [AGPL-3.0](LICENSE) (`AGPL-3.0-only`), sem garantia:
+
+- **Usar é livre**, em casa ou no trabalho, sem nenhuma obrigação. Modificar para uso próprio também.
+- **Quem distribui** o programa, modificado ou não, oferece o código-fonte sob a mesma licença. Vender é permitido, esconder o código não.
+- **Quem oferece uma versão modificada pela internet** dá acesso ao código dela a quem usa.
+- **O nome e o logo** não vão junto: uma versão modificada usa os seus próprios ([TRADEMARK.md](TRADEMARK.md)).
+
+Até a versão 1.0.1, e no código publicado antes desta mudança, vale a [licença MIT](LICENSES/MIT.txt). Quem recebeu essas versões continua com os direitos que ela dá.
 
 ### Uso opcional com agentes de IA
 
@@ -506,7 +519,7 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 <details>
 <summary><strong>O que é o VagaXcore?</strong></summary>
 
-O VagaXcore é um agregador e triador local de vagas gratuito e de código aberto (licença MIT). Ele coleta oportunidades públicas no Brasil, calcula um índice transparente de aderência (Fit de 0 a 100) entre cada vaga e o seu currículo e oferece um Kanban local de candidaturas, sem enviar seus dados para servidores de terceiros.
+O VagaXcore é um agregador e triador local de vagas gratuito e de código aberto (licença AGPL-3.0). Ele coleta oportunidades públicas no Brasil, calcula um índice transparente de aderência (Fit de 0 a 100) entre cada vaga e o seu currículo e oferece um Kanban local de candidaturas, sem enviar seus dados para servidores de terceiros.
 
 </details>
 
@@ -548,7 +561,7 @@ O VagaXcore aceita PDF com texto selecionável, Word (`.docx`), TXT e Markdown (
 <details>
 <summary><strong>Posso adaptar o VagaXcore para outra profissão fora de Tecnologia?</strong></summary>
 
-Sim. O projeto é MIT e desacoplado por *domain packs* (`packs/`), schemas versionados e pontos de extensão (`entry_points`). Você pode fazer um fork para adaptar filtros e sinônimos à sua área ou publicar um pack separado seguindo [docs/SCHEMAS.md](docs/SCHEMAS.md).
+Sim. O projeto é aberto (AGPL-3.0) e desacoplado por *domain packs* (`packs/`), schemas versionados e pontos de extensão (`entry_points`). Você pode fazer um fork para adaptar filtros e sinônimos à sua área ou publicar um pack separado seguindo [docs/SCHEMAS.md](docs/SCHEMAS.md).
 
 </details>
 
@@ -586,4 +599,4 @@ Conhece outra iniciativa aberta e gratuita? Sugira nas [Issues](https://github.c
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
 - [Como venho construindo o VagaXcore](https://www.tabnews.com.br/Taresu/pitch-como-construi-o-vagaxcore-um-agregador-local-open-source-de-vagas-tech): artigo no TabNews, de dezembro de 2026, sobre as decisões técnicas do projeto.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.
-- Licença: [MIT](LICENSE).
+- Licença: [AGPL-3.0](LICENSE), com regras para o [nome e o logo](TRADEMARK.md). Até a versão 1.0.1, [MIT](LICENSES/MIT.txt).

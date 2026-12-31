@@ -17,6 +17,7 @@ LEFT_OUT = (
     ".github/",
     "scripts/",
     "docs/",
+    "LICENSES/",
     "examples/",
     "site/",
     "windows/",
