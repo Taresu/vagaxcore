@@ -2064,6 +2064,21 @@ th {
   display: none;
 }
 
+.cv-audit-heading,
+.cv-audit-group {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.cv-audit-group {
+  margin-top: 14px;
+  font-size: 0.88rem;
+}
+
+.cv-audit-note {
+  margin: 6px 0 0;
+}
+
 .cv-audit-item {
   display: flex;
   flex-direction: column;
@@ -2071,17 +2086,56 @@ th {
   padding: 8px 10px;
   margin-top: 6px;
   border-radius: 8px;
-  border: 1px solid var(--good-border);
-  background: var(--good-soft);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
 }
 
-.cv-audit-item.cv-audit-warn {
+.cv-audit-item a {
+  align-self: flex-start;
+}
+
+.cv-audit-item.cv-audit-fix {
+  border-color: var(--bad-border);
+  background: var(--bad-soft);
+}
+
+.cv-audit-item.cv-audit-review {
   border-color: var(--warn-border);
   background: var(--warn-soft);
 }
 
 .cv-audit-label {
   font-weight: 700;
+}
+
+.guide-heading {
+  margin-top: 0;
+}
+
+.guide-rule {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.guide-rule h3,
+.guide-rule p,
+.guide-example p {
+  margin: 0 0 4px;
+}
+
+.guide-rule h3 {
+  font-size: 1rem;
+}
+
+.guide-source {
+  font-size: 0.84rem;
+}
+
+.guide-example {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
 .manual-form-grid {

@@ -9,9 +9,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 ### Adicionado
 
 - Guia [Decisões técnicas](docs/DECISOES.md), em português e inglês: o problema, a escolha e o custo de cada uma. Os READMEs ganham o desenho do caminho da vaga, e o site explica a data das vagas e a assinatura das versões.
+- **Guia de currículo**, com link na tela **Configurar**: o que incluir, o que tirar, como mostrar resultados e o que conferir antes de enviar. Cada conselho mostra a fonte lida ou diz que é sugestão nossa.
 
 ### Alterado
 
+- Ao importar o currículo, a verificação separa o que corrigir, o que vale revisar e o que só você pode conferir, com o motivo e o que fazer. O contador "x/5 ok" saiu: ele parecia uma nota.
 - O site e os READMEs dizem logo na explicação da nota que Requisitos ainda só compara termos, sem ler o nível pedido nem onde cada habilidade foi usada.
 - O exemplo interativo do site avisa que é uma simplificação e leva à conta completa.
 

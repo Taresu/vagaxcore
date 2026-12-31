@@ -1,0 +1,138 @@
+# Resume rules shown in the guide and used by the local check. Copy is pt-BR.
+# evidence: study | official | recommendation | ours (no source read, shown as "Sugestão nossa").
+
+- id: contact_email
+  state: fix
+  section: include
+  automated: true
+  title: "E-mail no texto do currículo"
+  reason: "Sem ele, a empresa pode não conseguir responder. A Greenhouse informa que pode não ler o contato no cabeçalho, no rodapé ou em caixa de texto."
+  action: "Escreva o e-mail nas primeiras linhas, fora do cabeçalho e do rodapé do arquivo."
+  evidence: official
+  source: &greenhouse
+    name: "Greenhouse, falha na leitura"
+    url: https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse
+    read_on: "2026-12-30"
+
+- id: contact_links
+  state: review
+  section: include
+  automated: true
+  title: "LinkedIn, GitHub ou portfólio"
+  reason: "Quem lê pode querer ver mais do seu trabalho."
+  action: "Inclua os que você mantém atualizados."
+  evidence: ours
+  source: null
+
+- id: sections
+  state: review
+  section: include
+  automated: true
+  title: "Seções com nomes comuns"
+  reason: "A Greenhouse informa que pode não ler bem currículos sem seções claras."
+  action: "Use títulos como Experiência, Formação e Habilidades."
+  evidence: official
+  source: *greenhouse
+
+- id: personal_data
+  state: review
+  section: remove
+  automated: false
+  title: "Documentos, foto, idade e estado civil"
+  reason: "Harvard recomenda deixar de fora foto, idade e gênero. Documentos e estado civil são sugestão nossa: a triagem não precisa deles, e o arquivo pode circular por muitas pessoas."
+  action: "Mantenha só cidade e estado. Informe documentos só quando a empresa pedir, depois da seleção."
+  evidence: recommendation
+  source: &harvard
+    name: "Harvard, guia para estudantes"
+    url: https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/
+    read_on: "2026-12-30"
+
+- id: text_extraction
+  state: review
+  section: remove
+  automated: true
+  title: "Currículo em imagem"
+  reason: "Quando parte do currículo está em imagem, o programa da empresa pode não ler essa parte."
+  action: "Se nem todo o texto pode ser selecionado com o mouse, exporte de novo como PDF com texto ou .docx."
+  evidence: official
+  source: *greenhouse
+
+- id: formatting
+  state: review
+  section: remove
+  automated: true
+  title: "Tabelas, colunas e caixas de texto"
+  reason: "A Greenhouse informa que elas podem atrapalhar a leitura. Outros sistemas podem ler bem."
+  action: "Tenha uma versão simples, em uma coluna, para enviar pelos sites de vagas."
+  evidence: official
+  source: *greenhouse
+
+- id: hidden_text
+  state: review
+  section: remove
+  automated: false
+  title: "Texto escondido"
+  reason: "Quem lê pode encontrar o que você escondeu e perder a confiança no resto."
+  action: "Deixe visível tudo o que for verdade e apague o que não for."
+  evidence: ours
+  source: null
+
+- id: concrete_evidence
+  state: review
+  section: results
+  automated: true
+  title: "O que mudou com o seu trabalho"
+  reason: "Um resultado diz mais do que uma lista de tarefas."
+  action: "Conte o que você fez, como fez e o que mudou. Use número só quando ele existir."
+  evidence: recommendation
+  source: *harvard
+
+- id: vague_phrases
+  state: review
+  section: results
+  automated: false
+  title: "\"Responsável por\" e \"atividades diversas\""
+  reason: "Não mostram o que você fez."
+  action: "Troque por uma ação: criei, atendi, organizei, corrigi."
+  evidence: recommendation
+  source: *harvard
+
+- id: spelling
+  state: self_check
+  section: before_sending
+  automated: false
+  title: "Ortografia"
+  reason: "Está entre os erros mais comuns apontados por Harvard."
+  action: "Leia em voz alta ou peça a alguém para ler."
+  evidence: recommendation
+  source: *harvard
+
+- id: links_open
+  state: self_check
+  section: before_sending
+  automated: false
+  title: "Links"
+  reason: "O VagaXcore não abre os links do seu currículo."
+  action: "Abra cada um em uma janela anônima."
+  evidence: ours
+  source: null
+
+- id: same_story
+  state: self_check
+  section: before_sending
+  automated: false
+  title: "Datas e cargos iguais em todo lugar"
+  reason: "Diferenças entre o currículo, o LinkedIn e o formulário geram dúvida."
+  action: "Compare os três antes de enviar."
+  evidence: ours
+  source: null
+
+- id: length
+  state: self_check
+  section: before_sending
+  automated: false
+  title: "Tamanho"
+  reason: "Não há um número de páginas que sirva para todo mundo."
+  action: "Corte o que não ajuda na vaga, sem diminuir a letra para caber."
+  evidence: ours
+  source: null

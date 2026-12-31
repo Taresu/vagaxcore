@@ -58,7 +58,7 @@ def test_docx_extraction_clean_table_corrupt_and_xxe(tmp_path: Path) -> None:
     audit = inspected["audit"]
     assert audit["has_tables"] is False
     assert audit["has_textboxes"] is False
-    by_key = {c["key"]: c["status"] for c in audit["checks"]}
+    by_key = {c["key"]: c["state"] for c in audit["checks"]}
     assert by_key["sections"] == "ok"
     assert by_key["contact_links"] == "ok"
     assert by_key["formatting"] == "ok"
@@ -70,8 +70,8 @@ def test_docx_extraction_clean_table_corrupt_and_xxe(tmp_path: Path) -> None:
     table_audit = inspect_cv_file(table_docx, pack)["audit"]
     assert table_audit["has_tables"] is True
     assert table_audit["has_textboxes"] is True
-    table_by_key = {c["key"]: c["status"] for c in table_audit["checks"]}
-    assert table_by_key["formatting"] == "warn"
+    table_by_key = {c["key"]: c["state"] for c in table_audit["checks"]}
+    assert table_by_key["formatting"] == "review"
 
     # Corrupt zip
     bad_docx = tmp_path / "bad.docx"
@@ -114,11 +114,11 @@ def test_parse_cv_endpoint_accepts_docx_and_returns_audit(tmp_path: Path) -> Non
     payload = resp.get_json()
     assert "python" in {s.lower() for s in payload["skills"]}
     assert "audit" in payload
-    assert payload["audit"]["total_count"] == 5
+    assert len(payload["audit"]["checks"]) == 6
 
     # Readability audit warns when text is tiny
     tiny_audit = audit_cv_readability("Currículo curto", pack=load_pack("tech-br"))
-    assert {c["key"]: c["status"] for c in tiny_audit["checks"]}["text_extraction"] == "warn"
+    assert {c["key"]: c["state"] for c in tiny_audit["checks"]}["text_extraction"] == "review"
 
 
 def test_manual_job_analyze_and_save_persists_across_rerender(tmp_path: Path) -> None:
