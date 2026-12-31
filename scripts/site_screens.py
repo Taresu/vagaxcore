@@ -8,8 +8,10 @@ Runs the app on fictional jobs in a temporary folder, so nobody's data/ takes pa
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -22,6 +24,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
+
+from vagaxcore import __version__
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SITE = REPO_ROOT / "site"
@@ -186,6 +190,17 @@ def _take(url: str, shots: Path) -> None:
         browser.close()
 
 
+def stamp_page() -> None:
+    """Change the address of the screens with their content, so browsers drop the copies they saved."""
+    screens = sorted((SITE / "telas").glob("*.webp"))
+    digest = hashlib.sha256(b"".join(path.read_bytes() for path in screens)).hexdigest()[:10]
+    page = SITE / "index.html"
+    text = page.read_text(encoding="utf-8")
+    text = re.sub(r"(\./telas/[a-z-]+\.webp)(?:\?v=\w+)?", rf"\1?v={digest}", text)
+    text = re.sub(r'( id="telas")(?: data-app-version="[^"]*")?', rf'\1 data-app-version="{__version__}"', text, count=1)
+    page.write_text(text, encoding="utf-8", newline="\n")
+
+
 def main() -> int:
     convert = shutil.which("magick") or shutil.which("convert")
     if not convert:
@@ -229,6 +244,7 @@ def main() -> int:
             list(pool.map(to_webp, shots.glob("*.png")))
         # Link previews do not read WebP everywhere, so the home page shares a PNG.
         subprocess.run([convert, str(shots / "hoje.png"), "-strip", str(SITE / "hoje.png")], check=True)  # noqa: S603
+    stamp_page()
     return 0
 
 
