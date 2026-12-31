@@ -22,7 +22,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Alterado
 
-- O guia sobre ATS explica como preparar a candidatura na Sólides: perguntas que podem eliminar, pendências que chegam por e-mail depois do envio e o Profiler.
+- O guia sobre ATS explica como preparar a candidatura na Sólides: perguntas e habilidades que podem eliminar, pendências que chegam por e-mail depois do envio e o Profiler.
 - Ao importar o currículo, a verificação separa o que corrigir, o que vale revisar e o que só você pode conferir, com o motivo e o que fazer. O contador "x/5 ok" saiu: ele parecia uma nota.
 - O site e os READMEs dizem logo na explicação da nota que Requisitos ainda só compara termos, sem ler o nível pedido nem onde cada habilidade foi usada.
 - O exemplo interativo do site avisa que é uma simplificação e leva à conta completa.
