@@ -34,6 +34,7 @@ The Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are not code-si
 
 - **Official builds:** All Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are built strictly from this repository (`Taresu/vagaxcore`) via GitHub Actions (`.github/workflows/release.yml`).
 - **Privacy & integrity:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. VagaXcore runs locally by default with zero telemetry, no mass auto-apply, no cookie scraping, and no remote command execution. When triggered by the user (or an opt-in local schedule), it only sends read requests to configured public job boards (such as Gupy, Sólides, Quickin, Catho, Indeed, Glassdoor, LinkedIn public guest pages, ProgramaThor, Trampos.co, and MeuHome), checks GitHub Releases for app updates, or queries an optional user-configured BYOK search API.
+- **Why local-first:** resumes, jobs, and applications stay in `data/` on the user's computer, so there is no project server holding them that could be breached. Protecting that computer and its backups stays with the user.
 - **Update integrity:** every release lists SHA-256 digests in `SHA256SUMS.txt`, and from 1.0.0 on the updater also requires the author's minisign signature (see [Release Signatures](#release-signatures)).
 - **Team roles:**
   - Committers and reviewers: [@Taresu](https://github.com/Taresu)

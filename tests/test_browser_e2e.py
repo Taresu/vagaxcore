@@ -73,7 +73,7 @@ def app(tmp_path: Path) -> Iterator[tuple[str, Path]]:
     skip = ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "VAGAXCORE_DATA_DIR", "PYTHONPATH")
     env = {k: v for k, v in os.environ.items() if k not in skip}
     env.update(VAGAXCORE_NO_BROWSER="1", VAGAXCORE_NO_UPDATE_CHECK="1", PYTHONUNBUFFERED="1")
-    launcher = ["cmd", "/c", "iniciar-windows.bat"] if WINDOWS else ["bash", "iniciar-mac-linux.sh"]
+    launcher = ["cmd", "/c", "iniciar-windows.bat"] if WINDOWS else ["bash", "iniciar-linux.sh"]
     log_path = tmp_path / "launcher.log"
     url = f"http://127.0.0.1:{port}"
     with log_path.open("wb") as log:

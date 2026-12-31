@@ -112,7 +112,9 @@ def detect_install(package_dir: Path | None = None, *, in_container: bool | None
             and not (parent / "pyproject.toml").is_file()
             and any(
                 (parent / name).is_file()
-                for name in ("VagaXcore.exe", "iniciar-windows.bat", "iniciar-mac.command", "iniciar-mac-linux.sh")
+                for name in (
+                    "VagaXcore.exe", "iniciar-windows.bat", "iniciar-mac.command", "iniciar-linux.sh", "iniciar-mac-linux.sh",
+                )
             )
         ):
             return Install("zip", parent, project)

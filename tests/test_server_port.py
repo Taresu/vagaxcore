@@ -134,8 +134,8 @@ def test_health_hides_the_data_folder(tmp_path: Path) -> None:
 def test_the_window_stays_open_only_after_an_error(tmp_path: Path, code: int, waits: bool) -> None:
     import pty
 
-    launcher = tmp_path / "iniciar-mac-linux.sh"
-    shutil.copy(REPO_ROOT / "iniciar-mac-linux.sh", launcher)
+    launcher = tmp_path / "iniciar-linux.sh"
+    shutil.copy(REPO_ROOT / "iniciar-linux.sh", launcher)
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
     fake_uv = fake_bin / "uv"

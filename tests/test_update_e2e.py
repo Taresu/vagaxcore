@@ -283,7 +283,7 @@ def test_update_button_restarts_the_server_in_the_new_version(zip_install: Path,
         + textwrap.indent(PATCH.replace("sys.argv.pop(1)", repr(str(good_release))), "    "),
         encoding="utf-8",
     )
-    launcher = ["cmd", "/c", "iniciar-windows.bat"] if os.name == "nt" else ["bash", "./iniciar-mac-linux.sh"]
+    launcher = ["cmd", "/c", "iniciar-windows.bat"] if os.name == "nt" else ["bash", "./iniciar-linux.sh"]
     if sys.platform == "darwin":
         launcher = ["./iniciar-mac.command"]
     log = (zip_install / "server.log").open("wb")

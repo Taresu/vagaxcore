@@ -5,6 +5,7 @@ This document defines the conceptual, visual, and editorial identity of **VagaXc
 ## 1. Conceptual Foundation
 
 - **Name origin:** **VagaXcore** joins **Vaga Score** (transparent 0 to 100 Fit triage evaluating a job *for* the candidate) and **Vagas Core** (local-first job collection and pipeline core).
+- **Why local-first:** a security decision, not only a feature. A resume holds contact details and work history, so the project keeps no server that could leak it. Say what this does not solve: the user's computer still needs care, and what is sent in an application stays with the company.
 - **The central `X`:** unites three concrete ideas in one symbol:
   1. **Professional identity (Chromosome / DNA):** `candidate_profile.yml` captures a candidate's real skills and evidence without fabricating keywords; each posting carries its own requirements signature.
   2. **Transparent X-Ray (`Nota detalhada`):** opening a posting to inspect covered skills, gaps, work-model evidence, publication freshness, and the 4-dimension Fit breakdown without black-box scoring.

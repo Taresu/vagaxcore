@@ -37,12 +37,12 @@ LEFT_OUT = (
     "README.en.md",
     "SECURITY.md",
 )
-ALL_LAUNCHERS = ("iniciar-windows.bat", "iniciar-mac.command", "iniciar-mac-linux.sh")
+ALL_LAUNCHERS = ("iniciar-windows.bat", "iniciar-mac.command", "iniciar-linux.sh", "iniciar-mac-linux.sh")
 OS_ZIPS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     # filename: (root_launchers, app_launchers)
     "vagaxcore-windows.zip": (("iniciar-windows.bat",), ()),
-    "vagaxcore-macos.zip": (("iniciar-mac.command",), ("iniciar-mac-linux.sh",)),
-    "vagaxcore-linux.zip": (("iniciar-mac-linux.sh",), ()),
+    "vagaxcore-macos.zip": (("iniciar-mac.command",), ("iniciar-linux.sh",)),
+    "vagaxcore-linux.zip": (("iniciar-linux.sh",), ()),
 }
 
 

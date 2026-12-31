@@ -6,18 +6,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
-### Adicionado
-
-- O site, os READMEs e `docs/ATS.md` mostram que cada plataforma pede informações diferentes. Na Gupy, dizem o que entra na ordenação da IA, o que vai só para o RH e como preparar cada campo.
-
 ## [1.0.1] - 2026-12-30
 
 ### Adicionado
 
 - Perfis criados antes de existirem as áreas recebem um aviso em **Hoje** para atualizar com um clique. O app sugere a área pelos cargos salvos e só muda depois da confirmação. Habilidades, candidaturas e ajustes continuam, e a configuração anterior fica em `data/backups`. Quem preferir pode manter como está.
+- O site, os READMEs e `docs/ATS.md` mostram que cada plataforma pede informações diferentes. Na Gupy, dizem o que entra na ordenação da IA, o que vai só para o RH e como preparar cada campo.
+- O site e os READMEs explicam por que o VagaXcore guarda tudo no seu computador, com um caso real de falha num sistema de contratação e o que essa escolha não resolve.
 
 ### Alterado
 
+- O iniciador do Linux agora se chama `iniciar-linux.sh`. Antes era `iniciar-mac-linux.sh`, nome que confundia quem baixava para Linux. Quem já usa o nome antigo pode continuar: ele abre o mesmo programa.
+- O site e os READMEs dizem que a nota segue regras fixas e mostra o motivo de cada ponto, em vez de destacar que ela não usa IA.
 - As telas do site e dos READMEs mostram cerca de 240 vagas fictícias, poucas com Fit alto: a média das 30 combinações de área e especialidade, medida com buscas reais em 30/12/2026. Antes eram 12, quase todas com nota alta.
 - A lista **O que suas vagas mais pedem** diz de quantas vagas ela fala: as que têm Fit 75 ou mais.
 - A busca na Gupy lê até 100 vagas por página, em vez de 20. Traz mais vagas nas buscas grandes, com menos pedidos ao site.
@@ -39,7 +39,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - O site, os READMEs e os guias diziam que 85,1% das comparações currículo-vaga favoreciam nomes associados a pessoas brancas. O número é dos testes estatísticos do estudo, e o resultado muda conforme a frequência dos nomes usados.
 - O VagaXcore abre mesmo quando outro programa já usa a porta 7433: ele passa para a próxima porta livre e abre o navegador nela. Antes, encerrava com erro, e a janela podia fechar sem mostrar o motivo.
 - Abrir o VagaXcore pela segunda vez leva à cópia que já está aberta, em vez de falhar. Uma porta escolhida com `--port` nunca é trocada.
-- O `iniciar-mac-linux.sh` mantém a janela aberta quando há erro, até apertar Enter, e mostra a etapa 1 de 3 também quando o `uv` já está instalado.
+- O `iniciar-linux.sh` mantém a janela aberta quando há erro, até apertar Enter, e mostra a etapa 1 de 3 também quando o `uv` já está instalado.
 
 ## [1.0.0] - 2026-12-30
 

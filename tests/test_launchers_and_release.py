@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import plistlib
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -96,10 +97,10 @@ def test_windows_launcher_finishes_the_update_inside_one_block() -> None:
 
 def test_mac_launcher_is_executable_and_uses_unix_line_endings() -> None:
     listing = subprocess.run(  # noqa: S603
-        ["git", "ls-files", "--stage", "iniciar-mac.command", "iniciar-mac-linux.sh"],  # noqa: S607
+        ["git", "ls-files", "--stage", "iniciar-mac.command", "iniciar-linux.sh", "iniciar-mac-linux.sh"],  # noqa: S607
         cwd=REPO_ROOT, check=True, capture_output=True, text=True,
     ).stdout.splitlines()
-    assert [line.split()[0] for line in listing] == ["100755", "100755"]
+    assert [line.split()[0] for line in listing] == ["100755", "100755", "100755"]
     assert b"\r\n" not in (REPO_ROOT / "iniciar-mac.command").read_bytes()
     if sys.platform != "win32":
         subprocess.run(["bash", "-n", str(REPO_ROOT / "iniciar-mac.command")], check=True)  # noqa: S603,S607
@@ -114,6 +115,7 @@ def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path:
     top_level = {name.split("/")[0] + ("/" if "/" in name else "") for name in names}
     assert top_level == expected_common | set(builder.ALL_LAUNCHERS)
     assert modes["vagaxcore/iniciar-mac.command"] & 0o111
+    assert modes["vagaxcore/iniciar-linux.sh"] & 0o111
     assert modes["vagaxcore/iniciar-mac-linux.sh"] & 0o111
 
     app_common = {"README.md", "pyproject.toml", "requirements-build.txt", "requirements-lock.txt", "uv.lock", "packs/", "src/"}
@@ -147,6 +149,40 @@ def test_release_zip_has_what_people_need_and_nothing_private(builder, tmp_path:
             assert excluded not in os_names and f"app/{excluded}" not in os_names, (filename, excluded)
         assert not any(name.startswith(("windows/", "app/windows/")) for name in os_names), filename
     assert not any(name.startswith("windows/") for name in names)
+
+
+def test_each_system_zip_shows_only_its_own_launcher(builder) -> None:
+    shown = {name: root_launchers for name, (root_launchers, _app) in builder.OS_ZIPS.items()}
+    assert shown == {
+        "vagaxcore-windows.zip": ("iniciar-windows.bat",),
+        "vagaxcore-macos.zip": ("iniciar-mac.command",),
+        "vagaxcore-linux.zip": ("iniciar-linux.sh",),
+    }
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Unix launchers")
+@pytest.mark.parametrize("name", ["iniciar-mac.command", "iniciar-mac-linux.sh"])
+@pytest.mark.parametrize("folder", ["", "app"])
+def test_other_unix_launchers_run_the_linux_one(tmp_path: Path, name: str, folder: str) -> None:
+    """People who installed before 1.0.1 still open the old name."""
+    shutil.copy(REPO_ROOT / name, tmp_path / name)
+    (tmp_path / folder).mkdir(exist_ok=True)
+    (tmp_path / folder / "iniciar-linux.sh").write_text('echo "novo:$*"\nexit 7\n', encoding="utf-8")
+    proc = subprocess.run(  # noqa: S603
+        ["bash", str(tmp_path / name), "--port", "1"], capture_output=True, text=True, check=False,  # noqa: S607
+    )
+    assert (proc.returncode, proc.stdout) == (7, "novo:--port 1\n")
+
+
+@pytest.mark.parametrize("launcher", ["iniciar-linux.sh", "iniciar-mac-linux.sh"])
+def test_an_installed_linux_folder_is_recognized_by_either_name(tmp_path: Path, launcher: str) -> None:
+    from vagaxcore.core.updater import detect_install
+
+    package = tmp_path / "app" / "src" / "vagaxcore"
+    package.mkdir(parents=True)
+    (tmp_path / "app" / "pyproject.toml").write_text("", encoding="utf-8")
+    (tmp_path / launcher).write_text("", encoding="utf-8")
+    assert detect_install(package, in_container=False).root == tmp_path.resolve()
 
 
 def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> None:

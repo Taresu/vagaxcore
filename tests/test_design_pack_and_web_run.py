@@ -234,7 +234,7 @@ def test_all_pages_include_collect_banner_and_script(tmp_path: Path) -> None:
 
 def test_starter_scripts_exist_and_shell_syntax_is_valid() -> None:
     win_script = REPO_ROOT / "iniciar-windows.bat"
-    sh_script = REPO_ROOT / "iniciar-mac-linux.sh"
+    sh_script = REPO_ROOT / "iniciar-linux.sh"
     assert win_script.is_file()
     assert sh_script.is_file()
 
