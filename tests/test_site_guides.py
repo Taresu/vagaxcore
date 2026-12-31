@@ -29,7 +29,7 @@ def test_the_published_guides_match_docs(guides: ModuleType) -> None:
 
 
 def test_every_link_to_a_guide_reaches_its_section(guides: ModuleType) -> None:
-    files = {path: text for path, text in guides.build().items() if path.endswith(".html")}
+    files = {path: text for path, text in guides.build().items() if path.startswith("site/guias/") and path.endswith(".html")}
     ids = {path.removeprefix("site/guias/").removesuffix("index.html"): set(re.findall(r'\sid="([^"]+)"', text)) for path, text in files.items()}
     home = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     links = [("", target) for target in re.findall(r'(?:\./|vagaxcore\.thales-salata\.dev/)guias/([^"\\]*)', home)]
@@ -71,3 +71,47 @@ def test_each_table_cell_carries_the_name_of_its_column(guides: ModuleType) -> N
     assert body.count('<td role="cell" data-label="Cargo">') == 2
     assert body.count('<td role="cell" data-label="Faixa &quot;A&quot;">') == 2
     assert '<table role="table">' in body and body.count('<tr role="row">') == 3
+
+
+def test_the_roadmap_page_comes_from_docs_and_its_links_work(guides: ModuleType) -> None:
+    page = guides.build()["site/roadmap/index.html"]
+    assert f'<link rel="canonical" href="{guides.SITE}roadmap/">' in page
+    for heading in ("Já saiu", "Próxima versão", "Depois", "Em estudo", "O que não vamos fazer"):
+        assert re.search(rf"<h2 [^>]*>{heading}", page), heading
+    ids = set(re.findall(r'\sid="([^"]+)"', page))
+    assert set(re.findall(r'href="#([^"]+)"', page)) <= ids
+    for target in re.findall(r'href="\.\./([^"#]*)', page):
+        path = ROOT / "site" / target
+        assert (path / "index.html" if path.is_dir() else path).exists(), target
+
+
+def test_guides_and_roadmap_link_to_each_other(guides: ModuleType) -> None:
+    assert guides.page_link("ATS.md#fontes", "ROADMAP.md") == "../guias/o-que-e-ats/#fontes"
+    assert guides.page_link("ROADMAP.md", "ATS.md") == "../../roadmap/"
+
+
+def test_the_roadmap_follows_the_published_version() -> None:
+    """Publishing a version without moving its items to "Já saiu" must fail."""
+    roadmap = (ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    current = re.search(r'^version = "([\d.]+)"', project, re.M)
+    assert current
+    number = lambda text: tuple(map(int, text.split(".")))  # noqa: E731
+    published, planned = roadmap.split("\n## Próxima versão", 1)
+    assert f"**{current[1]}**" in published
+    coming = re.findall(r"^##+ .*?(\d+\.\d+\.\d+)", "## Próxima versão" + planned, re.M)
+    assert coming and coming == sorted(coming, key=number)
+    assert number(coming[0]) > number(current[1])
+
+
+def test_the_roadmap_can_be_found(guides: ModuleType) -> None:
+    read = lambda path: (ROOT / path).read_text(encoding="utf-8")  # noqa: E731
+    url = f"{guides.SITE}roadmap/"
+    assert f"<loc>{url}</loc>" in read("site/sitemap.xml")
+    assert f"({url})" in read("site/llms.txt")
+    assert '<a href="./roadmap/">Roadmap</a>' in read("site/index.html")
+    for path, content in guides.build().items():
+        if path.endswith(".html"):
+            assert re.search(r'<a href="[./]+/roadmap/">Roadmap</a>', content), path
+    assert f'href="{url}" target="_blank" rel="noopener noreferrer"' in read("src/vagaxcore/web/templates/configurar.html.j2")
+    assert "(docs/ROADMAP.md)" in read("README.md") and "(docs/ROADMAP.md)" in read("README.en.md")

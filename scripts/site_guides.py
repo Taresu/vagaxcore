@@ -1,4 +1,4 @@
-"""Build the guides of the website from docs/, plus the text that their search reads.
+"""Build the guides and the roadmap of the website from docs/, plus the text that the search of the guides reads.
 
 The Markdown files in docs/ stay the only source. Run this after changing one of them:
 
@@ -47,6 +47,8 @@ GUIDES = (
     Guide("TERMOS_DO_SITE.md", "termos-das-vagas", "Termos mais citados nas vagas",
           "Quantas vagas públicas da Gupy citam cada termo do exemplo do site, por especialidade, e os limites da contagem."),
 )
+ROADMAP = Guide("ROADMAP.md", "roadmap", "Roadmap",
+                "O que já saiu, o que vem na próxima versão do VagaXcore, o que está em estudo e o que não vamos fazer.")
 BY_SOURCE = {guide.source: guide for guide in GUIDES}
 MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable("table")
 
@@ -69,8 +71,11 @@ def page_link(href: str, source: str) -> str:
     anchor = f"#{heading_id(anchor)}" if anchor else ""
     if not path:
         return anchor
+    if path == ROADMAP.source:
+        return f"../../{ROADMAP.slug}/{anchor}"
     if path in BY_SOURCE:
-        return f"../{BY_SOURCE[path].slug}/{anchor}"
+        folder = "../guias/" if source == ROADMAP.source else "../"
+        return f"{folder}{BY_SOURCE[path].slug}/{anchor}"
     target = (ROOT / "docs" / path).resolve()
     if not target.exists():
         raise ValueError(f"docs/{source}: {href} does not exist")
@@ -235,6 +240,15 @@ def guide_page(guide: Guide, title: str, tokens: list[Token], english: str | Non
     return document(title=title, description=guide.description, path=f"guias/{guide.slug}/", main=main, kind="Article")
 
 
+def roadmap_page() -> str:
+    title, tokens, _ = parse(ROADMAP)
+    main = f"""    <article class="wrap guide">
+      <h1>{html.escape(title)}</h1>
+{render_body(tokens)}    </article>
+"""
+    return document(title=title, description=ROADMAP.description, path=f"{ROADMAP.slug}/", main=main, kind="WebPage")
+
+
 def index_page() -> str:
     cards = "\n".join(
         f'        <li><a href="./{guide.slug}/">{html.escape(guide.name)}</a><p>{html.escape(guide.description)}</p></li>'
@@ -264,7 +278,7 @@ def index_page() -> str:
 
 def build() -> dict[str, str]:
     """Every generated file, by its path in the repository."""
-    files = {f"{OUTPUT}/index.html": index_page()}
+    files = {f"{OUTPUT}/index.html": index_page(), f"site/{ROADMAP.slug}/index.html": roadmap_page()}
     searchable = []
     for guide in GUIDES:
         title, tokens, english = parse(guide)

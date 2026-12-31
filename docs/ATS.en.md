@@ -128,15 +128,27 @@ On Gupy, according to its own pages (in Portuguese), read on 2026-12-30:
 
 **Being outside the ranking does not mean weighing less.** Someone may show up near the top and move forward because of the Apresente-se text, for example. Gupy does not publish how many HR people read it or how much it weighs.
 
+On Sólides, according to its own pages (in Portuguese), read on 2026-12-31:
+
+| What you fill in | What Sólides says | How to prepare |
+| --- | --- | --- |
+| **Company questions** | They may show up [when you apply](https://ajuda.solides.com.br/hc/pt-br/articles/15662669892749-Como-se-candidatar-e-acessar-as-vagas-atrav%C3%A9s-do-Portal-S%C3%B3lides-Vagas) or [arrive later, by email](https://ajuda.solides.com.br/hc/pt-br/articles/47708758141325-Como-funciona-a-Nova-Candidatura-Simplificada). In one application we saw, the screen warned that they were knockout questions and could not be edited. | Read all of them before writing and answer only what is true. Check each answer before saving. |
+| **Pending items after applying** | The [automatic email is sent only once](https://ajuda.solides.com.br/hc/pt-br/articles/47708758141325-Como-funciona-a-Nova-Candidatura-Simplificada). The "Pré-candidatura" filter, under "Minhas Candidaturas", shows what is missing. | Look there after you apply. If you see "Continuar candidatura", something still needs an answer. |
+| **Profile data** | The quick application (Candidatura Rápida) [uses what is already registered](https://ajuda.solides.com.br/hc/pt-br/articles/15662669892749-Como-se-candidatar-e-acessar-as-vagas-atrav%C3%A9s-do-Portal-S%C3%B3lides-Vagas). | Update your profile first. The full application (Candidatura Completa) takes you there. |
+| **Profiler (behavioral test)** | It is [required for the process to move on](https://ajuda.solides.com.br/hc/pt-br/articles/47708758141325-Como-funciona-a-Nova-Candidatura-Simplificada), but may be requested only later. It takes [about 7 minutes](https://ajuda.solides.com.br/hc/pt-br/articles/49668140706317-Como-preencher-o-teste-Profiler-Para-Candidatos), and Sólides says there are no right or wrong answers. | Answer calmly and honestly when the request arrives. |
+
+The questions change with each job. Some ask for quick facts, such as a driver's license, your city, travel, and start date. Others ask about a specific experience: say where and how you did it or, if you did not, say so.
+
 **On any platform, before you send:**
 
 - Check whether one resume goes to every job or you can send one file per job. With a single one, it has to serve the jobs you care about most. With one per job, highlight what that posting asks for.
 - Look for the part that changes with each application, such as a letter, a message, or questions, and use it for what the resume does not show.
 - Make sure the resume, skills, answers, and text tell the same story.
+- After you send, check the website and your email for any pending question or test.
 
 We have not read official pages from other platforms on how many resumes each account keeps, so we make no claims about them.
 
-Gupy is here because it publishes these explanations, not out of preference. If you know an equivalent page from Sólides, Quickin, or another platform, [open an issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
+Gupy and Sólides are here because they publish these explanations, not out of preference. If you know an equivalent page from Quickin or another platform, [open an issue](https://github.com/Taresu/vagaxcore/issues/new/choose).
 
 ---
 

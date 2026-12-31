@@ -605,7 +605,8 @@ Know another free and open initiative? Suggest it in the [Issues](https://github
 ## Reference documentation & credits
 
 - [docs/ATS.en.md](docs/ATS.en.md): what an ATS is, verified studies, meta-analyses, statistics, and real-world platforms.
-- [CHANGELOG.md](CHANGELOG.md): release history and public roadmap (SemVer).
+- [CHANGELOG.md](CHANGELOG.md): release history (SemVer).
+- [docs/ROADMAP.md](docs/ROADMAP.md): what comes in the next version and what is under study, in Portuguese, also [on the website](https://vagaxcore.thales-salata.dev/roadmap/).
 - [docs/DESIGN.md](docs/DESIGN.md): conceptual identity, brand mark, color system, and visual guidelines.
 - [docs/SCHEMAS.md](docs/SCHEMAS.md): versioned schemas (`config.yml`, `jobs.json`), plugins (`entry_points`), and extension hooks.
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): direct dependencies, official APIs/MCPs, and conceptual inspirations.
