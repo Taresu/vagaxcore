@@ -10,6 +10,7 @@
 - **Positioning rule:** VagaXcore's Fit score (0–100) is *transparent local ATS-aware triage* evaluating the **job for the candidate**. **Never** describe it as an official ATS simulator, guarantee of passing proprietary ATS algorithms, or punitive candidate score. The analogy "like an ATS on the candidate's side" is fine, because it describes who the tool works for.
 - **Neutrality rule:** no job board gets Fit points, a better position, or more visibility for being that board.
 - **Ethical rule:** Never implement mass auto-apply, dishonest keyword stuffing, or logged-in cookie scrapers (`li_at`).
+- **Submission rule:** no agent, prompt, or feature ever submits an application for the person, on any website. Stop before the final step and leave the click to them. This includes one-click buttons that submit at once, such as "Candidatura Rápida" or "Salvar e Finalizar" on Sólides. When it is unclear whether a button submits, do not click it: ask.
 
 ## Architecture
 
