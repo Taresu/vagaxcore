@@ -185,6 +185,56 @@ def test_mentions_name_the_same_skills_the_app_already_finds() -> None:
         assert {m.skill for m in skill_mentions(parsed, pack)} == set(match_cv_against_pack(parsed.file.text, pack)["skills"])
 
 
+@pytest.mark.parametrize(
+    ("line", "title"),
+    [
+        ("### Desenvolvedor - Projeto Exemplo (2023–2025)", "Desenvolvedor - Projeto Exemplo"),
+        ("Desenvolvedor - Empresa [01/2023 - 12/2025]", "Desenvolvedor - Empresa"),
+        ("Desenvolvedor (Freelancer) - 2023 - 2025", "Desenvolvedor (Freelancer)"),
+        ("Desenvolvedor - Empresa (2023 - 2025) (Remoto)", "Desenvolvedor - Empresa (Remoto)"),
+        ("Desenvolvedor (Remoto, 2023 - 2025)", "Desenvolvedor (Remoto)"),
+    ],
+)
+def test_the_date_leaves_no_loose_bracket_in_the_title(line: str, title: str) -> None:
+    assert [entry[0] for entry in periods(f"Experiência\n{line}\n- APIs em Python.")] == [title]
+
+
+@pytest.mark.parametrize(
+    ("dates", "start", "end"),
+    [
+        ("2023-2025", CvDate(2023), CvDate(2025)),
+        ("2023–2025", CvDate(2023), CvDate(2025)),
+        ("01/2023-12/2025", CvDate(2023, 1), CvDate(2025, 12)),
+        ("jan/2023–12/2025", CvDate(2023, 1), CvDate(2025, 12)),
+    ],
+)
+def test_a_period_needs_no_spaces_around_the_dash(dates: str, start: CvDate, end: CvDate) -> None:
+    assert periods(f"Experiência\nDesenvolvedor - Empresa ({dates})\n- APIs em Python.") == [
+        ("Desenvolvedor - Empresa", start, end, False)
+    ]
+
+
+@pytest.mark.parametrize("text", ["2023-05-10", "2023-05", "2023-20255"])
+def test_other_numbers_with_a_dash_are_not_read_as_a_range_of_years(text: str) -> None:
+    assert not [e for e in cv(f"Experiência\nDesenvolvedor | {text}\n- APIs.").entries if e.end and e.start != e.end]
+
+
+def test_a_long_snippet_starts_and_ends_on_whole_words() -> None:
+    line = "- " + "Construção cuidadosa de sistemas internos " * 6 + "com Docker " + "e manutenção de rotinas " * 8
+    mention = next(m for m in skill_mentions(cv(f"Experiência\n{line}"), load_pack("tech-br")) if m.skill.lower() == "docker")
+    assert "Docker" in mention.snippet and len(mention.snippet) <= 180
+    assert set(mention.snippet.strip("…").split()) <= set(line.split())
+
+
+def test_snippet_drops_markdown_emphasis_but_keeps_other_symbols() -> None:
+    def snippet(line: str) -> str:
+        return next(m.snippet for m in skill_mentions(cv(line), load_pack("tech-br")) if m.skill.lower() == "python")
+
+    assert snippet("- **Linguagens:** Python, SQL").lstrip("- ") == "Linguagens: Python, SQL"
+    assert "test_*.py" in snippet("Scripts em Python: test_*.py e __init__.py")
+    assert "__init__.py" in snippet("Scripts em Python: test_*.py e __init__.py")
+
+
 def test_snippet_is_short_and_contains_the_skill() -> None:
     parsed = cv("Experiência\nDev | 2024\n- " + "palavra " * 60 + "Docker " + "palavra " * 60)
     (mention,) = [m for m in skill_mentions(parsed, load_pack("tech-br")) if m.skill == "docker"]

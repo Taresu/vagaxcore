@@ -375,7 +375,9 @@ _MONTH = (
 )
 _DATE = (
     rf"(?<![\w/.])(?:{_MONTH}\.?(?:\s*/\s*|\s*-\s*|\s+de\s+|,?\s+)\d{{4}}|{_MONTH}/\d{{2}}"
-    r"|(?:\d{1,2}[/.])?\d{1,2}[/.]\d{4}|(?:19|20)\d{2})(?![\w/]|[.-]\d)"
+    r"|(?:\d{1,2}[/.])?\d{1,2}[/.]\d{4}|(?:19|20)\d{2})"
+    # A dash may lead to another date, as in "2023-2025", but not to the rest of "2023-05-10".
+    r"(?![\w/]|\.\d|-(?!(?:\d{1,2}/\d{4}|(?:19|20)\d{2})(?!\d))\d)"
 )
 _NOW = r"(?:atual(?:mente)?|present|presente|current|hoje|(?:o )?momento(?: atual)?|now|today|em andamento)\b"
 _TO = r"(?:\s*-+\s*|\s+(?:a|ate|to|until)\s+|\s*\(\s*(?=em andamento))"
@@ -393,6 +395,10 @@ _ROLE = re.compile(
     r"|developer|engineer|analyst|architect|scientist|consultant|manager|intern\b|freelanc|motion |product |ux |ui )"
 )
 _SEPARATORS = " \t|,;:-–—·•()[]/*_"
+_LOOSE = r"[\s,;|:\-–—]"
+_EMPTY_BRACKETS = re.compile(rf"[(\[]{_LOOSE}*[)\]]")
+_BRACKET_GAPS = re.compile(rf"(?<=[(\[]){_LOOSE}+|(?<!{_LOOSE}){_LOOSE}+(?=[)\]])")
+_BOLD = re.compile(r"\*\*(?=[^\s*])([^*]{1,200})(?<!\s)\*\*")
 
 
 @dataclass(frozen=True)
@@ -422,6 +428,13 @@ def _after(first: CvDate, second: CvDate) -> bool:
     return (first.year, first.month or 1) > (second.year, second.month or 12)
 
 
+def _without_loose_marks(title: str) -> str:
+    """Clean what a removed date leaves behind, keeping brackets that still hold text, as in "Dev (Remoto)"."""
+    title = _BRACKET_GAPS.sub("", _EMPTY_BRACKETS.sub(" ", title))
+    paired = title.count("(") == title.count(")") and title.count("[") == title.count("]")
+    return " ".join(title.split()).strip(_SEPARATORS.translate({ord(mark): None for mark in "()[]"}) if paired else _SEPARATORS)
+
+
 def _period(line: str, today: date) -> _Period | None:
     """Read the period of a title line. Dates inside a sentence are not a period."""
     if len(line) > _MAX_ENTRY_CHARS:
@@ -445,7 +458,7 @@ def _period(line: str, today: date) -> _Period | None:
         return None
     for duration in reversed(list(_DURATION.finditer(_flat(title)))):
         title = title[: duration.start()] + title[duration.end() :]
-    title = " ".join(_MARKDOWN_LEVEL.sub("", title).split()).strip(_SEPARATORS)
+    title = _without_loose_marks(_MARKDOWN_LEVEL.sub("", title))
     if _flat(title) in ("periodo", "data", "datas", "period", "date", "dates", "duracao"):
         title = ""
 
@@ -693,13 +706,25 @@ def skill_hits(text: str, pack: dict[str, Any], matcher: SkillMatcher) -> tuple[
 
 
 def _snippet(line: str, holds_skill: Any) -> str:
+    line = _BOLD.sub(r"\1", line)
     if len(line) <= SNIPPET_CHARS:
         return line
     for start in range(0, len(line), SNIPPET_CHARS // 2):
-        piece = line[start : start + SNIPPET_CHARS]
+        piece = _whole_words(line, start)
         if holds_skill(piece):
-            return piece.strip()
-    return line[:SNIPPET_CHARS].strip()
+            return piece
+    return _whole_words(line, 0)
+
+
+def _whole_words(line: str, start: int) -> str:
+    """Cut a piece of the line between words and show with "…" where the text goes on."""
+    end = start + SNIPPET_CHARS - 2  # Room for both marks.
+    piece = line[start:end]
+    if start and not line[start - 1].isspace():
+        piece = piece.partition(" ")[2] or piece
+    if end < len(line) and not line[end].isspace():
+        piece = piece.rpartition(" ")[0] or piece
+    return ("…" if start else "") + piece.strip() + ("…" if end < len(line) else "")
 
 
 def skill_mentions(cv: ParsedCV, pack: dict[str, Any]) -> list[SkillMention]:

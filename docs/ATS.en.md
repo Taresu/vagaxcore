@@ -128,6 +128,13 @@ On Gupy, according to its own pages (in Portuguese), read on 2026-12-30:
 
 **Being outside the ranking does not mean weighing less.** Someone may show up near the top and move forward because of the Apresente-se text, for example. Gupy does not publish how many HR people read it or how much it weighs.
 
+**Gupy Talent Pool (Banco de Talentos Gupy): companies can also find you without an application.** According to pages read on 2026-12-31:
+
+- **How it works:** recruiters [search profiles with filters or get recommendations](<https://suporte.gupy.io/s/suporte/article/O-que-e-o-Banco-de-Talentos-Gupy?language=pt_BR>) and can add you to a job. This does not guarantee an interview.
+- **It may already be on:** when you finish an application, your resume [enters the pool automatically](<https://suporte-candidatos.gupy.io/s/article/Como-aumentar-a-possibilidade-de-seu-perfil-ser-localizado-por-uma-recrutadora-atraves-do-Banco-de-Talentos-Gupy?language=pt_BR>), and a message says so at the end. Diversity data only goes in if you choose to share it.
+- **How to change it:** in the job portal, under **Minha conta > Gerenciar compartilhamento com o Banco de Talentos Gupy**. If you leave, you [can no longer be found and stop getting recommendations](<https://suporte-candidatos.gupy.io/s/article/Estou-recebendo-e-mails-que-nao-sao-sobre-o-meu-processo-seletivo-O-que-sao?language=pt_BR>).
+- **If you want to be found:** keep your resume up to date and check your email and **Minhas candidaturas**. When a company adds you to a job, [you may still have to answer its questions](<https://suporte-candidatos.gupy.io/s/article/Estou-recebendo-e-mails-que-nao-sao-sobre-o-meu-processo-seletivo-O-que-sao?language=pt_BR>), and it can then see your contact details.
+
 On Sólides, according to its own pages (in Portuguese), read on 2026-12-31:
 
 | What you fill in | What Sólides says | How to prepare |
