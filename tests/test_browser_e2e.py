@@ -162,6 +162,17 @@ def test_switching_from_tech_to_design_in_the_browser(app: tuple[str, Path], tmp
         expect(area).to_be_in_viewport()
         page.screenshot(path=shots / "5-depois-do-f5.png")
 
+        # Without a resume, the person tells where each skill was used.
+        page.locator("#evidence-block > summary").click()
+        page.get_by_label("Onde usou: Figma").select_option(label="Usei no trabalho")
+        expect(page.locator("#evidence-summary")).to_contain_text("1 no trabalho")
+        bar.get_by_role("button", name="Salvar preferências").click()
+        expect(page.locator("#setup-result")).to_contain_text("Perfil salvo (3 competências)")
+        page.reload()
+        page.locator("#flow-btn-manual").click()
+        page.locator("#evidence-block > summary").click()
+        expect(page.get_by_label("Onde usou: Figma")).to_have_value("experience")
+
         # The file watcher looks every 2 seconds: saving must not pass for a finished collection.
         page.wait_for_timeout(5_000)
         page.goto(f"{url}/vagas")

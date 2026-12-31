@@ -692,6 +692,7 @@ def run_init(
             f"CV lido: {len(cv_match['skills'])} competências reconhecidas, "
             f"trilhas sugeridas: {', '.join(cv_match['detected_tracks']) or 'nenhuma'}."
         )
+        print("Para conferir onde você usou cada competência, envie o currículo também na tela Configurar.")
 
     if non_interactive:
         final_name = display_name or "Candidato(a)"

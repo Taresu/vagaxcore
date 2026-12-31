@@ -17,6 +17,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Guias no site**, com busca que roda no navegador: ATS, vaga abusiva, o que é justo pedir em cada área, alertas, decisões técnicas e termos das vagas. As páginas são geradas a partir de `docs/`. No celular, cada linha das tabelas vira um bloco, sem rolagem para o lado.
 - **Guia de currículo**, com link na tela **Configurar**: o que incluir, o que tirar, como mostrar resultados e o que conferir antes de enviar. Cada conselho mostra a fonte lida ou diz que é sugestão nossa.
 
+- **Onde você usou cada competência**, em **Configurar**: depois de ler o currículo, o app mostra se cada uma aparece em um trabalho, em um projeto ou só citada, com o tempo, o nível e o trecho. Você confere, corrige e escolhe se quer guardar os trechos no seu computador. Quem não envia currículo pode responder à mão. Isso ainda não muda o Fit.
+
 ### Alterado
 
 - Ao importar o currículo, a verificação separa o que corrigir, o que vale revisar e o que só você pode conferir, com o motivo e o que fazer. O contador "x/5 ok" saiu: ele parecia uma nota.
