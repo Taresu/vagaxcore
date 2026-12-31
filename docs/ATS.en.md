@@ -149,6 +149,8 @@ The questions change with each job. Some ask for quick facts, such as a driver's
 - Make sure the resume, skills, answers, and text tell the same story.
 - After you send, check the website and your email for any pending question or test.
 
+**Do not pay to take part in a hiring process.** According to pages read on 2026-12-31 (in Portuguese), Gupy [does not charge](<https://www.gupy.io/blog-do-emprego/vagas-falsas>) for sign-up, hiring processes, courses, or certificates. Sólides [says the same](<https://ajuda.solides.com.br/hc/pt-br/articles/15662669892749-Como-se-candidatar-e-acessar-as-vagas-atrav%C3%A9s-do-Portal-S%C3%B3lides-Vagas>) about jobs, exams, courses, and materials. Catho warns that [no legitimate company charges to interview candidates](<https://www.catho.com.br/carreira-sucesso/como-identificar-a-fraude-de-vagas-falsas/>). If someone asks for money on behalf of a company or platform, do not pay, keep the messages, and check the job on the official website, typing the address instead of opening the link you received.
+
 We have not read official pages from other platforms on how many resumes each account keeps, so we make no claims about them.
 
 Gupy and Sólides are here because they publish these explanations, not out of preference. If you know an equivalent page from Quickin or another platform, [open an issue](https://github.com/Taresu/vagaxcore/issues/new/choose).

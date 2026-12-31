@@ -131,7 +131,7 @@ def test_removing_split_instructions_does_not_create_tags() -> None:
     assert "<script" not in pipeline._format_description(cleaned, [], [])
 
 
-@pytest.mark.parametrize("piece", ["<p>", "<div>", "\n", "\n ", "&", "<a style='/*", "ignore all ", "<", "3 anos ", "transform:", "color:rgba("])
+@pytest.mark.parametrize("piece", ["<p>", "<div>", "\n", "\n ", "&", "<a style='/*", "ignore all ", "ignore the ", "if you are an ai ", "se voce e uma ia ", "ai agents: ", "<", "3 anos ", "transform:", "color:rgba("])
 def test_cleaning_a_hostile_posting_stays_fast(piece: str) -> None:
     text = piece * (40_000 // len(piece))
     started = time.perf_counter()

@@ -4,6 +4,7 @@ import base64
 import json
 import shutil
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -517,3 +518,34 @@ def test_vagas_page_sends_the_server_order_to_the_browser(tmp_path: Path) -> Non
     page = BeautifulSoup((tmp_path / "vagas.html").read_text(encoding="utf-8"), "html.parser")
     sent = [json.loads(str(card["data-priority"])) for card in page.select(".job-item")]
     assert [(item["id"], item["index"]) for item in sent] == [(job["id"], n) for n, job in enumerate(jobs)]
+
+
+@pytest.mark.parametrize(
+    ("posted_at", "deadline", "kept"),
+    [
+        ("2026-10-01", "2027-01-15", True),
+        ("2026-10-01", "2026-12-31", True),
+        ("2026-10-01", "2026-12-30", False),
+        ("2026-10-01", "", False),
+        ("2026-10-01", "a combinar", False),
+        ("2026-12-20", "", True),
+    ],
+)
+def test_an_open_deadline_wins_over_the_age_of_the_job(posted_at: str, deadline: str, kept: bool) -> None:
+    job = {"id": "1", "title": "Desenvolvedor Python", "posted_at": posted_at, "deadline": deadline}
+    now = datetime(2026, 12, 31, 15, tzinfo=UTC)
+    assert bool(filter_jobs([job], {"search": {"max_days": 30}}, now=now)) is kept
+
+
+def test_the_last_day_to_apply_ends_at_midnight_in_brazil() -> None:
+    """At 22:00 in Brasília it is already the next day in UTC."""
+    job = {"id": "1", "title": "Desenvolvedor Python", "posted_at": "2026-10-01", "deadline": "2026-12-31"}
+    config = {"search": {"max_days": 30}}
+    assert filter_jobs([job], config, now=datetime(2027, 1, 1, 1, tzinfo=UTC))
+    assert not filter_jobs([job], config, now=datetime(2027, 1, 1, 4, tzinfo=UTC))
+
+
+def test_an_open_deadline_does_not_skip_the_other_filters() -> None:
+    job = {"id": "1", "title": "Desenvolvedor Python Sênior", "posted_at": "2026-10-01", "deadline": "2027-01-15"}
+    config = {"search": {"max_days": 30, "exclude_senior": True}}
+    assert not filter_jobs([job], config, now=datetime(2026, 12, 31, 15, tzinfo=UTC))

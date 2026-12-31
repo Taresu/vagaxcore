@@ -149,6 +149,8 @@ As perguntas mudam conforme a vaga. Algumas pedem fatos rápidos, como CNH, cida
 - Confira se currículo, habilidades, respostas e texto contam a mesma história.
 - Depois de enviar, veja no site e no e-mail se ficou alguma pergunta ou teste pendente.
 
+**Não pague para participar de um processo seletivo.** Segundo páginas lidas em 31/12/2026, a Gupy [não cobra](<https://www.gupy.io/blog-do-emprego/vagas-falsas>) por cadastro, processo seletivo, curso nem certificado. A Sólides [diz o mesmo](<https://ajuda.solides.com.br/hc/pt-br/articles/15662669892749-Como-se-candidatar-e-acessar-as-vagas-atrav%C3%A9s-do-Portal-S%C3%B3lides-Vagas>) sobre vagas, exames, cursos e materiais. A Catho avisa que [nenhuma empresa legítima cobra para entrevistar](<https://www.catho.com.br/carreira-sucesso/como-identificar-a-fraude-de-vagas-falsas/>). Se alguém pedir dinheiro em nome de uma empresa ou plataforma, não pague, guarde as mensagens e confira a vaga no site oficial, digitando o endereço em vez de abrir o link recebido.
+
 Ainda não lemos páginas oficiais de outras plataformas sobre quantos currículos cada conta guarda, então não afirmamos nada sobre elas.
 
 A Gupy e a Sólides aparecem aqui porque publicam essas explicações, não por preferência. Se você conhece uma página equivalente da Quickin ou de outra plataforma, [abra uma Issue](https://github.com/Taresu/vagaxcore/issues/new/choose).

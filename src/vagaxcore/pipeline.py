@@ -346,7 +346,8 @@ def _deadline_days(job: dict[str, Any], today: datetime) -> int | None:
         dt = datetime.strptime(raw, "%Y-%m-%d").date()
     except ValueError:
         return None
-    return (dt - today.date()).days
+    # Deadlines are Brazilian dates: in UTC the last day would end at 21:00 in Brasília.
+    return (dt - today.astimezone(freshness.BRT).date()).days
 
 
 def _detect_modality_kind(job: dict[str, Any]) -> str:
@@ -546,7 +547,9 @@ def filter_jobs(
                 reason = DROP_CONTRACT_MISMATCH
         if reason is None and max_days > 0:
             days = _parse_date_days(job.get("posted_at") or job.get("freshness_date"), today)
-            if days is not None and days > max_days:
+            deadline_days = _deadline_days(job, today)
+            still_open = deadline_days is not None and deadline_days >= 0
+            if days is not None and days > max_days and not still_open:
                 reason = DROP_EXPIRED_DATE
 
         if reason:
