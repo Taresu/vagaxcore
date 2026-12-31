@@ -1,10 +1,10 @@
 ; Inno Setup installer script for VagaXcore (per-user, no admin required).
 ;
 ; Build example:
-;   ISCC.exe /DAppVersion=1.0.1 /DStagingDir=C:\path\to\stage-win /DOutputDir=C:\path\to\dist-win windows\installer\vagaxcore.iss
+;   ISCC.exe /DAppVersion=1.1.0 /DStagingDir=C:\path\to\stage-win /DOutputDir=C:\path\to\dist-win windows\installer\vagaxcore.iss
 
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef StagingDir
   #define StagingDir "..\..\dist\stage-win"
