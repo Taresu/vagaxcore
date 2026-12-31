@@ -102,7 +102,7 @@
         <h2 style="margin:0">Subir currículo (CV)</h2>
         <span class="req-badge req-recommended">Preenchimento automático</span>
       </div>
-      <p class="subtitle">O arquivo é lido localmente e sobrescreve as preferências locais no formulário sempre que reconhecer área, especialidade, nível, localização, nome, competências, inglês e Excel. Assim que a leitura terminar, os campos abrem já atualizados para você revisar e salvar. PDFs escaneados como imagem não possuem OCR integrado.</p>
+      <p class="subtitle">O arquivo é lido localmente, não é guardado e sobrescreve as preferências locais no formulário sempre que reconhecer área, especialidade, nível, localização, nome, competências, inglês e Excel. Assim que a leitura terminar, os campos abrem já atualizados para você revisar e salvar. PDFs escaneados como imagem não possuem OCR integrado.</p>
       <div class="setup-upload-row">
         <label class="file-dropzone" id="cv-dropzone" for="cv-file">
           <input type="file" class="file-input-hidden" id="cv-file" accept=".pdf,.docx,.txt,.md,.markdown,application/pdf" aria-label="Selecionar currículo (.pdf, .docx, .txt ou .md)">
@@ -273,6 +273,21 @@
         <p class="skills-warning" id="skills-empty-warning" hidden>
           Sem competências preenchidas, a coleta funciona normalmente, mas o Fit fica sem os 45 pontos de requisitos (dificultando vagas com Fit ≥ 75).
         </p>
+
+        <details class="evidence-block" id="evidence-block" hidden>
+          <summary>
+            <span class="evidence-title">Onde você usou cada competência</span>
+            <span class="muted" id="evidence-summary"></span>
+          </summary>
+          <p class="subtitle">Confira o que foi lido do currículo e corrija o que estiver errado. Vale a prova mais forte: trabalho, depois projeto ou certificação, depois só citada. Por enquanto, isso não muda o Fit.</p>
+          <p class="subtitle">Quando o currículo não diz o nível, usamos o tempo nos trabalhos com data: a partir de 6 meses, prático; a partir de 24, forte. Esses limites são nossos, não uma regra do mercado.</p>
+          <ul class="evidence-list" id="evidence-list"></ul>
+          <label class="evidence-keep">
+            <input type="checkbox" id="evidence-keep">
+            <span>Guardar os trechos e cargos lidos do currículo em <code>data/candidate_profile.yml</code>, neste computador. Desmarque para salvar só as respostas. Cópias de segurança já feitas em <code>data/backups</code> não mudam.</span>
+          </label>
+          <button type="button" class="btn btn-sm" id="evidence-clear">Apagar respostas e trechos</button>
+        </details>
 
         <div class="proficiency-block">
           <div class="section-head" style="margin-bottom:8px">
@@ -755,8 +770,120 @@
       }
       skillsInput.value = current.join(', ');
       syncSkillChips();
+      renderEvidence();
       setUnsavedChanges(true);
     }
+
+    const PROOF_LABELS = [
+      ['', 'Não informado'],
+      ['experience', 'Usei no trabalho'],
+      ['project', 'Projeto ou certificação'],
+      ['listed', 'Só citei ou estudei'],
+    ];
+    const LEVEL_LABELS = [
+      ['', 'Nível não informado'],
+      ['initial', 'Inicial'],
+      ['practical', 'Prático'],
+      ['strong', 'Forte'],
+    ];
+    let evidenceRows = new Map();
+
+    function loadEvidence(rows) {
+      evidenceRows = new Map((rows || []).map((row) => [foldSkill(row.skill), { ...row }]));
+    }
+
+    // A new resume replaces what was read before, never what the person answered.
+    function mergeEvidence(rows) {
+      const answered = Array.from(evidenceRows.values()).filter((row) => row.source === 'person');
+      loadEvidence([...(rows || []), ...answered]);
+    }
+
+    function evidenceOrigin(row) {
+      if (!row) return 'Sem resposta';
+      if (row.source === 'person') return 'Você informou';
+      const parts = ['Lido do currículo'];
+      if (row.months) parts.push(row.months === 1 ? '1 mês em trabalhos com data' : `${row.months} meses em trabalhos com data`);
+      if (row.last_year) parts.push(`último uso em ${row.last_year}`);
+      if (row.level_source === 'written') parts.push('nível escrito no currículo');
+      if (row.level_source === 'time') parts.push('nível calculado pelo tempo');
+      return parts.join(' · ');
+    }
+
+    function evidenceSummary(skills) {
+      const total = { experience: 0, project: 0, listed: 0, '': 0 };
+      skills.forEach((skill) => { total[evidenceRows.get(foldSkill(skill))?.proof || ''] += 1; });
+      return [
+        [total.experience, 'no trabalho'],
+        [total.project, 'em projeto ou certificação'],
+        [total.listed, 'só citadas'],
+        [total[''], 'sem resposta'],
+      ].filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(' · ');
+    }
+
+    function currentSkills() {
+      const seen = new Set();
+      return splitCsvOrLines(skillsInput?.value).filter((skill) => {
+        const key = foldSkill(skill);
+        return key && !seen.has(key) && seen.add(key);
+      });
+    }
+
+    function renderEvidence() {
+      const block = document.getElementById('evidence-block');
+      const list = document.getElementById('evidence-list');
+      const summary = document.getElementById('evidence-summary');
+      const skills = currentSkills();
+      block.hidden = !skills.length;
+      summary.textContent = evidenceSummary(skills);
+      list.replaceChildren(...skills.map((skill) => {
+        const key = foldSkill(skill);
+        const item = document.createElement('li');
+        const name = document.createElement('strong');
+        const origin = document.createElement('span');
+        name.textContent = skill;
+        origin.className = 'muted evidence-origin';
+        origin.textContent = evidenceOrigin(evidenceRows.get(key));
+        const select = (field, label, options) => {
+          const el = document.createElement('select');
+          el.setAttribute('aria-label', `${label}: ${skill}`);
+          options.forEach(([value, text]) => el.add(new Option(text, value)));
+          el.value = evidenceRows.get(key)?.[field] || '';
+          el.addEventListener('change', () => {
+            const row = { ...(evidenceRows.get(key) || {}), skill, source: 'person', [field]: el.value };
+            if (field === 'level') row.level_source = '';
+            evidenceRows.set(key, row);
+            origin.textContent = evidenceOrigin(row);
+            summary.textContent = evidenceSummary(skills);
+            setUnsavedChanges(true);
+          });
+          return el;
+        };
+        item.append(name, select('proof', 'Onde usou', PROOF_LABELS), select('level', 'Nível', LEVEL_LABELS), origin);
+        const row = evidenceRows.get(key);
+        if (row?.snippet || row?.place) {
+          const quote = document.createElement('q');
+          quote.textContent = row.snippet || row.place;
+          item.append(quote);
+          if (row.snippet && row.place && row.place !== row.snippet) origin.textContent += ` · ${row.place}`;
+        }
+        return item;
+      }));
+    }
+
+    function evidencePayload() {
+      const keep = document.getElementById('evidence-keep').checked;
+      return Array.from(evidenceRows.values()).map((row) => (keep ? row : { ...row, snippet: '', place: '' }));
+    }
+
+    loadEvidence({{ form.evidence | tojson }});
+    document.getElementById('evidence-keep').checked = !evidenceRows.size
+      || Array.from(evidenceRows.values()).some((row) => row.snippet || row.place);
+    document.getElementById('evidence-clear').addEventListener('click', () => {
+      loadEvidence([]);
+      renderEvidence();
+      setUnsavedChanges(true);
+      showToast('Respostas e trechos apagados da tela. Salve para apagar também do arquivo.');
+    });
 
     function renderAreaSkillChips() {
       const wrap = document.getElementById('area-skill-chips');
@@ -783,6 +910,8 @@
     });
     if (skillsInput) {
       skillsInput.addEventListener('input', syncSkillChips);
+      skillsInput.addEventListener('change', renderEvidence);
+      renderEvidence();
     }
 
     if (packSelect) {
@@ -1166,6 +1295,9 @@
           updatedFields.push('Excel');
         }
         syncSkillChips();
+        mergeEvidence(data.evidence);
+        renderEvidence();
+        document.getElementById('evidence-block').open = true;
         setUnsavedChanges(true);
         const summaryFields = updatedFields.length ? updatedFields.join(', ') : 'competências';
         statusEl.textContent = `Currículo analisado: ${(data.skills || []).length} competência(s) reconhecida(s). Preferências sobrescritas no formulário: ${summaryFields}. Revise e clique em Salvar preferências.`;
@@ -1242,6 +1374,7 @@
         metro_cities: splitCsvOrLines(document.getElementById('s-metro').value),
         tracks,
         skills: splitCsvOrLines(skillsInput.value),
+        evidence: evidencePayload(),
         english_level: document.getElementById('s-english')?.value || '',
         excel_level: document.getElementById('s-excel')?.value || '',
         extra_exclusions: splitCsvOrLines(document.getElementById('s-exclusions').value),

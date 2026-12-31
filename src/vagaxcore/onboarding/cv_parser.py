@@ -8,8 +8,9 @@ from urllib.parse import urlsplit
 
 from vagaxcore.core.areas import area_tracks, areas_for_pack
 from vagaxcore.core.query_catalog import SkillMatcher
+from vagaxcore.onboarding.cv_evidence import skill_evidence
 from vagaxcore.onboarding.cv_rules import load_cv_rules, rule_by_id
-from vagaxcore.onboarding.parsed_cv import CvFile, _fold, read_cv_file, skill_hits
+from vagaxcore.onboarding.parsed_cv import CvFile, _fold, parse_cv, read_cv_file, skill_hits
 from vagaxcore.scoring.proficiency import (
     detect_cv_transversal_skills,
     detect_english_requirement,
@@ -460,7 +461,8 @@ def inspect_cv_file(path: Path, pack: dict[str, Any]) -> dict[str, Any]:
         has_tables=file.has_tables,
         has_textboxes=file.has_textboxes,
     )
-    return {"text": text, "match": match, "audit": audit}
+    evidence = skill_evidence(parse_cv(text, file=file), pack)
+    return {"text": text, "match": match, "audit": audit, "evidence": evidence}
 
 
 def inspect_cv_across_packs(
@@ -497,4 +499,5 @@ def inspect_cv_across_packs(
         has_tables=file.has_tables,
         has_textboxes=file.has_textboxes,
     )
-    return {"pack": best_pack_key, "text": text, "match": best_match, "audit": audit}
+    evidence = skill_evidence(parse_cv(text, file=file), packs[best_pack_key])
+    return {"pack": best_pack_key, "text": text, "match": best_match, "audit": audit, "evidence": evidence}

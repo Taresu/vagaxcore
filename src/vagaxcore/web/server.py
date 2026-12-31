@@ -51,6 +51,7 @@ from vagaxcore.core.config import assemble_config, list_packs, load_config, load
 from vagaxcore.core.platform_utils import atomic_write_text, open_path, respawn_self
 from vagaxcore.core.storage import locked, read_json, write_json
 from vagaxcore.onboarding import wizard
+from vagaxcore.onboarding.cv_evidence import clean_evidence
 from vagaxcore.onboarding.cv_parser import extract_cv_text, inspect_cv_across_packs, inspect_cv_file
 from vagaxcore.onboarding.cv_rules import load_cv_rules
 from vagaxcore.pipeline import (
@@ -1018,6 +1019,7 @@ def create_app(
             "metro_cities": metro_display,
             "tracks": saved_tracks,
             "skills": ", ".join(skills),
+            "evidence": clean_evidence((cfg.get("_candidate_profile") or {}).get("cv_evidence"), skills),
             "extra_exclusions": ", ".join(extra_exclusions),
             "affirmative_groups": affirmative_groups,
             "english_level": proficiency.normalize_english_level(saved_identity.get("english_level")),
@@ -1407,6 +1409,7 @@ def create_app(
             "detected_city": match.get("detected_city", ""),
             "detected_state_code": match.get("detected_state_code", ""),
             "audit": audit,
+            "evidence": inspected["evidence"],
         })
 
     @app.route("/api/setup", methods=["POST"])
@@ -1549,6 +1552,10 @@ def create_app(
                     profile["candidate"]["semantic_role_concepts"] = old_cand["semantic_role_concepts"]
             if existing_profile.get("concepts"):
                 profile["concepts"] = existing_profile["concepts"]
+        # A request without the field, from an older page, keeps what was confirmed before.
+        evidence = clean_evidence(payload.get("evidence", existing_profile.get("cv_evidence")), skills)
+        if evidence:
+            profile["cv_evidence"] = evidence
 
         # Validate the assembled config BEFORE writing anything to disk.
         try:

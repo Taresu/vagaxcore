@@ -2108,6 +2108,64 @@ th {
   font-weight: 700;
 }
 
+.evidence-block {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.evidence-block > summary {
+  cursor: pointer;
+}
+
+.evidence-title {
+  margin-right: 8px;
+  font-weight: 700;
+}
+
+.evidence-list {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 220px) minmax(0, 200px);
+  gap: 6px 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.evidence-list select {
+  width: 100%;
+  min-height: 40px;
+}
+
+.evidence-origin,
+.evidence-list q {
+  grid-column: 1 / -1;
+  font-size: 0.84rem;
+}
+
+.evidence-keep {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 640px) {
+  .evidence-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .guide-heading {
   margin-top: 0;
 }
