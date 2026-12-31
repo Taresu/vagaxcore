@@ -433,6 +433,33 @@ def test_deduplicate_keeps_postings_with_another_or_unreadable_gupy_code(path: s
     assert len(deduplicate([_gupy_job("https://acme.gupy.io/job/2724028"), other])) == 2
 
 
+@pytest.mark.parametrize(
+    "link",
+    [
+        "https://notgupy.io/job/2724028",
+        "https://gupy.io.example/job/2724028",
+        "https://example.com/?next=acme.gupy.io/job/2724028",
+        "https://example.com/acme.gupy.io/job/2724028",
+        "https://[acme.gupy.io/job/2724028",
+    ],
+)
+def test_deduplicate_only_trusts_a_gupy_code_on_a_gupy_address(link: str) -> None:
+    other = {
+        "id": "linkedin_9",
+        "source": "LinkedIn",
+        "title": "Dev Backend Jr",
+        "company": "Outra",
+        "location": "Brasil",
+        "apply_url": link,
+    }
+    assert len(deduplicate([_gupy_job("https://acme.gupy.io/job/2724028"), other])) == 2
+
+
+def test_deduplicate_survives_a_deeply_nested_gupy_code() -> None:
+    job = _gupy_job(f"https://acme.gupy.io/job/{_gupy_token('[' * 200_000)}")
+    assert len(deduplicate([job])) == 1
+
+
 def _tied_jobs(sources: list[str]) -> list[dict]:
     return [
         {

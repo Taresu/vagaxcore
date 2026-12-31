@@ -137,8 +137,13 @@ def safe_http_url(url: object) -> str:
 
 def _gupy_job_id(url: str) -> str:
     """Read the posting number from ``/job/123``, ``/jobs/123`` or ``/job/<base64 of {"jobId": 123}>``."""
-    match = re.search(r"gupy\.io/jobs?/(?:(\d+)|([\w-]+))", url, re.I)
-    if not match:
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower()
+    except ValueError:
+        return ""
+    match = re.match(r"/jobs?/(?:(\d+)|([\w-]{1,512}))(?![\w-])", parts.path, re.I)
+    if not match or not (host == "gupy.io" or host.endswith(".gupy.io")):
         return ""
     if match.group(1):
         return match.group(1)
