@@ -71,6 +71,7 @@ def collect_sources(
                     "source": name,
                     "status": "skipped",
                     "count": 0,
+                    "missing_dependency": str(exc),
                     "age": cache.cache_info(name),
                 })
                 continue

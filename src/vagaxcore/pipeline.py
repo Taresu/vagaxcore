@@ -1732,6 +1732,8 @@ def render_static_pages(
     health: dict[str, Any],
     config: dict[str, Any],
     generated_at: str,
+    *,
+    dropped: list[dict[str, Any]] | None = None,
 ) -> None:
     """Render static HTML snapshots into ``data/output/``."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -1762,10 +1764,12 @@ def render_static_pages(
         sources=sorted({str(j.get("source") or "") for j in jobs if j.get("source")}),
         default_filters=build_vagas_default_filters(config),
     )
+    health_view = source_health.present_source_health(health, dropped=dropped, config=config)
     mercado_html = env.get_template("mercado.html.j2").render(
         **common,
         active_tab="mercado",
         market=market,
+        health_view=health_view,
     )
     server_url = f"http://127.0.0.1:{(config.get('server') or {}).get('port', 7433)}"
     atomic_write_text(output_dir / "hoje.html", _standalone_html(hoje_html, server_url))
@@ -1954,6 +1958,8 @@ def run_pipeline(
         raw_health,
         site_stats=site_stats,
         previous=prev_health,
+        dropped=dropped,
+        raw_jobs=raw_jobs,
     )
     if rerender and prev_health.get("checked_at"):
         health_report["checked_at"] = prev_health["checked_at"]
@@ -1983,7 +1989,7 @@ def run_pipeline(
         "source_health_alerts": health_report.get("alerts", []),
     }
     write_json(output_dir / "search_status.json", status_payload)
-    render_static_pages(output_dir, scored, market, health_report, config, generated_at)
+    render_static_pages(output_dir, scored, market, health_report, config, generated_at, dropped=dropped)
 
     if open_browser:
         open_path(output_dir / "hoje.html")
