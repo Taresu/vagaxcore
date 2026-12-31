@@ -17,11 +17,11 @@ Correções, guias e uma área nova.
 - **Guias no site**, com busca.
 - **Licença AGPL-3.0**, que mantém aberto o código de versões modificadas.
 - **Como desinstalar** e a quais sites o app se conecta.
+- **Vagas repetidas da Gupy:** a mesma vaga, vinda de sites diferentes, aparece uma vez só.
+- **Empate sem favorecer plataforma:** a ordem entre vagas com o mesmo Fit não depende do site de onde vieram.
 
 ### Falta
 
-- **Vagas repetidas da Gupy:** juntar a mesma vaga quando ela vem de sites diferentes.
-- **Empate sem favorecer plataforma:** a ordem entre vagas com o mesmo Fit não pode depender do site de onde vieram.
 - **Textos escondidos para enganar IA:** reconhecer mais frases que tentam dar ordens a um assistente de IA dentro do anúncio.
 - **Vaga antiga com inscrição aberta:** não descartar pela idade uma vaga que ainda aceita candidatura.
 - **Área "Suporte e atendimento de TI":** buscas e termos para help desk, service desk, N1 e N2. Se atrasar, a versão sai sem ela.
