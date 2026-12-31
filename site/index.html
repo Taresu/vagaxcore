@@ -390,8 +390,8 @@
         <ol class="steps">
           <li><strong>Busca.</strong> Lê vagas públicas nas fontes que você escolheu. Não usa a sua conta em site nenhum.</li>
           <li><strong>Limpa.</strong> Corta texto escondido no anúncio e junta a mesma vaga publicada em vários lugares.</li>
-          <li><strong>Filtra.</strong> Fica só o nível, a modalidade e o contrato que você aceita.</li>
-          <li><strong>Avalia.</strong> Soma o Fit, de 0 a 100, e mostra o motivo. É conta, não IA.</li>
+          <li><strong>Filtra.</strong> Fica só o nível, a modalidade e o contrato que você aceita. A data só aparece como publicada quando o site informa, para vaga antiga não parecer nova.</li>
+          <li><strong>Avalia.</strong> Soma o Fit, de 0 a 100, e mostra o motivo de cada ponto.</li>
         </ol>
         <div>
           <h3>O que entra no Fit</h3>
@@ -468,7 +468,7 @@ docker compose up -d --build</code></pre><button type="button" data-copy="cmd-do
         <p class="command"><code id="cmd-py-serve">vxcore serve</code><button type="button" data-copy="cmd-py-serve" hidden>Copiar</button></p>
         <p>Nos três casos, abra <code>http://127.0.0.1:7433</code> no navegador.</p>
       </details>
-      <p><strong>Assinatura de código:</strong> o <code>VagaXcore.exe</code> e o instalador do Windows ainda não têm assinatura de código, então o SmartScreen pode avisar antes da primeira execução. Essa assinatura é um passo futuro, porque o projeto é novo e ainda pouco conhecido para o programa gratuito que a oferece. Uma <a href="https://github.com/Taresu/vagaxcore">estrela no GitHub</a> já ajuda. A partir da 1.0.0, o atualizador só instala versões assinadas pelo autor. <a href="https://github.com/Taresu/vagaxcore/blob/main/SECURITY.md#code-signing-policy">Ler a política completa</a>.</p>
+      <p><strong>Assinatura de código:</strong> o <code>VagaXcore.exe</code> e o instalador do Windows ainda não têm assinatura de código, então o SmartScreen pode avisar antes da primeira execução. Essa assinatura é um passo futuro, porque o projeto é novo e ainda pouco conhecido para o programa gratuito que a oferece. Uma <a href="https://github.com/Taresu/vagaxcore">estrela no GitHub</a> já ajuda. A partir da 1.0.0, o atualizador só instala versões assinadas pelo autor, com uma chave que fica fora do GitHub. Assim, ele recusa uma versão falsa mesmo se alguém invadir a conta do projeto no GitHub. <a href="https://github.com/Taresu/vagaxcore/blob/main/SECURITY.md#code-signing-policy">Ler a política completa</a>.</p>
     </section>
 
     <section class="wrap" id="atualizar" aria-labelledby="atualizar-titulo">
