@@ -10,6 +10,13 @@ O currículo e as candidaturas ficam no computador da pessoa, por decisão de se
 
 - [Página inicial](https://vagaxcore.thales-salata.dev/): o que o VagaXcore faz, telas, instalação e dúvidas comuns
 - [Como o Fit é calculado](https://vagaxcore.thales-salata.dev/fit/): as regras da nota de 0 a 100, um exemplo e onde ela erra
+- [Guias](https://vagaxcore.thales-salata.dev/guias/): todos os guias, com busca
+- [O que é um ATS?](https://vagaxcore.thales-salata.dev/guias/o-que-e-ats/): o que o sistema de recrutamento faz, mitos, estudos e diferenças entre plataformas
+- [Vaga abusiva, exigente ou ilegal?](https://vagaxcore.thales-salata.dev/guias/vaga-abusiva/): o que a lei brasileira diz e como medir o escopo de uma vaga
+- [O que é justo pedir em cada área](https://vagaxcore.thales-salata.dev/guias/vagas-por-area/): trilhas de Tech e Design, salários e leis da área
+- [Alertas de vagas](https://vagaxcore.thales-salata.dev/guias/alertas/): o que cada aviso significa e onde ele erra
+- [Decisões técnicas](https://vagaxcore.thales-salata.dev/guias/decisoes-tecnicas/): por que o projeto foi feito assim e o que cada escolha custa
+- [Termos mais citados nas vagas](https://vagaxcore.thales-salata.dev/guias/termos-das-vagas/): contagem em vagas públicas da Gupy, com os limites
 
 ## Projeto
 

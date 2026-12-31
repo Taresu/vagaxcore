@@ -1,0 +1,340 @@
+<!doctype html>
+<!-- Built by scripts/site_guides.py. Edit the file in docs/ instead. -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alertas de vagas: nível, frentes e salário | VagaXcore</title>
+  <meta name="description" content="O que cada aviso do VagaXcore significa, como as funções são contadas e onde ele erra.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://vagaxcore.thales-salata.dev/guias/alertas/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="VagaXcore">
+  <meta property="og:url" content="https://vagaxcore.thales-salata.dev/guias/alertas/">
+  <meta property="og:title" content="Alertas de vagas: nível, frentes e salário">
+  <meta property="og:description" content="O que cada aviso do VagaXcore significa, como as funções são contadas e onde ele erra.">
+  <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="820">
+  <meta property="og:image:alt" content="Tela Hoje, com as vagas do dia ordenadas pelo Fit.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Alertas de vagas: nível, frentes e salário",
+  "description": "O que cada aviso do VagaXcore significa, como as funções são contadas e onde ele erra.",
+  "url": "https://vagaxcore.thales-salata.dev/guias/alertas/",
+  "inLanguage": "pt-BR",
+  "author": {
+    "@type": "Person",
+    "name": "Thales Salata",
+    "url": "https://thales-salata.dev/"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "VagaXcore",
+    "url": "https://vagaxcore.thales-salata.dev/"
+  }
+}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="preload" href="../../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="../../theme.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top wrap">
+    <a class="brand" href="../../">
+      <svg class="brand-mark" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop class="brand-stop-a" offset="0%"/>
+            <stop class="brand-stop-b" offset="100%"/>
+          </linearGradient>
+        </defs>
+        <rect class="brand-bg" x="1" y="1" width="62" height="62" rx="14" stroke-width="2"/>
+        <path class="brand-left" d="M19 13 C24.8 22.8 27.6 27.4 27.6 32 C27.6 36.6 24.8 41.2 19 51" fill="none" stroke-width="6.4" stroke-linecap="round"/>
+        <path class="brand-right" d="M45 13 C39.2 22.8 36.4 27.4 36.4 32 C36.4 36.6 39.2 41.2 45 51" fill="none" stroke="url(#brand-grad)" stroke-width="6.4" stroke-linecap="round"/>
+        <circle class="brand-core-ring" cx="32" cy="32" r="6.8"/>
+        <circle class="brand-core" cx="32" cy="32" r="4.3"/>
+      </svg>
+      <span>VagaXcore</span>
+    </a>
+    <nav aria-label="Seções">
+      <a href="../../#telas">Telas</a>
+      <a href="../../#instalar">Instalar</a>
+      <a href="../../guias/">Guias</a>
+      <a href="../../#duvidas">Dúvidas</a>
+      <a class="wide" href="https://github.com/Taresu/vagaxcore">GitHub</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main id="conteudo" class="doc">
+    <article class="wrap guide">
+      <p class="back-link"><a href="../">← Todos os guias</a></p>
+      <h1>Alertas de vagas: nível, frentes e salário</h1>
+      <p class="byline">Por <a href="https://thales-salata.dev/">Thales Salata</a> · <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/ALERTAS.md">Ver no GitHub</a></p>
+      <details class="contents">
+        <summary>Neste guia</summary>
+        <ul>
+          <li><a href="#o-que-cada-nivel-significa">O que cada nível significa</a></li>
+          <li><a href="#os-avisos">Os avisos</a></li>
+          <li><a href="#como-as-frentes-sao-contadas">Como as frentes são contadas</a></li>
+          <li><a href="#anos-de-experiencia">Anos de experiência</a></li>
+          <li><a href="#desvio-e-acumulo-de-funcao">Desvio e acúmulo de função</a></li>
+          <li><a href="#calibragem">Calibragem</a></li>
+        </ul>
+      </details>
+<p>O VagaXcore avisa quando uma vaga pede mais do que o próprio título diz. Os avisos são informativos: o Fit não muda por causa deles, com uma exceção que já existia, a vaga júnior que exige anos de experiência ou liderança de nível acima, que perde pontos de senioridade. Cobrir muitas frentes avisa, mas não tira pontos.</p>
+<p>Este documento diz o que o app faz. O que a lei brasileira diz sobre anúncios de vaga, as referências de salário e os princípios que esses avisos seguem estão no guia <a href="../vaga-abusiva/">Vaga abusiva, exigente ou ilegal?</a>, e a leitura de cada trilha está em <a href="../vagas-por-area/">Vagas de Tech e Design</a>. Os avisos descrevem o anúncio e não afirmam que a empresa cometeu ilegalidade.</p>
+<h2 id="o-que-cada-nivel-significa">O que cada nível significa</h2>
+<p>As regras partem destas definições. As duas primeiras referências são normas; o restante é a posição do projeto, escrita por quem mantém o VagaXcore.</p>
+<ul>
+<li><strong>Estágio:</strong> pela <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11788.htm">Lei 11.788/2008, art. 1º</a>, estágio é &quot;ato educativo escolar supervisionado&quot;. Por isso, qualquer experiência profissional prévia exigida gera o aviso <strong>Estágio pedindo experiência</strong>.</li>
+<li><strong>Júnior:</strong> executa um escopo definido e aprende com alguém do lado. Exigir 2 anos ou mais, ou um escopo de 3 frentes ou mais, é pedir alguém de nível acima com título de júnior. Se a exigência é legal é outra pergunta: em vaga CLT, o empregador não pode exigir comprovação de mais de 6 meses de experiência no mesmo tipo de atividade (<a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11644.htm">CLT, art. 442-A</a>). O aviso de nível não julga isso; o guia explica.</li>
+<li><strong>Pleno:</strong> resolve sozinho dentro do próprio escopo.</li>
+<li><strong>Sênior:</strong> resolve o problema que ninguém soube definir e deixa o time melhor do que encontrou.</li>
+</ul>
+<p>Especialidade também tem nome. Pentest encontra falhas num escopo e prazo combinados. Red Team emula um adversário para testar se a defesa percebe (<a href="https://csrc.nist.gov/glossary/term/red_team">glossário do NIST, CNSSI 4009-2022</a>). Purple Team junta os dois para melhorar a detecção. Para o VagaXcore, Pentest e Red Team são uma frente só (ofensiva), e Purple Team não soma frentes.</p>
+<p>Posição do projeto: vaga bem escrita não é gentileza com o candidato, é o mínimo para contratar a pessoa certa. Ferramentas de IA aceleram quem já sabe o trabalho, mas não transformam uma pessoa júnior em cinco especialistas.</p>
+<h2 id="os-avisos">Os avisos</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Tabela">
+<table>
+<thead>
+<tr>
+<th>Aviso</th>
+<th>Quando aparece</th>
+<th>Muda o Fit?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Júnior (exige +exp.)</strong> no nível</td>
+<td>Vaga júnior que exige 2 anos ou mais, dois sinais de liderança, ou 3 frentes ou mais</td>
+<td>Só por anos ou liderança (pontos de senioridade, já era assim); as frentes não mudam</td>
+</tr>
+<tr>
+<td><strong>Estágio pedindo experiência</strong></td>
+<td>Estágio que exige 1 ano ou mais de experiência, ou 3 frentes ou mais</td>
+<td>Não</td>
+</tr>
+<tr>
+<td><strong>Vaga ampla</strong> (selo neutro)</td>
+<td>Requisitos cobrem 3 frentes ou mais, sem chegar ao alerta</td>
+<td>Não</td>
+</tr>
+<tr>
+<td><strong>Várias especialidades numa vaga só</strong></td>
+<td>Pontuação de frentes chega a 6 (7 em coordenação e liderança); em júnior e estágio, 3 frentes bastam</td>
+<td>Não</td>
+</tr>
+<tr>
+<td><strong>Primeira ou única pessoa de segurança</strong> (selo neutro)</td>
+<td>A vaga diz que você seria a primeira ou única pessoa de segurança</td>
+<td>Não</td>
+</tr>
+<tr>
+<td><strong>Estágio acima de 6h por dia ou 30h semanais</strong> (selo neutro)</td>
+<td>Estágio com jornada acima do limite comum da <a href="https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11788.htm">Lei 11.788/2008, art. 10</a>, em horas por semana, por dia ou num horário como &quot;das 9h às 18h&quot;. Horas de curso, almoço informado e janelas (&quot;dentro do período das 8h às 17h&quot;) não contam. Até 40 horas valem em período sem aulas, se o projeto pedagógico previr, por isso é selo e não alerta</td>
+<td>Não</td>
+</tr>
+<tr>
+<td><strong>Plantão / Escala</strong> (selo neutro)</td>
+<td>Plantão, sobreaviso, rodízio on-call, acionamentos fora do horário, turnos ou trabalho aos finais de semana. Não conta o que a vaga nega (&quot;não há plantão&quot;), a operação da empresa (&quot;monitoramos clientes 24x7&quot;) nem folga aos finais de semana</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Salário no cartão</td>
+<td>Valor, faixa ou teto (&quot;até&quot;) que a vaga informa, com o regime (CLT, PJ, estágio); senão, <strong>Salário não informado</strong></td>
+<td>Não</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="como-as-frentes-sao-contadas">Como as frentes são contadas</h2>
+<ul>
+<li>Cada frente é de uma área (segurança, infraestrutura, desenvolvimento, dados, QA, design, produto). Frentes da área da própria vaga valem 1 ponto, e frentes de outras áreas valem 2. Uma analista de SOC que também cuida de IAM e GRC é comum; uma que também desenvolve o frontend não é. Assim, Pentest + DevOps + design + frontend soma 7 e alerta, e SOC + GRC + IAM soma 3 e só ganha o selo neutro.</li>
+<li>A área da vaga vem primeiro do título: &quot;Analista de Segurança&quot; que lista Kubernetes e Terraform continua sendo de segurança. Se o título nomeia duas áreas (&quot;Coordenação de Infraestrutura e Segurança&quot;), as duas valem 1 ponto, porque a vaga avisa o que é.</li>
+<li>Atacar e defender na mesma vaga, fora de Purple Team, soma 1 ponto a mais. Em coordenação não soma, porque quem coordena lidera os dois lados.</li>
+<li>Só contam o título e o que a vaga exige. O que ela chama de diferencial, desejável ou bônus não conta.</li>
+<li>Não contam as partes sobre a empresa, o time, a stack do projeto, os benefícios e o processo seletivo.</li>
+<li>Não conta quem trabalha junto: &quot;acompanhar a correção junto com back end, front end, QA e DevOps&quot; fala do time, não do trabalho da vaga. Também não conta o que a pessoa vai estudar ou tem interesse em aprender.</li>
+<li>O que a vaga nega não conta: &quot;não é necessário conhecimento em React&quot;, &quot;não há plantão&quot;, &quot;sem CNH&quot;. &quot;Não só&quot; e &quot;não apenas&quot; não são negação.</li>
+<li>Palavras que só parecem uma frente não contam: <em>design patterns</em>, <em>security by design</em>, <em>cultura DevOps</em>, <em>Azure DevOps</em> (ferramenta), <em>ciclo de desenvolvimento de software</em>, <em>SOC 2</em> (é auditoria, não centro de operações).</li>
+<li>Algumas palavras dependem da área. &quot;Resposta a incidentes&quot; é trabalho de SOC numa vaga de segurança e queda de sistema numa vaga de SRE; IAM é parte de cuidar da nuvem numa vaga de infraestrutura. Numa vaga de segurança, &quot;segurança para containers e infraestrutura como código&quot; é trabalho de segurança, não de DevOps.</li>
+<li>Cargos híbridos que o mercado conhece contam como uma frente: DevSecOps, Cloud Security, AppSec, SOC e CSIRT, SRE e DevOps, MLOps, engenharia de dados, automação de testes, Purple Team. Uma vaga de auditoria, riscos ou compliance avalia todas as frentes da própria área, o que também é um trabalho só. Banco de talentos lista todos os perfis que procura e não recebe alerta de frentes.</li>
+<li>Uma vaga que se declara generalista (&quot;first security hire&quot;, &quot;única pessoa de segurança&quot;) recebe só o selo <strong>Vaga ampla</strong>: a amplitude é o próprio trabalho. O selo de pessoa única lembra de conferir quem cobre incidentes fora do horário.</li>
+<li>Dados é uma frente só. Engenharia de dados, BI e ciência de dados se misturam em vagas júnior honestas, e contá-las separadas só gerou aviso errado nas vagas reais lidas. Por isso, uma vaga júnior que junta todas elas ainda não avisa.</li>
+<li>As frentes, as palavras e os limites ficam no pacote (<code>role_fronts</code> e <code>seniority_limits</code> em <code>packs/tech-br.yml</code> e <code>packs/design-br.yml</code>), para ajustar sem mudar código.</li>
+</ul>
+<h2 id="anos-de-experiencia">Anos de experiência</h2>
+<p>Só contam anos pedidos como experiência. Não contam a idade mínima (&quot;maior de 18 anos&quot;), o tempo de contrato (&quot;estagiar por no mínimo 1 ano&quot;), a história da empresa (&quot;50 anos de mercado&quot;) nem qualquer número acima de 15. Numa faixa, vale o mínimo: &quot;de 1 a 3 anos&quot; pede 1 ano.</p>
+<h2 id="desvio-e-acumulo-de-funcao">Desvio e acúmulo de função</h2>
+<p>Além das frentes, cada pacote tem avisos de desvio ou acúmulo (<code>scope_alerts</code>). Eles seguem as mesmas regras de leitura (título e requisitos, sem diferenciais nem a parte sobre a empresa) e descrevem o trabalho pedido, não o destino das peças nem o produto que a pessoa constrói (&quot;módulo de faturamento&quot;, &quot;app de edição de vídeo&quot;). Se você escolheu várias trilhas, vale a trilha da vaga: quem marca Design Gráfico e Social Media continua sabendo que uma vaga de designer gráfico também pede gestão de redes.</p>
+<ul>
+<li><strong>Design:</strong> &quot;peças para social media&quot; e &quot;criativos para tráfego pago&quot; são trabalho de design. Avisa quando a vaga pede para gerenciar as redes ou o calendário editorial, gerir tráfego ou campanhas, escrever copy e roteiro, captar ou editar vídeo e foto, ou quando o título junta dois cargos (&quot;Designer Gráfico e Social Media&quot;). Google Analytics e métricas avisam em design gráfico, mas não em UX e produto, onde são parte do trabalho. Tratar fotos é design; fotografar não é. Animar a partir do roteiro de outra pessoa não é escrever roteiro, e roteiro de teste de usabilidade ou de entrevista é pesquisa. Também avisa quando a vaga pede para programar ou montar sites, menos em vaga de web designer; conhecer HTML e CSS não avisa.</li>
+<li><strong>Tech:</strong> avisa quando a vaga pede suporte presencial ou manutenção de hardware, vendas e redes sociais, rotinas administrativas e SAC, ou quando pede para criar a marca ou os layouts ou conduzir pesquisa com usuários. Implementar o layout de outra pessoa é trabalho de frontend. Uma vaga de suporte ou help desk não é desvio para suporte; uma analista de dados que estuda faturamento ou resultados de Google Ads está fazendo análise de dados; e só avisa quem tem título de tech, para não acusar desvio numa vaga administrativa.</li>
+<li><strong>Nas duas:</strong> avisa <strong>Teste sem pagamento</strong> quando a mesma frase junta um teste, desafio ou trabalho para um cliente com &quot;sem remuneração&quot; ou &quot;não remunerado&quot;. Este aviso lê a vaga inteira, porque as etapas da seleção costumam ficar fora dos requisitos. Um teste técnico comum recebe só o selo que já existia.</li>
+</ul>
+<h2 id="calibragem">Calibragem</h2>
+<p>Aviso demais vira ruído, e aviso de menos esconde o problema. Os limites foram medidos de dois jeitos.</p>
+<p><strong>Vagas reais.</strong> Em 28 dez 2026, 1.342 vagas públicas diferentes da Gupy e da Sólides, coletadas sem login e sem candidatura com os quatro perfis de exemplo. Como uma vaga pode aparecer em mais de um perfil, foram 1.731 leituras: 230 no perfil de segurança, 743 no de júnior em tech, 547 no de estágio e 211 no de design (contando as que os filtros do app descartariam). Cada alerta foi lido à mão, e as vagas sem alerta foram varridas em busca de acúmulo que escapou.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Tabela">
+<table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Antes da auditoria</th>
+<th>Depois da primeira rodada</th>
+<th>O que estava errado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Segurança (230)</td>
+<td>15 (7%)</td>
+<td>1</td>
+<td>13 dos 15 eram o time citado como trabalho, DevSecOps, auditoria ou banco de talentos</td>
+</tr>
+<tr>
+<td>Júnior Tech (743)</td>
+<td>39 (5%)</td>
+<td>1</td>
+<td>faturamento e Google Ads de analista de dados, &quot;suporte aos usuários&quot; do sistema, &quot;1 a 3 anos&quot; lido como 3</td>
+</tr>
+<tr>
+<td>Estágio (547)</td>
+<td>53 (10%)</td>
+<td>1</td>
+<td>14 avisos de experiência eram idade, tempo de contrato ou anos de mercado da empresa</td>
+</tr>
+<tr>
+<td>Design (211)</td>
+<td>44 (21%)</td>
+<td>30 (14%)</td>
+<td>3 de cada 4 avisos de social media eram o destino das peças</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nas vagas que os filtros do app deixam passar, segurança e júnior tech ficaram sem alertas e com o selo <strong>Vaga ampla</strong> em 14% e 5% delas; em design, 14% das vagas têm algum aviso. A varredura não achou júnior ou estágio inflados que tenham escapado: nessas amostras, &quot;experiência prévia&quot; em estágio aparece só como diferencial.</p>
+<p>Esses números de &quot;depois&quot; mostram as regras nas mesmas vagas usadas para corrigi-las. Por isso elas foram medidas também em vagas que nunca viram.</p>
+<p><strong>Medição 1, em vagas novas, antes da segunda rodada de correções.</strong> Com as regras congeladas, 1.743 vagas que não estavam na auditoria. Cada alerta foi lido, e 30 vagas sem alerta por área foram sorteadas e lidas:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Tabela">
+<table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Vagas</th>
+<th>Alertas certos</th>
+<th>Alertas errados</th>
+<th>Escaparam (das lidas sem alerta)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tech (dev, dados, QA, infra, suporte)</td>
+<td>991</td>
+<td>1</td>
+<td>11</td>
+<td>0 de 30</td>
+</tr>
+<tr>
+<td>Segurança</td>
+<td>415 (cerca de 46 de segurança de fato)</td>
+<td>0</td>
+<td>3</td>
+<td>0 de 30</td>
+</tr>
+<tr>
+<td>Estágio</td>
+<td>77 (quase nenhum de tech)</td>
+<td>0</td>
+<td>4</td>
+<td>0 de 25</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>260</td>
+<td>24 (mais 2 duvidosos)</td>
+<td>27</td>
+<td>2 de 30</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Os erros viraram regras gerais, sem ajuste vaga a vaga: chamados abertos com fornecedor, &quot;automação de rotinas administrativas&quot; de infraestrutura, PJ com emissão de nota fiscal, DevOps que cuida do SAST, nome do curso lido como frente, certificações, descrição da empresa, &quot;1 ano disponível para estágio&quot;, designer instrucional, editor de vídeo, &quot;redação&quot; como o time, lojas de shopping com &quot;Design&quot; no nome. Entraram também dois sinais que escaparam: produção de fotografias e &quot;captações mobile&quot;.</p>
+<p><strong>Medição 2, numa terceira amostra que não foi usada para corrigir.</strong> Regras congeladas depois da segunda rodada, contando só as vagas que são da área pelo título (a busca por &quot;segurança&quot; traz muita vaga de segurança do trabalho, por exemplo). Onde nada escapou, o teto vem da regra de três: com 0 em n vagas lidas, a taxa real de casos perdidos fica abaixo de 3/n com 95% de confiança.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Tabela">
+<table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Vagas da área</th>
+<th>Alertas certos</th>
+<th>Alertas errados</th>
+<th>Escaparam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tech</td>
+<td>cerca de 150</td>
+<td>3</td>
+<td>1</td>
+<td>0 de 48 lidas (até 6%)</td>
+</tr>
+<tr>
+<td>Estágio em tech</td>
+<td>55</td>
+<td>nenhum alerta</td>
+<td></td>
+<td>0 de 55 lidas (até 5%)</td>
+</tr>
+<tr>
+<td>Segurança da informação</td>
+<td>38</td>
+<td>nenhum alerta</td>
+<td></td>
+<td>0 de 38 lidas (até 8%)</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>15</td>
+<td>1</td>
+<td>0</td>
+<td>1 de 14 lidas</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>O alerta errado em tech era um trainee que pedia &quot;formação concluída há, no mínimo, 1 ano&quot;, lida como experiência. Ele foi corrigido depois da medição, então esses números são de antes dessa correção. Em segurança e design a amostra é pequena demais para dar uma taxa de acerto: a Gupy e a Sólides tinham poucas vagas novas dessas áreas, e a de design que escapou pedia edição de vídeo em espanhol, idioma que os sinais ainda não cobrem.</p>
+<p><strong>Selos de jornada e suporte (terceira rodada).</strong> Os exemplos do guia <a href="../vaga-abusiva/">Vaga abusiva, exigente ou ilegal?</a> trouxeram a negação, o 24x7 da empresa, a folga aos finais de semana, o rodízio on-call, o suporte descrito por tarefas e a jornada de estágio. Nas 4.359 leituras das três amostras, as regras novas deram 31 selos de jornada de estágio, 6 selos de plantão a mais e 1 aviso de suporte. Todos foram lidos à mão; 4 selos de jornada errados (almoço informado, janela de horário) viraram regra antes da contagem final, e nenhum aviso antigo se perdeu.</p>
+<p><strong>Tarefas descritas por verbos (quarta rodada).</strong> Os sinais novos (teste sem pagamento, design em vaga de tech, desenvolvimento em vaga de design, produto e gestão ágil) foram comparados antes e depois em 1.504 vagas reais com descrição completa no perfil de tech e em 209 delas no de design, em 30 dez 2026. Nenhum aviso apareceu ou sumiu, e nenhum Fit mudou. Ou seja, eles não geraram ruído, mas essa amostra também não traz um caso real que comprove o ganho: por enquanto, só a bateria fictícia mostra o que eles pegam.</p>
+<p><strong>Bateria fictícia.</strong> <code>tests/fixtures/job_alert_battery.yml</code> tem 128 vagas de 7 áreas, com casos que devem alertar, casos honestos que não devem e, desde a auditoria, os padrões que enganavam o app nas vagas reais, todos reescritos sem empresa, link ou contato. Com alerta em 6 pontos não há erro; em 4 ou 5, vagas honestas alertam; em 7 ou 8, vagas infladas passam.</p>
+<p>Para medir nas vagas que você já coletou:</p>
+<pre><code class="language-bash">uv run python scripts/calibrate_role_fronts.py --data-dir data
+</code></pre>
+<p>O script mostra, por trilha, quantas vagas alertariam com 5, 6 e 7 pontos e lista algumas para você ler e julgar. Nada sai do seu computador.</p>
+    </article>
+  </main>
+
+  <footer class="wrap">
+    <p>Projeto aberto, com licença MIT, feito por <a href="https://thales-salata.dev/">Thales Salata</a>.</p>
+    <p><a href="../../">Início</a> <a href="../../guias/">Guias</a> <a href="https://github.com/Taresu/vagaxcore">GitHub</a> <a href="https://github.com/Taresu/vagaxcore/releases/latest">Novidades da versão</a></p>
+  </footer>
+</body>
+</html>

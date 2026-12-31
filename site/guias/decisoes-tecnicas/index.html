@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- Built by scripts/site_guides.py. Edit the file in docs/ instead. -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decisões técnicas | VagaXcore</title>
+  <meta name="description" content="Por que os dados ficam no computador da pessoa, por que a nota segue regras fixas e o que cada escolha custa.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://vagaxcore.thales-salata.dev/guias/decisoes-tecnicas/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="VagaXcore">
+  <meta property="og:url" content="https://vagaxcore.thales-salata.dev/guias/decisoes-tecnicas/">
+  <meta property="og:title" content="Decisões técnicas">
+  <meta property="og:description" content="Por que os dados ficam no computador da pessoa, por que a nota segue regras fixas e o que cada escolha custa.">
+  <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="820">
+  <meta property="og:image:alt" content="Tela Hoje, com as vagas do dia ordenadas pelo Fit.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Decisões técnicas",
+  "description": "Por que os dados ficam no computador da pessoa, por que a nota segue regras fixas e o que cada escolha custa.",
+  "url": "https://vagaxcore.thales-salata.dev/guias/decisoes-tecnicas/",
+  "inLanguage": "pt-BR",
+  "author": {
+    "@type": "Person",
+    "name": "Thales Salata",
+    "url": "https://thales-salata.dev/"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "VagaXcore",
+    "url": "https://vagaxcore.thales-salata.dev/"
+  }
+}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <link rel="preload" href="../../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="../../theme.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top wrap">
+    <a class="brand" href="../../">
+      <svg class="brand-mark" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop class="brand-stop-a" offset="0%"/>
+            <stop class="brand-stop-b" offset="100%"/>
+          </linearGradient>
+        </defs>
+        <rect class="brand-bg" x="1" y="1" width="62" height="62" rx="14" stroke-width="2"/>
+        <path class="brand-left" d="M19 13 C24.8 22.8 27.6 27.4 27.6 32 C27.6 36.6 24.8 41.2 19 51" fill="none" stroke-width="6.4" stroke-linecap="round"/>
+        <path class="brand-right" d="M45 13 C39.2 22.8 36.4 27.4 36.4 32 C36.4 36.6 39.2 41.2 45 51" fill="none" stroke="url(#brand-grad)" stroke-width="6.4" stroke-linecap="round"/>
+        <circle class="brand-core-ring" cx="32" cy="32" r="6.8"/>
+        <circle class="brand-core" cx="32" cy="32" r="4.3"/>
+      </svg>
+      <span>VagaXcore</span>
+    </a>
+    <nav aria-label="Seções">
+      <a href="../../#telas">Telas</a>
+      <a href="../../#instalar">Instalar</a>
+      <a href="../../guias/">Guias</a>
+      <a href="../../#duvidas">Dúvidas</a>
+      <a class="wide" href="https://github.com/Taresu/vagaxcore">GitHub</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main id="conteudo" class="doc">
+    <article class="wrap guide">
+      <p class="back-link"><a href="../">← Todos os guias</a></p>
+      <h1>Decisões técnicas</h1>
+      <p class="byline">Por <a href="https://thales-salata.dev/">Thales Salata</a> · <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/DECISOES.md">Ver no GitHub</a> · <a href="https://github.com/Taresu/vagaxcore/blob/main/docs/DECISOES.en.md" hreflang="en">Read in English</a></p>
+      <details class="contents">
+        <summary>Neste guia</summary>
+        <ul>
+          <li><a href="#os-dados-ficam-no-computador-da-pessoa">Os dados ficam no computador da pessoa</a></li>
+          <li><a href="#a-nota-segue-regras-fixas">A nota segue regras fixas</a></li>
+          <li><a href="#data-publicada-e-data-em-que-o-app-viu-a-vaga-sao-coisas-diferentes">Data publicada e data em que o app viu a vaga são coisas diferentes</a></li>
+          <li><a href="#a-atualizacao-confere-uma-assinatura-feita-fora-do-github">A atualização confere uma assinatura feita fora do GitHub</a></li>
+          <li><a href="#o-bat-da-atualizacao-fica-num-bloco-so">O .bat da atualização fica num bloco só</a></li>
+          <li><a href="#arquivos-sao-trocados-de-uma-vez-e-com-trava">Arquivos são trocados de uma vez e com trava</a></li>
+          <li><a href="#a-pagina-da-empresa-e-lida-pelo-endereco-ja-conferido">A página da empresa é lida pelo endereço já conferido</a></li>
+        </ul>
+      </details>
+<p>Por que o VagaXcore foi feito assim. Cada item diz o problema, a escolha e o que ela custa. Antes de mudar uma destas partes, leia o motivo: algumas parecem estranhas de propósito.</p>
+<h2 id="os-dados-ficam-no-computador-da-pessoa">Os dados ficam no computador da pessoa</h2>
+<ul>
+<li><strong>Problema:</strong> um currículo junta contato e histórico profissional. Um servidor com muitos deles vira alvo.</li>
+<li><strong>Escolha:</strong> tudo fica em <code>data/</code>, no computador da pessoa. O projeto não tem servidor com esses dados nem telemetria.</li>
+<li><strong>Custo:</strong> a pessoa cuida do próprio backup, e nós não sabemos quantas pessoas usam nem onde o app falha, a menos que alguém conte.</li>
+</ul>
+<h2 id="a-nota-segue-regras-fixas">A nota segue regras fixas</h2>
+<ul>
+<li><strong>Problema:</strong> uma nota sem motivo não ajuda a decidir se vale se candidatar.</li>
+<li><strong>Escolha:</strong> quatro critérios somam de 0 a 100 (<code>scoring/fit_engine.py</code>). A mesma vaga com o mesmo perfil dá a mesma nota, e cada ponto tem uma explicação.</li>
+<li><strong>Custo:</strong> o Fit só reconhece os termos cadastrados nos pacotes (<code>packs/</code>). Um sinônimo que falta conta como lacuna até alguém incluir.</li>
+</ul>
+<h2 id="data-publicada-e-data-em-que-o-app-viu-a-vaga-sao-coisas-diferentes">Data publicada e data em que o app viu a vaga são coisas diferentes</h2>
+<ul>
+<li><strong>Problema:</strong> uma vaga antiga que o app só encontrou hoje pareceria nova.</li>
+<li><strong>Escolha:</strong> <code>core/freshness.py</code> guarda as duas separadas. A tela só mostra &quot;Publicada&quot; quando a fonte informa a data. Sem isso, mostra &quot;Data não verificada&quot;.</li>
+<li><strong>Custo:</strong> muitas vagas ficam sem data, porque nem toda fonte informa.</li>
+</ul>
+<h2 id="a-atualizacao-confere-uma-assinatura-feita-fora-do-github">A atualização confere uma assinatura feita fora do GitHub</h2>
+<ul>
+<li><strong>Problema:</strong> o GitHub calcula o SHA-256 de qualquer arquivo publicado. Isso detecta um download corrompido, mas não uma versão publicada por quem invadiu a conta.</li>
+<li><strong>Escolha:</strong> cada versão é assinada com uma chave minisign (Ed25519) que fica fora do GitHub. O atualizador traz a chave pública e recusa o que não conferir. Em instalações com Git, quem confere é o próprio Git.</li>
+<li><strong>Custo:</strong> publicar exige assinar os arquivos à mão. Se a chave se perder, trocar por outra pede uma versão assinada com a antiga. A minisign também não remove o aviso do SmartScreen, que depende de outro tipo de assinatura.</li>
+</ul>
+<h2 id="o-bat-da-atualizacao-fica-num-bloco-so">O <code>.bat</code> da atualização fica num bloco só</h2>
+<ul>
+<li><strong>Problema:</strong> o <code>cmd.exe</code> lê o <code>.bat</code> aos poucos, enquanto executa. A atualização troca esse arquivo no meio da execução, e o <code>cmd</code> continuaria a partir de um ponto que não existe mais.</li>
+<li><strong>Escolha:</strong> em <code>iniciar-windows.bat</code>, tudo entre o fim do programa e o salto para <code>:run</code> fica dentro de um único bloco <code>if ( ... )</code>, que o <code>cmd</code> carrega inteiro antes de executar. O <code>iniciar-linux.sh</code> usa a mesma ideia com <code>{ ... }</code>.</li>
+<li><strong>Custo:</strong> o trecho é mais difícil de ler, e separar as linhas do bloco quebra a atualização.</li>
+</ul>
+<h2 id="arquivos-sao-trocados-de-uma-vez-e-com-trava">Arquivos são trocados de uma vez e com trava</h2>
+<ul>
+<li><strong>Problema:</strong> uma queda de energia no meio da gravação deixaria um arquivo pela metade, e a coleta agendada pode gravar ao mesmo tempo que o app aberto. <code>fcntl</code> não existe no Windows.</li>
+<li><strong>Escolha:</strong> o texto vai para um arquivo temporário, que depois substitui o original (<code>atomic_write_text</code>). A trava usa <code>filelock</code>, que funciona em Windows, macOS e Linux. No Windows, a troca é tentada de novo quando outro programa segura o arquivo por um instante.</li>
+<li><strong>Custo:</strong> aparecem arquivos <code>.lock</code> ao lado dos dados.</li>
+</ul>
+<h2 id="a-pagina-da-empresa-e-lida-pelo-endereco-ja-conferido">A página da empresa é lida pelo endereço já conferido</h2>
+<ul>
+<li><strong>Problema:</strong> na leitura opcional de páginas de empresas, um link malicioso poderia apontar para o roteador ou para um serviço local. Conferir o endereço e depois consultar o DNS de novo abriria espaço para a segunda resposta ser outra (<em>DNS rebinding</em>).</li>
+<li><strong>Escolha:</strong> <code>sources/employer_page.py</code> consulta o DNS uma vez, recusa endereços internos ou reservados e conecta exatamente ao endereço conferido.</li>
+<li><strong>Custo:</strong> páginas que só existem numa rede interna não são lidas.</li>
+</ul>
+    </article>
+  </main>
+
+  <footer class="wrap">
+    <p>Projeto aberto, com licença MIT, feito por <a href="https://thales-salata.dev/">Thales Salata</a>.</p>
+    <p><a href="../../">Início</a> <a href="../../guias/">Guias</a> <a href="https://github.com/Taresu/vagaxcore">GitHub</a> <a href="https://github.com/Taresu/vagaxcore/releases/latest">Novidades da versão</a></p>
+  </footer>
+</body>
+</html>

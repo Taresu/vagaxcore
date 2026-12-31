@@ -45,5 +45,6 @@ uv run vxcore schedule install --dry-run --data-dir /tmp/vagaxcore-check
 - Keep Jinja2 `autoescape=True` and escape raw job HTML before highlighting terms.
 - When assisting a user locally with their own `data/candidate_profile.yml`, only add skills/evidence truthfully supported by the user's real experience.
 - Versions follow SemVer. Before 1.0.0, a new feature or an incompatible change raises the middle number (0.6.1 to 0.7.0); a release with only fixes raises the last one (0.6.1 to 0.6.2).
+- Guides on the website are built from `docs/`. Run `scripts/site_guides.py` after changing a guide listed there or after `scripts/site_terms.py`.
 - Every new version retakes the screenshots of the website and the READMEs with `scripts/site_screens.py`.
 - Every commit created by an AI agent must include its `Co-authored-by:` trailer after a blank line.
