@@ -61,5 +61,6 @@ function comparePriority(a, b, now = new Date()) {
   for (let i = 0; i < ka.length; i++) {
     if (ka[i] !== kb[i]) return ka[i] - kb[i];
   }
-  return String(a.id || '').localeCompare(String(b.id || ''));
+  // The server already broke the tie without looking at the source.
+  return Number(a.index || 0) - Number(b.index || 0);
 }

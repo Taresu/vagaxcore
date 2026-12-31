@@ -28,6 +28,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ### Corrigido
 
+- A mesma vaga da Gupy, vinda de outro site, aparecia repetida quando o link trazia o código em outro formato. Agora o app reconhece os três formatos de link e junta as cópias.
+- Quando duas vagas empatavam, a ordem seguia o nome da plataforma. Agora o desempate usa só o conteúdo do anúncio, nas telas **Hoje** e **Vagas**: trocar a plataforma não muda o Fit nem a posição.
 - A contagem de termos do site misturava vagas de eletricista, encanador e redes sociais em **Redes**. A página foi refeita em 30/12/2026, e a contagem agora para, sem publicar, se a Gupy não responder.
 - O site mostrava por até 3 dias as telas da versão anterior a quem já tinha visitado a página. Agora o endereço da imagem muda junto com ela, e os testes exigem telas novas a cada versão.
 
