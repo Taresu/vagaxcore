@@ -9,17 +9,27 @@ on:
 permissions:
   contents: read
 
+# A new commit in a pull request cancels the run of the previous one. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
+    # The branch rules require these names.
+    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-latest]
-        python-version: ["3.12"]
-        include:
-          # Python 3.15 reads text as UTF-8 by default, which Windows tools do not always write.
-          - os: windows-latest
-            python-version: "3.15"
+        # Pull requests test every system. After the merge, Linux alone checks the combined code.
+        # Python 3.15 reads text as UTF-8 by default, which Windows tools do not always write.
+        include: >-
+          ${{ fromJSON(github.event_name == 'push'
+          && '[{"os": "ubuntu-24.04", "python-version": "3.12"}]'
+          || '[{"os": "ubuntu-24.04", "python-version": "3.12"},
+          {"os": "windows-latest", "python-version": "3.12"},
+          {"os": "macos-latest", "python-version": "3.12"},
+          {"os": "windows-latest", "python-version": "3.15"}]') }}
 
     runs-on: ${{ matrix.os }}
 
@@ -98,6 +108,7 @@ jobs:
           uv run vxcore schedule install --dry-run --data-dir $smoke
 
   docker:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
 
     steps:

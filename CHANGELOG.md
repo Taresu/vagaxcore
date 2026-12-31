@@ -14,6 +14,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 ### Alterado
 
 - Ao importar o currículo, a verificação separa o que corrigir, o que vale revisar e o que só você pode conferir, com o motivo e o que fazer. O contador "x/5 ok" saiu: ele parecia uma nota.
+- O site e os READMEs dizem logo na explicação da nota que Requisitos ainda só compara termos, sem ler o nível pedido nem onde cada habilidade foi usada.
+- O exemplo interativo do site avisa que é uma simplificação e leva à conta completa.
+
+### Corrigido
+
+- O site mostrava por até 3 dias as telas da versão anterior a quem já tinha visitado a página. Agora o endereço da imagem muda junto com ela, e os testes exigem telas novas a cada versão.
 
 ## [1.0.1] - 2026-12-30
 

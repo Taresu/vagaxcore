@@ -31,13 +31,15 @@ uv run pytest -v
 
 ## Screenshots
 
-The website and both READMEs share the images in `site/telas/`. After a visible change to a screen, retake them all, in both themes and on a phone, with fictional jobs (needs ImageMagick):
+The website and both READMEs share the images in `site/telas/`. After a visible change to a screen, and for every new version, retake them all, in both themes and on a phone, with fictional jobs (needs ImageMagick):
 
 ```bash
 uv sync --extra dev --extra playwright
 uv run playwright install chromium
 uv run python scripts/site_screens.py
 ```
+
+The script also changes the address of the images in `site/index.html`, so browsers do not show an old copy. A test fails when the version changes and the screens do not.
 
 Keep `docs/screenshots/hoje.png` and `docs/screenshots/vagas-diagnostico.png` where they are: a published article loads them from `main`.
 

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from vagaxcore.onboarding import cv_parser
+from vagaxcore.onboarding import cv_parser, parsed_cv
 from vagaxcore.sources import employer_page
 from vagaxcore.web import server as server_mod
 from vagaxcore.web.server import _new_access_key, create_app
@@ -204,14 +204,14 @@ class _Reader:
 
 def test_pdf_reading_stops_at_the_page_and_size_limits(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     readers: list[_Reader] = []
-    monkeypatch.setattr(cv_parser, "PdfReader", lambda *a: readers.append(_Reader()) or readers[-1])
+    monkeypatch.setattr(parsed_cv, "PdfReader", lambda *a: readers.append(_Reader()) or readers[-1])
     pdf = tmp_path / "cv.pdf"
     pdf.write_bytes(b"%PDF-1.4")
     text = cv_parser.extract_cv_text(pdf)
-    assert readers[-1].calls == list(range(cv_parser.MAX_PDF_PAGES))
+    assert readers[-1].calls == list(range(parsed_cv.MAX_PDF_PAGES))
     assert "página 39" in text and "página 40" not in text
 
-    monkeypatch.setattr(cv_parser, "MAX_PDF_TEXT_CHARS", 250)
+    monkeypatch.setattr(parsed_cv, "MAX_PDF_TEXT_CHARS", 250)
     text = cv_parser.extract_cv_text(pdf)
     assert len(text) <= 250 + 2
     assert len(readers[-1].calls) == 3

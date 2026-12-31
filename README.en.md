@@ -78,7 +78,7 @@ Open the **Nota detalhada** (Detailed score) of any job to see the four criteria
   <img src="site/telas/raio-x.webp" alt="Detailed score of a job: requirements 45 of 45, area 20 of 20, location 20 of 20, level 15 of 15, and a scope-creep warning about IT support">
 </picture>
 
-The [website](https://vagaxcore.thales-salata.dev/) (in Portuguese) has an interactive example: mark what you know and watch the score change.
+The [website](https://vagaxcore.thales-salata.dev/) (in Portuguese) has a simplified interactive example: mark what you know and watch the score change. It uses only six terms and assumes an ideal area, city, and level, which also change the score in the app.
 
 ### The 5 local screens
 
@@ -428,7 +428,7 @@ vagaxcore/
 
 ### Transparent Fit breakdown (0 to 100)
 
-The **Fit score** evaluates **each job for the candidate** using real evidence recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms. It follows fixed rules: the same job and the same profile always get the same score. The `semantic.py` module only looks for concepts recorded in your profile, to avoid discarding a relevant job, and does not change the Fit.
+The **Fit score** evaluates **each job for the candidate** using what is recorded in `data/candidate_profile.yml`, with no opaque bonuses and no claim of simulating closed ATS algorithms. It follows fixed rules: the same job and the same profile always get the same score. The `semantic.py` module only looks for concepts recorded in your profile, to avoid discarding a relevant job, and does not change the Fit.
 
 The Fit compares the text of your resume with the text of the job. A low score does not say you are a bad professional: sometimes your resume leaves out something you already do, and sometimes the job asks for too much.
 
@@ -441,7 +441,7 @@ The Fit compares the text of your resume with the text of the job. A low score d
 
 | Dimension | Weight | What it evaluates |
 | --- | --- | --- |
-| **Requirements** | 0 to 45 | Share of recognized technical terms in the posting backed by evidence in your profile (smoothed for short postings). What the posting marks as a plus or desirable counts half of a requirement; when in doubt, it counts as a requirement. |
+| **Requirements** | 0 to 45 | Share of the recognized technical terms in the posting that are in your profile (smoothed for short postings). Today this part only compares terms. It does not see whether the job asks for basic or strong knowledge, or where you used each skill. Version 1.1.0 will change that. What the posting marks as a plus or desirable counts half of a requirement; when in doubt, it counts as a requirement. |
 | **Area / Track** | 0 to 20 | Match between posting title/scope and target roles (explicit `fullstack` titles take priority; Portuguese gender inflections are normalized). |
 | **Location** | 0 to 20 | Geographic priority configured by city/metro area, state, remote work, or out-of-region roles. |
 | **Level / Seniority** | 0 to 15 | Alignment with your selected levels (`internship`, `trainee`, `junior`, `mid`, and/or `senior`), awarding 15/15 to any level enabled in your preferences. |

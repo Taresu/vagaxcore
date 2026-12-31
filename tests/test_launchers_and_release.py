@@ -1,6 +1,7 @@
 """Launchers, macOS scheduling and the files published with a release."""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import plistlib
 import re
@@ -13,6 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from vagaxcore import __version__
 from vagaxcore.core import scheduler, updater
 from vagaxcore.web import server as server_mod
 
@@ -423,3 +425,15 @@ def test_website_example_uses_only_terms_the_packs_know() -> None:
 def test_images_used_by_the_published_article_stay_in_place(name: str) -> None:
     """The TabNews article about the project loads these two files from the main branch."""
     assert (REPO_ROOT / "docs" / "screenshots" / name).read_bytes().startswith(b"\x89PNG")
+
+
+def test_site_screens_match_the_version_and_escape_old_copies() -> None:
+    """A release needs new screenshots, and their address must change with them."""
+    page = (REPO_ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    screens = sorted((REPO_ROOT / "site" / "telas").glob("*.webp"))
+    digest = hashlib.sha256(b"".join(path.read_bytes() for path in screens)).hexdigest()[:10]
+    shown = re.search(r'id="telas"[^>]*data-app-version="([^"]+)"', page)
+    assert shown and shown[1] == __version__, "Run scripts/site_screens.py: the site shows screens of another version."
+    addresses = re.findall(r'\./telas/([a-z-]+\.webp)(\?v=\w+)?', page)
+    assert {name for name, _ in addresses} == {path.name for path in screens}
+    assert {query for _, query in addresses} == {f"?v={digest}"}

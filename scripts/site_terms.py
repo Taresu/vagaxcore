@@ -7,6 +7,7 @@ title matches the search, and writes docs/TERMOS_DO_SITE.md with the share of jo
 """
 from __future__ import annotations
 
+import argparse
 import html
 import json
 import re
@@ -65,6 +66,35 @@ ALSO_IN_TEXT: dict[str, tuple[str, ...]] = {
     ),
 }
 
+WEAK_SAMPLE = 15
+NOTES = (
+    "## Como ler",
+    "",
+    "- Os nomes são os dos botões do site. **Linux** reúne servidores, infraestrutura e banco de dados. "
+    "**DevSecOps** aparece em duas áreas, com as mesmas vagas.",
+    "- Só os seis termos do exemplo são contados, escritos como estão aqui. Sinônimos e outros termos ficam de fora.",
+    "- A mesma vaga achada em duas buscas conta uma vez. A mesma vaga publicada com códigos diferentes, "
+    "em várias cidades por exemplo, conta mais de uma.",
+    f"- Com menos de {WEAK_SAMPLE} vagas, a tabela mostra a contagem em vez da porcentagem, porque o sinal é fraco.",
+    "",
+    "## Limites",
+    "",
+    "- **A busca puxa o resultado.** Quando a tecnologia faz parte da busca, como react, aws, power bi, sap ou "
+    "desenvolvedor java, a porcentagem dela sobe por isso. Não serve para comparar React com Vue, nem AWS com GCP.",
+    "- É um retrato de um dia, só da Gupy, com no máximo 100 vagas por busca. Serve para mostrar o que aparece com "
+    "frequência, não para medir o mercado.",
+    "- Um termo citado não quer dizer que é obrigatório.",
+    "",
+)
+
+
+def shares(counts: dict[str, int], total: int) -> str:
+    """Terms from the most to the least cited; plain counts when the sample is weak."""
+    ordered = sorted(counts.items(), key=lambda item: -item[1])
+    if total < WEAK_SAMPLE:
+        return ", ".join(f"{term} {count} de {total}" for term, count in ordered)
+    return ", ".join(f"{term} {round(100 * count / total)}%" for term, count in ordered)
+
 
 def site_areas() -> dict[str, dict[str, list[str]]]:
     source = (ROOT / "site" / "areas.js").read_text(encoding="utf-8")
@@ -83,6 +113,7 @@ def search(query: str) -> list[dict]:
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__).parse_args()
     areas = site_areas()
     queries = sorted({query for searches in SEARCHES.values() for query in searches})
     with ThreadPoolExecutor(3) as pool:
@@ -101,10 +132,7 @@ def main() -> None:
         "Em **Pesquisa UX** quase não há vagas com esse cargo no título. Por isso a contagem usa as vagas de UX e produto "
         "cujo texto também cita pesquisa com usuários, testes de usabilidade ou design de serviços.",
         "",
-        "Limites: é um retrato de um dia, só da Gupy, e as buscas trazem no máximo 100 vagas cada. Um termo citado "
-        "não quer dizer que é obrigatório. Onde foram lidas menos de 15 vagas, o número é um sinal fraco. Serve para mostrar "
-        "o que aparece com frequência, não para medir o mercado.",
-        "",
+        *NOTES,
     ]
     for area, specialties in areas.items():
         lines += [f"## {area}", "", "| Especialidade | Buscas | Vagas lidas | Quantas citam cada termo |", "| --- | --- | --- | --- |"]
@@ -121,12 +149,8 @@ def main() -> None:
                         if not also or any(_norm(expression) in text for expression in also):
                             jobs[str(job["id"])] = text
             total = len(jobs)
-            shares = ", ".join(
-                f"{term} {round(100 * sum(_in_text(term, text) for text in jobs.values()) / total)}%"
-                if total else f"{term} -"
-                for term in terms
-            )
-            lines.append(f"| {specialty} | {', '.join(searches)} | {total} | {shares} |")
+            counts = {term: sum(_in_text(term, text) for text in jobs.values()) for term in terms}
+            lines.append(f"| {specialty} | {', '.join(searches)} | {total} | {shares(counts, total)} |")
         lines.append("")
     (ROOT / "docs" / "TERMOS_DO_SITE.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"docs/TERMOS_DO_SITE.md: {sum(map(len, found.values()))} vagas lidas em {len(queries)} buscas.")

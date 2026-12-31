@@ -22,22 +22,24 @@ function syncPicturesTheme(theme) {
     const sources = picture.querySelectorAll('source');
     const img = picture.querySelector('img');
     if (sources.length < 3 || !img) continue;
+    // The page adds ?v= to each address, so a new screenshot never shows an old saved copy.
+    const { search } = new URL(img.src);
     if (manual === 'dark' || manual === 'light') {
       sources[0].media = '(max-width: 520px)';
       sources[0].srcset = dark
-        ? `./telas/${slug}-celular-escuro.webp`
-        : `./telas/${slug}-celular.webp`;
+        ? `./telas/${slug}-celular-escuro.webp${search}`
+        : `./telas/${slug}-celular.webp${search}`;
       sources[1].media = 'not all';
       sources[2].media = 'not all';
-      img.src = dark ? `./telas/${slug}-escuro.webp` : `./telas/${slug}.webp`;
+      img.src = dark ? `./telas/${slug}-escuro.webp${search}` : `./telas/${slug}.webp${search}`;
     } else {
       sources[0].media = '(max-width: 520px) and (prefers-color-scheme: dark)';
-      sources[0].srcset = `./telas/${slug}-celular-escuro.webp`;
+      sources[0].srcset = `./telas/${slug}-celular-escuro.webp${search}`;
       sources[1].media = '(max-width: 520px)';
-      sources[1].srcset = `./telas/${slug}-celular.webp`;
+      sources[1].srcset = `./telas/${slug}-celular.webp${search}`;
       sources[2].media = '(prefers-color-scheme: dark)';
-      sources[2].srcset = `./telas/${slug}-escuro.webp`;
-      img.src = `./telas/${slug}.webp`;
+      sources[2].srcset = `./telas/${slug}-escuro.webp${search}`;
+      img.src = `./telas/${slug}.webp${search}`;
     }
   }
 }
@@ -429,7 +431,6 @@ function setupXray() {
   showSpecialties();
   seedExample();
   you.setAttribute('aria-label', 'Marque o que você sabe');
-  document.getElementById('xray-note').textContent = 'Toque nas habilidades para recalcular.';
   show(false);
 }
 setupXray();
