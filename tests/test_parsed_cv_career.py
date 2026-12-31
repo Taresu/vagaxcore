@@ -211,3 +211,24 @@ def test_repr_never_shows_resume_text() -> None:
 @pytest.mark.parametrize("text", ["", "a" * 200_000, "jan " * 40_000, "- " * 90_000, "2024 - " * 25_000])
 def test_odd_text_is_read_without_error_or_delay(text: str) -> None:
     assert skill_mentions(cv("Experiência\n" + text), load_pack("tech-br")) is not None
+
+
+def test_a_job_without_dates_does_not_inherit_the_job_above() -> None:
+    parsed = cv("Experiência\nAnalista, Acme | 2024\n- Rotinas em Python.\nAnalista Júnior, Beta\n- Rotinas em PHP.")
+    entries = {m.skill: m.entry for m in skill_mentions(parsed, load_pack("tech-br"))}
+    assert entries == {"python": parsed.entries[0], "php": None}
+
+
+def test_wrapped_list_text_stays_in_its_job() -> None:
+    parsed = cv("Experiência\nDev, Acme | 2024\n- APIs usando\nPython e FastAPI\n- Rotinas com Docker")
+    assert {m.entry for m in skill_mentions(parsed, load_pack("tech-br"))} == {parsed.entries[0]}
+
+
+def test_labels_and_durations_are_not_job_titles() -> None:
+    labels = (
+        "Experiência\nEmpresa: Alfa\nCargo: Analista\nPeríodo: 03/2022 a 08/2024\nSuporte em Linux.\n"
+        "Empresa: Gama\nCargo: Estagiário\nPeríodo: 01/2021 a 02/2022\nScripts em Python."
+    )
+    assert [e.title for e in cv(labels).entries] == ["Empresa: Alfa / Cargo: Analista", "Empresa: Gama / Cargo: Estagiário"]
+    linkedin = "Experiência\nAlfa\n4 anos\nDev Pleno\njaneiro de 2024 - Present (3 anos)\nAPIs em Java"
+    assert [e.title for e in cv(linkedin).entries] == ["Alfa / Dev Pleno"]

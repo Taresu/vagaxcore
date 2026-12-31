@@ -280,7 +280,7 @@ _HEADINGS: dict[str, re.Pattern[str]] = {
         "skills": (
             rf"(?:principais |minhas )?{_SKILL_NOUN}"
             rf"(?:(?: e | & |, |/| )(?:{_SKILL_NOUN}|tecnic[ao]s?|tecnologicas|profissionais|comportamentais|interpessoais|de software))*"
-            r"|(?:hard|soft|technical|core|key|top) (?:skills|competencies)|tech(?:nical)? stack|technologies|tools"
+            r"|informatica|(?:hard|soft|technical|core|key|top) (?:skills|competencies)|tech(?:nical)? stack|technologies|tools"
         ),
         "certifications": (
             r"(?:cursos (?:e|&) )?certifica(?:do|dos|cao|coes)(?: (?:e|&) (?:cursos|licencas))?|licencas e certificados"
@@ -387,6 +387,11 @@ _ENDS_IN_DATE = re.compile(rf"{_DATE}\s*$")
 _RANGE_END = re.compile(rf"\s*(?:{_NOW}|{_DATE})\W*$")
 _RANGE_TAIL = re.compile(rf"\s*-+\s*(?:{_NOW}|{_DATE})\W*$")
 _DURATION = re.compile(r"\(?\b\d+ (?:anos?|years?|yrs?|mes(?:es)?|months?|mos?)\b(?:(?: e|,)? \d+ (?:mes(?:es)?|months?|mos?)\b)?\)?")
+_ROLE = re.compile(
+    r"(?:pessoa |lider |head |tech lead|senior |junior )*(?:desenvolvedor|programador|engenheir|analista|arquitet|cientista|consultor"
+    r"|coordenador|gerente|especialista|assistente|auxiliar|tecnic[oa] |estagi|trainee|designer|diretor|pesquisador|administrador"
+    r"|developer|engineer|analyst|architect|scientist|consultant|manager|intern\b|freelanc|motion |product |ux |ui )"
+)
 _SEPARATORS = " \t|,;:-–—·•()[]/*_"
 
 
@@ -441,6 +446,8 @@ def _period(line: str, today: date) -> _Period | None:
     for duration in reversed(list(_DURATION.finditer(_flat(title)))):
         title = title[: duration.start()] + title[duration.end() :]
     title = " ".join(_MARKDOWN_LEVEL.sub("", title).split()).strip(_SEPARATORS)
+    if _flat(title) in ("periodo", "data", "datas", "period", "date", "dates", "duracao"):
+        title = ""
 
     groups = found.groupdict()
     limit = CvDate(today.year, today.month)
@@ -512,6 +519,7 @@ class _EntryReader:
         self.dates_first: bool | None = None
         self.needs_title = self.needs_dates = False
         self.has_body = False
+        self.title_size = 0  # Title lines of the first job, where they are certain.
 
     def _open(self, title: str, period: _Period | None) -> int:
         section = self.section
@@ -533,6 +541,15 @@ class _EntryReader:
                 break
             found.append(position)
         return found
+
+    def _joined_title(self, positions: list[int]) -> str:
+        texts = [_strip_marks(self.lines[position][0]) for position in reversed(positions)]
+        return " / ".join(text for text in texts if not _DURATION.fullmatch(_flat(text)))
+
+    def _starts_undated_job(self, line: str) -> bool:
+        """A new title without dates must not inherit the period of the job above."""
+        after_sentence = self.lines[-1][0].rstrip().endswith((".", ";"))
+        return _looks_like_title(line) and (after_sentence or bool(_ROLE.match(_flat(_strip_marks(line)))))
 
     def add(self, line: str) -> None:
         current = self.lines[-1][1] if self.lines else None
@@ -556,6 +573,9 @@ class _EntryReader:
             self.lines.append((line, self._open(period.title, period)))
             self.needs_title = self.needs_dates = False
         else:
+            if not bullet and self.section == "experience" and self.has_body and self._starts_undated_job(line):
+                self.lines.append((line, None))
+                return
             if self.needs_title and not bullet and current is not None:
                 self.entries[current] = replace(self.entries[current], title=_strip_marks(line))
             else:
@@ -579,10 +599,15 @@ class _EntryReader:
             self.needs_title = True
             return
         above = self._title_before()
-        title = " / ".join(_strip_marks(self.lines[position][0]) for position in reversed(above))
+        title = self._joined_title(above)
         first = above[-1] if above else len(self.lines)
-        # Right after a list item, only the closest line is surely the title: the others may be its wrapped text.
+        # Without a clear break above, only the closest line is surely the title: the others may be text of the job above.
         sure = first == 0 or not self.lines[first - 1][0].strip() or self.lines[first - 1][0].rstrip()[-1] in ".;"
+        if first == 0:
+            self.title_size = len(above)
+        elif not sure and self.title_size:
+            above = above[: self.title_size]
+            title = self._joined_title(above)
         entry = self._open(title, period)
         for position in above:
             self.lines[position] = (self.lines[position][0], entry if sure or position == above[0] else None)
