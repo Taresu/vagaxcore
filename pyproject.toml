@@ -7,9 +7,9 @@ name = "vagaxcore"
 version = "1.0.1"
 description = "VagaXcore (Vaga Score + Vagas Core): Local-First, ATS-Aware Job Scout & X-Ray Triage Engine"
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "AGPL-3.0-only" }
 requires-python = ">=3.12"
-authors = [{ name = "VagaXcore Contributors" }]
+authors = [{ name = "Thales Sgarbi Salata" }]
 keywords = [
     "vagaxcore",
     "vagascore",

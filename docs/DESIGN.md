@@ -14,7 +14,7 @@ This document defines the conceptual, visual, and editorial identity of **VagaXc
 
 ## 2. Brand Mark, Wordmark & ASCII Banner
 
-- **Brand mark (MIT original SVG):** two waisted geometric strands converging toward a central teal match core on a rounded Deep Slate tile (`#0e151b`), defined identically in:
+- **Brand mark (original SVG, see [TRADEMARK.md](../TRADEMARK.md)):** two waisted geometric strands converging toward a central teal match core on a rounded Deep Slate tile (`#0e151b`), defined identically in:
   - `src/vagaxcore/web/templates/_brand.html.j2` (`vagaxcore_mark` macro)
   - `src/vagaxcore/web/static/favicon.svg`
 - **Minimum legibility:** the mark uses only 4 primitives so it remains sharp at `16px` (browser favicon), `28px` (navigation bar), and `96px+` (previews and docs).

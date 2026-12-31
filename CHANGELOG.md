@@ -6,6 +6,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Licença
+
+- **O VagaXcore passa da licença MIT para a [AGPL-3.0](LICENSE) a partir da 1.1.0.** Para quem usa o app, nada muda. Quem distribui o programa, ou oferece uma versão modificada pela internet, precisa manter o código aberto. As versões até a 1.0.1 continuam sob [MIT](LICENSES/MIT.txt).
+- Versões modificadas precisam usar outro nome e outro logo ([TRADEMARK.md](TRADEMARK.md)).
+
 ### Adicionado
 
 - Guia [Decisões técnicas](docs/DECISOES.md), em português e inglês: o problema, a escolha e o custo de cada uma. Os READMEs ganham o desenho do caminho da vaga, e o site explica a data das vagas e a assinatura das versões.

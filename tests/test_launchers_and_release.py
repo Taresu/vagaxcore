@@ -440,3 +440,16 @@ def test_site_screens_match_the_version_and_escape_old_copies() -> None:
     addresses = re.findall(r'\./telas/([a-z-]+\.webp)(\?v=\w+)?', page)
     assert {name for name, _ in addresses} == {path.name for path in screens}
     assert {query for _, query in addresses} == {f"?v={digest}"}
+
+
+def test_the_declared_license_is_the_same_everywhere() -> None:
+    def read(name: str) -> str:
+        return (REPO_ROOT / name).read_text(encoding="utf-8")
+
+    assert read("LICENSE").lstrip().startswith("GNU AFFERO GENERAL PUBLIC LICENSE")
+    assert read("LICENSES/MIT.txt").startswith("MIT License")
+    assert 'license = { text = "AGPL-3.0-only" }' in read("pyproject.toml")
+    for name in ("README.md", "README.en.md", "CONTRIBUTING.md", "site/index.html", "site/fit/index.html",
+                 "src/vagaxcore/cli.py", "src/vagaxcore/web/templates/configurar.html.j2", "windows/launcher/vagaxcore.rc"):
+        assert "AGPL-3.0" in read(name), name
+        assert not re.search(r"MIT License|licença MIT, feito|Licença MIT<|Source \(MIT\)|License-MIT", read(name)), name

@@ -82,7 +82,7 @@ Um único leitor, com duas camadas:
 
 Fica em `src/vagaxcore/onboarding/parsed_cv.py`. `extract_cv_text`, `match_cv_against_pack` e `audit_cv_readability` passam a usá-lo, sem mudar o resultado atual na primeira etapa.
 
-O leitor de PDF continua sendo o `pypdf`, já instalado. PyMuPDF não será adotado: usa AGPL ou licença comercial, e o projeto é MIT.
+O leitor de PDF continua sendo o `pypdf`, já instalado. PyMuPDF não será adotado: usa AGPL ou licença comercial, e o projeto era MIT quando isto foi decidido.
 
 Se cargo, seção ou data não puderem ser lidos, o campo fica vazio e a tela informa. A pessoa confirma ou corrige a leitura antes de salvar.
 

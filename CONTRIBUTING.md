@@ -53,4 +53,4 @@ Keep `docs/screenshots/hoje.png` and `docs/screenshots/vagas-diagnostico.png` wh
 
 ## License
 
-By contributing to VagaXcore, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+By contributing to VagaXcore, you agree that your contributions will be licensed under the [AGPL-3.0](LICENSE) (`AGPL-3.0-only`), the license of the project. You keep the copyright of what you wrote, and there is no contributor agreement (CLA) to sign.
