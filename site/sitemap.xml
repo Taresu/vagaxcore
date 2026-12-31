@@ -2,4 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://vagaxcore.thales-salata.dev/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://vagaxcore.thales-salata.dev/fit/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://vagaxcore.thales-salata.dev/guias/</loc></url>
+  <url><loc>https://vagaxcore.thales-salata.dev/guias/o-que-e-ats/</loc></url>
+  <url><loc>https://vagaxcore.thales-salata.dev/guias/vaga-abusiva/</loc></url>
+  <url><loc>https://vagaxcore.thales-salata.dev/guias/vagas-por-area/</loc></url>
+  <url><loc>https://vagaxcore.thales-salata.dev/guias/alertas/</loc></url>
+  <url><loc>https://vagaxcore.thales-salata.dev/guias/decisoes-tecnicas/</loc></url>
+  <url><loc>https://vagaxcore.thales-salata.dev/guias/termos-das-vagas/</loc></url>
 </urlset>

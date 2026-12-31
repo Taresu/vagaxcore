@@ -356,7 +356,7 @@ Peer-reviewed studies, read in full:
 - **ATS platforms in Brazil:** [Gupy](https://www.gupy.io) (absorbed Kenoby), [Sólides](https://solides.com.br/), and [Quickin](https://www.quickin.io/) (all collected via public endpoints by VagaXcore).
 - **Global and remote tech ATS platforms:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/), and SAP SuccessFactors.
 
-Read the full guide and research table in [docs/ATS.en.md](docs/ATS.en.md).
+Read the full guide and research table in [docs/ATS.en.md](docs/ATS.en.md). This and other guides are also [on the website, with search](https://vagaxcore.thales-salata.dev/guias/) (in Portuguese).
 
 </details>
 

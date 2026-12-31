@@ -802,3 +802,40 @@ main.doc > section + section { margin-top: clamp(3rem, 7vw, 4.5rem); }
 .doc .weights dd { text-align: right; }
 .doc :is(thead th, tfoot :is(th, td)) { font-weight: 600; }
 .doc tfoot td:last-child { color: var(--teal); }
+
+/* Guides built from docs/. */
+.guide { padding-top: clamp(1.5rem, 4vw, 3rem); }
+.guide h1, #titulo { font-size: clamp(2rem, 4.4vw, 3rem); }
+.guide h2 { margin-top: 3rem; font-size: clamp(1.5rem, 2.8vw, 2rem); }
+.guide :is(h2, h3, h4) { max-width: 44rem; }
+.guide :is(p, li, td, th, h1, h2, h3) { overflow-wrap: break-word; }
+.guide ol { max-width: 68ch; margin: 0 0 1rem; padding-left: 1.5rem; }
+.guide li > ul { margin: 0.5rem 0 0; }
+.guide blockquote { max-width: 68ch; margin: 0 0 1.4rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 4px solid var(--strand); color: var(--muted); }
+.guide blockquote > :last-child { margin-bottom: 0; }
+.guide pre { max-width: 44rem; }
+.table-scroll { max-width: 100%; margin: 0.6rem 0 1.4rem; overflow-x: auto; }
+.doc .table-scroll table { width: auto; min-width: min(44rem, 100%); max-width: none; margin: 0; }
+.table-scroll :is(th, td) { min-width: 7rem; }
+.table-scroll th { font-weight: 600; }
+.contents { max-width: 44rem; margin: 1.5rem 0 2rem; border-bottom: 1px solid var(--line); }
+.guide-search { display: grid; gap: 0.4rem; max-width: 34rem; margin-bottom: 0.8rem; }
+.guide-search label { font-weight: 600; }
+.guide-search input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.guide-search input::placeholder { color: var(--muted); opacity: 1; }
+#busca-estado { min-height: 1.6em; }
+.doc :is(.guide-list, .guide-results) { max-width: 44rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.doc :is(.guide-list, .guide-results) li { margin: 0; padding-block: 1.1rem; border-top: 1px solid var(--line); }
+:is(.guide-list, .guide-results) a { font-size: 1.15rem; font-weight: 600; }
+:is(.guide-list, .guide-results) p { margin: 0.3rem 0 0; color: var(--muted); }
+.guide-results .small { display: block; }
+mark { background: none; color: var(--amber); font-weight: 600; }

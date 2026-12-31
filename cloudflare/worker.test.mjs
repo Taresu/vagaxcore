@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 import worker, { SECURITY_HEADERS, SECURITY_TXT, cacheControl } from './worker.js';
 import { detectSystem, downloadAsset } from '../site/system.js';
+import { fold, search, snippet } from '../site/guias/busca.js';
+import { SECTIONS } from '../site/guias/textos.js';
 import { requirementPoints } from '../site/score.js';
 
 const site = new URL('../site/', import.meta.url);
-const pages = ['index.html', 'fit/index.html'].map((name) => ({
+const guides = readdirSync(new URL('guias/', site), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+const pages = ['index.html', 'fit/index.html', 'guias/index.html', ...guides.map(({ name }) => `guias/${name}/index.html`)].map((name) => ({
   base: new URL(name, site),
   html: readFileSync(new URL(name, site), 'utf8'),
 }));
@@ -39,7 +42,7 @@ test('every internal link has a target and every tab has a panel', () => {
     for (const [, id] of html.matchAll(/(?:href="#|aria-controls="|aria-labelledby=")([^"]+)"/g)) assert.ok(ids.has(id), id);
   }
   for (const { html } of others) {
-    for (const [, id] of html.matchAll(/href="\.\.\/#([^"]+)"/g)) assert.ok(home.ids.has(id), id);
+    for (const [, id] of html.matchAll(/href="(?:\.\.\/)+#([^"]+)"/g)) assert.ok(home.ids.has(id), id);
   }
 });
 
@@ -92,4 +95,24 @@ test('publishes security.txt with a contact and a future expiry', async () => {
   assert.match(text, /^Contact: https:\/\//m);
   const expires = Date.parse(text.match(/^Expires: (.+)$/m)[1]);
   assert.ok(expires > Date.parse('2026-12-26'));
+});
+
+test('the search of the guides ignores accents, case and plurals', () => {
+  const urls = (query) => search(query, SECTIONS).map(({ section }) => section.url);
+  assert.deepEqual(urls('PLANTAO'), urls('plantão'));
+  assert.ok(urls('vagas abusivas')[0].startsWith('./vaga-abusiva/'));
+  assert.ok(urls('quantas horas pode ter um estágio')[0].endsWith('#quantas-horas-pode-ter-um-estagio'));
+  assert.ok(urls('Gupy').some((url) => url.startsWith('./o-que-e-ats/')));
+  assert.deepEqual(urls('xyzxyz'), []);
+  assert.deepEqual(urls('   '), []);
+  assert.deepEqual(urls('.*+?()['), []);
+});
+
+test('the search result shows the place that was found', () => {
+  assert.equal(fold('Não İ ﬁ').length, 'Não İ ﬁ'.length);
+  for (const query of ['plantão', 'estágio', 'salário', 'C++', '.bat']) {
+    for (const result of search(query, SECTIONS)) assert.ok(snippet(result).length <= 260, result.section.url);
+  }
+  const [first] = search('multa', SECTIONS).filter(({ at }) => at !== -1);
+  assert.match(fold(snippet(first)), /multa/);
 });

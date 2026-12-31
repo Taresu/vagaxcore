@@ -26,7 +26,7 @@ BEGIN
     BEGIN
         BLOCK "041604b0"
         BEGIN
-            VALUE "CompanyName",      "VagaXcore Contributors\0"
+            VALUE "CompanyName",      "Thales Sgarbi Salata\0"
             VALUE "FileDescription",  "VagaXcore\0"
             VALUE "FileVersion",      APP_VERSION_STR "\0"
             VALUE "InternalName",     "VagaXcore\0"

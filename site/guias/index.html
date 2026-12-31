@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Built by scripts/site_guides.py. Edit the file in docs/ instead. -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guias para ler vagas de Tech e Design | VagaXcore</title>
+  <meta name="description" content="Guias sobre ATS, vagas abusivas, o que é justo pedir em cada área e como o VagaXcore funciona, com busca.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://vagaxcore.thales-salata.dev/guias/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="VagaXcore">
+  <meta property="og:url" content="https://vagaxcore.thales-salata.dev/guias/">
+  <meta property="og:title" content="Guias para ler vagas de Tech e Design">
+  <meta property="og:description" content="Guias sobre ATS, vagas abusivas, o que é justo pedir em cada área e como o VagaXcore funciona, com busca.">
+  <meta property="og:image" content="https://vagaxcore.thales-salata.dev/hoje.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="820">
+  <meta property="og:image:alt" content="Tela Hoje, com as vagas do dia ordenadas pelo Fit.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Guias para ler vagas de Tech e Design",
+  "description": "Guias sobre ATS, vagas abusivas, o que é justo pedir em cada área e como o VagaXcore funciona, com busca.",
+  "url": "https://vagaxcore.thales-salata.dev/guias/",
+  "inLanguage": "pt-BR",
+  "author": {
+    "@type": "Person",
+    "name": "Thales Salata",
+    "url": "https://thales-salata.dev/"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "VagaXcore",
+    "url": "https://vagaxcore.thales-salata.dev/"
+  }
+}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preload" href="../fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js" type="module"></script>
+  <script src="./busca.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top wrap">
+    <a class="brand" href="../">
+      <svg class="brand-mark" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop class="brand-stop-a" offset="0%"/>
+            <stop class="brand-stop-b" offset="100%"/>
+          </linearGradient>
+        </defs>
+        <rect class="brand-bg" x="1" y="1" width="62" height="62" rx="14" stroke-width="2"/>
+        <path class="brand-left" d="M19 13 C24.8 22.8 27.6 27.4 27.6 32 C27.6 36.6 24.8 41.2 19 51" fill="none" stroke-width="6.4" stroke-linecap="round"/>
+        <path class="brand-right" d="M45 13 C39.2 22.8 36.4 27.4 36.4 32 C36.4 36.6 39.2 41.2 45 51" fill="none" stroke="url(#brand-grad)" stroke-width="6.4" stroke-linecap="round"/>
+        <circle class="brand-core-ring" cx="32" cy="32" r="6.8"/>
+        <circle class="brand-core" cx="32" cy="32" r="4.3"/>
+      </svg>
+      <span>VagaXcore</span>
+    </a>
+    <nav aria-label="Seções">
+      <a href="../#telas">Telas</a>
+      <a href="../#instalar">Instalar</a>
+      <a href="../guias/">Guias</a>
+      <a href="../#duvidas">Dúvidas</a>
+      <a class="wide" href="https://github.com/Taresu/vagaxcore">GitHub</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main id="conteudo" class="doc">
+    <section class="wrap" aria-labelledby="titulo">
+      <h1 id="titulo">Guias</h1>
+      <p class="lead">Para entender os anúncios, os sistemas de recrutamento e o que o VagaXcore faz.</p>
+      <form class="guide-search" id="busca" role="search">
+        <label for="busca-campo">Buscar nos guias</label>
+        <input type="search" id="busca-campo" placeholder="Ex.: plantão, estágio, Gupy" autocomplete="off" maxlength="100">
+      </form>
+      <noscript><p>A busca precisa de JavaScript. Os guias abaixo abrem sem ele.</p></noscript>
+      <p class="small" id="busca-estado" role="status"></p>
+      <ol class="guide-results" id="busca-resultados" hidden></ol>
+      <ul class="guide-list" id="guias">
+        <li><a href="./o-que-e-ats/">O que é um ATS?</a><p>O que o sistema de recrutamento faz, o que é mito, o que dizem os estudos e o que muda em cada plataforma.</p></li>
+        <li><a href="./vaga-abusiva/">Vaga abusiva, exigente ou ilegal?</a><p>O que a lei brasileira diz sobre o anúncio, como medir o escopo da vaga e o que perguntar na entrevista.</p></li>
+        <li><a href="./vagas-por-area/">O que é justo pedir em cada área</a><p>Tarefas normais e sinais de acúmulo em cada trilha de Tech e Design, com faixas de salário e as leis da área.</p></li>
+        <li><a href="./alertas/">Alertas de vagas</a><p>O que cada aviso do VagaXcore significa, como as funções são contadas e onde ele erra.</p></li>
+        <li><a href="./decisoes-tecnicas/">Decisões técnicas</a><p>Por que os dados ficam no computador da pessoa, por que a nota segue regras fixas e o que cada escolha custa.</p></li>
+        <li><a href="./termos-das-vagas/">Termos mais citados nas vagas</a><p>Quantas vagas públicas da Gupy citam cada termo do exemplo do site, por especialidade, e os limites da contagem.</p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Projeto aberto, com licença <a href="https://github.com/Taresu/vagaxcore#licença">AGPL-3.0</a>, feito por <a href="https://thales-salata.dev/">Thales Salata</a>.</p>
+    <p><a href="../">Início</a> <a href="../guias/">Guias</a> <a href="https://github.com/Taresu/vagaxcore">GitHub</a> <a href="https://github.com/Taresu/vagaxcore/releases/latest">Novidades da versão</a></p>
+  </footer>
+</body>
+</html>

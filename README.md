@@ -356,7 +356,7 @@ Estudos revisados por pares, lidos por inteiro:
 - **Plataformas ATS no Brasil:** [Gupy](https://www.gupy.io) (incorporou a Kenoby), [Sólides](https://solides.com.br/) e [Quickin](https://www.quickin.io/) (todas coletadas via rotas públicas pelo VagaXcore).
 - **Plataformas ATS globais e remotas:** [Workday](https://www.workday.com), [Greenhouse](https://www.greenhouse.com), [Lever](https://www.lever.co), [Ashby](https://www.ashbyhq.com), [SmartRecruiters](https://www.smartrecruiters.com), [iCIMS](https://www.icims.com), [Oracle Recruiting](https://www.oracle.com/human-capital-management/recruiting/) e SAP SuccessFactors.
 
-Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md).
+Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md). Este e outros guias também estão [no site, com busca](https://vagaxcore.thales-salata.dev/guias/).
 
 </details>
 
