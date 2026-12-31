@@ -36,9 +36,13 @@ The Windows binaries (`VagaXcore.exe` and `VagaXcore-Setup.exe`) are not code-si
 - **Privacy & integrity:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. VagaXcore runs locally by default with zero telemetry, no mass auto-apply, no cookie scraping, and no remote command execution. When triggered by the user (or an opt-in local schedule), it only sends read requests to configured public job boards (such as Gupy, Sólides, Quickin, Catho, Indeed, Glassdoor, LinkedIn public guest pages, ProgramaThor, Trampos.co, and MeuHome), checks GitHub Releases for app updates, or queries an optional user-configured BYOK search API.
 - **Why local-first:** resumes, jobs, and applications stay in `data/` on the user's computer, so there is no project server holding them that could be breached. Protecting that computer and its backups stays with the user.
 - **Update integrity:** every release lists SHA-256 digests in `SHA256SUMS.txt`, and from 1.0.0 on the updater also requires the author's minisign signature (see [Release Signatures](#release-signatures)).
+- **Privacy of the sites consulted:** see [Sites the app talks to](#sites-the-app-talks-to).
 - **Team roles:**
   - Committers and reviewers: [@Taresu](https://github.com/Taresu)
   - Approvers: [@Taresu](https://github.com/Taresu)
+  - One person holds all the roles. Pull requests from others are reviewed before merging, with extra care for build scripts and workflows.
+- **What would be signed:** only `VagaXcore.exe` and `VagaXcore-Setup.exe`. The bundled `uv.exe` keeps its original file, without the project's signature.
+- **Uninstalling:** the [README](README.md#primeiros-passos) explains how to remove the app, any schedule you turned on, and your data.
 
 ### Options for signing the Windows files
 
@@ -53,6 +57,16 @@ Reviewed on 2026-12-30 for a project kept by one person in Brazil. Except for th
 | [Azure Artifact Signing](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart) | About 10 USD a month | Not available: individual developers must be in the United States or Canada. |
 
 Until then, check a download with `SHA256SUMS.txt` or with the author's signature, described below.
+
+### Sites the app talks to
+
+VagaXcore sends search terms, places, and page requests, taken from your settings, to the job sites you turn on. Like any visit, a request shows the site your IP address. The resume file, the Fit scores, and the applications are not sent. Searches run when you ask, or at the times you scheduled. Links reviewed on 2026-12-31:
+
+- **Job sites:** [Gupy](https://www.gupy.io/aviso-de-privacidade-candidatos), [Sólides](https://solides.com.br/politica-de-privacidade/), [Quickin](https://www.quickin.io/politica-de-privacidade), [Indeed](https://br.indeed.com/legal?hl=pt#privacypolicy), [LinkedIn](https://www.linkedin.com/legal/privacy-policy), [ProgramaThor](https://programathor.com.br/privacy), [Trampos.co](https://trampos.co/legal/politica-privacidade), and [MeuHome](https://www.meuhome.com.br/privacidade). Catho and Glassdoor block automated reading, so check the policy on their sites.
+- **Optional search with your own key:** [Tavily](https://www.tavily.com/privacy), [Serper](https://serper.dev/privacy), or [Brave Search API](https://api-dashboard.search.brave.com/documentation/resources/privacy-notice).
+- **Company pages:** the original page of a job, when you paste its link or when the app checks the job there. Each company has its own policy.
+- **Installation and updates:** `uv` downloads Python and the libraries the app needs, from their public repositories.
+- **Update check:** [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Release Signatures
 

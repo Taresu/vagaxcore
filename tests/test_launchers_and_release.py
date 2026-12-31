@@ -247,7 +247,9 @@ def test_stage_windows_app_and_signpath_skeleton(builder, tmp_path: Path) -> Non
 
 def test_release_notes_come_from_the_changelog(builder) -> None:
     text = "# Changelog\n\n## [Unreleased]\n\n## [0.4.0] - 2026-12-21\n\n### Added\n\n- One\n\n## [0.3.2] - 2026-12-21\n\n- Old\n"
-    assert builder.release_notes(text, "0.4.0") == "### Added\n\n- One\n"
+    notes = builder.release_notes(text, "0.4.0")
+    assert notes.startswith("### Added\n\n- One\n")
+    assert "- Two" not in notes and "[Code signing policy](" in notes and "[Como desinstalar](" in notes
     with pytest.raises(SystemExit):
         builder.release_notes(text, "9.9.9")
 

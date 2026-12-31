@@ -307,6 +307,22 @@ Defina `check_updates: false` no `data/config.yml` ou exporte `VAGAXCORE_NO_UPDA
 
 </details>
 
+<details>
+<summary><strong>Como desinstalar</strong></summary>
+
+Se você ativou buscas agendadas, abra **Configurar > Sistema e coleta** e clique em **Desativar** antes. Senão, o agendamento continua no sistema. Depois:
+
+| Como você instalou | O que fazer |
+| --- | --- |
+| **Instalador do Windows** | Em **Configurações > Aplicativos > Aplicativos instalados**, desinstale o **VagaXcore**. Os seus dados ficam em `%LOCALAPPDATA%\VagaXcore` |
+| **`.zip`** ou **Git** | Feche o VagaXcore e apague a pasta dele, que inclui os seus dados |
+| **Pacote Python** | `pip uninstall vagaxcore` (ou `uv pip uninstall vagaxcore`). Os seus dados ficam na pasta `data/` de onde você rodava o comando |
+| **Docker** | `docker compose down --rmi local` na pasta do projeto, e depois apague a pasta |
+
+O currículo, as vagas e as candidaturas ficam na pasta **`data/`**. Copie essa pasta antes, se quiser guardar tudo. Para apagar tudo, apague também o que sobrou da pasta. Nada fica em servidor do projeto.
+
+</details>
+
 ### Desenvolvimento
 
 ```bash
@@ -510,7 +526,7 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 
 </details>
 
-- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. Assinar esses arquivos é um passo futuro: o programa gratuito da SignPath para código aberto avalia a reputação do projeto e não aceitou o VagaXcore por enquanto, porque ele é novo e ainda pouco conhecido. Você pode [ajudar a mudar isso](#como-ajudar). A partir da 1.0.0, o atualizador só instala versões assinadas com a chave minisign do autor, que fica fora do GitHub. O SHA-256 sozinho detecta um download corrompido, mas não uma versão publicada por quem invadiu a conta. Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. Assinar esses arquivos é um passo futuro: o programa gratuito da SignPath para código aberto avalia a reputação do projeto e não aceitou o VagaXcore por enquanto, porque ele é novo e ainda pouco conhecido. Você pode [ajudar a mudar isso](#como-ajudar). A partir da 1.0.0, o atualizador só instala versões assinadas com a chave minisign do autor, que fica fora do GitHub. O SHA-256 sozinho detecta um download corrompido, mas não uma versão publicada por quem invadiu a conta. Veja os detalhes de build, privacidade e papéis em [Code signing policy](SECURITY.md#code-signing-policy).
 
 ---
 

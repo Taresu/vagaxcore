@@ -307,6 +307,22 @@ Set `check_updates: false` in `data/config.yml` or export `VAGAXCORE_NO_UPDATE_C
 
 </details>
 
+<details>
+<summary><strong>How to uninstall</strong></summary>
+
+If you turned on scheduled searches, open **Configurar > Sistema e coleta** and click **Desativar** first. Otherwise the schedule stays in the system. Then:
+
+| How you installed | What to do |
+| --- | --- |
+| **Windows installer** | In **Settings > Apps > Installed apps**, uninstall **VagaXcore**. Your data stays in `%LOCALAPPDATA%\VagaXcore` |
+| **`.zip`** or **Git** | Close VagaXcore and delete its folder, which includes your data |
+| **Python package** | `pip uninstall vagaxcore` (or `uv pip uninstall vagaxcore`). Your data stays in the `data/` folder where you ran the command |
+| **Docker** | `docker compose down --rmi local` in the project folder, then delete the folder |
+
+Your resume, jobs, and applications are in the **`data/`** folder. Copy it first if you want to keep them. To erase everything, also delete what is left of the folder. Nothing is kept on a project server.
+
+</details>
+
 ### Development
 
 ```bash
@@ -510,7 +526,7 @@ VagaXcore runs completely standalone from the terminal and browser. When opened 
 
 </details>
 
-- **Code signing:** `VagaXcore.exe` and the Windows installer are not code-signed (Authenticode) yet, so SmartScreen may warn before the first run. Signing them is a future step: SignPath's free program for open source reviews a project's reputation and did not accept VagaXcore for now, because it is new and still little known. You can [help change that](#how-to-help). From 1.0.0 on, the updater only installs releases signed with the author's minisign key, which is kept outside GitHub. SHA-256 alone catches a damaged download, but not a release published by someone who broke into the account. See build, privacy, and team role details in [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Code signing:** `VagaXcore.exe` and the Windows installer are not code-signed (Authenticode) yet, so SmartScreen may warn before the first run. Signing them is a future step: SignPath's free program for open source reviews a project's reputation and did not accept VagaXcore for now, because it is new and still little known. You can [help change that](#how-to-help). From 1.0.0 on, the updater only installs releases signed with the author's minisign key, which is kept outside GitHub. SHA-256 alone catches a damaged download, but not a release published by someone who broke into the account. See build, privacy, and team role details in the [Code signing policy](SECURITY.md#code-signing-policy).
 
 ---
 

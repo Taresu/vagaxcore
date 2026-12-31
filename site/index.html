@@ -470,7 +470,17 @@ docker compose up -d --build</code></pre><button type="button" data-copy="cmd-do
         <p class="command"><code id="cmd-py-serve">vxcore serve</code><button type="button" data-copy="cmd-py-serve" hidden>Copiar</button></p>
         <p>Nos três casos, abra <code>http://127.0.0.1:7433</code> no navegador.</p>
       </details>
-      <p><strong>Assinatura de código:</strong> o <code>VagaXcore.exe</code> e o instalador do Windows ainda não têm assinatura de código, então o SmartScreen pode avisar antes da primeira execução. Essa assinatura é um passo futuro, porque o projeto é novo e ainda pouco conhecido para o programa gratuito que a oferece. Uma <a href="https://github.com/Taresu/vagaxcore">estrela no GitHub</a> já ajuda. A partir da 1.0.0, o atualizador só instala versões assinadas pelo autor, com uma chave que fica fora do GitHub. Assim, ele recusa uma versão falsa mesmo se alguém invadir a conta do projeto no GitHub. <a href="https://github.com/Taresu/vagaxcore/blob/main/SECURITY.md#code-signing-policy">Ler a política completa</a>.</p>
+      <p><strong>Assinatura de código:</strong> o <code>VagaXcore.exe</code> e o instalador do Windows ainda não têm assinatura de código, então o SmartScreen pode avisar antes da primeira execução. Essa assinatura é um passo futuro, porque o projeto é novo e ainda pouco conhecido para o programa gratuito que a oferece. Uma <a href="https://github.com/Taresu/vagaxcore">estrela no GitHub</a> já ajuda. A partir da 1.0.0, o atualizador só instala versões assinadas pelo autor, com uma chave que fica fora do GitHub. Assim, ele recusa uma versão falsa mesmo se alguém invadir a conta do projeto no GitHub. <a href="https://github.com/Taresu/vagaxcore/blob/main/SECURITY.md#code-signing-policy">Ler a Code signing policy completa</a>.</p>
+      <p><strong>Privacidade:</strong> o currículo, as vagas e as candidaturas ficam no seu computador. O VagaXcore acessa os sites de vagas que você ligou, as páginas das empresas e o GitHub, para ver se há versão nova. Na instalação, baixa também o Python e as bibliotecas que usa. O arquivo do currículo não é enviado a nenhum deles. <a href="https://github.com/Taresu/vagaxcore/blob/main/SECURITY.md#sites-the-app-talks-to">Ver a lista completa e a política de cada site</a>.</p>
+      <details id="desinstalar"><summary>Como desinstalar</summary>
+        <p>Se você ativou buscas agendadas, abra <b>Configurar</b>, <b>Sistema e coleta</b> e clique em <b>Desativar</b> antes.</p>
+        <ul>
+          <li><strong>Instalador do Windows:</strong> em <b>Configurações</b>, <b>Aplicativos</b>, <b>Aplicativos instalados</b>, desinstale o VagaXcore. Os seus dados ficam em <code>%LOCALAPPDATA%\VagaXcore</code>.</li>
+          <li><strong>Arquivo <code>.zip</code> ou Git:</strong> feche o VagaXcore e apague a pasta dele, que inclui os seus dados.</li>
+          <li><strong>Docker ou pacote Python:</strong> veja os comandos no <a href="https://github.com/Taresu/vagaxcore#primeiros-passos">README</a>.</li>
+        </ul>
+        <p>Para guardar o currículo, as vagas e as candidaturas, copie a pasta <code>data</code> antes. Para apagar tudo, apague também o que sobrou da pasta.</p>
+      </details>
     </section>
 
     <section class="wrap" id="atualizar" aria-labelledby="atualizar-titulo">
