@@ -814,10 +814,23 @@ main.doc > section + section { margin-top: clamp(3rem, 7vw, 4.5rem); }
 .guide blockquote { max-width: 68ch; margin: 0 0 1.4rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 4px solid var(--strand); color: var(--muted); }
 .guide blockquote > :last-child { margin-bottom: 0; }
 .guide pre { max-width: 44rem; }
-.table-scroll { max-width: 100%; margin: 0.6rem 0 1.4rem; overflow-x: auto; }
-.doc .table-scroll table { width: auto; min-width: min(44rem, 100%); max-width: none; margin: 0; }
-.table-scroll :is(th, td) { min-width: 7rem; }
-.table-scroll th { font-weight: 600; }
+.guide-table { max-width: 100%; margin: 0.6rem 0 1.4rem; overflow-x: auto; }
+.doc .guide-table table { width: auto; min-width: min(44rem, 100%); max-width: none; margin: 0; }
+.doc .guide-table :is(th, td) { min-width: 6rem; padding-right: 1.4rem; }
+.doc .guide-table :is(th, td):first-child { min-width: 9rem; }
+.doc .guide-table thead th { font-weight: 600; }
+.doc .guide-table :is(th, td):last-child { padding-right: 0; text-align: left; white-space: normal; }
+@media (max-width: 51.25em) {
+  .doc .guide-table table { display: block; min-width: 0; }
+  .guide-table :is(tbody, tr, td) { display: block; }
+  .guide-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .guide-table tr { padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  .guide-table tr:first-child { border-top: 1px solid var(--line); }
+  .doc .guide-table td { padding: 0.25rem 0; border: 0; }
+  .guide-table td:empty { display: none; }
+  .guide-table td + td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 0.85rem; }
+  .guide-table td:first-child { font-weight: 600; }
+}
 .contents { max-width: 44rem; margin: 1.5rem 0 2rem; border-bottom: 1px solid var(--line); }
 .guide-search { display: grid; gap: 0.4rem; max-width: 34rem; margin-bottom: 0.8rem; }
 .guide-search label { font-weight: 600; }

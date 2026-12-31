@@ -63,3 +63,11 @@ def test_a_link_to_a_missing_file_stops_the_build(guides: ModuleType) -> None:
 
 def test_markdown_cannot_add_html(guides: ModuleType) -> None:
     assert "<script" not in guides.render_body(guides.MARKDOWN.parse("<script>alert(1)</script>"))
+
+
+def test_each_table_cell_carries_the_name_of_its_column(guides: ModuleType) -> None:
+    """On a narrow screen each row becomes a block, and the header row is not visible."""
+    body = guides.render_body(guides.MARKDOWN.parse("| Cargo | Faixa \"A\" |\n| --- | --- |\n| Dev | 10 |\n| QA | 8 |\n"))
+    assert body.count('<td role="cell" data-label="Cargo">') == 2
+    assert body.count('<td role="cell" data-label="Faixa &quot;A&quot;">') == 2
+    assert '<table role="table">' in body and body.count('<tr role="row">') == 3

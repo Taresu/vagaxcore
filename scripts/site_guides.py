@@ -100,10 +100,35 @@ def parse(guide: Guide) -> tuple[str, list[Token], str | None]:
     return title, tokens, GITHUB + "docs/" + english if (ROOT / "docs" / english).exists() else None
 
 
+TABLE_ROLES = {"table_open": "table", "thead_open": "rowgroup", "tbody_open": "rowgroup", "tr_open": "row", "th_open": "columnheader", "td_open": "cell"}
+
+
+def label_tables(tokens: list[Token]) -> None:
+    """Name the column in each cell: on a narrow screen the style turns each row into a block.
+
+    The roles keep it a table for screen readers there.
+    """
+    headers: list[str] = []
+    column = 0
+    for index, token in enumerate(tokens):
+        if token.type not in TABLE_ROLES:
+            continue
+        token.attrSet("role", TABLE_ROLES[token.type])
+        if token.type == "table_open":
+            headers = []
+        elif token.type == "tr_open":
+            column = 0
+        elif token.type == "th_open":
+            headers.append(plain_text(tokens[index + 1]))
+        elif token.type == "td_open":
+            token.attrSet("data-label", headers[column])
+            column += 1
+
+
 def render_body(tokens: list[Token]) -> str:
+    label_tables(tokens)
     body = MARKDOWN.renderer.render(tokens, MARKDOWN.options, {})
-    # A wide table scrolls by itself, also with the keyboard.
-    body = body.replace("<table>", '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabela">\n<table>')
+    body = body.replace('<table role="table">', '<div class="guide-table">\n<table role="table">')
     body = body.replace("</table>", "</table>\n</div>")
     # The content policy of the website refuses inline styles, which column alignment would add.
     return re.sub(r' style="text-align:\w+"', "", body)

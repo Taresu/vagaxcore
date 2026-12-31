@@ -9,7 +9,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 ### Adicionado
 
 - Guia [Decisões técnicas](docs/DECISOES.md), em português e inglês: o problema, a escolha e o custo de cada uma. Os READMEs ganham o desenho do caminho da vaga, e o site explica a data das vagas e a assinatura das versões.
-- **Guias no site**, com busca que roda no navegador: ATS, vaga abusiva, o que é justo pedir em cada área, alertas, decisões técnicas e termos das vagas. As páginas são geradas a partir de `docs/`.
+- **Guias no site**, com busca que roda no navegador: ATS, vaga abusiva, o que é justo pedir em cada área, alertas, decisões técnicas e termos das vagas. As páginas são geradas a partir de `docs/`. No celular, cada linha das tabelas vira um bloco, sem rolagem para o lado.
 - **Guia de currículo**, com link na tela **Configurar**: o que incluir, o que tirar, como mostrar resultados e o que conferir antes de enviar. Cada conselho mostra a fonte lida ou diz que é sugestão nossa.
 
 ### Alterado
