@@ -10,6 +10,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 - Guia [Decisões técnicas](docs/DECISOES.md), em português e inglês: o problema, a escolha e o custo de cada uma. Os READMEs ganham o desenho do caminho da vaga, e o site explica a data das vagas e a assinatura das versões.
 
+### Alterado
+
+- O site e os READMEs dizem logo na explicação da nota que Requisitos ainda só compara termos, sem ler o nível pedido nem onde cada habilidade foi usada.
+
+### Corrigido
+
+- O site mostrava por até 3 dias as telas da versão anterior a quem já tinha visitado a página. Agora o endereço da imagem muda junto com ela, e os testes exigem telas novas a cada versão.
+
 ## [1.0.1] - 2026-12-30
 
 ### Adicionado

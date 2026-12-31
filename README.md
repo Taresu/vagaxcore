@@ -428,7 +428,7 @@ vagaxcore/
 
 ### Composição transparente do Fit (0 a 100)
 
-O **Fit** avalia a **vaga para o candidato** com base em evidências reais registradas em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS. O cálculo segue regras fixas: a mesma vaga com o mesmo perfil recebe sempre a mesma nota. O módulo `semantic.py` só procura conceitos cadastrados no seu perfil para não descartar uma vaga relevante, e não altera o Fit.
+O **Fit** avalia a **vaga para o candidato** com base no que está registrado em `data/candidate_profile.yml`, sem bônus opacos e sem alegar simular algoritmos fechados de ATS. O cálculo segue regras fixas: a mesma vaga com o mesmo perfil recebe sempre a mesma nota. O módulo `semantic.py` só procura conceitos cadastrados no seu perfil para não descartar uma vaga relevante, e não altera o Fit.
 
 O Fit compara o texto do seu currículo com o da vaga. Nota baixa não diz que você é um mau profissional: às vezes falta escrever algo que você já faz, e às vezes é a vaga que pede demais.
 
@@ -441,7 +441,7 @@ O Fit compara o texto do seu currículo com o da vaga. Nota baixa não diz que v
 
 | Dimensão | Peso | O que avalia |
 | --- | --- | --- |
-| **Requisitos** | 0 a 45 | Proporção de termos técnicos reconhecidos na vaga com evidência no seu perfil (com suavização para anúncios curtos). O que o anúncio marca como diferencial ou desejável vale metade de um requisito; na dúvida, conta como requisito. |
+| **Requisitos** | 0 a 45 | Proporção dos termos técnicos reconhecidos na vaga que estão no seu perfil (com suavização para anúncios curtos). Hoje esta parte só compara termos. Ela não vê se a vaga pede noções ou domínio, nem onde você usou cada coisa. A versão 1.1.0 vai mudar isso. O que o anúncio marca como diferencial ou desejável vale metade de um requisito; na dúvida, conta como requisito. |
 | **Área / Trilha** | 0 a 20 | Correspondência entre título/escopo e cargos-alvo (títulos `fullstack` explícitos têm prioridade; flexões de gênero em português são normalizadas). |
 | **Localização** | 0 a 20 | Aderência geográfica configurada por cidade/região metropolitana, estado, trabalho remoto ou fora da região. |
 | **Nível / Senioridade** | 0 a 15 | Alinhamento com os níveis selecionados (`estágio`, `trainee`, `júnior`, `pleno` e/ou `sênior`), dando 15/15 a qualquer nível marcado nas preferências. |
