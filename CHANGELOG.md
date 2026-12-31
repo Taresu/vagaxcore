@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## [Não publicado]
 
+### Adicionado
+
+- Guia [Decisões técnicas](docs/DECISOES.md), em português e inglês: o problema, a escolha e o custo de cada uma. Os READMEs ganham o desenho do caminho da vaga, e o site explica a data das vagas e a assinatura das versões.
+
 ## [1.0.1] - 2026-12-30
 
 ### Adicionado

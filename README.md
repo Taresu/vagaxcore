@@ -374,12 +374,24 @@ Leia o guia completo e a tabela comparativa em [docs/ATS.md](docs/ATS.md).
 
 ## Como funciona
 
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#0f766e", "primaryTextColor": "#ffffff", "primaryBorderColor": "#0d5d56", "lineColor": "#64748b"}}}%%
+flowchart LR
+    A[Coleta] --> B[Limpeza]
+    B --> C[Deduplicação]
+    C --> D[Filtros]
+    D --> E[Fit]
+    E --> F[Telas]
+```
+
 1. **Coleta** (`sources/`): lê as fontes públicas escolhidas, sem login.
 2. **Limpeza** (`posting_guard`): remove texto escondido e tentativas de *prompt injection* dos anúncios.
 3. **Deduplicação:** junta vagas repetidas, inclusive a mesma vaga em várias cidades.
 4. **Filtros:** nível, modalidade, contrato e data de publicação.
 5. **Fit** (`scoring/`): nota de 0 a 100, com a explicação de cada critério.
 6. **Telas** (`web/`): páginas locais servidas em Flask.
+
+O motivo das principais escolhas, e o que cada uma custa, está em [docs/DECISOES.md](docs/DECISOES.md).
 
 ### Estrutura e arquitetura do projeto
 
@@ -485,7 +497,7 @@ O VagaXcore roda de forma independente no terminal e no navegador. Ao usar assis
 
 </details>
 
-- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. Assinar esses arquivos é um passo futuro: o programa gratuito da SignPath para código aberto avalia a reputação do projeto e não aceitou o VagaXcore por enquanto, porque ele é novo e ainda pouco conhecido. Você pode [ajudar a mudar isso](#como-ajudar). A partir da 1.0.0, o atualizador só instala versões assinadas com a chave minisign do autor. Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Assinatura de código:** o `VagaXcore.exe` e o instalador do Windows ainda não têm assinatura de código (Authenticode), então o SmartScreen pode avisar antes da primeira execução. Assinar esses arquivos é um passo futuro: o programa gratuito da SignPath para código aberto avalia a reputação do projeto e não aceitou o VagaXcore por enquanto, porque ele é novo e ainda pouco conhecido. Você pode [ajudar a mudar isso](#como-ajudar). A partir da 1.0.0, o atualizador só instala versões assinadas com a chave minisign do autor, que fica fora do GitHub. O SHA-256 sozinho detecta um download corrompido, mas não uma versão publicada por quem invadiu a conta. Veja os detalhes de build, privacidade e papéis em [SECURITY.md](SECURITY.md#code-signing-policy).
 
 ---
 
@@ -570,6 +582,7 @@ Conhece outra iniciativa aberta e gratuita? Sugira nas [Issues](https://github.c
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): dependências diretas, APIs/MCPs oficiais e inspirações conceituais.
 - [docs/VAGAS_ABUSIVAS.md](docs/VAGAS_ABUSIVAS.md): como diferenciar uma vaga exigente, desequilibrada ou com indício de ilegalidade, com as leis brasileiras, referências de escopo e salário, e a leitura por nível em cibersegurança.
 - [docs/VAGAS_POR_AREA.md](docs/VAGAS_POR_AREA.md): o que é justo pedir em cada trilha de Tech e de Design, com dados do mercado, faixas de salário em Tech e as leis que pesam mais nessas áreas.
+- [docs/DECISOES.md](docs/DECISOES.md): por que o projeto foi feito assim, com o problema, a escolha e o custo de cada decisão.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): notas técnicas públicas sobre fontes, APIs e limitações verificadas.
 - [Como venho construindo o VagaXcore](https://www.tabnews.com.br/Taresu/pitch-como-construi-o-vagaxcore-um-agregador-local-open-source-de-vagas-tech): artigo no TabNews, de dezembro de 2026, sobre as decisões técnicas do projeto.
 - [AGENTS.md](AGENTS.md): guia técnico para contribuidores e agentes locais.

@@ -374,12 +374,24 @@ Read the full guide and research table in [docs/ATS.en.md](docs/ATS.en.md).
 
 ## How it works
 
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#0f766e", "primaryTextColor": "#ffffff", "primaryBorderColor": "#0d5d56", "lineColor": "#64748b"}}}%%
+flowchart LR
+    A[Collection] --> B[Cleaning]
+    B --> C[Deduplication]
+    C --> D[Filters]
+    D --> E[Fit]
+    E --> F[Screens]
+```
+
 1. **Collection** (`sources/`): reads the public sources you chose, without login.
 2. **Cleaning** (`posting_guard`): removes hidden text and prompt-injection attempts from postings.
 3. **Deduplication:** merges repeated postings, including the same job in several cities.
 4. **Filters:** level, work model, contract, and publication date.
 5. **Fit** (`scoring/`): a score from 0 to 100, with each criterion explained.
 6. **Screens** (`web/`): local pages served by Flask.
+
+The reasons behind the main choices, and what each one costs, are in [docs/DECISOES.en.md](docs/DECISOES.en.md).
 
 ### Project structure and architecture
 
@@ -485,7 +497,7 @@ VagaXcore runs completely standalone from the terminal and browser. When opened 
 
 </details>
 
-- **Code signing:** `VagaXcore.exe` and the Windows installer are not code-signed (Authenticode) yet, so SmartScreen may warn before the first run. Signing them is a future step: SignPath's free program for open source reviews a project's reputation and did not accept VagaXcore for now, because it is new and still little known. You can [help change that](#how-to-help). From 1.0.0 on, the updater only installs releases signed with the author's minisign key. See build, privacy, and team role details in [SECURITY.md](SECURITY.md#code-signing-policy).
+- **Code signing:** `VagaXcore.exe` and the Windows installer are not code-signed (Authenticode) yet, so SmartScreen may warn before the first run. Signing them is a future step: SignPath's free program for open source reviews a project's reputation and did not accept VagaXcore for now, because it is new and still little known. You can [help change that](#how-to-help). From 1.0.0 on, the updater only installs releases signed with the author's minisign key, which is kept outside GitHub. SHA-256 alone catches a damaged download, but not a release published by someone who broke into the account. See build, privacy, and team role details in [SECURITY.md](SECURITY.md#code-signing-policy).
 
 ---
 
@@ -570,6 +582,7 @@ Know another free and open initiative? Suggest it in the [Issues](https://github
 - [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md): direct dependencies, official APIs/MCPs, and conceptual inspirations.
 - [docs/VAGAS_ABUSIVAS.en.md](docs/VAGAS_ABUSIVAS.en.md): how to tell demanding, unbalanced, and possibly illegal job ads apart, with Brazilian law, scope and pay references, and a reading by level in cybersecurity.
 - [docs/VAGAS_POR_AREA.en.md](docs/VAGAS_POR_AREA.en.md): what is fair to ask in each Tech and Design track, with market data, Tech pay ranges, and the laws that matter most in these areas.
+- [docs/DECISOES.en.md](docs/DECISOES.en.md): why the project was built this way, with the problem, the choice, and the cost of each decision.
 - [docs/SOURCES_NOTES.md](docs/SOURCES_NOTES.md): sanitized technical notes on sources, APIs, and verified limitations.
 - [How I have been building VagaXcore](https://www.tabnews.com.br/Taresu/pitch-como-construi-o-vagaxcore-um-agregador-local-open-source-de-vagas-tech): TabNews article from December 2026 on the technical decisions behind the project (in Portuguese).
 - [AGENTS.md](AGENTS.md): engineering guide for contributors and local agents.

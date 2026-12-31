@@ -40,6 +40,7 @@ uv run vxcore schedule install --dry-run --data-dir /tmp/vagaxcore-check
 - Always use `vagaxcore.core.platform_utils.atomic_write_text` / `atomic_replace` for persistence.
 - Always use `vagaxcore.core.storage.locked` (`filelock`) instead of `fcntl.flock`.
 - Never use `shell=True`, `sh -c`, `hashlib.md5`, or `hashlib.sha1`.
+- Read [docs/DECISOES.en.md](docs/DECISOES.en.md) before changing the launchers, the updater, storage, or date handling.
 - Never commit `data/`, `.env`, or any personal/candidate data.
 - Keep Jinja2 `autoescape=True` and escape raw job HTML before highlighting terms.
 - When assisting a user locally with their own `data/candidate_profile.yml`, only add skills/evidence truthfully supported by the user's real experience.
